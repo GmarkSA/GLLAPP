@@ -14,6 +14,7 @@ import { createAsiento, updateAsiento } from '../../api/asientos'
 import { getExchangeRateForDate, tipoDeCambioOficial } from '../../api/monedas'
 import { getApiError } from '../../api/axios'
 import { moneyFmt, NAVY } from './bancosShared'
+import TrasladoEnCategorizacion from './TrasladoEnCategorizacion'
 
 // Si el backend indica período bloqueado, muestra mensaje claro en lugar del técnico
 function periodMsg(e: unknown, fallback: string): string {
@@ -1019,6 +1020,22 @@ export default function CategorizarDrawer({
           </div>
         )}
       </div>
+
+      {/*
+        * ¿Es un traslado entre cuentas propias?
+        *
+        * Va ARRIBA DE TODO y no en una pantalla aparte: el traslado se
+        * descubre aquí, categorizando. Quien no lo vea en este punto termina
+        * categorizando la línea contra la cuenta del otro banco, y eso es lo
+        * que contabiliza la misma operación dos veces. Si el movimiento no
+        * tiene contraparte, este bloque no se dibuja.
+        */}
+      {!resultado && (
+        <TrasladoEnCategorizacion
+          transaction={transaction}
+          onRegistrado={() => { onSaved(); onClose() }}
+        />
+      )}
 
       {/* ── RESULTADO ───────────────────────────────────────────────────── */}
       {resultado ? (

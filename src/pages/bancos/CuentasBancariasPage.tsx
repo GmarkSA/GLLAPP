@@ -308,11 +308,6 @@ export default function CuentasBancariasPage() {
         </div>
         <Space wrap>
           <Button icon={<SwapOutlined />} onClick={() => navigate('/bancos/transferencias/nueva')}>Agregar transacción</Button>
-          {/* Un traslado vive en DOS cuentas a la vez, así que su pantalla no
-              puede colgar de ninguna: va aquí, al nivel de Bancos. */}
-          <Button icon={<SwapOutlined />} onClick={() => navigate('/bancos/traslados')}>
-            Traslados entre cuentas
-          </Button>
           <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }} onClick={() => navigate('/bancos/nuevo')}>
             <span data-tour="bancos-cuenta-nueva">Nueva cuenta</span>
           </Button>

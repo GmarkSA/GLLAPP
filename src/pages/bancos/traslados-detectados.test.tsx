@@ -6,6 +6,9 @@ import { MemoryRouter } from 'react-router-dom'
 /**
  * La pantalla que confirma los traslados entre cuentas.
  *
+ * Los montos son los de la operación real de LUUM: salen USD 3,665.00 y
+ * entran Q 27,340.90, lo que da una tasa de 7.46 exacta.
+ *
  * El caso: tres traslados entre la cuenta en dólares y la de quetzales
  * —referencias 9657, 4328 y 4371—. Cada uno llega dos veces, una por estado de
  * cuenta, y conciliarlos por separado los contabilizaba dos veces.
@@ -20,12 +23,12 @@ import { MemoryRouter } from 'react-router-dom'
 const TRASLADOS = [
   {
     referencia: '9657',
-    tipoDeCambio: 7.723418,
+    tipoDeCambio: 7.460000,
     montoEnQuetzales: 27340.90,
     diasDeDiferencia: 0,
     salida: {
       id: 'tx-usd-9657', bankAccountId: 'ba-usd', transactionDate: '2026-01-29',
-      amount: 3540.00, currency: 'USD', type: 'debit' as const,
+      amount: 3665.00, currency: 'USD', type: 'debit' as const,
       reference: '9657', description: 'BBWEB Traslado de fondo',
     },
     entrada: {
@@ -117,7 +120,7 @@ describe('la pantalla de traslados entre cuentas', () => {
     expect(texto()).toContain('Banco Industrial USD')
     expect(texto()).toContain('Banco Industrial GTQ')
     // El monto de cada lado, en su moneda.
-    expect(texto()).toContain('USD 3,540.00')
+    expect(texto()).toContain('USD 3,665.00')
     expect(texto()).toContain('Q 27,340.90')
   })
 
@@ -127,7 +130,7 @@ describe('la pantalla de traslados entre cuentas', () => {
    */
   it('pone a la vista el tipo de cambio de la operación', async () => {
     await dibujar()
-    expect(texto()).toContain('7.723418')
+    expect(texto()).toContain('7.460000')
     expect(texto()).toContain('de la operación')
   })
 
