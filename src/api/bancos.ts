@@ -359,6 +359,55 @@ export const getBankTransfers = (params?: { page?: number; limit?: number; searc
     limit: number
   }>
 
+/**
+ * Los traslados entre cuentas propias que Lucía reconoce en los estados de
+ * cuenta ya importados.
+ *
+ * Un traslado es una sola operación que el banco escribe dos veces, una en
+ * cada estado. Lo que une las dos líneas es el número de referencia; el
+ * servidor las empareja con sus salvaguardas y aquí solo se muestran para que
+ * una persona las confirme.
+ */
+export interface MovimientoDeTraslado {
+  id: string
+  bankAccountId: string
+  transactionDate: string
+  amount: number
+  currency: string
+  type: 'credit' | 'debit'
+  reference?: string | null
+  description?: string | null
+}
+
+export interface TrasladoDetectado {
+  salida: MovimientoDeTraslado
+  entrada: MovimientoDeTraslado
+  referencia: string
+  /** Quetzales por unidad de moneda extranjera, sacado de los dos montos. */
+  tipoDeCambio: number
+  montoEnQuetzales: number
+  diasDeDiferencia: number
+  cuentaOrigen:  { id: string; nombre: string; moneda: string }
+  cuentaDestino: { id: string; nombre: string; moneda: string }
+}
+
+export interface TrasladoDudoso {
+  referencia: string
+  motivo: string
+  movimientos: Array<MovimientoDeTraslado & { cuenta: string }>
+}
+
+const TRASLADOS_BASE = '/bancos/traslados'
+
+export const getTrasladosDetectados = () =>
+  api.get(`${TRASLADOS_BASE}/detectados`).then(unwrap) as Promise<{
+    traslados: TrasladoDetectado[]
+    dudosos: TrasladoDudoso[]
+  }>
+
+export const confirmarTraslado = (dto: { salidaId: string; entradaId: string; notas?: string }) =>
+  api.post(`${TRASLADOS_BASE}/confirmar`, dto).then(unwrap)
+
 export const getBankRules = (params?: { page?: number; limit?: number; search?: string; bankAccountId?: string; isActive?: boolean }) =>
   api.get(RULES_BASE, { params }).then(unwrap) as Promise<{
     data: BankRule[]
