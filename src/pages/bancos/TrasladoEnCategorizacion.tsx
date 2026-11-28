@@ -23,17 +23,22 @@ const conMoneda = (n: number, moneda?: string) => {
  * «Esto es un traslado», dicho donde el usuario lo descubre.
  *
  * Un traslado se encuentra categorizando: aparece una línea «BBWEB Traslado de
- * fondo» y hay que decidir qué hacer con ella. La pantalla de traslados existe
- * y sirve para verlos todos juntos, pero nadie va a salirse de la cuenta que
- * está conciliando para buscarla — y si no la encuentra, categoriza la línea a
- * mano contra la cuenta del otro banco, que es justo lo que termina
+ * fondo» y hay que decidir qué hacer con ella. Hubo una pantalla aparte para
+ * verlos todos juntos y se quitó: nadie va a salirse de la cuenta que está
+ * conciliando para buscarla, y quien no encuentra la opción categoriza la
+ * línea a mano contra la cuenta del otro banco — que es justo lo que termina
  * contabilizando el traslado dos veces.
  *
- * Por eso esto vive dentro del panel de categorizar, arriba de todo: si el
- * movimiento que se está viendo tiene contraparte en otra cuenta, se resuelve
- * aquí de un botón y no hay que elegir ninguna cuenta contable.
+ * Así que este es el único lugar donde se opera un traslado, y vive arriba de
+ * todo en el panel de categorizar: si el movimiento que se está viendo tiene
+ * contraparte en otra cuenta, se resuelve de un botón y no hay que elegir
+ * ninguna cuenta contable. Desde cualquiera de los dos lados se registra el
+ * mismo par.
  *
- * Si no la tiene, no se muestra nada: el panel sigue como siempre.
+ * Si no la tiene, no se muestra nada: el panel sigue como siempre, y el
+ * movimiento se categoriza como cualquier otro. Eso incluye los que comparten
+ * referencia pero son ambiguos —tres líneas con el mismo número, por ejemplo—:
+ * Lucía no los adivina y no estorba.
  */
 export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: {
   transaction: BankTransaction | null
