@@ -21,6 +21,7 @@ import { esLocal, fmtQ } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
+import ExportarContactos from '../../../components/contactos/ExportarContactos'
 
 const { Title, Text } = Typography
 
@@ -303,6 +304,19 @@ export default function ProveedoresPage() {
     catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
   }
 
+  /**
+   * La lista completa para el Excel: todas las páginas, con los filtros puestos.
+   *
+   * Aquí los filtros avanzados se aplican en el navegador —`applyVendorFilters`—,
+   * así que se traen todos y se filtran igual que la tabla. El servidor solo sabe
+   * de la búsqueda.
+   */
+  const traerParaExportar = async () => {
+    const res = await getVendors({ search, limit: 5000 })
+    const todos: Vendor[] = Array.isArray(res) ? res : (res?.data ?? res?.items ?? [])
+    return applyVendorFilters(todos, vFilters) as Record<string, any>[]
+  }
+
   const openFilters = () => { setVDraft(vFilters); setVFilterOpen(true) }
   const applyFilters = () => { setVFilters(vDraft); setVFilterOpen(false) }
   const clearFilters = () => { const e = EMPTY_FILTERS; setVDraft(e); setVFilters(e) }
@@ -426,6 +440,9 @@ export default function ProveedoresPage() {
               </Button>
             </Tooltip>
           </Popover>
+          {/* Junto a «Columnas» y no en el encabezado: exportar es consultar, y
+              lo tiene que ver también quien no puede crear proveedores. */}
+          <ExportarContactos tipo="proveedores" traer={traerParaExportar} />
         </Space>
       </Card>
 

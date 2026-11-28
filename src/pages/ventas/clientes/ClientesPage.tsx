@@ -21,6 +21,7 @@ import MobileCard from '../../../components/responsive/MobileCard'
 import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ } from '../../../utils/moneda'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
+import ExportarContactos from '../../../components/contactos/ExportarContactos'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -315,6 +316,18 @@ export default function ClientesPage() {
 
   useEffect(() => { fetchCustomers() }, [fetchCustomers])
 
+  /**
+   * La lista completa para el Excel: todas las páginas, con los filtros puestos.
+   *
+   * Aquí los filtros avanzados viajan al servidor —`toApiParams`—, así que se
+   * piden ya filtrados y no hay nada que filtrar de vuelta.
+   */
+  const traerParaExportar = async () => {
+    const res = await getCustomers({ search, limit: 5000, ...toApiParams(filters) })
+    const todos: Customer[] = Array.isArray(res) ? res : (res?.data ?? res?.items ?? [])
+    return todos as Record<string, any>[]
+  }
+
   const handleDelete = async (id: string) => {
     try { await deleteCustomer(id); message.success('Cliente eliminado'); fetchCustomers() }
     catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
@@ -438,6 +451,9 @@ export default function ClientesPage() {
               </Button>
             </Tooltip>
           </Popover>
+          {/* Junto a «Columnas» y no en el encabezado: exportar es consultar, y
+              lo tiene que ver también quien no puede crear clientes. */}
+          <ExportarContactos tipo="clientes" traer={traerParaExportar} />
         </Space>
       </Card>
 
