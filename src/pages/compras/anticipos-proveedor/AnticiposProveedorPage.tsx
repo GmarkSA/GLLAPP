@@ -5,12 +5,13 @@ import {
 } from 'antd'
 import {
   ReloadOutlined, StopOutlined, BookOutlined, WalletOutlined, BankOutlined,
-  CheckCircleOutlined, RollbackOutlined,
+  CheckCircleOutlined, RollbackOutlined, DeleteOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { ColumnsType } from 'antd/es/table'
 import {
   getVendorAdvances, voidVendorAdvance, unvoidVendorAdvance, getVendorAdvanceJournals,
+  removeVendorAdvance,
   applyVendorAdvanceToBill, getBills, desaplicarAnticipoProveedor,
   createVendorAdvance,
   type VendorAdvance, type PurchaseInvoice,
@@ -49,6 +50,7 @@ export default function AnticiposProveedorPage() {
   const [status,  setStatus]  = useState<string | undefined>()
   const [voiding,   setVoiding]   = useState<string | null>(null)
   const [unvoiding, setUnvoiding] = useState(false)
+  const [eliminando, setEliminando] = useState<string | null>(null)
   const [detail,   setDetail]   = useState<VendorAdvance | null>(null)
   /** Las pólizas del anticipo: creación, aplicaciones y reversos. */
   const [polizas,  setPolizas]  = useState<any[]>([])
@@ -103,6 +105,32 @@ export default function AnticiposProveedorPage() {
       message.error(d?.error?.message || d?.message || 'Error al anular')
     } finally {
       setVoiding(null)
+    }
+  }
+
+  /**
+   * Borrar un anticipo anulado, con sus pólizas.
+   *
+   * El mensaje dice lo que de verdad pasó —cuántas pólizas se fueron y
+   * cuántos movimientos de banco quedaron libres— porque es lo que el
+   * contador necesita saber para ir a buscarlos.
+   */
+  const handleRemove = async (id: string, advanceNumber: string) => {
+    setEliminando(id)
+    try {
+      const r: any = await removeVendorAdvance(id)
+      const piezas = [
+        r?.polizas ? `${r.polizas} póliza(s) eliminada(s)` : null,
+        r?.movimientosLiberados ? `${r.movimientosLiberados} movimiento(s) de banco de vuelta a pendiente` : null,
+      ].filter(Boolean)
+      message.success(
+        `${advanceNumber} eliminado${piezas.length ? ` — ${piezas.join(' y ')}` : ''}`)
+      load()
+    } catch (e: any) {
+      const d = e?.response?.data
+      message.error(d?.error?.message || d?.message || 'No se pudo eliminar el anticipo')
+    } finally {
+      setEliminando(null)
     }
   }
 
@@ -258,6 +286,35 @@ export default function AnticiposProveedorPage() {
             >
               <Tooltip title="Anular">
                 <Button size="small" danger icon={<StopOutlined />} loading={voiding === r.id} />
+              </Tooltip>
+            </Popconfirm>
+          )}
+          {/*
+            * Borrar de verdad, y solo lo ANULADO.
+            *
+            * Un anticipo anulado se queda tachado en la lista, que está bien
+            * cuando la anulación salió limpia. Pero al que nunca debió existir
+            * —el creado por equivocación, o el que quedó a medias porque su
+            * reverso falló— no había forma de quitarlo sin entrar a la base de
+            * datos. Se lleva sus pólizas y suelta sus movimientos de banco.
+            */}
+          {r.status === 'voided' && can('compras:facturas:delete') && (
+            <Popconfirm
+              title="¿Eliminar este anticipo?"
+              description={
+                <div style={{ maxWidth: 320, fontSize: 12 }}>
+                  Desaparece junto con <strong>sus pólizas contables</strong>, y los movimientos
+                  de banco que colgaban de él vuelven a quedar pendientes.
+                  <div style={{ marginTop: 6 }}><strong>Esto no se puede deshacer.</strong></div>
+                </div>
+              }
+              okText="Eliminar"
+              cancelText="Cancelar"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => handleRemove(r.id, r.advanceNumber)}
+            >
+              <Tooltip title="Eliminar definitivamente">
+                <Button size="small" danger icon={<DeleteOutlined />} loading={eliminando === r.id} />
               </Tooltip>
             </Popconfirm>
           )}
