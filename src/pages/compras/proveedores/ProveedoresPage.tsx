@@ -22,6 +22,7 @@ import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
 import ExportarContactos from '../../../components/contactos/ExportarContactos'
+import ActualizarContactosEnLote from '../../../components/contactos/ActualizarContactosEnLote'
 
 const { Title, Text } = Typography
 
@@ -270,6 +271,9 @@ export default function ProveedoresPage() {
   const [total,   setTotal]   = useState(0)
   const [page,    setPage]    = useState(1)
 
+  /** Los proveedores marcados, para actualizarles las cuentas en lote. */
+  const [marcados, setMarcados] = useState<string[]>([])
+
   // Column config
   const [colConfig,  setColConfig]  = useState<ColConfig[]>(() => loadColConfig(STORAGE_KEY, ALL_COL_META, DEFAULT_COL_CONFIG))
   const [colPopover, setColPopover] = useState(false)
@@ -443,6 +447,15 @@ export default function ProveedoresPage() {
           {/* Junto a «Columnas» y no en el encabezado: exportar es consultar, y
               lo tiene que ver también quien no puede crear proveedores. */}
           <ExportarContactos tipo="proveedores" traer={traerParaExportar} />
+          {/* Junto a exportar: las dos trabajan sobre el listado, no sobre un
+              proveedor. Pide permiso de actualizar porque escribe en la ficha. */}
+          {can('compras:proveedores:update') && (
+            <ActualizarContactosEnLote
+              tipo="proveedores"
+              ids={marcados}
+              onHecho={() => { setMarcados([]); fetchVendors() }}
+            />
+          )}
         </Space>
       </Card>
 
@@ -457,6 +470,16 @@ export default function ProveedoresPage() {
           showSorterTooltip={false}
           scroll={{ x: scrollX, y: 'calc(100vh - 312px)' }}
           onRow={(r) => ({ onDoubleClick: () => navigate(`/compras/proveedores/${r.id}`) })}
+          /**
+           * Las casillas solo están en la tabla de escritorio: en la tarjeta
+           * de móvil no hay dónde ponerlas, y actualizar cuarenta fichas en
+           * lote no es algo que se haga desde el teléfono.
+           */
+          rowSelection={can('compras:proveedores:update') ? {
+            selectedRowKeys: marcados,
+            onChange: (keys) => setMarcados(keys as string[]),
+            preserveSelectedRowKeys: true,
+          } : undefined}
           mobileEmptyText="Sin proveedores"
           renderMobileCard={(r: any) => (
             <MobileCard
