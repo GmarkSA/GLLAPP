@@ -26,7 +26,7 @@ const ANULADO = {
 const ABIERTO = { ...ANULADO, id: 'adv-2', advanceNumber: 'ANP-00002', status: 'open', balance: 500 }
 const APLICADO = { ...ANULADO, id: 'adv-3', advanceNumber: 'ANP-00003', status: 'applied' }
 
-const getVendorAdvances = vi.fn(async () => ({ data: [ANULADO], total: 1 }))
+const getVendorAdvances = vi.fn(async (_params?: any) => ({ data: [ANULADO], total: 1 }))
 const removeVendorAdvance = vi.fn(async (_id: string) => ({
   eliminado: 'ANP-00001', polizas: 2, movimientosLiberados: 1,
 }))
