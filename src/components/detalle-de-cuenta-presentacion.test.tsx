@@ -131,6 +131,41 @@ describe('cómo se ve el detalle de una cuenta', () => {
     }
   })
 
+  /**
+   * La fecha, entera y en un solo renglón.
+   *
+   * Con 95px de ancho no cabía: «2026-05-14» son diez cifras de ancho fijo a
+   * 13px, más la flecha de ordenar y el relleno de la celda. Se partía en dos
+   * —«2026-05-» arriba y «14» abajo— y la fila entera crecía con ella.
+   */
+  describe('la columna de fecha', () => {
+    it('muestra la fecha completa, sin recortar', async () => {
+      await dibujar()
+      const fechas = enCuerpo<HTMLElement>('.ant-drawer tbody span')
+        .filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.textContent ?? ''))
+      expect(fechas.length, 'no se encontró ninguna fecha entera').toBeGreaterThan(0)
+      expect(fechas[0].textContent).toBe('2026-05-14')
+    })
+
+    it('y no la deja partirse en dos renglones', async () => {
+      await dibujar()
+      const fechas = enCuerpo<HTMLElement>('.ant-drawer tbody span')
+        .filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.textContent ?? ''))
+      for (const f of fechas) {
+        expect(f.style.whiteSpace, 'la fecha se puede partir').toBe('nowrap')
+      }
+    })
+
+    it('la columna mide lo que la fecha necesita', async () => {
+      await dibujar()
+      // Ant Design declara el ancho de cada columna en un <col>; el primero
+      // es el de la fecha.
+      const anchos = enCuerpo<HTMLElement>('.ant-drawer colgroup col')
+      expect(anchos.length, 'la tabla no declaró anchos').toBeGreaterThan(0)
+      expect(anchos[0].style.width).toBe('120px')
+    })
+  })
+
   /** Y el contenido sigue siendo el mismo: no se tocó ni una consulta. */
   it('los movimientos y sus totales siguen ahí', async () => {
     await dibujar()

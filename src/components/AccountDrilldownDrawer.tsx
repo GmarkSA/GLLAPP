@@ -146,10 +146,21 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
 
   const columns: ColumnsType<LibroMayorMovement> = [
     {
-      title: <div style={estiloEncabezado('left')}>Fecha</div>, dataIndex: 'date', width: 95,
+      /**
+       * La fecha, entera y en un solo renglón.
+       *
+       * Con 95px no cabía: «2026-01-16» son diez cifras de ancho fijo a 13px,
+       * más el espacio que se lleva la flecha de ordenar y el relleno de la
+       * celda. La fecha se partía en dos líneas —«2026-01-» arriba y «16»
+       * abajo— y toda la fila crecía con ella. El `nowrap` es lo que impide
+       * que vuelva a pasar aunque alguien ajuste el ancho más adelante.
+       */
+      title: <div style={estiloEncabezado('left')}>Fecha</div>, dataIndex: 'date', width: 120,
       sorter: (a, b) => String(a.date).localeCompare(String(b.date)),
       render: (v: string) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{String(v).substring(0, 10)}</Text>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, whiteSpace: 'nowrap' }}>
+          {String(v).substring(0, 10)}
+        </Text>
       ),
     },
     {
