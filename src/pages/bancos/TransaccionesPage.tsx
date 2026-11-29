@@ -1078,12 +1078,35 @@ export default function TransaccionesPage() {
     if (!matched.length) { message.warning('No hay coincidencias para categorizar'); return }
     setBulkApplying(true)
     let success = 0; let errors = 0
+    let conDiferencia = 0
     let firstErrorMsg: string | null = null
     const txDate = (tx: BankTransaction) => String(tx.transactionDate || '').split('T')[0]
     for (const tx of matched) {
       try {
         if (tx.type === 'credit') {
           const inv = await getInvoice(tx.matchedInvoiceId!) as any
+
+          /**
+           * Si el banco no movió lo mismo que dice la factura, este camino se
+           * aparta.
+           *
+           * Categorizar en lote aplicaba el importe del banco contra la
+           * factura sin compararlos, y la diferencia se perdía sin que nadie
+           * la viera: un ACH de USD 403.20 contra una factura de USD 403.09
+           * dejó once centavos fuera, y el banco no cuadró hasta que alguien
+           * los buscó a mano meses después.
+           *
+           * No se intenta adivinar dónde va esa diferencia —puede ser una
+           * comisión, un ajuste, un cobro de más—. Se deja el movimiento como
+           * está y se cuenta aparte: en el panel de categorizar, uno por uno,
+           * el sistema pregunta dónde registrarla, que es donde se decide.
+           */
+          const saldoFactura = Number(inv?.balance ?? inv?.total ?? 0)
+          if (Math.abs(Number(tx.amount) - saldoFactura) > 0.005) {
+            conDiferencia++
+            continue
+          }
+
           await createPagoRecibido({
             customerId:        inv.customerId,
             invoiceId:         tx.matchedInvoiceId!,
@@ -1116,6 +1139,13 @@ export default function TransaccionesPage() {
     }
     setBulkApplying(false)
     if (success) message.success(`${success} transacción${success !== 1 ? 'es' : ''} categorizad${success !== 1 ? 'as' : 'a'} correctamente`)
+    if (conDiferencia) {
+      message.warning(
+        `${conDiferencia} movimiento${conDiferencia !== 1 ? 's' : ''} no coincide${conDiferencia !== 1 ? 'n' : ''} con el saldo de su factura — `
+        + 'categorizalos uno por uno para decidir dónde va la diferencia',
+        6,
+      )
+    }
     if (errors) {
       const detail = firstErrorMsg || 'ábrelas individualmente para ver el detalle'
       message.warning(`${errors} no se pudieron categorizar — ${detail}`)
