@@ -282,6 +282,17 @@ export interface LibroMayorMovement {
   contactName?:     string | null
   docNumber?:       string | null
   journalEntryId?:  string | null
+  /**
+   * El mismo importe en la moneda en que ocurrió, y con qué tasa se convirtió.
+   *
+   * La revaluación de fin de mes viene en 0: mueve quetzales sin mover un solo
+   * dólar, y contarla inventaría divisa que el banco nunca recibió.
+   */
+  debitFx?:      number
+  creditFx?:     number
+  balanceFx?:    number
+  exchangeRate?: number
+  currency?:     string
 }
 
 export interface LibroMayorData {
@@ -292,6 +303,17 @@ export interface LibroMayorData {
   totalDebit:     number
   totalCredit:    number
   closingBalance: number
+  /**
+   * En qué moneda tiene sentido ver esta cuenta, si es que en alguna.
+   *
+   * `null` en una cuenta corriente de toda la vida: ahí no hay nada que mirar
+   * en otra moneda y la pantalla no ofrece cambiarla.
+   */
+  monedaOriginal?:   string | null
+  openingBalanceFx?: number
+  totalDebitFx?:     number
+  totalCreditFx?:    number
+  closingBalanceFx?: number
 }
 
 export interface CuentaConMovimiento {
