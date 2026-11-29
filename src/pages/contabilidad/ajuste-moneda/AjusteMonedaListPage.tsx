@@ -164,26 +164,34 @@ export default function AjusteMonedaListPage() {
         <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{fmtUSD(v)}</span>
       ) },
     /**
-     * Cuando el valor en libros nunca se convirtió —pólizas registradas a
-     * 1 × 1— el «tipo de cambio» que sale aquí no es un tipo de cambio, y la
-     * ganancia de esa fila es la diferencia contra un saldo mal anotado. El
-     * backend se niega a publicar el ajuste; aquí se dice por qué, en vez de
-     * dejar que el usuario lo descubra al guardar.
+     * El «TC Histórico» se quitó de esta tabla.
+     *
+     * Salía de dividir el valor en libros entre el saldo en divisa, y cuando
+     * la cuenta tuvo operaciones a tasas distintas ese cociente no es ningún
+     * tipo de cambio: en una cuenta de banco con traslados salía en 13.76.
+     * Presentado como tasa hacía dudar de un ajuste que estaba bien —el saldo
+     * en divisa es el del banco y la revaluación lo lleva al tipo de cambio
+     * de cierre, que es justo lo que debe hacer—.
+     *
+     * Lo que SÍ valía de esa columna era el aviso, y se queda: cuando el
+     * valor en libros nunca se convirtió —pólizas registradas a 1 × 1— la
+     * «ganancia» de esa fila es la diferencia contra un saldo mal anotado, no
+     * diferencia cambiaria. El backend se niega a publicar ese ajuste; aquí
+     * se dice por qué antes de que el usuario lo descubra al guardar. Ahora
+     * va pegado al valor en libros, que es donde está el problema.
      */
-    { title: 'TC Histórico', dataIndex: 'tcHistorico', key: 'tch', align: 'right' as const,
+    { title: 'Valor Libro GTQ', dataIndex: 'saldoGTQ', key: 'gtq', align: 'right' as const,
       render: (v: number, r: AjusteMonedaLinea) => (
         r.sinConvertir ? (
           <Tooltip title="El valor en libros de esta cuenta nunca se convirtió a quetzales: sus pólizas se registraron a 1 × 1. Corrige esas pólizas antes de revaluar — la ganancia que aparece aquí no es diferencia cambiaria.">
-            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#e5484d', fontWeight: 600, cursor: 'help' }}>
-              {fmtTC(v)} ⚠
+            <span style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d', fontWeight: 600, cursor: 'help' }}>
+              {fmtQ(v)} ⚠
             </span>
           </Tooltip>
         ) : (
-          <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#6b7280' }}>{fmtTC(v)}</span>
+          <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</span>
         )
       ) },
-    { title: 'Valor Libro GTQ', dataIndex: 'saldoGTQ', key: 'gtq', align: 'right' as const,
-      render: (v: number) => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</span> },
     { title: 'TC Cierre', key: 'tccierre', align: 'right' as const,
       render: () => (
         <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>
