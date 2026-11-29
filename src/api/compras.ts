@@ -80,6 +80,20 @@ export const voidVendorAdvance = (id: string, dto?: { date?: string }) =>
 export const unvoidVendorAdvance = (id: string) =>
   api.patch(`/compras/anticipos-proveedor/${id}/unvoid`).then(unwrap) as Promise<VendorAdvance>
 
+/**
+ * Borrar de verdad un anticipo ANULADO, con sus pólizas.
+ *
+ * Se lleva la original, la del reverso y cualquier otra que colgara de él, y
+ * los movimientos de banco que tuviera ligados vuelven a quedar pendientes.
+ * El servidor rechaza los que estén abiertos o aplicados.
+ */
+export const removeVendorAdvance = (id: string) =>
+  api.delete(`/compras/anticipos-proveedor/${id}`).then(unwrap) as Promise<{
+    eliminado: string
+    polizas: number
+    movimientosLiberados: number
+  }>
+
 export const applyVendorAdvanceRefund = (
   id: string,
   dto: { bankAccountId?: string; date?: string; reference?: string; notes?: string },
