@@ -120,6 +120,36 @@ export const createVendor    = (dto: Vendor)  => api.post('/compras/proveedores'
 export const updateVendor    = (id: string, dto: Partial<Vendor>) => api.patch(`/compras/proveedores/${id}`, dto).then(unwrap)
 export const deleteVendor    = (id: string)   => api.delete(`/compras/proveedores/${id}`)
 
+// ── Actualización en lote ──────────────────────────────────────────────────
+/**
+ * Lo que se pide cambiar, en términos neutros para los dos lados.
+ *
+ * Solo se mandan las llaves que de verdad se van a cambiar: el servidor deja
+ * como estaba todo lo que no venga. Así cambiar la cuenta de gasto a treinta
+ * proveedores no les toca el IVA.
+ */
+export interface CambiosEnLote {
+  /** Cliente: cuenta por cobrar. Proveedor: cuenta por pagar. */
+  cuentaId?: string
+  /** Cliente: cuenta de ingresos. Proveedor: cuenta de gastos. */
+  contrapartidaId?: string
+  /** Solo proveedores. */
+  impuestoId?: string
+  /** Solo clientes. */
+  tratamientoFiscal?: string
+}
+
+export interface ResultadoDelLote {
+  actualizados: number
+  errores: string[]
+}
+
+export const actualizarClientesEnLote = (ids: string[], cambios: CambiosEnLote): Promise<ResultadoDelLote> =>
+  api.patch('/ventas/clientes/lote', { ids, cambios }).then(unwrap)
+
+export const actualizarProveedoresEnLote = (ids: string[], cambios: CambiosEnLote): Promise<ResultadoDelLote> =>
+  api.patch('/compras/proveedores/lote', { ids, cambios }).then(unwrap)
+
 /**
  * Los saldos iniciales capturados contacto por contacto en su ficha.
  *

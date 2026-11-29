@@ -22,6 +22,7 @@ import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ } from '../../../utils/moneda'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
 import ExportarContactos from '../../../components/contactos/ExportarContactos'
+import ActualizarContactosEnLote from '../../../components/contactos/ActualizarContactosEnLote'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -279,6 +280,9 @@ export default function ClientesPage() {
   const [total,     setTotal]     = useState(0)
   const [page,      setPage]      = useState(1)
 
+  /** Los clientes marcados, para actualizarles las cuentas en lote. */
+  const [marcados, setMarcados] = useState<string[]>([])
+
   // Column config
   const [colConfig,  setColConfig]  = useState<ColConfig[]>(() => loadColConfig(STORAGE_KEY, ALL_COL_META, DEFAULT_COL_CONFIG))
   const [colPopover, setColPopover] = useState(false)
@@ -454,6 +458,15 @@ export default function ClientesPage() {
           {/* Junto a «Columnas» y no en el encabezado: exportar es consultar, y
               lo tiene que ver también quien no puede crear clientes. */}
           <ExportarContactos tipo="clientes" traer={traerParaExportar} />
+          {/* Junto a exportar: las dos trabajan sobre el listado, no sobre un
+              cliente. Pide permiso de actualizar porque escribe en la ficha. */}
+          {can('ventas:clientes:update') && (
+            <ActualizarContactosEnLote
+              tipo="clientes"
+              ids={marcados}
+              onHecho={() => { setMarcados([]); fetchCustomers() }}
+            />
+          )}
         </Space>
       </Card>
 
@@ -468,6 +481,16 @@ export default function ClientesPage() {
           showSorterTooltip={false}
           scroll={{ x: scrollX, y: 'calc(100vh - 312px)' }}
           onRow={(r) => ({ onDoubleClick: () => navigate(`/ventas/clientes/${r.id}`) })}
+          /**
+           * Las casillas solo están en la tabla de escritorio: en la tarjeta
+           * de móvil no hay dónde ponerlas, y actualizar cuarenta fichas en
+           * lote no es algo que se haga desde el teléfono.
+           */
+          rowSelection={can('ventas:clientes:update') ? {
+            selectedRowKeys: marcados,
+            onChange: (keys) => setMarcados(keys as string[]),
+            preserveSelectedRowKeys: true,
+          } : undefined}
           pagination={{
             total,
             current: page,
