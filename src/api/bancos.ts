@@ -222,6 +222,20 @@ export const updateTransaction = (id: string, txId: string, dto: Partial<BankTra
 export const getPolizaDelMovimiento = (id: string, txId: string) =>
   api.get(`${BASE}/${id}/movimientos/${txId}/poliza`).then(unwrap) as Promise<any | null>
 
+/**
+ * Cuánto de un movimiento ya está contabilizado.
+ *
+ * Suma lo que sus pólizas movieron en la cuenta del banco, sin importar
+ * contra qué cuenta se registró cada una. Es lo que hay que descontar antes
+ * de ofrecer un sobrante: un pago de Q366 con dos facturas de Q116 y Q160
+ * aplicadas tiene Q90 por repartir, no Q366.
+ */
+export const getAplicadoDelMovimiento = (id: string, txId: string) =>
+  api.get(`${BASE}/${id}/movimientos/${txId}/aplicado`).then(unwrap) as Promise<{
+    aplicado: number
+    polizas: Array<{ id: string; entryNumber: string; monto: number }>
+  }>
+
 /** Genera la póliza de un movimiento categorizado que nunca la tuvo. */
 export const generarPolizaDelMovimiento = (id: string, txId: string) =>
   api.post(`${BASE}/${id}/movimientos/${txId}/poliza`).then(unwrap) as Promise<any>

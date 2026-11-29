@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { CheckCircleOutlined, ClockCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
 import AccountSelect from '../../components/AccountSelect'
 import type { Account } from '../../api/catalogo'
-import { updateTransaction, type BankAccount, type BankTransaction } from '../../api/bancos'
+import { updateTransaction, getAplicadoDelMovimiento, type BankAccount, type BankTransaction } from '../../api/bancos'
 import { getInvoices, createAnticipo, type Invoice } from '../../api/facturas'
 import { getAnticiposClientes, reembolsarAnticipoCliente, type AnticipoCliente } from '../../api/anticipos-clientes'
 import { getBills, getJournalEntry, recordBillPayment, getAccountDefaults, createVendorAdvance, getVendors, getVendorAdvances, applyVendorAdvanceRefund, type PurchaseInvoice, type AccountDefaults, type Vendor, type VendorAdvance } from '../../api/compras'
@@ -99,9 +99,23 @@ export default function CategorizarDrawer({
   const isForeign = account?.currency !== 'GTQ'
   const txAmount  = Number(transaction?.amount || 0)
 
+  /**
+   * Lo que este movimiento YA tiene contabilizado de antes.
+   *
+   * Un movimiento se puede trabajar en varias pasadas: hoy una factura,
+   * mañana otra, y el sobrante a una cuenta. Sin esto, el remanente se
+   * calculaba contra el total del movimiento como si llegara virgen, y en la
+   * segunda pasada ofrecía de nuevo los Q366 enteros —y un sobrante que no
+   * era el que tocaba—.
+   */
+  const [yaAplicado, setYaAplicado] = useState(0)
+
   const allocatedInv  = selectedInvoices.reduce((s, x) => s + x.amount, 0)
   const allocatedBill = selectedBills.reduce((s, x) => s + x.amount, 0)
-  const remaining     = txAmount - (isCredit ? allocatedInv : allocatedBill)
+  /** Lo que queda del movimiento: ni lo de antes ni lo de ahora. */
+  const porRepartir   = Math.max(0, Math.round((txAmount - yaAplicado) * 100) / 100)
+  const remaining     = Math.round(
+    (porRepartir - (isCredit ? allocatedInv : allocatedBill)) * 100) / 100
 
   useEffect(() => {
     getAccountDefaults().then(setAccountDefaults).catch(() => null)
@@ -124,6 +138,21 @@ export default function CategorizarDrawer({
       || String(raw?.matchLabel ?? '').split('—')[1]?.trim() || ''
     return nombre ? { nombre, numero } : null
   })()
+
+  /**
+   * Al abrir, se pregunta cuánto del movimiento ya está contabilizado.
+   *
+   * Si no se puede saber, se sigue con cero —el comportamiento de antes— en
+   * vez de bloquear la pantalla: categorizar tiene que poder hacerse igual.
+   */
+  useEffect(() => {
+    if (!open || !transaction || !account) { setYaAplicado(0); return }
+    let vigente = true
+    getAplicadoDelMovimiento(account.id, transaction.id)
+      .then(r => { if (vigente) setYaAplicado(Number(r?.aplicado) || 0) })
+      .catch(() => { if (vigente) setYaAplicado(0) })
+    return () => { vigente = false }
+  }, [open, transaction?.id, account?.id])
 
   useEffect(() => {
     if (!open || !transaction) return
@@ -1001,6 +1030,25 @@ export default function CategorizarDrawer({
               <Text strong style={{ fontSize: 18, color: isCredit ? '#2ea172' : '#e5484d' }}>
                 {isCredit ? '+' : '–'} {moneyFmt(txAmount, account?.currency)}
               </Text>
+              {/*
+                * Lo que ya está contabilizado de este movimiento, dicho antes
+                * de empezar. Sin esto, la pantalla ofrecía repartir el total
+                * otra vez y el sobrante que proponía no era el que tocaba.
+                */}
+              {yaAplicado > 0.005 && (
+                <div data-ya-aplicado style={{ lineHeight: 1.4, marginTop: 2 }}>
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    Ya contabilizado: {moneyFmt(yaAplicado, account?.currency)}
+                  </Text>
+                  <div>
+                    <Text strong style={{ fontSize: 12, color: porRepartir > 0.005 ? '#d46b08' : '#2ea172' }}>
+                      {porRepartir > 0.005
+                        ? `Queda por repartir ${moneyFmt(porRepartir, account?.currency)}`
+                        : 'Movimiento completo'}
+                    </Text>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
