@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Drawer, Table, Typography, Row, Col, Spin, Card, Statistic, Tag, Button } from 'antd'
-import { FileExcelOutlined } from '@ant-design/icons'
+import { FileExcelOutlined, SwapOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import * as XLSX from 'xlsx'
 import { getLibroMayor, type LibroMayorData, type LibroMayorMovement } from '../api/reportes'
@@ -131,6 +131,15 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
   const navigate = useNavigate()
   const [data,    setData]    = useState<LibroMayorData | null>(null)
   const [loading, setLoading] = useState(false)
+  /**
+   * Ver la cuenta en la moneda en que ocurrió, no en quetzales.
+   *
+   * Una cuenta de banco en dólares lleva sus asientos en quetzales, que es lo
+   * que va al balance; pero para cuadrarla contra el estado de cuenta hay que
+   * verla en dólares. Arranca siempre en quetzales: es la moneda de los
+   * libros y la que nadie tiene que ir a buscar.
+   */
+  const [enDivisa, setEnDivisa] = useState(false)
 
   useEffect(() => {
     if (!target) { setData(null); return }
@@ -143,6 +152,25 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
 
   const hasContact = data?.movements.some(m => m.contactName)
   const hasRef     = data?.movements.some(m => m.reference)
+
+  /**
+   * La moneda en la que se está mirando, y cómo se escribe una cifra en ella.
+   *
+   * `monedaOriginal` viene en null cuando la cuenta no tiene nada en divisa:
+   * ahí el interruptor ni se dibuja.
+   */
+  const monedaFx   = data?.monedaOriginal ?? null
+  const viendoFx   = enDivisa && !!monedaFx
+  const simbolo    = viendoFx ? `${monedaFx} ` : 'Q '
+  const fmtVista   = (n: number) =>
+    `${simbolo}${Number(n ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+  /** El importe de una línea en la moneda que se está mirando. */
+  const importe = (row: LibroMayorMovement, cual: 'debit' | 'credit' | 'balance'): number => {
+    if (!viendoFx) return Number(row[cual] ?? 0)
+    const fx = cual === 'debit' ? row.debitFx : cual === 'credit' ? row.creditFx : row.balanceFx
+    return Number(fx ?? 0)
+  }
 
   const columns: ColumnsType<LibroMayorMovement> = [
     {
@@ -223,26 +251,35 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
     },
     {
       title: <div style={estiloEncabezado('right')}>Débito</div>, dataIndex: 'debit', width: 110, align: 'right' as const,
-      sorter: (a, b) => a.debit - b.debit,
-      render: (v: number) => v > 0
-        ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>{fmtQ(v)}</Text>
-        : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>,
+      sorter: (a, b) => importe(a, 'debit') - importe(b, 'debit'),
+      render: (_: unknown, row: LibroMayorMovement) => {
+        const v = importe(row, 'debit')
+        return v > 0
+          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>{fmtVista(v)}</Text>
+          : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>
+      },
     },
     {
       title: <div style={estiloEncabezado('right')}>Crédito</div>, dataIndex: 'credit', width: 110, align: 'right' as const,
-      sorter: (a, b) => a.credit - b.credit,
-      render: (v: number) => v > 0
-        ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#e5484d' }}>{fmtQ(v)}</Text>
-        : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>,
+      sorter: (a, b) => importe(a, 'credit') - importe(b, 'credit'),
+      render: (_: unknown, row: LibroMayorMovement) => {
+        const v = importe(row, 'credit')
+        return v > 0
+          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#e5484d' }}>{fmtVista(v)}</Text>
+          : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>
+      },
     },
     {
       title: <div style={estiloEncabezado('right')}>Saldo</div>, dataIndex: 'balance', width: 120, align: 'right' as const,
-      sorter: (a, b) => a.balance - b.balance,
-      render: (v: number) => (
-        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: v >= 0 ? '#1faec2' : '#e5484d' }}>
-          {fmtQ(Math.abs(v))}
-        </Text>
-      ),
+      sorter: (a, b) => importe(a, 'balance') - importe(b, 'balance'),
+      render: (_: unknown, row: LibroMayorMovement) => {
+        const v = importe(row, 'balance')
+        return (
+          <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: v >= 0 ? '#1faec2' : '#e5484d' }}>
+            {fmtVista(Math.abs(v))}
+          </Text>
+        )
+      },
     },
   ]
 
@@ -268,6 +305,24 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
               </div>
             )}
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {/*
+            * Cambiar de moneda, solo donde hay otra que mirar.
+            *
+            * En una cuenta corriente de toda la vida `monedaOriginal` viene en
+            * null y el botón no se dibuja: ofrecer «ver en divisa» donde no
+            * hay divisa solo confunde.
+            */}
+          {monedaFx && (
+            <Button
+              icon={<SwapOutlined />}
+              size="small"
+              onClick={() => setEnDivisa(v => !v)}
+              style={enDivisa ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+            >
+              {enDivisa ? 'Ver en quetzales' : `Ver en ${monedaFx}`}
+            </Button>
+          )}
           {data && data.movements.length > 0 && (
             <Button
               icon={<FileExcelOutlined />}
@@ -278,6 +333,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
               Exportar Excel
             </Button>
           )}
+          </div>
         </div>
       }
       width={drawerW}
@@ -289,10 +345,10 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
           <>
             <Row gutter={10} style={{ marginBottom: 14 }}>
               {[
-                { label: 'Saldo Inicial',  value: data.openingBalance, color: '#6b7280' },
-                { label: 'Total Débitos',  value: data.totalDebit,     color: '#1faec2' },
-                { label: 'Total Créditos', value: data.totalCredit,    color: '#e5484d' },
-                { label: 'Saldo Final',    value: data.closingBalance, color: data.closingBalance >= 0 ? '#2ea172' : '#e5484d' },
+                { label: 'Saldo Inicial',  value: viendoFx ? (data.openingBalanceFx ?? 0) : data.openingBalance, color: '#6b7280' },
+                { label: 'Total Débitos',  value: viendoFx ? (data.totalDebitFx     ?? 0) : data.totalDebit,     color: '#1faec2' },
+                { label: 'Total Créditos', value: viendoFx ? (data.totalCreditFx    ?? 0) : data.totalCredit,    color: '#e5484d' },
+                { label: 'Saldo Final',    value: viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance, color: (viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance) >= 0 ? '#2ea172' : '#e5484d' },
               ].map(k => (
                 <Col span={6} key={k.label}>
                   <Card size="small" styles={{ body: { padding: '8px 10px' } }}>
@@ -301,6 +357,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
                       value={k.value}
                       precision={2}
                       valueStyle={{ fontSize: 16, fontVariantNumeric: 'tabular-nums', color: k.color }}
+                      prefix={<span style={{ fontSize: 12, color: '#9aa1ab' }}>{simbolo.trim()}</span>}
                       formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                     />
                   </Card>
@@ -326,17 +383,17 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 3} align="right">
                       <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>
-                        {fmtQ(data.totalDebit)}
+                        {fmtVista(viendoFx ? (data.totalDebitFx  ?? 0) : data.totalDebit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 2} align="right">
                       <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#e5484d' }}>
-                        {fmtQ(data.totalCredit)}
+                        {fmtVista(viendoFx ? (data.totalCreditFx ?? 0) : data.totalCredit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 1} align="right">
                       <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: data.closingBalance >= 0 ? '#2ea172' : '#e5484d' }}>
-                        {fmtQ(Math.abs(data.closingBalance))}
+                        {fmtVista(Math.abs(viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance))}
                       </Text>
                     </Table.Summary.Cell>
                   </Table.Summary.Row>
