@@ -49,7 +49,9 @@ export const testIntegration = (id: string) =>
 
 // ─── Integraciones Contables (cierre mensual) ─────────────────────────────────
 
-export type IntegrationType = 'banco' | 'cxc' | 'cxp' | 'inventario' | 'activo_fijo' | 'resultado' | 'generico'
+export type IntegrationType =
+  | 'banco' | 'cxc' | 'cxp' | 'contacto'
+  | 'inventario' | 'activo_fijo' | 'resultado' | 'generico'
 
 export interface AccountIntegracion {
   id:              string
@@ -116,6 +118,32 @@ export interface CxpEspecifico {
   total:    number
 }
 
+/**
+ * El saldo de una cuenta de contacto repartido por contacto, leído de su
+ * propio mayor.
+ *
+ * Es lo que muestran los anticipos —de clientes y a proveedores—, donde el
+ * aging no sirve: un anticipo no es una partida abierta de esa cuenta. Cuadra
+ * por construcción, porque es la misma suma del saldo, agrupada.
+ */
+export interface ContactoEspecifico {
+  asOf:  string
+  lado:  'cliente' | 'proveedor'
+  contactos: Array<{
+    contactoId:  string | null
+    nombre:      string
+    /** Una línea de la cuenta sin cliente ni proveedor: se muestra, no se esconde. */
+    sinAuxiliar: boolean
+    movimientos: number
+    debe:        number
+    haber:       number
+    saldo:       number
+  }>
+  total:       number
+  /** Cuánto del saldo no se puede atribuir a nadie. Cero es lo normal. */
+  sinAuxiliar: number
+}
+
 export interface InventarioEspecifico {
   asOf:       string
   articulos:  Array<{ sku: string; name: string; stock: number; costoPromedio: number; valorTotal: number }>
@@ -140,7 +168,7 @@ export interface DetalleResult {
   saldoFinal:      number
   monthlyHistory:  MesHistorial[]
   lineas:          LineaPoliza[]
-  especifico:      BancoEspecifico | CxcEspecifico | CxpEspecifico | InventarioEspecifico | ActivoFijoEspecifico | null
+  especifico:      BancoEspecifico | CxcEspecifico | CxpEspecifico | ContactoEspecifico | InventarioEspecifico | ActivoFijoEspecifico | null
 }
 
 export const getCierreIntegraciones = (mes: number, anio: number) =>

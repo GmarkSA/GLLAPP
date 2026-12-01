@@ -9,7 +9,7 @@ import { getEmisor } from '../../api/emisor'
 import type { OrganizationProfile } from '../../api/configuracion'
 import type {
   DetalleResult, IntegrationType, LineaPoliza,
-  BancoEspecifico, CxcEspecifico, CxpEspecifico,
+  BancoEspecifico, CxcEspecifico, CxpEspecifico, ContactoEspecifico,
   InventarioEspecifico, ActivoFijoEspecifico,
 } from '../../api/integraciones'
 
@@ -24,6 +24,7 @@ const TYPE_LABEL: Record<IntegrationType, string> = {
   banco:       'Banco',
   cxc:         'Cuentas por Cobrar',
   cxp:         'Cuentas por Pagar',
+  contacto:    'Por Contacto',
   inventario:  'Inventarios',
   activo_fijo: 'Activos Fijos',
   resultado:   'Resultados',
@@ -35,6 +36,7 @@ const TYPE_TITULO: Record<IntegrationType, string> = {
   banco:       'Conciliación Bancaria',
   cxc:         'Cuentas por Cobrar — Antigüedad de Saldos',
   cxp:         'Cuentas por Pagar — Antigüedad de Saldos',
+  contacto:    'Saldo por Contacto',
   inventario:  'Valorización de Inventarios',
   activo_fijo: 'Registro de Activos Fijos',
   resultado:   'Estado de Resultados',
@@ -462,6 +464,47 @@ function Sheet({
               <>
                 <div className="section-title">Partidas abiertas CxP — Saldo: {Q(c.total)}</div>
                 <PartidaTable partidas={c.partidas} titulo="No. Factura" />
+              </>
+            )
+          })()}
+
+          {/* Anticipos: el saldo repartido por contacto, desde su propio mayor. */}
+          {integrationType === 'contacto' && (() => {
+            const c = especifico as ContactoEspecifico
+            const label = c.lado === 'cliente' ? 'Cliente' : 'Proveedor'
+            return (
+              <>
+                <div className="section-title">
+                  Saldo por {label.toLowerCase()} — Saldo: {Q(c.total)}
+                </div>
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>{label}</th>
+                      <th className="r">Movs.</th>
+                      <th className="r">Debe</th>
+                      <th className="r">Haber</th>
+                      <th className="r">Saldo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {c.contactos.map((x, i) => (
+                      <tr key={x.contactoId ?? `sin-${i}`}>
+                        <td>{x.nombre}</td>
+                        <td className="r">{x.movimientos}</td>
+                        <td className="r">{Q(x.debe)}</td>
+                        <td className="r">{Q(x.haber)}</td>
+                        <td className="r"><strong>{Q(x.saldo)}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colSpan={4}><strong>Total</strong></td>
+                      <td className="r"><strong>{Q(c.total)}</strong></td>
+                    </tr>
+                  </tfoot>
+                </table>
               </>
             )
           })()}

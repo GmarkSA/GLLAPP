@@ -12,7 +12,7 @@ import {
 } from '../../api/integraciones'
 import type {
   AccountIntegracion, DetalleResult, IntegrationType,
-  BancoEspecifico, CxcEspecifico, CxpEspecifico,
+  BancoEspecifico, CxcEspecifico, CxpEspecifico, ContactoEspecifico,
   InventarioEspecifico, ActivoFijoEspecifico, LineaPoliza,
 } from '../../api/integraciones'
 
@@ -25,6 +25,7 @@ const TYPE_LABEL: Record<IntegrationType, { label: string; color: string }> = {
   banco:       { label: 'Banco',        color: '#1B3A6B' },
   cxc:         { label: 'CxC',          color: '#1faec2' },
   cxp:         { label: 'CxP',          color: '#f59e0b' },
+  contacto:    { label: 'Por contacto', color: '#0ea5e9' },
   inventario:  { label: 'Inventario',   color: '#2ea172' },
   activo_fijo: { label: 'Activos Fijos', color: '#6b7280' },
   resultado:   { label: 'Resultado',    color: '#8b5cf6' },
@@ -35,6 +36,7 @@ const TYPE_TITULO: Record<IntegrationType, string> = {
   banco:       'Conciliación Bancaria',
   cxc:         'Cuentas por Cobrar — Saldos al Corte',
   cxp:         'Cuentas por Pagar — Saldos al Corte',
+  contacto:    'Saldo por Contacto — Al Corte',
   inventario:  'Valorización de Inventarios',
   activo_fijo: 'Registro de Activos Fijos',
   resultado:   'Estado de Resultados — Movimientos del Período',
@@ -219,6 +221,76 @@ function PartidaTable({ partidas, tipo }: { partidas: Array<any>; tipo: 'cxc' | 
   )
 }
 
+/**
+ * El saldo de una cuenta de contacto, repartido por contacto.
+ *
+ * Es la integración de los anticipos. «Anticipos de Clientes» mostraba «Sin
+ * partidas abiertas» contra un saldo de Q 460,834.51, porque se le pedía el
+ * aging de cuentas por cobrar y un anticipo no es una partida por cobrar de
+ * esa cuenta. Esto sale del propio mayor de la cuenta, que sí sabe de quién
+ * es cada línea, así que la suma es el saldo exacto.
+ */
+function ContactoPanel({ data }: { data: ContactoEspecifico }) {
+  const esCliente = data.lado === 'cliente'
+  const total = data.contactos.reduce((s, c) => s + Number(c.saldo), 0)
+
+  return (
+    <div>
+      {/* Un saldo que no se puede atribuir se dice, no se esconde. */}
+      {Math.abs(data.sinAuxiliar) >= 0.005 && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 10 }}
+          message={`${Q(data.sinAuxiliar)} sin ${esCliente ? 'cliente' : 'proveedor'} asignado`}
+          description={
+            <Text style={{ fontSize: 12 }}>
+              Esa parte del saldo está en la cuenta pero no dice de quién es.
+              Se corrige poniéndole el auxiliar a la línea de su póliza.
+            </Text>
+          }
+        />
+      )}
+
+      <Table
+        size="small"
+        dataSource={data.contactos}
+        rowKey={(r) => r.contactoId ?? '(sin auxiliar)'}
+        pagination={false}
+        scroll={{ x: 'max-content' }}
+        summary={() => (
+          <Table.Summary.Row style={{ background: '#fafbfc' }}>
+            <Table.Summary.Cell index={0} />
+            <Table.Summary.Cell index={1}><Text strong>Total</Text></Table.Summary.Cell>
+            <Table.Summary.Cell index={2} />
+            <Table.Summary.Cell index={3} align="right">
+              <Text strong style={{ whiteSpace: 'nowrap' }}>{Q(total)}</Text>
+            </Table.Summary.Cell>
+          </Table.Summary.Row>
+        )}
+        columns={[
+          { title: '#', key: 'idx', width: 36, align: 'center' as const,
+            render: (_: any, __: any, i: number) => (
+              <Text style={{ fontSize: 11, color: '#9aa1ab' }}>{i + 1}</Text>
+            ) },
+          { title: esCliente ? 'Cliente' : 'Proveedor', dataIndex: 'nombre',
+            ellipsis: true, minWidth: 200,
+            render: (v: string, r: ContactoEspecifico['contactos'][number]) =>
+              r.sinAuxiliar
+                ? <Text type="warning" style={{ fontSize: 12 }}>{v}</Text>
+                : <span style={{ fontSize: 12 }}>{v}</span> },
+          { title: 'Movs.', dataIndex: 'movimientos', width: 70, align: 'right' as const,
+            render: (v: number) => <Text style={{ fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+          { title: 'Saldo', dataIndex: 'saldo', width: 130, align: 'right' as const,
+            render: (v: number) => (
+              <Text strong style={{ whiteSpace: 'nowrap' }}>{Q(v)}</Text>
+            ) },
+        ]}
+      />
+    </div>
+  )
+}
+
 function InventarioPanel({ data }: { data: InventarioEspecifico }) {
   return (
     <div>
@@ -377,6 +449,18 @@ export function DetallePanel({ detalle, mes, anio }: { detalle: DetalleResult; m
         ])
         ws2['!cols'] = [{ wch: 35 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }]
         XLSX.utils.book_append_sheet(wb, ws2, integrationType === 'cxc' ? 'CxC' : 'CxP')
+      } else if (integrationType === 'contacto') {
+        const esp = especifico as ContactoEspecifico
+        const label = esp.lado === 'cliente' ? 'Cliente' : 'Proveedor'
+        const ws2 = XLSX.utils.aoa_to_sheet([
+          [label, 'Movimientos', 'Debe', 'Haber', 'Saldo'],
+          ...esp.contactos.map(c => [
+            c.nombre, Number(c.movimientos), Number(c.debe), Number(c.haber), Number(c.saldo),
+          ]),
+          ['Total', '', '', '', Number(esp.total)],
+        ])
+        ws2['!cols'] = [{ wch: 38 }, { wch: 13 }, { wch: 14 }, { wch: 14 }, { wch: 14 }]
+        XLSX.utils.book_append_sheet(wb, ws2, 'Por contacto')
       } else if (integrationType === 'inventario') {
         const esp = especifico as InventarioEspecifico
         const ws2 = XLSX.utils.aoa_to_sheet([
@@ -451,6 +535,7 @@ export function DetallePanel({ detalle, mes, anio }: { detalle: DetalleResult; m
           {integrationType === 'cxp' && (
             <PartidaTable partidas={(especifico as CxpEspecifico).partidas} tipo="cxp" />
           )}
+          {integrationType === 'contacto'    && <ContactoPanel    data={especifico as ContactoEspecifico} />}
           {integrationType === 'inventario'  && <InventarioPanel  data={especifico as InventarioEspecifico} />}
           {integrationType === 'activo_fijo' && <ActivoFijoPanel  data={especifico as ActivoFijoEspecifico} />}
         </div>
