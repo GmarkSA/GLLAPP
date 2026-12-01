@@ -385,6 +385,12 @@ export const actualizarDeclaracionIva = (
     ivaDebitoFiscal?: number; ivaCreditoFiscal?: number
     retencionIva?: number; baseVentas?: number; baseCompras?: number
     remanentePeriodoAnterior?: number
+    /** Los otros dos remanentes del formulario y el acreditamiento. */
+    remanenteExportacion?: number
+    remanenteRetenciones?: number
+    acreditamientoRetenciones?: number
+    /** La casilla que habilita los cuadros 4 y 6. */
+    realizaExportaciones?: boolean
     ventasDesglose?: Record<string, unknown>
     comprasDesglose?: Record<string, unknown>
   },

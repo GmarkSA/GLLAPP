@@ -362,6 +362,23 @@ export default function Declaracion2237() {
    *   local 125001 · exportación 125002 · retenciones de IVA 125005
    * Se pueden corregir a mano, como cualquier cifra del 2237.
    */
+  /**
+   * Marcar o desmarcar la casilla de exportación se guarda solo.
+   *
+   * Es la pregunta que abre los cuadros 4 y 6, no una cifra: obligar a entrar
+   * en «Editar valores» para contestarla dejaba al usuario sin forma de ver
+   * el cuadro 6 de una compra que ya había reclasificado.
+   */
+  const cambiarExporta = async (valor: boolean) => {
+    setExporta(valor)
+    if (!decl) return
+    try {
+      await actualizarDeclaracionIva(decl.id, { realizaExportaciones: valor })
+    } catch {
+      message.error('No se pudo guardar la casilla de exportación')
+    }
+  }
+
   const [remanenteExp, setRemanenteExp] = useState(0)
   const [remanenteRet, setRemanenteRet] = useState(0)
   /** Lo que la SAT devolvió a la cuenta bancaria: resta del remanente. */
@@ -449,6 +466,11 @@ export default function Declaracion2237() {
         ivaDebitoFiscal, ivaCreditoFiscal, baseVentas, baseCompras,
         retencionIva: c.retencionIva,
         remanentePeriodoAnterior: remanente,
+        // Los otros dos remanentes y el acreditamiento, que también se corrigen.
+        remanenteExportacion:      remanenteExp,
+        remanenteRetenciones:      remanenteRet,
+        acreditamientoRetenciones: acreditamientoRet,
+        realizaExportaciones:      exporta,
         ventasDesglose:  v as unknown as Record<string, unknown>,
         comprasDesglose: { ...c, counts9_1: ec } as unknown as Record<string, unknown>,
       })
@@ -662,32 +684,26 @@ export default function Declaracion2237() {
                 <tr>
                   <td colSpan={3} style={{ ...CELL, padding: '6px 8px' }}>
                     {/*
-                      En lectura es una marca, como en el formulario impreso de
-                      la SAT; solo al corregir a mano se vuelve capturable. El
-                      formulario en lectura no ofrece casillas de captura, y
-                      esta no iba a ser la excepción.
+                      Siempre clicable, no solo al corregir cifras.
+
+                      Estaba detrás de «Editar valores» y era un callejón sin
+                      salida: con una compra ya reclasificada a exportación,
+                      el cuadro 6 no aparecía y no había forma de habilitarlo
+                      sin entrar a editar importes que no se querían tocar.
+
+                      No es una cifra: es la pregunta que el formulario hace
+                      antes de nada. Se guarda sola.
                     */}
-                    {editing ? (
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={exporta}
-                          onChange={e => setExporta(e.target.checked)}
-                          style={{ width: 14, height: 14, cursor: 'pointer' }}
-                        />
-                        <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
-                      </label>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span aria-hidden style={{
-                          display: 'inline-block', width: 13, height: 13, lineHeight: '12px',
-                          textAlign: 'center', fontSize: 11, border: '1px solid #6b7280',
-                          background: exporta ? '#6b7280' : '#fff', color: '#fff',
-                        }}>{exporta ? '✓' : ''}</span>
-                        <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
-                        <span style={{ fontSize: 11, color: '#374151' }}>{exporta ? 'Sí' : 'No'}</span>
-                      </div>
-                    )}
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={exporta}
+                        onChange={e => cambiarExporta(e.target.checked)}
+                        style={{ width: 14, height: 14, cursor: 'pointer' }}
+                      />
+                      <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
+                      <span style={{ fontSize: 11, color: '#374151' }}>{exporta ? 'Sí' : 'No'}</span>
+                    </label>
                     <div style={{ fontSize: 10, color: '#6b7280', marginTop: 3, marginLeft: 22 }}>
                       {exporta
                         ? 'Se habilitan los cuadros 4 y 6, que contienen las casillas para operaciones de exportación y/o transferencia.'
