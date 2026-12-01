@@ -108,9 +108,22 @@ describe('Declaración 2237 en pantalla', () => {
   })
 
   // Número exacto a propósito: si alguien pierde o duplica un renglón al tocar
-  // el reporte, esto lo dice en vez de dejarlo pasar
+  // el reporte, esto lo dice en vez de dejarlo pasar.
+  // 68 desde que el formulario lleva la casilla «¿Realiza operaciones de
+  // exportación y/o transferencia?», que es la que habilita los cuadros 4 y 6.
   it('cuenta los renglones que espera el formulario', () => {
-    expect(contenedor.querySelectorAll('tbody tr').length).toBe(67)
+    expect(contenedor.querySelectorAll('tbody tr').length).toBe(68)
+  })
+
+  /**
+   * La casilla del 2237 que habilita los cuadros 4 y 6.
+   *
+   * Quien no exporta no debe verlos: le salían siempre, en ceros, ocupando
+   * media hoja de una declaración que no los lleva.
+   */
+  it('trae la casilla de exportación, marcada porque este período exportó', () => {
+    expect(texto()).toContain('¿Realiza operaciones de exportación y/o transferencia?')
+    expect(texto()).toContain('Se habilitan los cuadros 4 y 6')
   })
 
   it('muestra los totales calculados a partir del desglose', () => {

@@ -282,6 +282,11 @@ export default function Declaracion2237() {
   const [calcLoading, setCalcLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
   const [editing, setEditing] = useState(false)
+  /**
+   * «¿Realiza operaciones de exportación y/o transferencia?» — habilita los
+   * cuadros 4 y 6. Arranca con lo que dicen los libros del período.
+   */
+  const [exporta, setExporta] = useState(false)
   const [ev, setEv] = useState<EditValues>({ ventas: EMPTY_V, compras: EMPTY_C })
   const [ec, setEc] = useState<EditCounts>(EMPTY_COUNTS)
   const [remanente, setRemanente] = useState(0)
@@ -290,6 +295,15 @@ export default function Declaracion2237() {
     setEv(snapshotToEdit(d))
     setEc(snapshotToCounts(d))
     setRemanente(r2(Number(d.remanentePeriodoAnterior ?? d.snapshot?.remanentePeriodoAnterior ?? 0)))
+    /**
+     * El check de exportación: lo que el servidor propuso según los libros, y
+     * si el snapshot no lo trae —declaraciones de antes de este cambio— se
+     * deduce de si hubo exportaciones en el período.
+     */
+    const propuesto = d.snapshot?.realizaExportaciones;
+    setExporta(typeof propuesto === 'boolean'
+      ? propuesto
+      : Number(d.snapshot?.ventasDesglose?.exportacion?.base ?? 0) > 0)
   }, [])
 
   const updateDecl = (result: DeclaracionIva) => {
@@ -517,6 +531,55 @@ export default function Declaracion2237() {
                   </td>
                 </tr>
 
+                {/*
+                  La casilla del 2237 que habilita los cuadros 4 y 6.
+
+                  El formulario de la SAT la pregunta antes de nada, y quien no
+                  exporta no debe ver esos dos cuadros: le salían siempre, en
+                  ceros, ocupando media hoja de una declaración que no los
+                  lleva.
+
+                  Se propone por lo que dicen los libros —si el período tuvo
+                  exportaciones— y se puede marcar a mano: el registro de
+                  exportador no se pierde por un mes sin operaciones.
+                */}
+                <tr>
+                  <td colSpan={3} style={{ ...CELL, padding: '6px 8px' }}>
+                    {/*
+                      En lectura es una marca, como en el formulario impreso de
+                      la SAT; solo al corregir a mano se vuelve capturable. El
+                      formulario en lectura no ofrece casillas de captura, y
+                      esta no iba a ser la excepción.
+                    */}
+                    {editing ? (
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={exporta}
+                          onChange={e => setExporta(e.target.checked)}
+                          style={{ width: 14, height: 14, cursor: 'pointer' }}
+                        />
+                        <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
+                      </label>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span aria-hidden style={{
+                          display: 'inline-block', width: 13, height: 13, lineHeight: '12px',
+                          textAlign: 'center', fontSize: 11, border: '1px solid #6b7280',
+                          background: exporta ? '#6b7280' : '#fff', color: '#fff',
+                        }}>{exporta ? '✓' : ''}</span>
+                        <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
+                        <span style={{ fontSize: 11, color: '#374151' }}>{exporta ? 'Sí' : 'No'}</span>
+                      </div>
+                    )}
+                    <div style={{ fontSize: 10, color: '#6b7280', marginTop: 3, marginLeft: 22 }}>
+                      {exporta
+                        ? 'Se habilitan los cuadros 4 y 6, que contienen las casillas para operaciones de exportación y/o transferencia.'
+                        : 'Los cuadros 4 y 6 no se presentan.'}
+                    </div>
+                  </td>
+                </tr>
+
                 {/* 3. DÉBITO FISCAL */}
                 <tr>
                   <td style={SEC}>3. DÉBITO FISCAL POR OPERACIONES LOCALES</td>
@@ -545,6 +608,7 @@ export default function Declaracion2237() {
                 </tr>
 
                 {/* 4. DÉBITO FISCAL POR OPERACIONES DE EXPORTACIÓN */}
+                {exporta && <>
                 <tr>
                   <td style={SEC}>4. DÉBITO FISCAL POR OPERACIONES DE EXPORTACIÓN</td>
                   <td style={CHD}>BASE</td>
@@ -558,6 +622,7 @@ export default function Declaracion2237() {
                   <td style={SNUM}>{fmt(v.exportacion.base)}</td>
                   <td style={SNUM}>{fmt(v.exportacion.iva)}</td>
                 </tr>
+                </>}
 
                 {/* 5. CRÉDITO FISCAL */}
                 <tr>
@@ -614,6 +679,7 @@ export default function Declaracion2237() {
                 </tr>
 
                 {/* 6. CRÉDITO FISCAL POR OPERACIONES DE EXPORTACIÓN */}
+                {exporta && <>
                 <tr>
                   <td style={SEC}>6. CRÉDITO FISCAL POR OPERACIONES DE EXPORTACIÓN</td>
                   <td style={CHD}>FACTOR</td>
@@ -643,6 +709,7 @@ export default function Declaracion2237() {
                     en devolución o se acumula, según el régimen de devolución del exportador.
                   </td>
                 </tr>
+                </>}
 
                 {/* 7. DETERMINACIÓN */}
                 <tr><td colSpan={3} style={SEC}>7. DETERMINACIÓN DEL CRÉDITO FISCAL O IMPUESTO A PAGAR</td></tr>
