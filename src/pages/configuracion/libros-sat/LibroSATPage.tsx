@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Card, Button, Input, Switch, Space, Typography, message,
-  Popconfirm, Tag, Divider, Tooltip, Badge,
+  Popconfirm, Tag, Divider, Tooltip, Badge, Select,
 } from 'antd'
 import {
   ArrowUpOutlined, ArrowDownOutlined, BookOutlined, DeleteOutlined,
@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons'
 import {
   getLibroSATConfig, saveLibroSATConfig,
-  DEFAULT_COMPRAS, DEFAULT_VENTAS,
+  DEFAULT_COMPRAS, DEFAULT_VENTAS, CASILLAS_COMPRAS, CASILLAS_VENTAS,
   type LibroColumn, type LibroSATConfig,
 } from '../../../api/libros-sat'
 import { getTaxes, type Tax } from '../../../api/impuestos'
@@ -19,11 +19,13 @@ const { Title, Text } = Typography
 // ── Editor de columnas para un libro ──────────────────────────────────────────
 
 function ColumnsEditor({
-  title, subtitle, columns, onChange, taxCounts,
+  title, subtitle, columns, onChange, taxCounts, casillas,
 }: {
   title:     string
   subtitle:  string
   columns:   LibroColumn[]
+  /** Los renglones del 2237 a los que esta clase de columna puede ir. */
+  casillas:  Array<{ value: string; label: string; grupo: string }>
   onChange:  (cols: LibroColumn[]) => void
   taxCounts: Record<string, number>
 }) {
@@ -41,6 +43,18 @@ function ColumnsEditor({
 
   const updateLabel = (key: string, label: string) =>
     onChange(columns.map(c => c.key === key ? { ...c, label } : c))
+
+  /**
+   * En qué renglón del 2237 cae esta columna.
+   *
+   * El libro es una tabla: una columna más y listo. El formulario no — tiene
+   * renglones fijos, así que una columna nueva necesita que alguien diga en
+   * cuál va. Antes eso estaba escrito en el código y una columna creada aquí
+   * no aparecía en la declaración: caía en la casilla local que le tocara por
+   * el tipo de documento.
+   */
+  const updateCasilla = (key: string, casillaIva?: string) =>
+    onChange(columns.map(c => c.key === key ? { ...c, casillaIva } : c))
 
   const toggleActive = (key: string, isActive: boolean) =>
     onChange(columns.map(c => c.key === key ? { ...c, isActive } : c))
@@ -78,13 +92,14 @@ function ColumnsEditor({
 
       {/* Cabecera de columnas */}
       <div style={{
-        display: 'grid', gridTemplateColumns: '44px 150px 1fr 56px 36px',
+        display: 'grid', gridTemplateColumns: '44px 150px 1fr 240px 56px 36px',
         alignItems: 'center', gap: '0 8px',
         padding: '6px 16px', background: '#fafbfc', borderBottom: '1px solid rgba(10,10,10,0.08)',
       }}>
         <div />
         <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Clave</Text>
         <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Etiqueta en el reporte</Text>
+        <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Casilla del formulario de IVA</Text>
         <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' }}>Activa</Text>
         <div />
       </div>
@@ -94,7 +109,7 @@ function ColumnsEditor({
         <div
           key={col.key}
           style={{
-            display: 'grid', gridTemplateColumns: '44px 150px 1fr 56px 36px',
+            display: 'grid', gridTemplateColumns: '44px 150px 1fr 240px 56px 36px',
             alignItems: 'center', gap: '0 8px',
             padding: '9px 16px', borderBottom: '1px solid #f8f8f8',
             background: col.isActive ? '#fff' : '#fafbfc',
@@ -149,6 +164,27 @@ function ColumnsEditor({
             value={col.label}
             onChange={e => updateLabel(col.key, e.target.value)}
             style={{ fontSize: 13 }}
+          />
+
+          {/* Casilla del formulario de IVA */}
+          <Select
+            size="small"
+            value={col.casillaIva}
+            onChange={v => updateCasilla(col.key, v)}
+            placeholder="Sin asignar"
+            allowClear
+            onClear={() => updateCasilla(col.key, undefined)}
+            showSearch
+            optionFilterProp="label"
+            style={{ width: '100%' }}
+            options={Object.entries(
+              casillas.reduce((acc: Record<string, typeof casillas>, c) => {
+                (acc[c.grupo] ??= []).push(c); return acc
+              }, {}),
+            ).map(([grupo, items]) => ({
+              label: grupo,
+              options: items.map(i => ({ value: i.value, label: i.label })),
+            }))}
           />
 
           {/* Activa */}
@@ -308,6 +344,7 @@ export default function LibroSATPage() {
             columns={config.compras.sort((a, b) => a.sortOrder - b.sortOrder)}
             onChange={compras => setConfig(prev => ({ ...prev, compras }))}
             taxCounts={comprasCounts}
+            casillas={CASILLAS_COMPRAS}
           />
           <ColumnsEditor
             title="Libro de Ventas y Servicios"
@@ -315,6 +352,7 @@ export default function LibroSATPage() {
             columns={config.ventas.sort((a, b) => a.sortOrder - b.sortOrder)}
             onChange={ventas => setConfig(prev => ({ ...prev, ventas }))}
             taxCounts={ventasCounts}
+            casillas={CASILLAS_VENTAS}
           />
         </div>
       )}

@@ -5,7 +5,62 @@ export interface LibroColumn {
   label:     string   // etiqueta visible en el reporte (ej: 'Compra de Bienes')
   sortOrder: number
   isActive:  boolean
+  /**
+   * En qué renglón del formulario 2237 cae esta columna.
+   *
+   * El libro es una tabla: una columna más y listo. El 2237 no — tiene
+   * renglones fijos, así que una columna nueva necesita que alguien diga en
+   * cuál va. Antes eso vivía en una lista escrita en el código y una columna
+   * creada por el usuario no aparecía en el formulario.
+   *
+   * Sin asignar, la columna cae donde su nombre coincida con los de serie.
+   */
+  casillaIva?: string
 }
+
+/**
+ * Los renglones del 2237 donde puede caer una columna de COMPRAS.
+ *
+ * Las claves son las que el formulario ya usa para leer el desglose: lo que
+ * se asigna aquí es exactamente lo que el renglón va a mostrar.
+ */
+export const CASILLAS_COMPRAS: Array<{ value: string; label: string; grupo: string }> = [
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'pequenoContribuyente',   label: 'Compras y servicios de pequeños contribuyentes' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'exento',                 label: 'Compras que no generan derecho a crédito (Art. 7/8)' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'combustibles',           label: 'Compras de combustibles' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'bienes',                 label: 'Otras compras y adquisición de bienes' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'servicios',              label: 'Servicios adquiridos' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'fyduca',                 label: 'Adquisiciones con FYDUCA' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'importacion',            label: 'Importaciones de Centroamérica y del resto del mundo' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'activosFijos',           label: 'Compras de activos fijos' },
+  { grupo: '5. Crédito fiscal por operaciones locales', value: 'activosFijosImportados', label: 'Importaciones de activos fijos' },
+
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'pequenoContribuyenteExportacion', label: 'Compras y servicios de pequeño contribuyente' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'combustiblesExportacion',         label: 'Compras de combustibles' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'bienesExportacion',               label: 'Otras compras' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'serviciosExportacion',            label: 'Servicios adquiridos' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'importacionCAExportacion',        label: 'Importaciones de Centro América' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'fyducaExportacion',               label: 'Adquisiciones con FYDUCA' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'importacionRestoExportacion',     label: 'Importaciones del resto del mundo' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'activosFijosExportacion',         label: 'Compras de activos fijos' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'activosFijosImpExportacion',      label: 'Importaciones de activos fijos' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'facturasEspecialesExportacion',   label: 'Crédito de facturas especiales' },
+  { grupo: '6. Crédito fiscal por operaciones de exportación', value: 'retencionesExportacion',          label: '(-) Retenciones practicadas por exportadores' },
+]
+
+/** Y los de VENTAS. */
+export const CASILLAS_VENTAS: Array<{ value: string; label: string; grupo: string }> = [
+  { grupo: '3. Débito fiscal por operaciones locales', value: 'exento',            label: 'Ventas exentas y servicios exentos' },
+  { grupo: '3. Débito fiscal por operaciones locales', value: 'vehiculosAntiguos', label: 'Vehículos de 2 años o más' },
+  { grupo: '3. Débito fiscal por operaciones locales', value: 'vehiculosNuevos',   label: 'Vehículos del año en curso, siguiente o anterior' },
+  { grupo: '3. Débito fiscal por operaciones locales', value: 'bienes',            label: 'Ventas gravadas (bienes)' },
+  { grupo: '3. Débito fiscal por operaciones locales', value: 'servicios',         label: 'Servicios gravados' },
+
+  { grupo: '4. Operaciones de exportación y transferencia', value: 'exportacionCA',        label: 'Exportaciones a Centro América' },
+  { grupo: '4. Operaciones de exportación y transferencia', value: 'exportacionResto',     label: 'Exportaciones al resto del mundo' },
+  { grupo: '4. Operaciones de exportación y transferencia', value: 'transferenciasFyduca', label: 'Transferencias con FYDUCA' },
+  { grupo: '4. Operaciones de exportación y transferencia', value: 'medicamentosExp',      label: 'Ventas de medicamentos genéricos' },
+]
 
 export interface LibroSATConfig {
   compras: LibroColumn[]
