@@ -70,7 +70,13 @@ describe('Declaración 2237 en pantalla', () => {
 
   const texto = () => contenedor.textContent ?? ''
   // Solo las del formulario: fuera de la tabla están los selectores de mes y año
-  const casillas = () => contenedor.querySelectorAll('tbody input')
+  /**
+   * Las casillas de CIFRAS. La de «¿Realiza operaciones de exportación?» no
+   * cuenta: no es un importe sino la pregunta que abre los cuadros 4 y 6, y
+   * se contesta sin entrar a corregir valores — obligar a editar importes
+   * para contestarla dejaba al usuario sin forma de ver el cuadro 6.
+   */
+  const casillas = () => contenedor.querySelectorAll('tbody input:not([type="checkbox"])')
 
   it('trae las secciones numeradas del formulario del SAT', () => {
     for (const seccion of [
@@ -166,6 +172,13 @@ describe('Declaración 2237 en pantalla', () => {
 
   it('en modo lectura no ofrece ninguna casilla de captura', () => {
     expect(casillas().length).toBe(0)
+  })
+
+  /** Pero la casilla de exportación sí se puede contestar siempre. */
+  it('la casilla de exportación se puede marcar sin entrar a editar', () => {
+    const check = contenedor.querySelector('tbody input[type="checkbox"]') as HTMLInputElement
+    expect(check).not.toBeNull()
+    expect(check.disabled).toBe(false)
   })
 
   /**
