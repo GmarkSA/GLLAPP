@@ -147,7 +147,19 @@ interface EditVentas {
   vehiculosNuevos:  CatBI    // Gravado — vehículos año en curso/siguiente/anterior
   bienes:           CatBI    // RG-V01
   servicios:        CatBI    // RG-V02
-  exportacion:      CatBI    // RG-V03
+  exportacion:      CatBI    // RG-V03 — el total que Lucía calcula de los libros
+  // ── Cuadro 4: el desglose que pide la SAT ────────────────────────────────
+  // Lucía sabe cuánto se exportó, no a qué destino: el reparto entre
+  // Centroamérica y el resto del mundo lo pone el contador. Lo calculado nace
+  // en «resto del mundo», que es donde cae la mayoría, y se mueve a mano.
+  exportacionCA:        CatB   // Exportaciones a Centro América
+  exportacionResto:     CatB   // Exportaciones al resto del mundo
+  transferenciasFyduca: CatB   // Transferencias con FYDUCA
+  medicamentosExp:      CatB   // Ventas de medicamentos genéricos
+  vehiculosAntiguosExp: CatB
+  vehiculosNuevosExp:   CatB
+  creditoRegimenEspecial:   CatB  // Débito — crédito recibido del régimen
+  debitoFacturasEspeciales: CatB  // Débito — facturas especiales de exportadores
 }
 
 interface EditCompras {
@@ -164,9 +176,19 @@ interface EditCompras {
   activosFijos:           CatBI   // RG-C05 — locales
   activosFijosImportados: CatBI   // Activos fijos importados
   // ── Cuadro 6: compras con crédito de EXPORTACIÓN ──────────────────────────
-  serviciosExportacion:            CatBI   // RG-C09
-  bienesExportacion:               CatBI   // RG-C10 — «otras compras»
+  // Espeja al cuadro 5: el 2237 repite los mismos renglones para las compras
+  // que dan crédito por exportación, más los tres propios del exportador.
   pequenoContribuyenteExportacion: CatB    // RG-C11 — sin crédito IVA
+  combustiblesExportacion:         CatBI
+  bienesExportacion:               CatBI   // RG-C10 — «otras compras»
+  serviciosExportacion:            CatBI   // RG-C09
+  importacionCAExportacion:        CatBI   // Importaciones de Centroamérica
+  fyducaExportacion:               CatBI   // Adquisiciones con FYDUCA
+  importacionRestoExportacion:     CatBI   // Importaciones del resto del mundo
+  activosFijosExportacion:         CatBI
+  activosFijosImpExportacion:      CatBI
+  facturasEspecialesExportacion:   CatBI   // Crédito de facturas especiales
+  retencionesExportacion:          CatB    // (-) Retenciones practicadas
   retencionIva:           number  // Constancias recibidas de clientes
 }
 
@@ -202,6 +224,14 @@ const EMPTY_V: EditVentas = {
   bienes:            { base: 0, iva: 0 },
   servicios:         { base: 0, iva: 0 },
   exportacion:       { base: 0, iva: 0 },
+  exportacionCA:        { base: 0 },
+  exportacionResto:     { base: 0 },
+  transferenciasFyduca: { base: 0 },
+  medicamentosExp:      { base: 0 },
+  vehiculosAntiguosExp: { base: 0 },
+  vehiculosNuevosExp:   { base: 0 },
+  creditoRegimenEspecial:   { base: 0 },
+  debitoFacturasEspeciales: { base: 0 },
 }
 const EMPTY_C: EditCompras = {
   medicamentos:           { base: 0 },
@@ -216,9 +246,17 @@ const EMPTY_C: EditCompras = {
   importacion:            { base: 0, iva: 0 },
   activosFijos:           { base: 0, iva: 0 },
   activosFijosImportados: { base: 0, iva: 0 },
-  serviciosExportacion:            { base: 0, iva: 0 },
-  bienesExportacion:               { base: 0, iva: 0 },
   pequenoContribuyenteExportacion: { base: 0 },
+  combustiblesExportacion:         { base: 0, iva: 0 },
+  bienesExportacion:               { base: 0, iva: 0 },
+  serviciosExportacion:            { base: 0, iva: 0 },
+  importacionCAExportacion:        { base: 0, iva: 0 },
+  fyducaExportacion:               { base: 0, iva: 0 },
+  importacionRestoExportacion:     { base: 0, iva: 0 },
+  activosFijosExportacion:         { base: 0, iva: 0 },
+  activosFijosImpExportacion:      { base: 0, iva: 0 },
+  facturasEspecialesExportacion:   { base: 0, iva: 0 },
+  retencionesExportacion:          { base: 0 },
   retencionIva:           0,
 }
 
@@ -234,6 +272,19 @@ const snapshotToEdit = (d: DeclaracionIva): EditValues => {
         bienes:            { base: Number(vd.bienes?.base             ?? 0), iva: Number(vd.bienes?.iva         ?? 0) },
         servicios:         { base: Number(vd.servicios?.base          ?? 0), iva: Number(vd.servicios?.iva      ?? 0) },
         exportacion:       { base: Number(vd.exportacion?.base        ?? 0), iva: Number(vd.exportacion?.iva    ?? 0) },
+        /**
+         * El cuadro 4 pide el destino, y Lucía sabe cuánto se exportó pero no
+         * a dónde. Lo calculado nace en «resto del mundo», que es donde cae la
+         * mayoría, y el contador lo mueve a Centroamérica o a FYDUCA si toca.
+         */
+        exportacionCA:        { base: Number(vd.exportacionCA?.base ?? 0) },
+        exportacionResto:     { base: Number(vd.exportacionResto?.base ?? vd.exportacion?.base ?? 0) },
+        transferenciasFyduca: { base: Number(vd.transferenciasFyduca?.base ?? 0) },
+        medicamentosExp:      { base: Number(vd.medicamentosExp?.base ?? 0) },
+        vehiculosAntiguosExp: { base: Number(vd.vehiculosAntiguosExp?.base ?? 0) },
+        vehiculosNuevosExp:   { base: Number(vd.vehiculosNuevosExp?.base ?? 0) },
+        creditoRegimenEspecial:   { base: Number(vd.creditoRegimenEspecial?.base ?? 0) },
+        debitoFacturasEspeciales: { base: Number(vd.debitoFacturasEspeciales?.base ?? 0) },
       },
       compras: {
         medicamentos:           { base: Number(cd.medicamentos?.base           ?? 0) },
@@ -248,9 +299,17 @@ const snapshotToEdit = (d: DeclaracionIva): EditValues => {
         importacion:            { base: Number(cd.importacion?.base            ?? 0), iva: Number(cd.importacion?.iva            ?? 0) },
         activosFijos:           { base: Number(cd.activosFijos?.base           ?? 0), iva: Number(cd.activosFijos?.iva           ?? 0) },
         activosFijosImportados: { base: Number(cd.activosFijosImportados?.base ?? 0), iva: Number(cd.activosFijosImportados?.iva ?? 0) },
-        serviciosExportacion:            { base: Number(cd.serviciosExportacion?.base ?? 0),            iva: Number(cd.serviciosExportacion?.iva ?? 0) },
-        bienesExportacion:               { base: Number(cd.bienesExportacion?.base ?? 0),               iva: Number(cd.bienesExportacion?.iva ?? 0) },
         pequenoContribuyenteExportacion: { base: Number(cd.pequenoContribuyenteExportacion?.base ?? 0) },
+        combustiblesExportacion:         { base: Number(cd.combustiblesExportacion?.base ?? 0),         iva: Number(cd.combustiblesExportacion?.iva ?? 0) },
+        bienesExportacion:               { base: Number(cd.bienesExportacion?.base ?? 0),               iva: Number(cd.bienesExportacion?.iva ?? 0) },
+        serviciosExportacion:            { base: Number(cd.serviciosExportacion?.base ?? 0),            iva: Number(cd.serviciosExportacion?.iva ?? 0) },
+        importacionCAExportacion:        { base: Number(cd.importacionCAExportacion?.base ?? 0),        iva: Number(cd.importacionCAExportacion?.iva ?? 0) },
+        fyducaExportacion:               { base: Number(cd.fyducaExportacion?.base ?? 0),               iva: Number(cd.fyducaExportacion?.iva ?? 0) },
+        importacionRestoExportacion:     { base: Number(cd.importacionRestoExportacion?.base ?? 0),     iva: Number(cd.importacionRestoExportacion?.iva ?? 0) },
+        activosFijosExportacion:         { base: Number(cd.activosFijosExportacion?.base ?? 0),         iva: Number(cd.activosFijosExportacion?.iva ?? 0) },
+        activosFijosImpExportacion:      { base: Number(cd.activosFijosImpExportacion?.base ?? 0),      iva: Number(cd.activosFijosImpExportacion?.iva ?? 0) },
+        facturasEspecialesExportacion:   { base: Number(cd.facturasEspecialesExportacion?.base ?? 0),   iva: Number(cd.facturasEspecialesExportacion?.iva ?? 0) },
+        retencionesExportacion:          { base: Number(cd.retencionesExportacion?.base ?? 0) },
         retencionIva:           Number(cd.retencionIva ?? d.retencionIva ?? 0),
       },
     }
@@ -297,6 +356,16 @@ export default function Declaracion2237() {
    * cuadros 4 y 6. Arranca con lo que dicen los libros del período.
    */
   const [exporta, setExporta] = useState(false)
+  /**
+   * Los tres remanentes del formulario. Cada uno sale del saldo de SU cuenta
+   * al cierre del mes anterior, que el servidor ya calcula:
+   *   local 125001 · exportación 125002 · retenciones de IVA 125005
+   * Se pueden corregir a mano, como cualquier cifra del 2237.
+   */
+  const [remanenteExp, setRemanenteExp] = useState(0)
+  const [remanenteRet, setRemanenteRet] = useState(0)
+  /** Lo que la SAT devolvió a la cuenta bancaria: resta del remanente. */
+  const [acreditamientoRet, setAcreditamientoRet] = useState(0)
   const [ev, setEv] = useState<EditValues>({ ventas: EMPTY_V, compras: EMPTY_C })
   const [ec, setEc] = useState<EditCounts>(EMPTY_COUNTS)
   const [remanente, setRemanente] = useState(0)
@@ -310,6 +379,10 @@ export default function Declaracion2237() {
      * si el snapshot no lo trae —declaraciones de antes de este cambio— se
      * deduce de si hubo exportaciones en el período.
      */
+    const rem = d.snapshot?.remanentes
+    setRemanenteExp(r2(Number(rem?.exportacion ?? 0)))
+    setRemanenteRet(r2(Number(rem?.retenciones ?? 0)))
+    setAcreditamientoRet(r2(Number(d.snapshot?.acreditamientoRetenciones ?? 0)))
     const propuesto = d.snapshot?.realizaExportaciones;
     setExporta(typeof propuesto === 'boolean'
       ? propuesto
@@ -424,8 +497,38 @@ export default function Declaracion2237() {
   const liveDebitoLocal = r2(liveDebito - v.exportacion.iva)
   const factorExp       = liveBaseV > 0 ? Math.round((v.exportacion.base / liveBaseV) * 10000) / 10000 : 0
   /** Las compras del cuadro 6: las que dan crédito por operaciones de exportación. */
-  const baseCompraExp    = r2(c.pequenoContribuyenteExportacion.base + c.bienesExportacion.base + c.serviciosExportacion.base)
-  const creditoCompraExp = r2(c.bienesExportacion.iva + c.serviciosExportacion.iva)
+  /** Cuadro 4: la sumatoria de operaciones de exportación y su débito. */
+  const baseExp4 = r2(
+    v.exportacionCA.base + v.exportacionResto.base + v.transferenciasFyduca.base
+    + v.medicamentosExp.base + v.vehiculosAntiguosExp.base + v.vehiculosNuevosExp.base)
+  const debitoExp4 = r2(v.creditoRegimenEspecial.base + v.debitoFacturasEspeciales.base)
+
+  /** Cuadro 6: las compras que dan crédito por exportación. */
+  const baseCompraExp = r2(
+    c.pequenoContribuyenteExportacion.base + c.combustiblesExportacion.base
+    + c.bienesExportacion.base + c.serviciosExportacion.base
+    + c.importacionCAExportacion.base + c.fyducaExportacion.base
+    + c.importacionRestoExportacion.base + c.activosFijosExportacion.base
+    + c.activosFijosImpExportacion.base + c.facturasEspecialesExportacion.base
+    - c.retencionesExportacion.base)
+  const creditoCompraExp = r2(
+    c.combustiblesExportacion.iva + c.bienesExportacion.iva + c.serviciosExportacion.iva
+    + c.importacionCAExportacion.iva + c.fyducaExportacion.iva
+    + c.importacionRestoExportacion.iva + c.activosFijosExportacion.iva
+    + c.activosFijosImpExportacion.iva + c.facturasEspecialesExportacion.iva
+    + remanenteExp - c.retencionesExportacion.base)
+
+  /**
+   * Cuadro 7, bloque de exportación. El crédito de exportación NO rebaja el
+   * impuesto de las operaciones locales: se pide en devolución o se acumula
+   * (art. 23). Por eso va en sus propios renglones.
+   */
+  const impuestoExp     = r2(Math.max(0, debitoExp4 - creditoCompraExp))
+  const creditoExpNeto  = r2(Math.max(0, creditoCompraExp - debitoExp4))
+
+  /** Y el bloque de retenciones del cuadro 7. */
+  const remanenteRetNeto   = r2(Math.max(0, remanenteRet - acreditamientoRet))
+  const saldoRetSiguiente  = r2(Math.max(0, remanenteRetNeto - liveRet))
   const creditoExp      = r2(liveCredito * factorExp)
   const liveNeto    = liveDebito - liveCredito - remanente
   const livePagar   = Math.max(0, liveNeto) - liveRet
@@ -627,13 +730,31 @@ export default function Declaracion2237() {
                   <td style={CHD}>BASE</td>
                   <td style={CHD}>DÉBITOS</td>
                 </tr>
-                <ERow label="Exportaciones de bienes y servicios — exentas (Art. 7 num. 2)" taxCode="RG-V03"
-                  baseVal={v.exportacion.base} onBase={val => setV('exportacion', 'base', val)}
-                  ivaVal={v.exportacion.iva}   onIva={val  => setV('exportacion', 'iva',  val)} />
+                <ERow label="Exportaciones a Centro América"
+                  baseVal={v.exportacionCA.base} onBase={val => setV('exportacionCA', 'base', val)} />
+                <ERow label="Exportaciones al resto del mundo" taxCode="RG-V03"
+                  baseVal={v.exportacionResto.base} onBase={val => setV('exportacionResto', 'base', val)} />
+                <ERow label="Transferencias con FYDUCA"
+                  baseVal={v.transferenciasFyduca.base} onBase={val => setV('transferenciasFyduca', 'base', val)} />
+                <ERow label="Ventas de medicamentos genéricos, alternativos y antirretrovirales"
+                  baseVal={v.medicamentosExp.base} onBase={val => setV('medicamentosExp', 'base', val)} />
+                <ERow label="Ventas de vehículos terrestres del modelo de dos años o más anteriores al del año en curso"
+                  baseVal={v.vehiculosAntiguosExp.base} onBase={val => setV('vehiculosAntiguosExp', 'base', val)} />
+                <ERow label="Ventas de vehículos terrestres del modelo del año en curso, del año siguiente o anterior"
+                  baseVal={v.vehiculosNuevosExp.base} onBase={val => setV('vehiculosNuevosExp', 'base', val)} />
                 <tr>
-                  <td style={SUB}>Sumatoria BASE y DÉBITOS de exportación</td>
-                  <td style={SNUM}>{fmt(v.exportacion.base)}</td>
-                  <td style={SNUM}>{fmt(v.exportacion.iva)}</td>
+                  <td style={SUB}>Sumatoria de la columna Operaciones de Exportación y Transferencia</td>
+                  <td style={SNUM}>{fmt(baseExp4)}</td>
+                  <td style={SNUM}></td>
+                </tr>
+                <ERow label="Total crédito fiscal recibido Régimen Especial u Optativo de Devolución de Crédito Fiscal a los Exportadores y Transferentes (Débito)"
+                  baseVal={v.creditoRegimenEspecial.base} onBase={val => setV('creditoRegimenEspecial', 'base', val)} />
+                <ERow label="Débito facturas especiales emitidas por exportadores registrados en Régimen Especial u Optativo de Devolución de Crédito Fiscal a los Exportadores o por exportadores agropecuarios, artesanales y productos reciclados (Débito)"
+                  baseVal={v.debitoFacturasEspeciales.base} onBase={val => setV('debitoFacturasEspeciales', 'base', val)} />
+                <tr>
+                  <td style={SUB}>Total determinación del débito Fiscal</td>
+                  <td style={SNUM}></td>
+                  <td style={SNUM}>{fmt(debitoExp4)}</td>
                 </tr>
                 </>}
 
@@ -708,14 +829,47 @@ export default function Declaracion2237() {
                 <ERow label="Compras y servicios adquiridos de pequeño contribuyente" taxCode="RG-C11"
                   baseVal={c.pequenoContribuyenteExportacion.base}
                   onBase={val => setC('pequenoContribuyenteExportacion', 'base', val)} />
+                <ERow label="Compras de combustibles"
+                  baseVal={c.combustiblesExportacion.base} onBase={val => setC('combustiblesExportacion', 'base', val)}
+                  ivaVal={c.combustiblesExportacion.iva}   onIva={val  => setC('combustiblesExportacion', 'iva',  val)} />
                 <ERow label="Otras compras" taxCode="RG-C10"
                   baseVal={c.bienesExportacion.base} onBase={val => setC('bienesExportacion', 'base', val)}
                   ivaVal={c.bienesExportacion.iva}   onIva={val  => setC('bienesExportacion', 'iva',  val)} />
                 <ERow label="Servicios adquiridos" taxCode="RG-C09"
                   baseVal={c.serviciosExportacion.base} onBase={val => setC('serviciosExportacion', 'base', val)}
                   ivaVal={c.serviciosExportacion.iva}   onIva={val  => setC('serviciosExportacion', 'iva',  val)} />
+                <ERow label="Importaciones de Centro América"
+                  baseVal={c.importacionCAExportacion.base} onBase={val => setC('importacionCAExportacion', 'base', val)}
+                  ivaVal={c.importacionCAExportacion.iva}   onIva={val  => setC('importacionCAExportacion', 'iva',  val)} />
+                <ERow label="Adquisiciones con FYDUCA"
+                  baseVal={c.fyducaExportacion.base} onBase={val => setC('fyducaExportacion', 'base', val)}
+                  ivaVal={c.fyducaExportacion.iva}   onIva={val  => setC('fyducaExportacion', 'iva',  val)} />
+                <ERow label="Importaciones del resto del mundo"
+                  baseVal={c.importacionRestoExportacion.base} onBase={val => setC('importacionRestoExportacion', 'base', val)}
+                  ivaVal={c.importacionRestoExportacion.iva}   onIva={val  => setC('importacionRestoExportacion', 'iva',  val)} />
+                <ERow label="Compras de activos fijos directamente vinculados con el proceso productivo"
+                  baseVal={c.activosFijosExportacion.base} onBase={val => setC('activosFijosExportacion', 'base', val)}
+                  ivaVal={c.activosFijosExportacion.iva}   onIva={val  => setC('activosFijosExportacion', 'iva',  val)} />
+                <ERow label="Importaciones de activos fijos directamente vinculados con el proceso productivo"
+                  baseVal={c.activosFijosImpExportacion.base} onBase={val => setC('activosFijosImpExportacion', 'base', val)}
+                  ivaVal={c.activosFijosImpExportacion.iva}   onIva={val  => setC('activosFijosImpExportacion', 'iva',  val)} />
+                {/* El remanente sale del saldo de la cuenta 125002 al cierre del mes anterior. */}
                 <tr>
-                  <td style={SUB}>Sumatoria BASE y CRÉDITOS de exportación</td>
+                  <td style={editing ? ECELL : CELL}>
+                    Remanente de crédito fiscal del período anterior por exportaciones{editMark}
+                  </td>
+                  <td style={NUM}></td>
+                  <td style={editing ? ENUM : NUM}>
+                    <NI val={remanenteExp} onChange={setRemanenteExp} />
+                  </td>
+                </tr>
+                <ERow label="Crédito facturas especiales emitidas por exportadores registrados en Régimen Especial u Optativo de Devolución de Crédito Fiscal a los Exportadores o por exportadores agropecuarios, artesanales y productos reciclados"
+                  baseVal={c.facturasEspecialesExportacion.base} onBase={val => setC('facturasEspecialesExportacion', 'base', val)}
+                  ivaVal={c.facturasEspecialesExportacion.iva}   onIva={val  => setC('facturasEspecialesExportacion', 'iva',  val)} />
+                <ERow label="(-) Retenciones practicadas por exportadores incluyendo los del Decreto No. 29-89"
+                  baseVal={c.retencionesExportacion.base} onBase={val => setC('retencionesExportacion', 'base', val)} />
+                <tr>
+                  <td style={SUB}>Sumatoria de las columnas BASE y CRÉDITOS</td>
                   <td style={SNUM}>{fmt(baseCompraExp)}</td>
                   <td style={SNUM}>{fmt(creditoCompraExp)}</td>
                 </tr>
@@ -754,27 +908,62 @@ export default function Declaracion2237() {
                 <tr><td colSpan={3} style={SEC}>7. DETERMINACIÓN DEL CRÉDITO FISCAL O IMPUESTO A PAGAR</td></tr>
                 <tr>
                   <td colSpan={2} style={CELL}>
-                    Crédito fiscal para el período siguiente — resultado de créditos mayores que débitos del presente mes (Créditos &gt; Débitos)
+                    Crédito fiscal para el período siguiente por <strong>operaciones locales</strong> (Créditos &gt; Débitos)
                   </td>
                   <td style={NUM}>{liveNeto < 0 ? fmt(Math.abs(liveNeto)) : ''}</td>
                 </tr>
+                {exporta && (
+                  <tr>
+                    <td colSpan={2} style={CELL}>
+                      Crédito fiscal por <strong>operaciones de exportación y/o transferencia</strong> (Créditos &gt; Débitos)
+                    </td>
+                    <td style={NUM}>{fmt(creditoExpNeto)}</td>
+                  </tr>
+                )}
                 <tr>
                   <td colSpan={2} style={{ ...CELL, fontWeight: 700 }}>
-                    IMPUESTO TOTAL DETERMINADO — operaciones locales (Débitos &gt; Créditos)
+                    IMPUESTO TOTAL DETERMINADO (Débitos &gt; Créditos) <strong>Operaciones locales</strong>
                   </td>
-                  <td style={{ ...NUM, fontWeight: 700 }}>{liveNeto > 0 ? fmt(liveNeto) : ''}</td>
+                  <td style={{ ...NUM, fontWeight: 700 }}>{liveNeto > 0 ? fmt(liveNeto) : fmt(0)}</td>
                 </tr>
+                {exporta && <>
+                  <tr>
+                    <td colSpan={2} style={{ ...CELL, fontWeight: 700 }}>
+                      IMPUESTO TOTAL DETERMINADO (Débitos &gt; Créditos) <strong>Operaciones de exportación y/o transferencia</strong>
+                    </td>
+                    <td style={{ ...NUM, fontWeight: 700 }}>{fmt(impuestoExp)}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={2} style={CELL}>
+                      Crédito fiscal para el período siguiente por <strong>operaciones de exportación y/o transferencia</strong>
+                    </td>
+                    <td style={NUM}>{fmt(creditoExpNeto)}</td>
+                  </tr>
+                </>}
                 <tr>
                   <td colSpan={2} style={{ ...CELL, fontWeight: 700 }}>SALDO DEL IMPUESTO</td>
                   <td style={{ ...NUM, fontWeight: 700 }}>{fmt(Math.max(0, liveNeto))}</td>
                 </tr>
+                {/* El remanente sale del saldo de la cuenta 125005 al cierre del mes anterior. */}
                 <tr>
-                  <td colSpan={2} style={CELL}>Remanente de retenciones del IVA del período anterior</td>
-                  <td style={NUM}></td>
+                  <td colSpan={2} style={editing ? ECELL : CELL}>
+                    Remanente de retenciones del IVA del período anterior{editMark}
+                  </td>
+                  <td style={editing ? ENUM : NUM}>
+                    <NI val={remanenteRet} onChange={setRemanenteRet} />
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={2} style={editing ? ECELL : CELL}>
+                    (-) Acreditamiento en cuenta bancaria del remanente de retención de IVA{editMark}
+                  </td>
+                  <td style={editing ? ENUM : NUM}>
+                    <NI val={acreditamientoRet} onChange={setAcreditamientoRet} />
+                  </td>
                 </tr>
                 <tr>
                   <td colSpan={2} style={CELL}>(=) Remanente de retenciones del IVA recibidas en el período</td>
-                  <td style={NUM}>0.00</td>
+                  <td style={NUM}>{fmt(remanenteRetNeto)}</td>
                 </tr>
                 <tr>
                   <td colSpan={2} style={editing ? ECELL : CELL}>
@@ -792,7 +981,7 @@ export default function Declaracion2237() {
                       (si hay crédito se acumulan; si hay débito se aplican para rebajar el débito)
                     </span>
                   </td>
-                  <td style={NUM}>0.00</td>
+                  <td style={NUM}>{fmt(saldoRetSiguiente)}</td>
                 </tr>
                 <tr>
                   <td colSpan={2} style={PCELL}>IMPUESTO A PAGAR</td>

@@ -111,10 +111,12 @@ describe('Declaración 2237 en pantalla', () => {
   // el reporte, esto lo dice en vez de dejarlo pasar.
   // 68 desde que el formulario lleva la casilla «¿Realiza operaciones de
   // exportación y/o transferencia?», que es la que habilita los cuadros 4 y 6.
-  // 73 desde que el cuadro 6 trae sus tres casillas de compras de exportación
-  // (RG-C09, RG-C10, RG-C11), su sumatoria y el encabezado del factor.
+  // 94 desde que los cuadros 4, 6 y 7 están completos contra el formulario
+  // oficial: el 4 con sus seis destinos y sus dos débitos, el 6 espejando al 5
+  // más el remanente por exportaciones, y el 7 separando locales de
+  // exportación y con el bloque entero de retenciones.
   it('cuenta los renglones que espera el formulario', () => {
-    expect(contenedor.querySelectorAll('tbody tr').length).toBe(73)
+    expect(contenedor.querySelectorAll('tbody tr').length).toBe(94)
   })
 
   /**
@@ -129,7 +131,7 @@ describe('Declaración 2237 en pantalla', () => {
     for (const codigo of ['RG-C09', 'RG-C10', 'RG-C11']) {
       expect(texto()).toContain(codigo)
     }
-    expect(texto()).toContain('Sumatoria BASE y CRÉDITOS de exportación')
+    expect(texto()).toContain('Sumatoria de las columnas BASE y CRÉDITOS')
   })
 
   /**
@@ -153,7 +155,9 @@ describe('Declaración 2237 en pantalla', () => {
   // La exportación es exenta: reporta base sin débito, y el crédito del mes que le
   // corresponde sale por proporcionalidad (el que se pide en devolución, Art. 23).
   it('reporta la exportación aparte de lo local, con su factor y su crédito', () => {
-    expect(texto()).toContain('Exportaciones de bienes y servicios')
+    // El cuadro 4 pide el destino: Centroamérica, resto del mundo o FYDUCA.
+    expect(texto()).toContain('Exportaciones a Centro América')
+    expect(texto()).toContain('Exportaciones al resto del mundo')
     expect(texto()).toContain('20.00%')      // 2,500 ÷ 12,500
     expect(texto()).toContain('96.00')       // 480 de crédito × 20%
     expect(texto()).toContain('2,500.00')    // base de la sección 4
@@ -237,4 +241,48 @@ describe('Declaración 2237 en pantalla', () => {
       expect(texto()).toContain('Ventas gravadas (bienes)')
     })
   })
+
+  /**
+   * Los tres remanentes del formulario, cada uno en su casilla.
+   *
+   * El servidor los calcula del saldo de su cuenta al cierre del mes anterior
+   * —125001 local, 125002 exportación, 125005 retenciones— y antes solo uno
+   * llegaba a la pantalla: los otros dos no tenían dónde mostrarse.
+   */
+  it('tiene las tres casillas de remanente', () => {
+    expect(texto()).toContain('Remanente de crédito fiscal del período anterior')
+    expect(texto()).toContain('Remanente de crédito fiscal del período anterior por exportaciones')
+    expect(texto()).toContain('Remanente de retenciones del IVA del período anterior')
+  })
+
+  /** El cuadro 4, completo contra el formulario oficial. */
+  it('el cuadro 4 trae los seis destinos y los dos débitos', () => {
+    for (const renglon of [
+      'Exportaciones a Centro América',
+      'Exportaciones al resto del mundo',
+      'Transferencias con FYDUCA',
+      'Sumatoria de la columna Operaciones de Exportación y Transferencia',
+      'Total crédito fiscal recibido Régimen Especial',
+      'Débito facturas especiales emitidas por exportadores',
+      'Total determinación del débito Fiscal',
+    ]) expect(texto()).toContain(renglon)
+  })
+
+  /** El cuadro 6 espeja al 5, que es lo que pide la SAT. */
+  it('el cuadro 6 espeja los renglones del cuadro 5', () => {
+    for (const renglon of [
+      'Importaciones de Centro América',
+      'Adquisiciones con FYDUCA',
+      'Importaciones del resto del mundo',
+      '(-) Retenciones practicadas por exportadores',
+    ]) expect(texto()).toContain(renglon)
+  })
+
+  /** Y el cuadro 7 separa locales de exportación en cada determinación. */
+  it('el cuadro 7 separa lo local de la exportación', () => {
+    expect(texto()).toContain('IMPUESTO TOTAL DETERMINADO (Débitos > Créditos) Operaciones locales')
+    expect(texto()).toContain('IMPUESTO TOTAL DETERMINADO (Débitos > Créditos) Operaciones de exportación')
+    expect(texto()).toContain('(-) Acreditamiento en cuenta bancaria del remanente de retención de IVA')
+  })
 })
+
