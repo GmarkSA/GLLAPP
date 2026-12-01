@@ -231,7 +231,16 @@ function InventarioPanel({ data }: { data: InventarioEspecifico }) {
         dataSource={data.articulos}
         rowKey="sku"
         pagination={false}
-        scroll={{ x: 'max-content', y: 260 }}
+        /**
+         * Sin tope de alto, como el resto de las integraciones.
+         *
+         * Tenía `y: 260`: con tres artículos a la vista y el resto detrás de
+         * una barra de desplazamiento diminuta, el panel quedaba medio vacío
+         * y la lista no se podía leer de corrido. Ninguna otra integración
+         * —cartera, activo fijo, líneas del mayor— lleva tope; la que se
+         * desplaza es la columna entera.
+         */
+        scroll={{ x: 'max-content' }}
         columns={[
           { title: 'SKU',         dataIndex: 'sku',           width: 90 },
           { title: 'Artículo',    dataIndex: 'name',          ellipsis: true, minWidth: 160 },
