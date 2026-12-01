@@ -7,12 +7,12 @@ import {
 } from 'antd'
 import {
   ArrowLeftOutlined, EditOutlined, CheckOutlined, DollarOutlined,
-  SyncOutlined, StopOutlined, DeleteOutlined, GlobalOutlined, ThunderboltOutlined, SaveOutlined, CloseOutlined,
+  SyncOutlined, StopOutlined, DeleteOutlined, GlobalOutlined, ThunderboltOutlined, SaveOutlined, CloseOutlined, TagOutlined,
   UploadOutlined, MailOutlined, SendOutlined, CheckCircleOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {
-  getBill, approveBill, voidBill, deleteBill, regenerateBillJournalEntry,
+  getBill, approveBill, voidBill, deleteBill, regenerateBillJournalEntry, reclasificarSatBill,
   getJournalEntry, recordBillPayment, getVendorAdvances, applyVendorAdvanceToBill,
   updateBill, attachBillFile, sendBill, getVendorBillPayments, deleteVendorPayment,
   BILL_STATUS_CONFIG, BILL_TYPE_CONFIG,
@@ -164,6 +164,47 @@ export default function FacturaProveedorDetallePage() {
       message.success('Póliza regenerada')
     } catch (e: any) { message.error(getApiError(e, 'Error al regenerar')) }
     finally { setRegenerating(false) }
+  }
+
+  /**
+   * Cambiar la casilla del formulario de IVA, aunque la factura esté pagada.
+   *
+   * No edita la factura: cambia el impuesto de sus líneas, que es lo que
+   * decide en qué renglón del 2237 cae la compra. El servidor exige la misma
+   * tasa, así que ningún importe se mueve.
+   *
+   * Hacía falta porque las compras de exportación necesitaban sus códigos
+   * —RG-C09, C10, C11— y las facturas del año ya estaban pagadas: la
+   * alternativa era anular el pago y volver a pagarlo, desarmando
+   * contabilidad correcta para corregir una etiqueta.
+   */
+  const [showClasif, setShowClasif] = useState(false)
+  const [clasifTaxId, setClasifTaxId] = useState<string | undefined>()
+  const [clasificando, setClasificando] = useState(false)
+
+  /** Los impuestos se cargan al abrir: la pantalla no los trae de entrada. */
+  const abrirClasificacion = async () => {
+    setClasifTaxId(undefined)
+    setShowClasif(true)
+    if (taxOptions.length === 0) {
+      await getTaxes()
+        .then((res: any) => setTaxOptions(Array.isArray(res) ? res : (res?.data ?? [])))
+        .catch(() => message.error('No se pudieron cargar los impuestos'))
+    }
+  }
+
+  const handleReclasificar = async () => {
+    if (!clasifTaxId || !bill) return
+    setClasificando(true)
+    try {
+      const updated = await reclasificarSatBill(bill.id, clasifTaxId)
+      setBill(updated)
+      if (updated.journalEntryId) getJournalEntry(updated.journalEntryId).then(setJournal).catch(() => {})
+      message.success('Clasificación SAT actualizada y póliza regenerada')
+      setShowClasif(false)
+    } catch (e: any) {
+      message.error(getApiError(e, 'No se pudo reclasificar'))
+    } finally { setClasificando(false) }
   }
 
   const openAdvModal = async () => {
@@ -538,6 +579,13 @@ export default function FacturaProveedorDetallePage() {
           <Button icon={<SyncOutlined />} loading={regenerating} onClick={handleRegenerate}
             style={{ color: '#6b7280', borderColor: '#6b7280' }}>
             Regenerar póliza
+          </Button>
+        )}
+        {/* Se puede aunque esté pagada: no cambia importes, solo la casilla. */}
+        {bill.status !== 'voided' && can('compras:facturas:update') && (
+          <Button icon={<TagOutlined />} onClick={abrirClasificacion}
+            style={{ color: '#1faec2', borderColor: '#1faec2' }}>
+            Clasificación SAT
           </Button>
         )}
         {canVoid && can('compras:facturas:update') && (
@@ -1110,6 +1158,58 @@ export default function FacturaProveedorDetallePage() {
             <Input.TextArea rows={3} placeholder="Observaciones..." />
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/*
+        Cambiar la casilla del formulario de IVA sin tocar la factura.
+
+        Solo se ofrecen impuestos de LA MISMA TASA que la factura: con otra
+        tasa los importes cambiarían, y eso ya no es clasificar.
+      */}
+      <Modal
+        title="Clasificación SAT de la factura"
+        open={showClasif}
+        onCancel={() => setShowClasif(false)}
+        onOk={handleReclasificar}
+        okText="Reclasificar"
+        okButtonProps={{ loading: clasificando, disabled: !clasifTaxId }}
+        cancelText="Cancelar"
+        destroyOnClose
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 14 }}
+          message="Esto no edita la factura"
+          description={
+            <span style={{ fontSize: 12 }}>
+              Cambia en qué renglón del formulario 2237 cae esta compra. No toca
+              importes, ni el saldo, ni los pagos — por eso se puede aunque la
+              factura esté pagada. La póliza se regenera, porque el impuesto
+              nuevo puede llevar otra cuenta de crédito fiscal.
+            </span>
+          }
+        />
+        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Impuesto</div>
+        <Select
+          value={clasifTaxId}
+          onChange={setClasifTaxId}
+          style={{ width: '100%' }}
+          placeholder="Elegir el impuesto de la casilla…"
+          showSearch
+          optionFilterProp="label"
+          options={taxOptions
+            .filter(t => t.isActive && !t.isWithholding
+              && (t.applicability === 'purchases' || t.applicability === 'both'))
+            .map(t => ({
+              value: t.id,
+              label: `${t.code ? `${t.code} · ` : ''}${t.name} — ${Number(t.rate)}%`,
+            }))}
+        />
+        <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 6 }}>
+          Tiene que ser de la misma tasa que la factura. Si no coincide, el
+          servidor lo rechaza y lo dice.
+        </div>
       </Modal>
 
       <Modal title="Aplicar anticipo" open={showAdv}

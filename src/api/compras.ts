@@ -438,6 +438,17 @@ export const updateBill = (id: string, dto: Partial<PurchaseInvoice>) =>
 export const approveBill = (id: string) =>
   api.post(`${BILL}/${id}/aprobar`).then(unwrap) as Promise<PurchaseInvoice>
 
+/**
+ * Cambia la CLASIFICACIÓN SAT de una factura de compra, aunque esté pagada.
+ *
+ * No edita la factura: cambia el impuesto de sus líneas, que es en qué
+ * casilla del formulario de IVA cae la compra. El servidor exige que el
+ * impuesto nuevo tenga la misma tasa, así que ningún importe se mueve, y
+ * rehace la póliza por si el impuesto lleva otra cuenta.
+ */
+export const reclasificarSatBill = (id: string, taxId: string) =>
+  api.patch(`/compras/facturas-proveedor/${id}/clasificacion-sat`, { taxId }).then(unwrap)
+
 export const regenerateBillJournalEntry = (id: string) =>
   api.post(`${BILL}/${id}/regenerar-asiento`).then(unwrap) as Promise<PurchaseInvoice>
 
