@@ -143,7 +143,46 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
       type: 'Monetaria', amount: saldoBanco, runningBalance: saldoBanco, __summary: true },
   ]
 
+  /**
+   * Lo que el mayor dice menos lo que dice el banco.
+   *
+   * El panel ya tenía las dos cifras —el saldo contable arriba y el del banco
+   * en la última fila— y nunca las comparaba. Una conciliación bancaria que
+   * no dice si cuadra deja de ser una conciliación.
+   *
+   * El caso real: Q 6,576.46 en el mayor contra Q 6,486.46 en el banco. Los
+   * Q 90.00 de diferencia eran el sobrante de un movimiento de Q 366 que se
+   * repartió entre dos proveedores y cuyo resto nunca llegó a acreditar la
+   * cuenta bancaria. Estuvieron a la vista, en la misma pantalla, sin que
+   * nada lo señalara.
+   */
+  const diferencia = Math.round((Number(saldoGl) - Number(saldoBanco)) * 100) / 100
+  const cuadra = Math.abs(diferencia) < 0.005
+
   return (
+    <div>
+      <Alert
+        type={cuadra ? 'success' : 'error'}
+        showIcon
+        style={{ marginBottom: 10 }}
+        message={cuadra
+          ? 'El mayor y el banco cuadran'
+          : `El mayor y el banco NO cuadran — diferencia de ${Q(Math.abs(diferencia))}`}
+        description={
+          <div style={{ fontSize: 12, display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+            <span>Mayor contable: <strong>{Q(saldoGl)}</strong></span>
+            <span>Estado de cuenta: <strong>{Q(saldoBanco)}</strong></span>
+            {!cuadra && (
+              <span style={{ color: '#e5484d' }}>
+                {diferencia > 0
+                  ? 'El mayor tiene de más: hay movimientos del banco sin contabilizar, o una póliza anulada.'
+                  : 'El banco tiene de más: hay pólizas sin su movimiento bancario.'}
+              </span>
+            )}
+          </div>
+        }
+      />
+
     <Table<TxnRow>
       size="small"
       dataSource={rows}
@@ -178,6 +217,7 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
             : <span style={{ whiteSpace: 'nowrap' }}>{Q(v)}</span> },
       ]}
     />
+    </div>
   )
 }
 
