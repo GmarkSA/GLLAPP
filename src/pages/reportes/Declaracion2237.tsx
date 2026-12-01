@@ -163,6 +163,10 @@ interface EditCompras {
   importacion:            CatBI   // RG-C03
   activosFijos:           CatBI   // RG-C05 — locales
   activosFijosImportados: CatBI   // Activos fijos importados
+  // ── Cuadro 6: compras con crédito de EXPORTACIÓN ──────────────────────────
+  serviciosExportacion:            CatBI   // RG-C09
+  bienesExportacion:               CatBI   // RG-C10 — «otras compras»
+  pequenoContribuyenteExportacion: CatB    // RG-C11 — sin crédito IVA
   retencionIva:           number  // Constancias recibidas de clientes
 }
 
@@ -212,6 +216,9 @@ const EMPTY_C: EditCompras = {
   importacion:            { base: 0, iva: 0 },
   activosFijos:           { base: 0, iva: 0 },
   activosFijosImportados: { base: 0, iva: 0 },
+  serviciosExportacion:            { base: 0, iva: 0 },
+  bienesExportacion:               { base: 0, iva: 0 },
+  pequenoContribuyenteExportacion: { base: 0 },
   retencionIva:           0,
 }
 
@@ -241,6 +248,9 @@ const snapshotToEdit = (d: DeclaracionIva): EditValues => {
         importacion:            { base: Number(cd.importacion?.base            ?? 0), iva: Number(cd.importacion?.iva            ?? 0) },
         activosFijos:           { base: Number(cd.activosFijos?.base           ?? 0), iva: Number(cd.activosFijos?.iva           ?? 0) },
         activosFijosImportados: { base: Number(cd.activosFijosImportados?.base ?? 0), iva: Number(cd.activosFijosImportados?.iva ?? 0) },
+        serviciosExportacion:            { base: Number(cd.serviciosExportacion?.base ?? 0),            iva: Number(cd.serviciosExportacion?.iva ?? 0) },
+        bienesExportacion:               { base: Number(cd.bienesExportacion?.base ?? 0),               iva: Number(cd.bienesExportacion?.iva ?? 0) },
+        pequenoContribuyenteExportacion: { base: Number(cd.pequenoContribuyenteExportacion?.base ?? 0) },
         retencionIva:           Number(cd.retencionIva ?? d.retencionIva ?? 0),
       },
     }
@@ -413,6 +423,9 @@ export default function Declaracion2237() {
   const liveBaseVLocal  = r2(liveBaseV - v.exportacion.base)
   const liveDebitoLocal = r2(liveDebito - v.exportacion.iva)
   const factorExp       = liveBaseV > 0 ? Math.round((v.exportacion.base / liveBaseV) * 10000) / 10000 : 0
+  /** Las compras del cuadro 6: las que dan crédito por operaciones de exportación. */
+  const baseCompraExp    = r2(c.pequenoContribuyenteExportacion.base + c.bienesExportacion.base + c.serviciosExportacion.base)
+  const creditoCompraExp = r2(c.bienesExportacion.iva + c.serviciosExportacion.iva)
   const creditoExp      = r2(liveCredito * factorExp)
   const liveNeto    = liveDebito - liveCredito - remanente
   const livePagar   = Math.max(0, liveNeto) - liveRet
@@ -682,6 +695,32 @@ export default function Declaracion2237() {
                 {exporta && <>
                 <tr>
                   <td style={SEC}>6. CRÉDITO FISCAL POR OPERACIONES DE EXPORTACIÓN</td>
+                  <td style={CHD}>BASE</td>
+                  <td style={CHD}>CRÉDITOS</td>
+                </tr>
+                {/*
+                  Las compras que dan crédito por exportación, cada una con su
+                  código. Antes el cuadro 6 solo traía el factor de
+                  proporcionalidad: estas compras existían en el Libro y en la
+                  declaración caían en las casillas LOCALES, porque el
+                  formulario no tenía dónde ponerlas.
+                */}
+                <ERow label="Compras y servicios adquiridos de pequeño contribuyente" taxCode="RG-C11"
+                  baseVal={c.pequenoContribuyenteExportacion.base}
+                  onBase={val => setC('pequenoContribuyenteExportacion', 'base', val)} />
+                <ERow label="Otras compras" taxCode="RG-C10"
+                  baseVal={c.bienesExportacion.base} onBase={val => setC('bienesExportacion', 'base', val)}
+                  ivaVal={c.bienesExportacion.iva}   onIva={val  => setC('bienesExportacion', 'iva',  val)} />
+                <ERow label="Servicios adquiridos" taxCode="RG-C09"
+                  baseVal={c.serviciosExportacion.base} onBase={val => setC('serviciosExportacion', 'base', val)}
+                  ivaVal={c.serviciosExportacion.iva}   onIva={val  => setC('serviciosExportacion', 'iva',  val)} />
+                <tr>
+                  <td style={SUB}>Sumatoria BASE y CRÉDITOS de exportación</td>
+                  <td style={SNUM}>{fmt(baseCompraExp)}</td>
+                  <td style={SNUM}>{fmt(creditoCompraExp)}</td>
+                </tr>
+                <tr>
+                  <td style={SEC}>&nbsp;</td>
                   <td style={CHD}>FACTOR</td>
                   <td style={CHD}>CRÉDITOS</td>
                 </tr>
