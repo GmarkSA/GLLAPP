@@ -111,8 +111,25 @@ describe('Declaración 2237 en pantalla', () => {
   // el reporte, esto lo dice en vez de dejarlo pasar.
   // 68 desde que el formulario lleva la casilla «¿Realiza operaciones de
   // exportación y/o transferencia?», que es la que habilita los cuadros 4 y 6.
+  // 73 desde que el cuadro 6 trae sus tres casillas de compras de exportación
+  // (RG-C09, RG-C10, RG-C11), su sumatoria y el encabezado del factor.
   it('cuenta los renglones que espera el formulario', () => {
-    expect(contenedor.querySelectorAll('tbody tr').length).toBe(68)
+    expect(contenedor.querySelectorAll('tbody tr').length).toBe(73)
+  })
+
+  /**
+   * Las compras que dan crédito por exportación, cada una con su código.
+   *
+   * Existían en el Libro de Compras pero en la declaración caían en las
+   * casillas LOCALES: el formulario no tenía dónde ponerlas y el servicio
+   * ignoraba cualquier columna que no estuviera en una lista escrita en el
+   * código.
+   */
+  it('el cuadro 6 trae las tres casillas de compras de exportación', () => {
+    for (const codigo of ['RG-C09', 'RG-C10', 'RG-C11']) {
+      expect(texto()).toContain(codigo)
+    }
+    expect(texto()).toContain('Sumatoria BASE y CRÉDITOS de exportación')
   })
 
   /**
