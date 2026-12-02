@@ -230,7 +230,12 @@ export default function NotasCreditoPage() {
     try {
       const res = await getNotasCredito({ page, limit: 20, search: search || undefined, fromDate, toDate })
       setData(res.data ?? [])
-      setTotal(res.total ?? 0)
+      /**
+       * El total viene en `meta.total`. Leer `res.total` daba SIEMPRE cero:
+       * el contador decía «Total NCs: 0» con una nota en la tabla, y el aviso
+       * de «no hay ninguna» salía encima del listado que sí las mostraba.
+       */
+      setTotal((res as any)?.meta?.total ?? res.total ?? (res.data?.length ?? 0))
     } catch (e: any) {
       setData([]); setTotal(0)
       const status = e?.response?.status
@@ -373,7 +378,8 @@ export default function NotasCreditoPage() {
         un mes anterior queda invisible sin avisar. Fue lo que pasó con la
         NCV-00001 de febrero.
       */}
-      {!errorCarga && !loading && total === 0 && (
+      {/* Se guía por las FILAS, no por el total: si hay una en la tabla, hay. */}
+      {!errorCarga && !loading && data.length === 0 && (
         <Alert type="info" showIcon style={{ marginBottom: 12 }}
           message={`No hay notas de crédito entre ${fromDate} y ${toDate}`}
           description="El listado abre con el mes en curso. Si busca una de un mes anterior, amplíe el rango."

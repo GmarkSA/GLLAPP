@@ -130,4 +130,39 @@ describe('el listado de notas de crédito', () => {
 
     expect(texto()).not.toContain('No se pudo cargar el listado')
   })
+  /**
+   * El total viene en `meta.total`. Leyendo `res.total` daba siempre cero: el
+   * contador decía «Total NCs: 0» y el aviso de «no hay ninguna» salía ENCIMA
+   * del listado que sí mostraba la nota.
+   */
+  it('cuenta el total desde meta, no desde un campo que no existe', async () => {
+    respuesta = async () => ({
+      data: [{
+        id: 'nc-1', invoiceNumber: 'NCV-00001', customerName: 'The Concious Home LLC',
+        invoiceDate: '2026-02-25', status: 'sent', total: 2688, balance: 0,
+        currency: 'USD', exchangeRate: 7.666070, items: [],
+      }],
+      meta: { page: 1, limit: 20, total: 1, totalPages: 1, hasNext: false, hasPrev: false },
+    })
+    await dibujar()
+
+    expect(texto()).toContain('NCV-00001')
+    expect(texto()).not.toContain('No hay notas de crédito entre')
+  })
+
+  /** Y aunque el total venga mal, si hay filas no se dice que no hay. */
+  it('con filas en la tabla nunca dice que no hay ninguna', async () => {
+    respuesta = async () => ({
+      data: [{
+        id: 'nc-1', invoiceNumber: 'NCV-00001', customerName: 'The Concious Home LLC',
+        invoiceDate: '2026-02-25', status: 'sent', total: 2688, balance: 0,
+        currency: 'USD', exchangeRate: 7.666070, items: [],
+      }],
+      total: 0,
+    })
+    await dibujar()
+
+    expect(texto()).toContain('NCV-00001')
+    expect(texto()).not.toContain('No hay notas de crédito entre')
+  })
 })
