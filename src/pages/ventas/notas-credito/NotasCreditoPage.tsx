@@ -185,17 +185,17 @@ export default function NotasCreditoPage() {
   const today = dayjs()
 
   /**
-   * El listado abre con el AÑO, no con el mes.
+   * El listado abre SIN filtro de fecha: muestra todo.
    *
-   * Abriendo con el mes en curso, el 1 de diciembre la pantalla mostraba del
-   * 01-12 al 02-12: una nota de febrero quedaba invisible y parecía no
-   * existir. Se buscó durante horas un documento que estaba ahí.
+   * Abría con el mes en curso. El 1 de diciembre eso era del 01-12 al 02-12:
+   * una nota de febrero quedaba invisible y parecía no existir. Se buscó
+   * durante horas un documento que estaba ahí.
    *
-   * Un listado no puede esconder documentos del ejercicio por omisión. El
-   * rango sigue siendo editable para acotar cuando haga falta.
+   * Un listado no esconde documentos por omisión. El rango está para acotar
+   * cuando el usuario quiera, no para decidir por él qué puede ver.
    */
-  const [fromDate, setFromDate] = useState(today.startOf('year').format('YYYY-MM-DD'))
-  const [toDate,   setToDate]   = useState(today.endOf('year').format('YYYY-MM-DD'))
+  const [fromDate, setFromDate] = useState<string | undefined>(undefined)
+  const [toDate,   setToDate]   = useState<string | undefined>(undefined)
   const [search,   setSearch]   = useState('')
   const [page,     setPage]     = useState(1)
   const [data,     setData]     = useState<NotaCredito[]>([])
@@ -391,15 +391,17 @@ export default function NotasCreditoPage() {
       {/* Se guía por las FILAS, no por el total: si hay una en la tabla, hay. */}
       {!errorCarga && !loading && data.length === 0 && (
         <Alert type="info" showIcon style={{ marginBottom: 12 }}
-          message={`No hay notas de crédito entre ${fromDate} y ${toDate}`}
-          description="El listado abre con el mes en curso. Si busca una de un mes anterior, amplíe el rango."
-          action={
-            <Button size="small" onClick={() => {
-              setFromDate(dayjs().startOf('year').format('YYYY-MM-DD'))
-              setToDate(dayjs().endOf('year').format('YYYY-MM-DD'))
-              setPage(1)
-            }}>Ver todo el año</Button>
-          } />
+          message={fromDate && toDate
+            ? `No hay notas de crédito entre ${fromDate} y ${toDate}`
+            : 'No hay notas de crédito registradas'}
+          description={fromDate && toDate
+            ? 'Hay un rango de fechas puesto. Quítelo para ver todas.'
+            : 'El listado no tiene filtro de fechas: está mostrando todo.'}
+          action={fromDate && toDate
+            ? <Button size="small" onClick={() => {
+                setFromDate(undefined); setToDate(undefined); setPage(1)
+              }}>Quitar el rango</Button>
+            : undefined} />
       )}
 
       {/* Filtros */}
@@ -407,9 +409,13 @@ export default function NotasCreditoPage() {
         <Space wrap>
           <RangePicker
             format="YYYY-MM-DD"
-            value={[dayjs(fromDate), dayjs(toDate)]}
+            allowClear
+            value={fromDate && toDate ? [dayjs(fromDate), dayjs(toDate)] : null}
             onChange={(_, strs) => {
-              if (strs[0] && strs[1]) { setFromDate(strs[0]); setToDate(strs[1]); setPage(1) }
+              // Al limpiarlo vuelve a mostrarlo todo, no a un rango inventado.
+              setFromDate(strs[0] || undefined)
+              setToDate(strs[1] || undefined)
+              setPage(1)
             }}
           />
           <Input
