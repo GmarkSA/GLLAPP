@@ -114,6 +114,62 @@ describe('la conversión del movimiento', () => {
   })
 })
 
+/**
+ * Lo que quedaba por repartir se medía mal, y por eso aparecía un excedente
+ * que no existía.
+ *
+ * El movimiento está en quetzales y lo repartido pasó a estar en dólares. Al
+ * restar uno del otro sin convertir: Q5,150.54 − USD 672.00 = «sobran
+ * Q4,478.54», y el movimiento no se podía cerrar hasta registrar esa
+ * diferencia en una cuenta.
+ */
+describe('lo que queda por repartir va en la moneda del movimiento', () => {
+  const TC = 7.664510
+  const r2 = (n: number) => Math.round(n * 100) / 100
+  const aDoc   = (q: number) => r2(q / TC)
+  const aBanco = (usd: number) => r2(usd * TC)
+
+  it('el excedente falso era exactamente Q4,478.54', () => {
+    expect(r2(5150.54 - aDoc(5150.54))).toBeCloseTo(4478.54, 2)
+  })
+
+  it('midiendo en la moneda del movimiento, no sobra nada', () => {
+    const repartidoEnBanco = aBanco(aDoc(5150.54))
+    const resto = 5150.54 - repartidoEnBanco
+    expect(Math.abs(resto)).toBeLessThan(0.02)
+  })
+
+  /** Y el centavo del redondeo se perdona: si no, bloquea el cierre. */
+  it('el centavo de la conversión no cuenta como excedente', () => {
+    const resto = 5150.54 - aBanco(aDoc(5150.54))
+    const remaining = Math.abs(resto) < 0.02 ? 0 : r2(resto)
+    expect(remaining).toBe(0)
+  })
+
+  it('un excedente de verdad sí se ve', () => {
+    // Un movimiento de Q10,000 contra una factura de solo USD 672.00.
+    const resto = 10000 - aBanco(672)
+    const remaining = Math.abs(resto) < 0.02 ? 0 : r2(resto)
+    expect(remaining).toBeCloseTo(4849.45, 2)
+  })
+
+  it('la pantalla separa las dos monedas', () => {
+    expect(FUENTE).toContain('allocatedInvEnBanco')
+    expect(FUENTE).toContain('allocatedBillEnBanco')
+    expect(FUENTE).toContain('porRepartir - (isCredit ? allocatedInvEnBanco : allocatedBillEnBanco)')
+  })
+
+  it('y perdona el centavo solo cuando hubo conversión', () => {
+    expect(FUENTE).toContain('hayQueConvertir && Math.abs(remainingCrudo) < 0.02')
+  })
+
+  /** La póliza de respaldo también parte de la moneda del banco. */
+  it('el total en quetzales sale de lo repartido en la moneda del banco', () => {
+    expect(FUENTE).toContain('allocatedInvEnBanco * (isForeign ? exchangeRate : 1)')
+    expect(FUENTE).toContain('allocatedBillEnBanco * (isForeign ? exchangeRate : 1)')
+  })
+})
+
 /** Y que los ayudantes compartidos sigan siendo los que manda la pantalla. */
 describe('se reutiliza la regla de monedas que ya existía', () => {
   it('no se duplicó: se importa de utils/moneda', () => {

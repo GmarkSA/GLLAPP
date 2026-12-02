@@ -177,12 +177,38 @@ export default function CategorizarDrawer({
    */
   const [yaAplicado, setYaAplicado] = useState(0)
 
+  /**
+   * Lo repartido, en DOS monedas, y no se mezclan.
+   *
+   * `allocatedInv` va en la moneda de los documentos: es lo que se manda al
+   * servidor y lo que se enseña en cada renglón de la cola.
+   *
+   * `allocado…EnBanco` va en la moneda del MOVIMIENTO: es contra eso que se
+   * mide cuánto queda por repartir. Restarle al movimiento un importe que
+   * está en otra moneda es justo lo que hacía aparecer un excedente que no
+   * existe — Q5,150.54 menos USD 672.00 daba «sobran Q4,478.54».
+   */
   const allocatedInv  = selectedInvoices.reduce((s, x) => s + x.amount, 0)
   const allocatedBill = selectedBills.reduce((s, x) => s + x.amount, 0)
+  const allocatedInvEnBanco  = Math.round(
+    selectedInvoices.reduce((s, x) => s + aMonedaDelBanco(x.amount), 0) * 100) / 100
+  const allocatedBillEnBanco = Math.round(
+    selectedBills.reduce((s, x) => s + aMonedaDelBanco(x.amount), 0) * 100) / 100
   /** Lo que queda del movimiento: ni lo de antes ni lo de ahora. */
   const porRepartir   = Math.max(0, Math.round((txAmount - yaAplicado) * 100) / 100)
-  const remaining     = Math.round(
-    (porRepartir - (isCredit ? allocatedInv : allocatedBill)) * 100) / 100
+  /**
+   * Siempre en la moneda del movimiento: es de lo que se está repartiendo.
+   *
+   * Al convertir ida y vuelta se pierde un centavo —Q5,150.54 son USD 672.00,
+   * y USD 672.00 vuelven como Q5,150.55—. Ese centavo no es un excedente ni
+   * un faltante: es redondeo, y tomarlo por excedente dejaría el movimiento
+   * sin poder cerrarse. Se perdona solo cuando hubo conversión; sin ella la
+   * aritmética es exacta y nada cambia.
+   */
+  const remainingCrudo = porRepartir - (isCredit ? allocatedInvEnBanco : allocatedBillEnBanco)
+  const remaining      = hayQueConvertir && Math.abs(remainingCrudo) < 0.02
+    ? 0
+    : Math.round(remainingCrudo * 100) / 100
 
   useEffect(() => {
     getAccountDefaults().then(setAccountDefaults).catch(() => null)
@@ -464,7 +490,8 @@ export default function CategorizarDrawer({
 
       // Fallback: construir póliza esperada si el backend no la generó
       if (allLines.length === 0) {
-        const totalGTQ = allocatedInv * (isForeign ? exchangeRate : 1)
+        // En quetzales: se parte de lo repartido EN LA MONEDA DEL BANCO.
+        const totalGTQ = allocatedInvEnBanco * (isForeign ? exchangeRate : 1)
         allLines.push(
           { accountCode: account.glAccountCode || '', accountName: account.glAccountName || 'Banco', debe: totalGTQ, haber: 0 },
           { accountCode: '1110', accountName: 'Cuentas por Cobrar', debe: 0, haber: totalGTQ },
@@ -544,7 +571,8 @@ export default function CategorizarDrawer({
       }
 
       if (allLines.length === 0) {
-        const totalGTQ = allocatedBill * (isForeign ? exchangeRate : 1)
+        // En quetzales: se parte de lo repartido EN LA MONEDA DEL BANCO.
+        const totalGTQ = allocatedBillEnBanco * (isForeign ? exchangeRate : 1)
         allLines.push(
           { accountCode: '2110', accountName: 'Cuentas por Pagar', debe: totalGTQ, haber: 0 },
           { accountCode: account.glAccountCode || '', accountName: account.glAccountName || 'Banco', debe: 0, haber: totalGTQ },
