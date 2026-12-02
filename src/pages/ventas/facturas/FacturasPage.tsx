@@ -237,6 +237,8 @@ export default function FacturasPage() {
   const [pageSize, setPageSize]         = useState(200)
   const [statusTab, setStatusTab]       = useState('all')
   const [dateRange, setDateRange]       = useState<[string, string] | null>(null)
+  /** Vacío = lo de siempre (facturas y recurrentes). */
+  const [typeFilter, setTypeFilter]     = useState('')
 
   // Row selection
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -279,6 +281,7 @@ export default function FacturasPage() {
       if (debouncedSearch) params.search = debouncedSearch
       if (statusTab !== 'all') params.status = statusTab
       if (dateRange) { params.fromDate = dateRange[0]; params.toDate = dateRange[1] }
+      if (typeFilter) params.type = typeFilter
       const res = await getInvoices(params)
       setInvoices(res.data ?? [])
       setTotal((res as any)?.meta?.total ?? res.total ?? 0)
@@ -286,7 +289,7 @@ export default function FacturasPage() {
       message.error('Error cargando facturas')
       setInvoices([]); setTotal(0)
     } finally { setLoading(false) }
-  }, [page, pageSize, debouncedSearch, statusTab, dateRange])
+  }, [page, pageSize, debouncedSearch, statusTab, dateRange, typeFilter])
 
   useEffect(() => { fetchInvoices() }, [fetchInvoices])
 
@@ -468,6 +471,22 @@ export default function FacturasPage() {
           style={{ marginBottom: 0 }}
           tabBarExtraContent={
             <Space wrap style={{ paddingBottom: 8 }}>
+              {/*
+                Tipo de documento. Sin elegir nada, el listado trae lo de
+                siempre: facturas y recurrentes. Las notas de crédito existen
+                en esta misma tabla pero quedaban fuera del filtro fijo, así
+                que no había forma de verlas desde aquí.
+              */}
+              <Select
+                size="small"
+                style={{ width: 170 }}
+                value={typeFilter}
+                onChange={v => { setTypeFilter(v); setPage(1) }}
+                options={[
+                  { value: '',            label: 'Facturas' },
+                  { value: 'credit_note', label: 'Notas de crédito' },
+                ]}
+              />
               <RangePicker format="YYYY-MM-DD" onChange={onDateChange} size="small" placeholder={['Desde', 'Hasta']} />
               <Input
                 placeholder="Buscar factura, cliente..."
