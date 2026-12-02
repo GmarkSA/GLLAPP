@@ -84,20 +84,18 @@ describe('el listado de notas de crédito', () => {
   })
 
   /** Sin error y sin datos, se dice que es por el RANGO. */
-  it('cuando no hay nada, dice entre qué fechas buscó', async () => {
+  it('sin filtro de fechas, dice que está mostrando todo', async () => {
     await dibujar()
-    const desde = dayjs().startOf('month').format('YYYY-MM-DD')
 
-    expect(texto()).toContain('No hay notas de crédito entre')
-    expect(texto()).toContain(desde)
-    expect(texto()).toContain('amplíe el rango')
+    expect(texto()).toContain('No hay notas de crédito registradas')
+    expect(texto()).toContain('no tiene filtro de fechas')
   })
 
   /** Y ofrece ampliarlo, que es lo que hacía falta para ver la de febrero. */
-  it('ofrece ver todo el año', async () => {
+  it('sin rango puesto no ofrece quitarlo', async () => {
     await dibujar()
     const botones = [...contenedor.querySelectorAll('button')].map(b => b.textContent ?? '')
-    expect(botones.some(b => b.includes('Ver todo el año'))).toBe(true)
+    expect(botones.some(b => b.includes('Quitar el rango'))).toBe(false)
   })
 
   /** Con datos no molesta con ningún aviso. */
@@ -164,5 +162,33 @@ describe('el listado de notas de crédito', () => {
 
     expect(texto()).toContain('NCV-00001')
     expect(texto()).not.toContain('No hay notas de crédito entre')
+  })
+  /**
+   * Y abre con el AÑO, no con el mes.
+   *
+   * El 1 de diciembre la pantalla mostraba del 01-12 al 02-12: una nota de
+   * febrero quedaba invisible y parecía no existir.
+   */
+  it('abre sin filtro de fechas', async () => {
+    await dibujar()
+    const hoy = dayjs().format('YYYY-MM-DD')
+
+    // Ni el mes en curso ni ningún rango puesto por el sistema.
+    expect(texto()).not.toContain(hoy)
+  })
+
+  /** Con eso, una nota de febrero se ve en diciembre sin tocar el filtro. */
+  it('una nota de febrero se ve sin cambiar el rango', async () => {
+    respuesta = async () => ({
+      data: [{
+        id: 'nc-1', invoiceNumber: 'NCV-00001', customerName: 'The Concious Home LLC',
+        invoiceDate: '2026-02-25', status: 'sent', total: 2688, balance: 0,
+        currency: 'USD', exchangeRate: 7.666070, items: [],
+      }],
+      meta: { total: 1 },
+    })
+    await dibujar()
+
+    expect(texto()).toContain('NCV-00001')
   })
 })
