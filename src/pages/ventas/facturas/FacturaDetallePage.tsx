@@ -11,7 +11,7 @@ import {
   SafetyCertificateOutlined, GlobalOutlined, BookOutlined,
   ThunderboltOutlined, SyncOutlined, DeleteOutlined, EditOutlined,
   PaperClipOutlined, CommentOutlined, UploadOutlined, UserOutlined,
-  FileOutlined, EyeOutlined, DownloadOutlined,
+  FileOutlined, EyeOutlined, DownloadOutlined, TagOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
 import { useAuthStore } from '../../../store/authStore'
@@ -19,11 +19,14 @@ import dayjs from 'dayjs'
 import {
   getInvoice, recordInvoicePayment, voidInvoice, sendInvoice, emitirFelInvoice, anularFelInvoice, deleteInvoice,
   recomputeJournalLines, reprocessPaymentJournal, getAnticipos, applyAnticipo, duplicateInvoice,
+  reclasificarSatInvoice,
   attachInvoiceFile, removeInvoiceAttachment, addInvoiceComment,
   INVOICE_STATUS_CONFIG, PAYMENT_MODES,
   type Invoice, type InvoiceItem, type Anticipo,
 } from '../../../api/facturas'
 import { deletePagoRecibido } from '../../../api/pagos-recibidos'
+import { getTaxes, type Tax } from '../../../api/impuestos'
+import { getApiError } from '../../../api/axios'
 import AccountSelect from '../../../components/AccountSelect'
 import { getAccountDefaults } from '../../../api/compras'
 import { getAccounts } from '../../../api/catalogo'
@@ -73,6 +76,18 @@ export default function FacturaDetallePage() {
 
   const [invoice,  setInvoice]  = useState<Invoice | null>(null)
   const [loading,  setLoading]  = useState(true)
+  /**
+   * Clasificación SAT: cambiar el impuesto sin tocar importes.
+   *
+   * Compras ya lo tenía. Sirve para mover el documento de renglón en el
+   * formulario 2237 —de local a exportación— sin anularlo: la alternativa
+   * era anular y volver a emitir, desarmando contabilidad correcta para
+   * corregir una etiqueta.
+   */
+  const [showClasif,   setShowClasif]   = useState(false)
+  const [clasifTaxId,  setClasifTaxId]  = useState<string | undefined>()
+  const [clasificando, setClasificando] = useState(false)
+  const [taxOptions,   setTaxOptions]   = useState<Tax[]>([])
   const [accounts, setAccounts] = useState<BankAccount[]>([])
   const [company,  setCompany]  = useState<OrganizationProfile>({ name: '' })
 
@@ -345,6 +360,45 @@ export default function FacturaDetallePage() {
     } finally { setSaving(false) }
   }
 
+  /** Los impuestos se cargan al abrir: la pantalla no los trae de entrada. */
+  const abrirClasificacion = async () => {
+    setClasifTaxId(undefined)
+    setShowClasif(true)
+    if (taxOptions.length === 0) {
+      await getTaxes()
+        .then((res: any) => setTaxOptions(Array.isArray(res) ? res : (res?.data ?? [])))
+        .catch(() => message.error('No se pudieron cargar los impuestos'))
+    }
+  }
+
+  const handleReclasificar = async () => {
+    if (!clasifTaxId || !invoice) return
+    setClasificando(true)
+    try {
+      const updated = await reclasificarSatInvoice(invoice.id, clasifTaxId)
+      setInvoice(updated)
+      setShowClasif(false)
+      /**
+       * Si la declaración clasifica este documento por sí mismo —exento,
+       * FAPE o con consignatario e incoterm— el libro cambia pero el 2237
+       * no. Se dice, en vez de dejar al usuario buscando un efecto que no
+       * va a ver.
+       */
+      if (updated.avisoClasificacionFija) {
+        Modal.info({
+          title: 'Impuesto actualizado, pero el formulario no cambia',
+          content: updated.avisoClasificacionFija,
+          okText: 'Entendido',
+          width: 520,
+        })
+      } else {
+        message.success('Clasificación SAT actualizada y póliza regenerada')
+      }
+    } catch (e: any) {
+      message.error(getApiError(e, 'No se pudo reclasificar'))
+    } finally { setClasificando(false) }
+  }
+
   const handleDuplicate = async () => {
     setSaving(true)
     try {
@@ -592,6 +646,17 @@ export default function FacturaDetallePage() {
         {!isEditable && !isVoided && can('ventas:facturas:update') && (
           <Button size="small" icon={<BookOutlined />} loading={saving} onClick={handleRecompute}>
             Recalcular
+          </Button>
+        )}
+        {/*
+          Se puede aunque esté pagada: no cambia importes, solo la casilla del
+          formulario 2237. Antes, para corregir una etiqueta había que anular
+          el documento y volver a emitirlo.
+        */}
+        {!isVoided && can('ventas:facturas:update') && (
+          <Button size="small" icon={<TagOutlined />} onClick={abrirClasificacion}
+            style={{ color: '#1faec2', borderColor: '#1faec2' }}>
+            Clasificación SAT
           </Button>
         )}
         {can('ventas:facturas:create') && (
@@ -1197,6 +1262,57 @@ export default function FacturaDetallePage() {
           <Alert type="info" showIcon message={`Saldo pendiente: ${m(invoice.balance)}`}
             description={Number(invoice.paidAmount) === 0 ? 'Este pago saldará la factura completamente.' : 'Pago parcial — quedará saldo pendiente.'} />
         </Form>
+      </Modal>
+
+      {/*
+        Clasificación SAT — igual que en compras.
+        Solo se ofrecen impuestos de LA MISMA TASA que el documento: con otra
+        tasa los importes cambiarían, y eso ya no es clasificar.
+      */}
+      <Modal
+        title="Clasificación SAT del documento"
+        open={showClasif}
+        onCancel={() => setShowClasif(false)}
+        onOk={handleReclasificar}
+        okText="Reclasificar"
+        okButtonProps={{ loading: clasificando, disabled: !clasifTaxId }}
+        cancelText="Cancelar"
+        destroyOnClose
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 14 }}
+          message="Esto no edita el documento"
+          description={
+            <span style={{ fontSize: 12 }}>
+              Cambia en qué renglón del formulario 2237 cae esta venta. No toca
+              importes, ni el saldo, ni los pagos — por eso se puede aunque esté
+              pagada. La póliza se regenera, porque el impuesto nuevo puede
+              llevar otra cuenta.
+            </span>
+          }
+        />
+        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Impuesto</div>
+        <Select
+          value={clasifTaxId}
+          onChange={setClasifTaxId}
+          style={{ width: '100%' }}
+          placeholder="Elegir el impuesto de la casilla…"
+          showSearch
+          optionFilterProp="label"
+          options={taxOptions
+            .filter(t => t.isActive && !t.isWithholding
+              && (t.applicability === 'sales' || t.applicability === 'both'))
+            .map(t => ({
+              value: t.id,
+              label: `${t.code ? `${t.code} · ` : ''}${t.name} — ${Number(t.rate)}%`,
+            }))}
+        />
+        <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 6 }}>
+          Tiene que ser de la misma tasa que el documento. Si no coincide, el
+          sistema lo rechaza: reclasificar no puede cambiar los importes.
+        </div>
       </Modal>
 
       <Modal

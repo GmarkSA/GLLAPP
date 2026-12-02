@@ -397,6 +397,18 @@ export const marcarEnviada = (id: string) =>
 export const recomputeJournalLines = (id: string) =>
   api.post(`${BASE_INV}/${id}/recompute-journal`).then(unwrap) as Promise<Invoice>
 
+/**
+ * Cambiar el impuesto SAT del documento sin tocar importes.
+ *
+ * Mismo contrato que compras: mueve el documento de renglón en el formulario
+ * 2237 —de local a exportación, por ejemplo— sin anularlo ni reeditarlo.
+ * La respuesta puede traer `avisoClasificacionFija` cuando la declaración
+ * clasifica el documento por sí mismo y el cambio no mueve el formulario.
+ */
+export const reclasificarSatInvoice = (id: string, taxId: string) =>
+  api.patch(`${BASE_INV}/${id}/clasificacion-sat`, { taxId }).then(unwrap) as
+    Promise<Invoice & { avisoClasificacionFija?: string }>
+
 export const duplicateInvoice = (id: string) =>
   api.post(`${BASE_INV}/${id}/duplicar`).then(unwrap) as Promise<Invoice>
 
