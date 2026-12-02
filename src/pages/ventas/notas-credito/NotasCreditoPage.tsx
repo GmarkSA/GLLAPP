@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   Card, Table, Button, Space, Typography, Tag, Input,
   DatePicker, Tooltip, Popconfirm, message, Row, Col, Statistic,
-  Modal, Form, Popover, Drawer, InputNumber, Divider, Badge, Select,
+  Modal, Form, Popover, Drawer, InputNumber, Divider, Badge, Select, Alert,
 } from 'antd'
 import {
   PlusOutlined, SearchOutlined, FileTextOutlined,
@@ -191,6 +191,8 @@ export default function NotasCreditoPage() {
   const [data,     setData]     = useState<NotaCredito[]>([])
   const [total,    setTotal]    = useState(0)
   const [loading,  setLoading]  = useState(false)
+  /** Lo que falló al cargar, si falló: vacío y fallido no son lo mismo. */
+  const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [emitting, setEmitting] = useState<string | null>(null)
   const [voidTarget, setVoidTarget] = useState<NotaCredito | null>(null)
   const [voiding,    setVoiding]    = useState(false)
@@ -212,13 +214,32 @@ export default function NotasCreditoPage() {
   const clearNcFilters  = () => { setNcDraft({}); setNcFilters({}); setNcFilterOpen(false) }
   const filteredNc = useMemo(() => applyNcFilters(data, ncFilters), [data, ncFilters])
 
+  /**
+   * El listado NO esconde el error.
+   *
+   * Antes el catch dejaba la tabla vacía sin decir nada: un 403 por permisos,
+   * un 400 o una caída del servidor se veían exactamente igual que «no hay
+   * notas de crédito». La NCV-00001 de LUUM existía, estaba emitida y ya
+   * afectaba la declaración, y la pantalla decía que no había nada.
+   *
+   * Vacío y fallido son dos cosas distintas y tienen que verse distintas.
+   */
   const load = useCallback(async () => {
     setLoading(true)
+    setErrorCarga(null)
     try {
       const res = await getNotasCredito({ page, limit: 20, search: search || undefined, fromDate, toDate })
       setData(res.data ?? [])
       setTotal(res.total ?? 0)
-    } catch { setData([]); setTotal(0) }
+    } catch (e: any) {
+      setData([]); setTotal(0)
+      const status = e?.response?.status
+      setErrorCarga(
+        status === 403
+          ? 'Su usuario no tiene permiso para ver las notas de crédito (ventas:notas-credito:read). No es que no haya: no se pueden consultar.'
+          : (e?.response?.data?.message ?? e?.message ?? 'No se pudo cargar el listado.'),
+      )
+    }
     finally { setLoading(false) }
   }, [page, search, fromDate, toDate])
 
@@ -335,6 +356,35 @@ export default function NotasCreditoPage() {
           </Button>
         )}
       </div>
+
+      {/*
+        Si la consulta falló, se dice. Antes la tabla quedaba vacía y era
+        imposible distinguir «no hay» de «no se pudo».
+      */}
+      {errorCarga && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }}
+          message="No se pudo cargar el listado" description={errorCarga}
+          action={<Button size="small" onClick={load}>Reintentar</Button>} />
+      )}
+
+      {/*
+        Y si no falló pero no hay nada EN ESTE RANGO, también se dice: la
+        pantalla abre mostrando solo el mes en curso, así que un documento de
+        un mes anterior queda invisible sin avisar. Fue lo que pasó con la
+        NCV-00001 de febrero.
+      */}
+      {!errorCarga && !loading && total === 0 && (
+        <Alert type="info" showIcon style={{ marginBottom: 12 }}
+          message={`No hay notas de crédito entre ${fromDate} y ${toDate}`}
+          description="El listado abre con el mes en curso. Si busca una de un mes anterior, amplíe el rango."
+          action={
+            <Button size="small" onClick={() => {
+              setFromDate(dayjs().startOf('year').format('YYYY-MM-DD'))
+              setToDate(dayjs().endOf('year').format('YYYY-MM-DD'))
+              setPage(1)
+            }}>Ver todo el año</Button>
+          } />
+      )}
 
       {/* Filtros */}
       <Card bordered={false} style={{ borderRadius: 10, marginBottom: 12, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }} bodyStyle={{ padding: '12px 16px' }}>
