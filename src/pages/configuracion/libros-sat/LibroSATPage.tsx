@@ -5,8 +5,9 @@ import {
 } from 'antd'
 import {
   ArrowUpOutlined, ArrowDownOutlined, BookOutlined, DeleteOutlined,
-  PlusOutlined, SaveOutlined, ReloadOutlined, InfoCircleOutlined,
+  PlusOutlined, SaveOutlined, ReloadOutlined, InfoCircleOutlined, FileTextOutlined,
 } from '@ant-design/icons'
+import { CasillasDelFormulario } from './CasillasDelFormulario'
 import {
   getLibroSATConfig, saveLibroSATConfig,
   DEFAULT_COMPRAS, DEFAULT_VENTAS,
@@ -317,6 +318,45 @@ export default function LibroSATPage() {
             taxCounts={ventasCounts}
           />
         </div>
+      )}
+
+      {/*
+        ── Bloque nuevo: el borrador del formulario 2237 ───────────────────
+        Las tarjetas de arriba definen las COLUMNAS del libro. Aquí se dice en
+        qué RENGLÓN del formulario entra cada una. Hasta ahora eso lo adivinaba
+        una lista escrita en el código, por el nombre de la columna: la de LUUM
+        se llamaba `peq_contri_export`, la lista decía `peq_contri_ex`, y el
+        monto de RG-C11 no aparecía en ninguna casilla del 2237.
+      */}
+      {!loading && (
+        <>
+          <Divider style={{ margin: '28px 0 16px' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <FileTextOutlined style={{ fontSize: 18, color: '#1B3A6B' }} />
+            <div>
+              <Text strong style={{ fontSize: 14, color: '#0a0a0a' }}>
+                Casillas del formulario de IVA (SAT-2237)
+              </Text>
+              <br />
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Cada columna del libro entra en un renglón del formulario. Asígnelo
+                aquí y el sistema deja de deducirlo por el nombre.
+              </Text>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <CasillasDelFormulario
+              libro="compras"
+              columns={config.compras}
+              onChange={compras => setConfig(prev => ({ ...prev, compras }))}
+            />
+            <CasillasDelFormulario
+              libro="ventas"
+              columns={config.ventas}
+              onChange={ventas => setConfig(prev => ({ ...prev, ventas }))}
+            />
+          </div>
+        </>
       )}
 
       <Divider style={{ margin: '24px 0 12px' }} />
