@@ -14,6 +14,8 @@ import { createAsiento, updateAsiento } from '../../api/asientos'
 import { getExchangeRateForDate, tipoDeCambioOficial } from '../../api/monedas'
 import { getApiError } from '../../api/axios'
 import { moneyFmt, NAVY } from './bancosShared'
+// La regla única de monedas: no se duplica aquí lo que ya vive en utils.
+import { esLocal, fmtMoneda, monedaDeLosDocumentos, type DocumentoACobrar } from '../../utils/moneda'
 import TrasladoEnCategorizacion from './TrasladoEnCategorizacion'
 
 // Si el backend indica período bloqueado, muestra mensaje claro en lugar del técnico
@@ -100,6 +102,71 @@ export default function CategorizarDrawer({
   const txAmount  = Number(transaction?.amount || 0)
 
   /**
+   * ── El movimiento y los documentos pueden estar en monedas distintas ──────
+   *
+   * El banco es de quetzales y la factura de dólares, o al revés. Esta
+   * pantalla no lo contemplaba: pintaba el saldo de la factura con la moneda
+   * DE LA CUENTA, así que un pendiente de USD 4,704.04 salía como
+   * «Q 4,704.04». Sobre ese dato falso se decidía cuánto aplicar.
+   *
+   * `tasaDelDocumento` es la del día del movimiento, y es EDITABLE: si el tipo
+   * de cambio se negoció con el banco —7.75, por ejemplo— el del día deja una
+   * diferencia que no existe.
+   */
+  const [tasaDelDocumento, setTasaDelDocumento] = useState<number>(1)
+  const [tasaEditada,      setTasaEditada]      = useState(false)
+
+  /** La moneda del movimiento del banco. */
+  const monedaDelBanco = String(account?.currency ?? 'GTQ').toUpperCase()
+
+  /** La moneda de los documentos listados: de ella sale la conversión. */
+  const docsVisibles: DocumentoACobrar[] = isCredit
+    ? invoices.map(i => ({ id: i.id, currency: (i as any).currency, exchangeRate: (i as any).exchangeRate }))
+    : bills.map(b => ({ id: b.id, currency: (b as any).currency, exchangeRate: (b as any).exchangeRate }))
+  const { moneda: monedaDocs, mezcla: monedasMezcladas } =
+    monedaDeLosDocumentos(docsVisibles, monedaDelBanco)
+
+  /** Hay que convertir cuando el banco y los documentos no coinciden. */
+  const hayQueConvertir = monedaDocs !== monedaDelBanco && !monedasMezcladas
+
+  /**
+   * Un monto del banco, llevado a la moneda del documento.
+   *
+   * Pasa por quetzales, que es como el sistema lleva los libros: lo del banco
+   * × su tasa ÷ la tasa del documento.
+   */
+  const aMonedaDelDoc = (montoDelBanco: number): number => {
+    if (!hayQueConvertir) return montoDelBanco
+    const tasaBanco = esLocal(monedaDelBanco) ? 1 : (exchangeRate || 1)
+    const tasaDoc   = esLocal(monedaDocs) ? 1 : (tasaDelDocumento || 0)
+    if (!(tasaDoc > 0)) return 0
+    return Math.round((montoDelBanco * tasaBanco / tasaDoc) * 100) / 100
+  }
+
+  /**
+   * La tasa con que se guarda el pago: la de la moneda del documento.
+   *
+   * Si el documento es local va 1. Si es en divisa, la del día del
+   * movimiento — o la que el usuario haya puesto a mano, que es el caso de un
+   * tipo de cambio negociado con el banco.
+   */
+  const tasaDeEnvio = (doc: { currency?: string | null }): number => {
+    const moneda = String(doc?.currency ?? monedaDelBanco).toUpperCase()
+    if (esLocal(moneda)) return 1
+    if (moneda === monedaDocs && tasaDelDocumento > 0) return tasaDelDocumento
+    return isForeign ? exchangeRate : 1
+  }
+
+  /** Y de vuelta, para enseñar en pantalla a cuánto equivale. */
+  const aMonedaDelBanco = (montoDelDoc: number): number => {
+    if (!hayQueConvertir) return montoDelDoc
+    const tasaBanco = esLocal(monedaDelBanco) ? 1 : (exchangeRate || 1)
+    const tasaDoc   = esLocal(monedaDocs) ? 1 : (tasaDelDocumento || 0)
+    if (!(tasaBanco > 0)) return 0
+    return Math.round((montoDelDoc * tasaDoc / tasaBanco) * 100) / 100
+  }
+
+  /**
    * Lo que este movimiento YA tiene contabilizado de antes.
    *
    * Un movimiento se puede trabajar en varias pasadas: hoy una factura,
@@ -120,6 +187,22 @@ export default function CategorizarDrawer({
   useEffect(() => {
     getAccountDefaults().then(setAccountDefaults).catch(() => null)
   }, [])
+
+  /**
+   * La tasa de la moneda DE LOS DOCUMENTOS en la fecha del movimiento.
+   *
+   * Se propone la del día y el usuario la puede cambiar; una vez que la
+   * cambia a mano no se vuelve a pisar, porque esa es su respuesta.
+   */
+  useEffect(() => {
+    if (!hayQueConvertir || esLocal(monedaDocs) || tasaEditada) return
+    const txDate = String(transaction?.transactionDate || '').split('T')[0]
+    if (!txDate) return
+    getExchangeRateForDate(monedaDocs, txDate)
+      .then(r => { const tc = tipoDeCambioOficial(r); if (tc > 0) setTasaDelDocumento(tc) })
+      .catch(() => { /* se queda en 1 y la pantalla avisa */ })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hayQueConvertir, monedaDocs, transaction?.id, tasaEditada])
 
   /**
    * Con quién y contra qué factura cuadró el banco.
@@ -188,6 +271,8 @@ export default function CategorizarDrawer({
     setOverpayAccountId(undefined)
     setOverpayAccountObj(undefined)
     fetchMatches(coincidencia?.nombre ?? '')
+    setTasaEditada(false)
+    setTasaDelDocumento(1)
     if (account?.currency && account.currency !== 'GTQ') {
       const txDate = String(transaction.transactionDate || '').split('T')[0]
       getExchangeRateForDate(account.currency, txDate)
@@ -260,7 +345,20 @@ export default function CategorizarDrawer({
       setSelectedInvoices(prev => prev.filter(x => x.invoice.id !== invoice.id))
       return
     }
-    const maxAmt = Math.min(remaining, Number(invoice.balance))
+    /**
+     * Lo que queda del movimiento, LLEVADO A LA MONEDA DE LA FACTURA.
+     *
+     * Antes se comparaba el remanente del banco contra el saldo de la factura
+     * sin mirar la moneda: quetzales contra dólares. Con un saldo de
+     * USD 4,704.04 y un movimiento de Q5,150.54 parecía que sobraba, cuando
+     * en realidad el movimiento apenas cubría una parte.
+     */
+    const disponible = aMonedaDelDoc(remaining)
+    if (hayQueConvertir && disponible <= 0) {
+      message.warning(`Falta el tipo de cambio de ${monedaDocs} para repartir este movimiento.`)
+      return
+    }
+    const maxAmt = Math.min(disponible, Number(invoice.balance))
     if (maxAmt < 0.005) { message.warning('El monto disponible ya está distribuido'); return }
     setSelectedInvoices(prev => [...prev, { invoice, amount: maxAmt }])
   }
@@ -272,7 +370,13 @@ export default function CategorizarDrawer({
       setSelectedBills(prev => prev.filter(x => x.bill.id !== bill.id))
       return
     }
-    const maxAmt = Math.min(remaining, Number(bill.balance))
+    // Igual que en ventas: el remanente del banco, en la moneda de la factura.
+    const disponible = aMonedaDelDoc(remaining)
+    if (hayQueConvertir && disponible <= 0) {
+      message.warning(`Falta el tipo de cambio de ${monedaDocs} para repartir este movimiento.`)
+      return
+    }
+    const maxAmt = Math.min(disponible, Number(bill.balance))
     if (maxAmt < 0.005) { message.warning('El monto disponible ya está distribuido'); return }
     setSelectedBills(prev => [...prev, { bill, amount: maxAmt }])
   }
@@ -330,8 +434,13 @@ export default function CategorizarDrawer({
           reference:        transaction.reference || undefined,
           bankAccountId:    account.id,
           bankTransactionId: transaction.id,
-          currency:         account.currency,
-          exchangeRate:     isForeign ? exchangeRate : 1,
+          /**
+           * El monto ya viene en la moneda de la FACTURA, y la tasa es la de
+           * esa moneda. Mandar la moneda de la cuenta bancaria hacía que el
+           * servidor restara quetzales de un saldo en dólares.
+           */
+          currency:         (invoice as any).currency ?? account.currency,
+          exchangeRate:     tasaDeEnvio(invoice),
         })
 
         await updateTransaction(account.id, transaction.id, {
@@ -404,8 +513,9 @@ export default function CategorizarDrawer({
 
         const pagoProveedor: any = await recordBillPayment(bill.id, {
           amount,
-          currency:          account.currency,
-          exchangeRate:      isForeign ? exchangeRate : 1,
+          // Igual que en ventas: el monto va en la moneda de la factura.
+          currency:          (bill as any).currency ?? account.currency,
+          exchangeRate:      tasaDeEnvio(bill as any),
           paymentDate:       txDate,
           mode:              'bank_transfer',
           reference:         transaction.reference || undefined,
@@ -908,8 +1018,22 @@ export default function CategorizarDrawer({
       align: 'right',
       render: (v, row) => (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>{moneyFmt(Number(v), account?.currency)}</Text>
-          {isExactMatch(Number(row.balance)) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
+          {/*
+            El saldo va EN LA MONEDA DEL DOCUMENTO, no en la de la cuenta
+            bancaria. Pintarlo con la del banco convertía un pendiente de
+            USD 4,704.04 en «Q 4,704.04», y sobre ese dato se decidía cuánto
+            aplicar. Debajo, su equivalente en la moneda del movimiento, que
+            es lo que de verdad permite compararlos.
+          */}
+          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>
+            {fmtMoneda(Number(v), (row as any).currency ?? monedaDelBanco)}
+          </Text>
+          {hayQueConvertir && (
+            <Text type="secondary" style={{ fontSize: 10 }}>
+              ≈ {fmtMoneda(aMonedaDelBanco(Number(v)), monedaDelBanco)}
+            </Text>
+          )}
+          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
           {coincidencia?.numero && row.invoiceNumber === coincidencia.numero && (
             <Tag color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Tag>
           )}
@@ -959,8 +1083,22 @@ export default function CategorizarDrawer({
       align: 'right',
       render: (v, row) => (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>{moneyFmt(Number(v), account?.currency)}</Text>
-          {isExactMatch(Number(row.balance)) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
+          {/*
+            El saldo va EN LA MONEDA DEL DOCUMENTO, no en la de la cuenta
+            bancaria. Pintarlo con la del banco convertía un pendiente de
+            USD 4,704.04 en «Q 4,704.04», y sobre ese dato se decidía cuánto
+            aplicar. Debajo, su equivalente en la moneda del movimiento, que
+            es lo que de verdad permite compararlos.
+          */}
+          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>
+            {fmtMoneda(Number(v), (row as any).currency ?? monedaDelBanco)}
+          </Text>
+          {hayQueConvertir && (
+            <Text type="secondary" style={{ fontSize: 10 }}>
+              ≈ {fmtMoneda(aMonedaDelBanco(Number(v)), monedaDelBanco)}
+            </Text>
+          )}
+          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
           {coincidencia?.numero && row.invoiceNumber === coincidencia.numero && (
             <Tag color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Tag>
           )}
@@ -1065,6 +1203,39 @@ export default function CategorizarDrawer({
               onChange={v => setExchangeRate(Number(v) || 1)} style={{ width: 140 }} />
             <Text style={{ fontSize: 12 }}>GTQ</Text>
             <Text type="secondary" style={{ fontSize: 11 }}>≈ {moneyFmt(txAmount * exchangeRate)} GTQ</Text>
+          </div>
+        )}
+
+        {/*
+          ── Tipo de cambio de los DOCUMENTOS ───────────────────────────────
+          Cuando el banco es de quetzales y las facturas de dólares (o al
+          revés) hace falta una tasa para repartir, y no había dónde ponerla:
+          el sistema usaba la del día y un tipo de cambio negociado con el
+          banco dejaba una diferencia que no existe. Se propone la del día y
+          se puede cambiar.
+        */}
+        {hayQueConvertir && !resultado && (
+          <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Tipo de cambio 1 {monedaDocs} =</Text>
+            <InputNumber size="small" min={0.000001} precision={6} value={tasaDelDocumento}
+              onChange={v => { setTasaDelDocumento(Number(v) || 0); setTasaEditada(true) }}
+              style={{ width: 140 }} aria-label={`Tipo de cambio ${monedaDocs}`} />
+            <Text style={{ fontSize: 12 }}>{monedaDelBanco}</Text>
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              Este movimiento equivale a {fmtMoneda(aMonedaDelDoc(txAmount), monedaDocs)}
+            </Text>
+            {tasaEditada && (
+              <Tag color="#1faec2" style={{ fontSize: 10, margin: 0 }}>Tasa puesta a mano</Tag>
+            )}
+          </div>
+        )}
+
+        {monedasMezcladas && !resultado && (
+          <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10 }}>
+            <Text type="warning" style={{ fontSize: 11 }}>
+              Los documentos listados están en monedas distintas. Filtre para dejar
+              una sola moneda antes de repartir este movimiento.
+            </Text>
           </div>
         )}
       </div>
