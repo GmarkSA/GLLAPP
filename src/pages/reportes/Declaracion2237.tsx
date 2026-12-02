@@ -484,7 +484,18 @@ export default function Declaracion2237() {
     if (!decl) return; setLoading(true)
     try {
       const result = await generarPolizaBorradorIva(decl.id)
-      updateDecl(result); message.success('Póliza borrador generada — revísela en Contabilidad')
+      updateDecl(result)
+      /**
+       * Hay meses que no necesitan póliza: sin ventas no hay débito que
+       * compensar, y sin compras no hay crédito. El servidor lo dice y aquí
+       * se explica, en vez del error que salía antes.
+       */
+      if (result.snapshot?.polizaNoRequerida) {
+        message.info(result.snapshot.polizaNoRequeridaMotivo
+          ?? 'Este período no necesita póliza de regularización.')
+      } else {
+        message.success('Póliza borrador generada — revísela en Contabilidad')
+      }
     } catch (e) { catchMsg(e, 'Error al generar póliza') }
     finally { setLoading(false) }
   }
@@ -556,6 +567,8 @@ export default function Declaracion2237() {
   const livePagar   = Math.max(0, liveNeto) - liveRet
 
   const snapshot    = decl?.snapshot ?? {}
+  /** Un mes sin débito —o sin crédito— no lleva póliza de regularización. */
+  const polizaNoRequerida = snapshot.polizaNoRequerida === true && decl?.status !== 'presentada'
   const mesNombre   = MESES.find(m => m.value === mes)?.label ?? ''
   const anioOptions = Array.from({ length: 5 }, (_, i) => now.year() - i)
   const fechaVenc   = addBusinessDays(
@@ -1105,11 +1118,22 @@ export default function Declaracion2237() {
                     {decl.status === 'poliza_generada' ? 'Regenerar Póliza Borrador' : 'Generar Póliza Borrador'}
                   </Button>
                 )}
-                {decl.status === 'poliza_generada' && (
+                {/*
+                  Y cuando la póliza no hace falta, el mes también se puede
+                  cerrar. Sin esto se quedaba en Borrador para siempre: no se
+                  podía generar la póliza —no hay nada que compensar— ni
+                  presentar sin ella.
+                */}
+                {(decl.status === 'poliza_generada' || polizaNoRequerida) && (
                   <Button icon={<CheckCircleOutlined />} onClick={handlePresentada}
                     style={{ borderColor: '#059669', color: '#059669' }}>
-                    Marcar como Presentada
+                    {polizaNoRequerida ? 'Cerrar mes sin póliza' : 'Marcar como Presentada'}
                   </Button>
+                )}
+                {polizaNoRequerida && (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {decl.snapshot?.polizaNoRequeridaMotivo}
+                  </Text>
                 )}
                 <Tooltip title="Recalcular desde facturas y compras registradas en el sistema">
                   <Button icon={<CalculatorOutlined />} onClick={handleCalcular} loading={calcLoading}>
