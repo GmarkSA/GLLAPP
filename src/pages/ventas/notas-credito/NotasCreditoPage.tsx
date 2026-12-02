@@ -184,8 +184,18 @@ export default function NotasCreditoPage() {
   const can = useCan()   // gating de botones por permiso (matriz de roles)
   const today = dayjs()
 
-  const [fromDate, setFromDate] = useState(today.startOf('month').format('YYYY-MM-DD'))
-  const [toDate,   setToDate]   = useState(today.format('YYYY-MM-DD'))
+  /**
+   * El listado abre con el AÑO, no con el mes.
+   *
+   * Abriendo con el mes en curso, el 1 de diciembre la pantalla mostraba del
+   * 01-12 al 02-12: una nota de febrero quedaba invisible y parecía no
+   * existir. Se buscó durante horas un documento que estaba ahí.
+   *
+   * Un listado no puede esconder documentos del ejercicio por omisión. El
+   * rango sigue siendo editable para acotar cuando haga falta.
+   */
+  const [fromDate, setFromDate] = useState(today.startOf('year').format('YYYY-MM-DD'))
+  const [toDate,   setToDate]   = useState(today.endOf('year').format('YYYY-MM-DD'))
   const [search,   setSearch]   = useState('')
   const [page,     setPage]     = useState(1)
   const [data,     setData]     = useState<NotaCredito[]>([])
