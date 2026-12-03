@@ -122,7 +122,19 @@ describe('Declaración 2237 en pantalla', () => {
   // más el remanente por exportaciones, y el 7 separando locales de
   // exportación y con el bloque entero de retenciones.
   it('cuenta los renglones que espera el formulario', () => {
-    expect(contenedor.querySelectorAll('tbody tr').length).toBe(94)
+    expect(contenedor.querySelectorAll('tbody tr').length).toBe(95)
+  })
+
+  /**
+   * El total de exportación que el sistema calcula de los libros.
+   *
+   * La categoría `exportacion` se usaba para el débito, la base y el factor
+   * de proporcionalidad, pero no se dibujaba en ninguna parte. Las
+   * exportaciones de LUUM caían ahí —Q140,487.31— y el cuadro 4 salía en
+   * ceros: el monto estaba calculado y no había dónde verlo.
+   */
+  it('el cuadro 4 muestra el total de exportación que calcula el sistema', () => {
+    expect(texto()).toContain('Exportaciones (total que calcula el sistema)')
   })
 
   /**
