@@ -9,7 +9,7 @@ import {
   ArrowLeftOutlined, SendOutlined, CheckCircleOutlined,
   DollarOutlined, SafetyCertificateOutlined,
   FileTextOutlined, EditOutlined, StopOutlined, DeleteOutlined,
-  SyncOutlined, GlobalOutlined,
+  SyncOutlined, GlobalOutlined, TagOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {
@@ -17,7 +17,9 @@ import {
   anularNotaCredito, deleteNotaCredito, recomputeJournalNC,
   NC_STATUS_CONFIG, type NotaCredito, type NcItem,
 } from '../../../api/notas-credito'
-import { getInvoices } from '../../../api/facturas'
+import { getInvoices, reclasificarSatInvoice } from '../../../api/facturas'
+import { getTaxes, type Tax } from '../../../api/impuestos'
+import { getApiError } from '../../../api/axios'
 import { getBankAccounts } from '../../../api/bancos'
 import { getEmisor } from '../../../api/emisor'
 import type { OrganizationProfile } from '../../../api/configuracion'
@@ -139,6 +141,50 @@ export default function NotaCreditoDetallePage() {
       message.success('Nota de crédito eliminada')
       navigate('/ventas/notas-credito')
     } catch (e: any) { message.error(e?.response?.data?.message || 'Error al eliminar') }
+  }
+
+  /**
+   * Clasificación SAT: cambiar el impuesto sin tocar importes.
+   *
+   * Mueve la nota de renglón en el formulario 2237 —de local a exportación—
+   * sin anularla. La póliza NO se rehace desde aquí: la de una nota de
+   * crédito va al revés que la de una venta, y el servidor lo dice. Para eso
+   * está «Recalcular cuentas», al lado.
+   */
+  const [showClasif,   setShowClasif]   = useState(false)
+  const [clasifTaxId,  setClasifTaxId]  = useState<string | undefined>()
+  const [clasificando, setClasificando] = useState(false)
+  const [taxOptions,   setTaxOptions]   = useState<Tax[]>([])
+
+  const abrirClasificacion = async () => {
+    setClasifTaxId(undefined)
+    setShowClasif(true)
+    if (taxOptions.length === 0) {
+      await getTaxes()
+        .then((res: any) => setTaxOptions(Array.isArray(res) ? res : (res?.data ?? [])))
+        .catch(() => message.error('No se pudieron cargar los impuestos'))
+    }
+  }
+
+  const handleReclasificar = async () => {
+    if (!clasifTaxId || !nc) return
+    setClasificando(true)
+    try {
+      const actualizada: any = await reclasificarSatInvoice(nc.id, clasifTaxId)
+      setShowClasif(false)
+      await loadNc()
+      if (actualizada?.avisoRecalcularEnNotasCredito) {
+        Modal.info({
+          title: 'Impuesto actualizado',
+          content: actualizada.avisoRecalcularEnNotasCredito,
+          okText: 'Entendido', width: 520,
+        })
+      } else {
+        message.success('Clasificación SAT actualizada')
+      }
+    } catch (e: any) {
+      message.error(getApiError(e, 'No se pudo reclasificar'))
+    } finally { setClasificando(false) }
   }
 
   const handleRecompute = async () => {
@@ -296,6 +342,16 @@ export default function NotaCreditoDetallePage() {
         {can('ventas:notas-credito:update') && nc.status !== 'draft' && (
           <Button icon={<SyncOutlined />} loading={recomputing} onClick={handleRecompute} style={{ color: '#6b7280', borderColor: '#6b7280' }}>
             Recalcular cuentas
+          </Button>
+        )}
+        {/*
+          Igual que en facturas y en compras: cambia en qué renglón del 2237
+          cae la nota, sin tocar importes. Se puede aunque esté emitida.
+        */}
+        {can('ventas:notas-credito:update') && nc.status !== 'voided' && (
+          <Button icon={<TagOutlined />} onClick={abrirClasificacion}
+            style={{ color: '#1faec2', borderColor: '#1faec2' }}>
+            Clasificación SAT
           </Button>
         )}
         {can('ventas:notas-credito:delete') && (
@@ -660,6 +716,56 @@ export default function NotaCreditoDetallePage() {
             <Input placeholder="Ej: CHQ-001234" />
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/*
+        Clasificación SAT — igual que en facturas y en compras. Solo impuestos
+        de LA MISMA TASA: con otra, los importes cambiarían.
+      */}
+      <Modal
+        title="Clasificación SAT de la nota de crédito"
+        open={showClasif}
+        onCancel={() => setShowClasif(false)}
+        onOk={handleReclasificar}
+        okText="Reclasificar"
+        okButtonProps={{ loading: clasificando, disabled: !clasifTaxId }}
+        cancelText="Cancelar"
+        destroyOnClose
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 14 }}
+          message="Esto no edita la nota"
+          description={
+            <span style={{ fontSize: 12 }}>
+              Cambia en qué renglón del formulario 2237 cae esta nota. No toca
+              importes ni el crédito disponible. La póliza no se rehace desde
+              aquí —la de una nota va al revés que la de una venta—: para eso
+              está «Recalcular cuentas».
+            </span>
+          }
+        />
+        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Impuesto</div>
+        <Select
+          value={clasifTaxId}
+          onChange={setClasifTaxId}
+          style={{ width: '100%' }}
+          placeholder="Elegir el impuesto de la casilla…"
+          showSearch
+          optionFilterProp="label"
+          options={taxOptions
+            .filter(t => t.isActive && !t.isWithholding
+              && (t.applicability === 'sales' || t.applicability === 'both'))
+            .map(t => ({
+              value: t.id,
+              label: `${t.code ? `${t.code} · ` : ''}${t.name} — ${Number(t.rate)}%`,
+            }))}
+        />
+        <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 6 }}>
+          Tiene que ser de la misma tasa que la nota. Si no coincide, el
+          sistema lo rechaza: reclasificar no puede cambiar los importes.
+        </div>
       </Modal>
     </div>
   )

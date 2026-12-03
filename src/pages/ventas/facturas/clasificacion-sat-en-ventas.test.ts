@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import VENTAS  from './FacturaDetallePage.tsx?raw'
 import COMPRAS from '../../compras/facturas/FacturaProveedorDetallePage.tsx?raw'
 import API     from '../../../api/facturas.ts?raw'
+import NOTAS   from '../../ventas/notas-credito/NotaCreditoDetallePage.tsx?raw'
 
 /**
  * «En ventas no tengo el botón para actualizar el impuesto, como en compras.»
@@ -84,5 +85,41 @@ describe('ventas y compras hacen lo mismo', () => {
   it('las dos aclaran que no editan el documento', () => {
     expect(COMPRAS).toContain('Esto no edita la factura')
     expect(VENTAS).toContain('Esto no edita el documento')
+  })
+})
+
+/**
+ * Y la NOTA DE CRÉDITO tiene su propia pantalla de detalle: el botón de
+ * facturas no le sirve. Sin él, una nota importada por DTE con el impuesto
+ * que traía el XML no se podía mover de renglón sin anularla.
+ */
+describe('el botón también está en la nota de crédito', () => {
+  it('hay un botón que abre la clasificación', () => {
+    expect(NOTAS).toContain('onClick={abrirClasificacion}')
+    expect(NOTAS).toContain('Clasificación SAT')
+  })
+
+  it('llama al mismo endpoint', () => {
+    expect(NOTAS).toContain('reclasificarSatInvoice(nc.id, clasifTaxId)')
+  })
+
+  /** Se puede aunque esté emitida: no cambia importes. */
+  it('no depende del estado, salvo anulada', () => {
+    expect(NOTAS).toContain("nc.status !== 'voided'")
+  })
+
+  /** Ofrece impuestos de venta y deja fuera los de retención. */
+  it('ofrece impuestos de venta', () => {
+    expect(NOTAS).toContain("t.applicability === 'sales' || t.applicability === 'both'")
+    expect(NOTAS).toContain('!t.isWithholding')
+  })
+
+  /**
+   * Y dice que la póliza no se rehace desde aquí: la de una nota va al revés
+   * que la de una venta, y rehacerla con el motor de facturas la invertiría.
+   */
+  it('avisa que la póliza se rehace con «Recalcular cuentas»', () => {
+    expect(NOTAS).toContain('avisoRecalcularEnNotasCredito')
+    expect(NOTAS).toContain('Recalcular cuentas')
   })
 })
