@@ -759,6 +759,19 @@ export default function Declaracion2237() {
                   <td style={CHD}>BASE</td>
                   <td style={CHD}>DÉBITOS</td>
                 </tr>
+                {/*
+                  El total que el sistema SÍ calcula de los libros.
+                  Faltaba este renglón: la categoría `exportacion` se usaba
+                  para el débito, la base y el factor de proporcionalidad,
+                  pero no se dibujaba en ninguna parte. Las exportaciones de
+                  LUUM caían ahí —Q140,487.31— y el cuadro 4 salía en ceros:
+                  el monto estaba calculado y no había dónde verlo.
+                  Se reparte a mano entre los renglones de abajo, o se asigna
+                  el impuesto de la línea para que caiga directo en el suyo.
+                */}
+                <ERow label="Exportaciones (total que calcula el sistema)"
+                  baseVal={v.exportacion.base} onBase={val => setV('exportacion', 'base', val)}
+                  ivaVal={v.exportacion.iva}   onIva={val  => setV('exportacion', 'iva',  val)} />
                 <ERow label="Exportaciones a Centro América"
                   baseVal={v.exportacionCA.base} onBase={val => setV('exportacionCA', 'base', val)} />
                 <ERow label="Exportaciones al resto del mundo" taxCode="RG-V03"
