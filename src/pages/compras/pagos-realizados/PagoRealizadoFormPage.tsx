@@ -282,6 +282,13 @@ export default function PagoRealizadoFormPage() {
       message.error('Las facturas elegidas están en monedas distintas. Haz un pago por cada moneda.', 8)
       return
     }
+    // Un pago en divisa sin tipo de cambio cargado se guardaría a tasa 1 (los
+    // dólares anotados como quetzales) y descuadraría la cuenta de banco. El
+    // backend ya lo rechaza; aquí se avisa antes de llegar al servidor.
+    if (pagoEnDivisa && !(tasaDelPago > 1)) {
+      message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el pago.`, 8)
+      return
+    }
     setSubmitting(true)
     try {
       const dto: CreateVendorPaymentDto = {
@@ -316,6 +323,12 @@ export default function PagoRealizadoFormPage() {
   // ── Submit anticipo ──────────────────────────────────────────────────────────
   const onFinishAdvance = async (values: any) => {
     if (!values.amount || Number(values.amount) <= 0) { message.warning('Ingresa el monto del anticipo'); return }
+    // Igual que el pago: un anticipo en divisa sin tipo de cambio cargado se
+    // guardaría a tasa 1 y descuadraría la cuenta de banco.
+    if (pagoEnDivisa && !(tasaDelPago > 1)) {
+      message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el anticipo.`, 8)
+      return
+    }
     setSubmitting(true)
     try {
       const vendorName = vendors.find(v => v.id === values.vendorId)?.name
