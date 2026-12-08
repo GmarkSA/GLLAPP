@@ -7,12 +7,13 @@ import {
 import {
   ArrowLeftOutlined, SaveOutlined, DollarOutlined, UserDeleteOutlined,
   FileTextOutlined, SolutionOutlined, PlusOutlined, EditOutlined, DeleteOutlined,
+  CalculatorOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import SelectorDimensionesAnaliticas from '../../../components/SelectorDimensionesAnaliticas'
 import { GUATE_ACH_BANKS, ACCOUNT_FORMAT_RULES } from '../../../constants/guateAchBanks'
 import {
-  getEmpleado, crearEmpleado, actualizarEmpleado, cambiarSalario,
+  getEmpleado, crearEmpleado, actualizarEmpleado, cambiarSalario, darDeBajaEmpleado,
   descargarContratoLaboral, descargarConstanciaLaboral, getCentrosTrabajo,
   getAusenciasEmpleado, guardarAusenciaEmpleado, eliminarAusenciaEmpleado,
   getGocesVacaciones, guardarGoceVacaciones, eliminarGoceVacaciones,
@@ -43,6 +44,9 @@ export default function EmpleadoFormPage() {
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [modalSalario, setModalSalario] = useState(false)
+  const [modalBaja, setModalBaja] = useState(false)
+  const [bajando, setBajando] = useState(false)
+  const [bajaForm] = Form.useForm()
   const [ausencias, setAusencias] = useState<AusenciaEmpleado[]>([])
   const [modalAusencia, setModalAusencia] = useState(false)
   const [ausenciaEditando, setAusenciaEditando] = useState<AusenciaEmpleado | null>(null)
@@ -180,6 +184,33 @@ export default function EmpleadoFormPage() {
     } catch (e: any) {
       if (e?.errorFields) return
       message.error(e?.response?.data?.message || 'Error al cambiar salario')
+    }
+  }
+
+  const abrirBaja = () => {
+    bajaForm.setFieldsValue({ fechaBaja: dayjs() })
+    setModalBaja(true)
+  }
+
+  /**
+   * Baja directa: solo fecha de baja. Deja al empleado en estado BAJA para que
+   * no genere más movimientos (no entra en las siguientes planillas). El
+   * finiquito —cálculo de prestaciones— se hace aparte y después; hay un mes.
+   */
+  const aplicarBaja = async () => {
+    try {
+      const vals = await bajaForm.validateFields()
+      setBajando(true)
+      await darDeBajaEmpleado(id!, vals.fechaBaja.format('YYYY-MM-DD'))
+      message.success('Empleado dado de baja. Ya no generará movimientos en planilla. El finiquito se calcula aparte.')
+      setModalBaja(false)
+      bajaForm.resetFields()
+      cargar()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(e?.response?.data?.message || 'Error al dar de baja')
+    } finally {
+      setBajando(false)
     }
   }
 
@@ -374,10 +405,17 @@ export default function EmpleadoFormPage() {
           {!esNuevo && empleado?.estado === 'ACTIVO' && (
             <>
               <Button icon={<DollarOutlined />} onClick={abrirCambioSalario}>Cambiar salario o bonificación</Button>
-              <Button danger icon={<UserDeleteOutlined />} onClick={() => navigate(`/planillas/finiquitos/nuevo/${id}`)}>
-                Dar de baja / Finiquito
+              <Button danger icon={<UserDeleteOutlined />} onClick={abrirBaja}>
+                Dar de baja
               </Button>
             </>
+          )}
+          {/* El finiquito se calcula antes o DESPUÉS de la baja (hay un mes), así
+              que sigue disponible cuando el empleado ya está en BAJA. */}
+          {!esNuevo && (empleado?.estado === 'ACTIVO' || empleado?.estado === 'BAJA') && (
+            <Button icon={<CalculatorOutlined />} onClick={() => navigate(`/planillas/finiquitos/nuevo/${id}`)}>
+              Finiquito
+            </Button>
           )}
           <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar} style={{ background: NAVY }}>
             {esNuevo ? 'Crear empleado' : 'Guardar cambios'}
@@ -806,6 +844,26 @@ export default function EmpleadoFormPage() {
           </Form.Item>
           <Form.Item name="notas" label="Notas">
             <Input.TextArea rows={2} />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        title="Dar de baja al empleado"
+        open={modalBaja}
+        onCancel={() => setModalBaja(false)}
+        onOk={aplicarBaja}
+        okText="Guardar baja" cancelText="Cancelar"
+        okButtonProps={{ danger: true, loading: bajando }}
+        destroyOnHidden
+      >
+        <Alert type="warning" showIcon style={{ marginBottom: 12 }}
+          message="El empleado quedará inactivo y no generará más movimientos."
+          description="A partir de la fecha de baja ya no entra en las planillas. El finiquito (cálculo de indemnización, vacaciones, Bono 14 y aguinaldo) se hace aparte y puede registrarse después." />
+        <Form form={bajaForm} layout="vertical" size="small">
+          <Form.Item name="fechaBaja" label="Fecha de baja"
+            rules={[{ required: true, message: 'Indica la fecha de baja' }]}>
+            <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
           </Form.Item>
         </Form>
       </Modal>
