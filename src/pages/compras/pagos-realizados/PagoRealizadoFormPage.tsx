@@ -259,7 +259,7 @@ export default function PagoRealizadoFormPage() {
    * consulta fallaba, el pago se guardaba con la tasa del día anterior.
    */
   const {
-    tasa: tasaDelPago, meta: tasaMeta, cargando: cargandoTasa, cargada: tasaCargada,
+    tasa: tasaDelPago, setTasa: setTasaDelPago, meta: tasaMeta, cargando: cargandoTasa, cargada: tasaCargada,
   } = useTasaDelDia(
     monedaDelPago,
     (fechaDelPago ? dayjs(fechaDelPago) : dayjs()).format('YYYY-MM-DD'),
@@ -278,7 +278,7 @@ export default function PagoRealizadoFormPage() {
     // dólares anotados como quetzales) y descuadraría la cuenta de banco. El
     // backend ya lo rechaza; aquí se avisa antes de llegar al servidor.
     if (pagoEnDivisa && !tasaCargada) {
-      message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el pago.`, 8)
+      message.error(`No hay tipo de cambio de ${monedaDelPago} para esa fecha. Escríbelo antes de registrar el pago.`, 8)
       return
     }
     setSubmitting(true)
@@ -318,7 +318,7 @@ export default function PagoRealizadoFormPage() {
     // Igual que el pago: un anticipo en divisa sin tipo de cambio cargado se
     // guardaría a tasa 1 y descuadraría la cuenta de banco.
     if (pagoEnDivisa && !tasaCargada) {
-      message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el anticipo.`, 8)
+      message.error(`No hay tipo de cambio de ${monedaDelPago} para esa fecha. Escríbelo antes de registrar el anticipo.`, 8)
       return
     }
     setSubmitting(true)
@@ -387,6 +387,30 @@ export default function PagoRealizadoFormPage() {
         <Form.Item label="Fecha de pago" name="paymentDate" rules={[{ required: true }]}>
           <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
         </Form.Item>
+
+        {/*
+          * El tipo de cambio del pago, a la vista y editable. Si Banguat no
+          * tiene la tasa de ese día, o el banco aplicó una negociada, se
+          * escribe aquí; sin ella el pago no se guarda.
+          */}
+        {pagoEnDivisa && (
+          <Form.Item
+            label={`Tipo de cambio (1 ${monedaDelPago} = GTQ)`}
+            extra={cargandoTasa
+              ? 'Consultando Banguat...'
+              : tasaMeta && tasaCargada
+                ? `Tasa del ${dayjs(tasaMeta.effectiveDate).format('DD/MM/YYYY')} (${tasaMeta.source}). Puedes cambiarla.`
+                : 'Banguat no tiene la tasa de ese día: escríbela.'}
+          >
+            <InputNumber
+              aria-label="Tipo de cambio del pago"
+              value={tasaCargada ? tasaDelPago : undefined}
+              placeholder="0.000000" precision={6} min={0} step={0.01}
+              style={{ width: '100%' }} disabled={cargandoTasa}
+              onChange={(v: number | null) => setTasaDelPago(Number(v) || 0)}
+            />
+          </Form.Item>
+        )}
 
         <Form.Item label="Modo de pago" name="mode" rules={[{ required: true }]}>
           <Select

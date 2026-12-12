@@ -79,7 +79,11 @@ export interface CreatePagoRecibidoDto {
 /** Lo que se aplica a una factura dentro de un cobro a varias facturas. */
 export interface AplicacionDelCobro {
   invoiceId:           string
+  /** El cliente de esta factura, cuando el depósito paga a varios. */
+  customerId?:         string
   amount:              number
+  /** La tasa de esta factura, cuando el depósito paga varias monedas. */
+  exchangeRate?:       number
   isrRetentionAmount?: number
   commissionAmount?:   number
 }
@@ -89,7 +93,9 @@ export interface AplicacionDelCobro {
  * reparte los quetzales del depósito entre ellas y guarda todo o nada.
  */
 export type CreateLotePagosRecibidosDto =
-  Omit<CreatePagoRecibidoDto, 'invoiceId' | 'isAdvance' | 'amount' | 'isrRetentionAmount' | 'commissionAmount'> & {
+  Omit<CreatePagoRecibidoDto, 'customerId' | 'invoiceId' | 'isAdvance' | 'amount' | 'isrRetentionAmount' | 'commissionAmount'> & {
+    /** Vacío si el depósito paga facturas de varios clientes. */
+    customerId?: string
     aplicaciones: AplicacionDelCobro[]
   }
 

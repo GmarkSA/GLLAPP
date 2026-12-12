@@ -28,7 +28,7 @@ describe('el saldo se muestra en la moneda del documento', () => {
 
   /** Y debajo, su equivalente, que es lo que permite compararlo. */
   it('muestra el equivalente en la moneda del movimiento', () => {
-    expect(FUENTE).toContain('aMonedaDelBanco(Number(v))')
+    expect(FUENTE).toContain('aMonedaDelBanco(Number(v), monedaDe(row))')
   })
 
   /** Las dos columnas: ventas y compras tenían el mismo defecto. */
@@ -40,13 +40,14 @@ describe('el saldo se muestra en la moneda del documento', () => {
 
 describe('el reparto compara montos de la misma moneda', () => {
   it('convierte el remanente antes de compararlo con el saldo', () => {
-    expect(FUENTE).toContain('const disponible = aMonedaDelDoc(remaining)')
+    expect(FUENTE).toContain('const disponible = aMonedaDelDoc(remaining, monedaDe(invoice))')
+    expect(FUENTE).toContain('const disponible = aMonedaDelDoc(remaining, monedaDe(bill))')
     expect(FUENTE).not.toContain('Math.min(remaining, Number(invoice.balance))')
     expect(FUENTE).not.toContain('Math.min(remaining, Number(bill.balance))')
   })
 
   it('sin tipo de cambio no reparte: avisa', () => {
-    expect(FUENTE).toContain('Falta el tipo de cambio de ${monedaDocs}')
+    expect(FUENTE).toContain('Falta el tipo de cambio de ${monedaDe(invoice)}')
   })
 })
 
@@ -68,13 +69,13 @@ describe('el pago se guarda en la moneda del documento', () => {
 
 describe('el tipo de cambio se puede poner a mano', () => {
   it('hay un campo para la tasa de la moneda de los documentos', () => {
-    expect(FUENTE).toContain('Tipo de cambio 1 {monedaDocs} =')
+    expect(FUENTE).toContain('Tipo de cambio 1 {monedaForanea} =')
     expect(FUENTE).toContain('setTasaDelDocumento(Number(v) || 0); setTasaEditada(true)')
   })
 
   /** Una vez puesta a mano no se vuelve a pisar con la del día. */
   it('la tasa puesta a mano no se sobrescribe', () => {
-    expect(FUENTE).toContain('if (!hayQueConvertir || esLocal(monedaDocs) || tasaEditada) return')
+    expect(FUENTE).toContain('if (!monedaForanea || tasaEditada) return')
   })
 
   it('avisa cuando los documentos están en monedas distintas', () => {
@@ -192,5 +193,25 @@ describe('se reutiliza la regla de monedas que ya existía', () => {
     expect(fmtMoneda(4704.04, 'USD')).toContain('4,704.04')
     expect(esLocal('GTQ')).toBe(true)
     expect(esLocal('USD')).toBe(false)
+  })
+})
+
+/**
+ * Un mismo depósito puede pagar facturas en quetzales y en dólares: cada una
+ * se convierte con la tasa de su moneda y el servidor las cobra juntas.
+ */
+describe('un depósito con facturas en quetzales y en dólares', () => {
+  it('cada documento se convierte con la tasa de su propia moneda', () => {
+    expect(FUENTE).toContain('const tasaA = (moneda: string): number =>')
+    expect(FUENTE).toContain('aMonedaDelBanco(x.amount, monedaDe(x.invoice))')
+  })
+
+  it('en cobros solo se impide una segunda moneda extranjera', () => {
+    expect(FUENTE).toContain('return foraneas.size > 1')
+  })
+
+  it('cada factura va con su cliente y su tasa en la misma operación', () => {
+    expect(FUENTE).toContain('customerId:   invoice.customerId,')
+    expect(FUENTE).toContain('exchangeRate: tasaDeEnvio(invoice),')
   })
 })

@@ -48,13 +48,19 @@ describe('pago a proveedor', () => {
     expect(PAGO).toContain('useTasaDelDia(')
     expect(PAGO).not.toContain('tasaDelPago > 1')
   })
+
+  /** Si Banguat no tiene la tasa del día, se escribe a mano en vez de quedar bloqueado. */
+  it('deja escribir la tasa a mano', () => {
+    expect(PAGO).toContain('aria-label="Tipo de cambio del pago"')
+    expect(PAGO).toContain('onChange={(v: number | null) => setTasaDelPago(Number(v) || 0)}')
+  })
 })
 
 describe('cobro a varias facturas desde bancos', () => {
-  it('mismo cliente y misma moneda van en una sola operación con el movimiento', () => {
+  it('varias facturas, de uno o varios clientes, van en una sola operación con el movimiento', () => {
     const bloque = BANCOS.slice(BANCOS.indexOf('const applyAllInvoices'), BANCOS.indexOf('// Fallback: construir póliza'))
     expect(bloque).toContain('createPagosRecibidosLote(')
     expect(bloque).toContain('bankTransactionId: transaction.id')
-    expect(bloque).toContain('invoice.customerId === primera.customerId')
+    expect(bloque).toContain('const unaSolaOperacion = selectedInvoices.length > 1')
   })
 })
