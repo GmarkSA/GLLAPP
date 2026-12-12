@@ -14,6 +14,9 @@ import { createAsiento, updateAsiento } from '../../api/asientos'
 import { getExchangeRateForDate, tipoDeCambioOficial } from '../../api/monedas'
 import { getApiError } from '../../api/axios'
 import { moneyFmt, NAVY } from './bancosShared'
+import {
+  estadoDelReparto, repartoEnQuetzales, importeDelMovimiento,
+} from './repartir-en-cuentas'
 // La regla única de monedas: no se duplica aquí lo que ya vive en utils.
 import { esLocal, fmtMoneda, monedaDeLosDocumentos, type DocumentoACobrar } from '../../utils/moneda'
 import TrasladoEnCategorizacion from './TrasladoEnCategorizacion'
@@ -364,11 +367,43 @@ export default function CategorizarDrawer({
     onClose()
   }
 
+  /**
+   * Un reparto, UNA moneda.
+   *
+   * Con documentos de monedas distintas en la cola, `hayQueConvertir` queda
+   * en false y las conversiones devuelven el número sin tocar: un movimiento
+   * en dólares repartido contra una factura de Q60 tomaba 60 DÓLARES del
+   * remanente y le acreditaba al banco Q60, cuando salieron unos Q459. El
+   * banco y el reparto quedaban mal los dos, en silencio.
+   *
+   * Se impide en vez de avisarlo. El aviso decía «filtre» y no hay filtro.
+   */
+  const monedaDe = (d: any) => String(d?.currency ?? monedaDelBanco).toUpperCase()
+
+  const monedaYaEnLaCola = (): string | undefined => {
+    const enCola = isCredit
+      ? selectedInvoices.map(x => monedaDe(x.invoice))
+      : selectedBills.map(x => monedaDe(x.bill))
+    return enCola[0]
+  }
+
+  /** true si este documento no se puede sumar a lo que ya hay en la cola. */
+  const mezclaMoneda = (doc: any): boolean => {
+    const yaHay = monedaYaEnLaCola()
+    return !!yaHay && monedaDe(doc) !== yaHay
+  }
+
   // ── Agregar / quitar factura de venta de la cola ────────────────────────────
   const toggleInvoice = (invoice: Invoice) => {
     const exists = selectedInvoices.find(x => x.invoice.id === invoice.id)
     if (exists) {
       setSelectedInvoices(prev => prev.filter(x => x.invoice.id !== invoice.id))
+      return
+    }
+    if (mezclaMoneda(invoice)) {
+      message.warning(
+        `El reparto ya está en ${monedaYaEnLaCola()}. Un movimiento no se puede repartir `
+        + `entre documentos de monedas distintas: quite los de la cola para cambiar de moneda.`)
       return
     }
     /**
@@ -394,6 +429,12 @@ export default function CategorizarDrawer({
     const exists = selectedBills.find(x => x.bill.id === bill.id)
     if (exists) {
       setSelectedBills(prev => prev.filter(x => x.bill.id !== bill.id))
+      return
+    }
+    if (mezclaMoneda(bill)) {
+      message.warning(
+        `El reparto ya está en ${monedaYaEnLaCola()}. Un movimiento no se puede repartir `
+        + `entre documentos de monedas distintas: quite los de la cola para cambiar de moneda.`)
       return
     }
     // Igual que en ventas: el remanente del banco, en la moneda de la factura.
@@ -593,6 +634,166 @@ export default function CategorizarDrawer({
       message.error(periodMsg(e, 'No se pudo registrar uno o más pagos'))
     } finally {
       setApplying(false)
+    }
+  }
+
+  /**
+   * ── REPARTIR EL MOVIMIENTO ENTRE VARIAS CUENTAS ───────────────────────────
+   *
+   * El bloque de una sola cuenta de arriba NO se toca: sigue siendo el camino
+   * de siempre. Esto es un bloque aparte, para el egreso que en realidad son
+   * dos o tres gastos distintos.
+   *
+   * Sale UNA sola póliza con varias líneas contra el banco, no varias
+   * pólizas. Por eso no puede repetirse lo del pago a dos facturas: el
+   * movimiento sigue enlazado a un único asiento.
+   */
+  const [showReparto,  setShowReparto]  = useState(false)
+  const [savingReparto, setSavingReparto] = useState(false)
+  const [partes, setPartes] = useState<{
+    key: number; accountId?: string | null; account?: Account | null; monto?: string; nota?: string
+  }[]>([{ key: 1 }, { key: 2 }])
+
+  const montoDelMovimiento = importeDelMovimiento(transaction?.amount)
+  const monedaDelMovimiento = String(transaction?.currency || account?.currency || 'GTQ')
+  const reparto = estadoDelReparto(
+    partes.map(p => ({ accountId: p.accountId, monto: p.monto })),
+    montoDelMovimiento,
+  )
+
+  const cambiarParte = (key: number, cambio: Partial<typeof partes[number]>) =>
+    setPartes(ps => ps.map(p => (p.key === key ? { ...p, ...cambio } : p)))
+
+  const quitarParte = (key: number) =>
+    setPartes(ps => (ps.length <= 1 ? ps : ps.filter(p => p.key !== key)))
+
+  const agregarParte = () =>
+    setPartes(ps => [...ps, { key: Math.max(0, ...ps.map(p => p.key)) + 1 }])
+
+  /** El pendiente, de un clic, en la línea donde está el cursor. */
+  const asignarElResto = (key: number) => {
+    const otras = partes.filter(p => p.key !== key)
+      .reduce((s, p) => s + (Number(p.monto) || 0), 0)
+    const resto = Math.round((montoDelMovimiento - otras) * 100) / 100
+    if (resto > 0) cambiarParte(key, { monto: String(resto) })
+  }
+
+  const cerrarReparto = () => {
+    setShowReparto(false)
+    setPartes([{ key: 1 }, { key: 2 }])
+  }
+
+  const applyReparto = async () => {
+    if (!transaction || !account || !reparto.completo) return
+    if (transaction.matchedJournalEntryId) {
+      message.warning('Esta transacción ya tiene una póliza contable enlazada. Quita la categorización actual antes de crear una nueva.')
+      return
+    }
+
+    const bankId   = account.glAccountId   || ''
+    const bankCode = account.glAccountCode || ''
+    const bankName = account.glAccountName || ''
+    if (!bankId) {
+      message.error(
+        `La cuenta bancaria "${account.name}" no tiene cuenta contable vinculada, ` +
+        `así que no se puede generar la póliza. Configúrala en Bancos → Cuentas → Editar ` +
+        `y vuelve a categorizar.`, 8,
+      )
+      return
+    }
+
+    setSavingReparto(true)
+    try {
+      const tc       = isForeign ? exchangeRate : 1
+      const txDate   = String(transaction.transactionDate || '').split('T')[0]
+      const descGral = manualNote.trim() || transaction.description || 'Categorización bancaria'
+      const totalGTQ = Math.round(montoDelMovimiento * tc * 100) / 100
+
+      const repartidas = repartoEnQuetzales(
+        partes.map(p => ({ accountId: p.accountId, monto: p.monto })),
+        montoDelMovimiento, tc,
+      )
+      const datosDe = (accountId: string) => partes.find(p => p.accountId === accountId)
+
+      /**
+       * El banco en UNA línea por su importe completo, y las cuentas del
+       * reparto del otro lado. Un ingreso carga el banco; un egreso lo abona.
+       */
+      const lineaDelBanco = {
+        accountId: bankId, accountCode: bankCode, accountName: bankName,
+        debit:  isCredit ? totalGTQ : 0,
+        credit: isCredit ? 0 : totalGTQ,
+        description: descGral, sortOrder: 0,
+      }
+      const lineasDelReparto = repartidas.map((r, i) => {
+        const datos = datosDe(r.accountId)
+        return {
+          accountId:   r.accountId,
+          accountCode: datos?.account?.code ?? '',
+          accountName: datos?.account?.name ?? '',
+          debit:  isCredit ? 0 : r.montoGTQ,
+          credit: isCredit ? r.montoGTQ : 0,
+          description: (datos?.nota ?? '').trim() || descGral,
+          sortOrder: i + 1,
+        }
+      })
+
+      const lines = isCredit
+        ? [lineaDelBanco, ...lineasDelReparto]
+        : [...lineasDelReparto, lineaDelBanco]
+
+      await updateTransaction(account.id, transaction.id, {
+        status: 'categorized', accountId: repartidas[0]?.accountId,
+      })
+
+      let asiento: { id: string; entryNumber: string }
+      try {
+        asiento = await createAsiento({
+          lines,
+          entryDate:          txDate,
+          description:        descGral,
+          reference:          transaction.reference || undefined,
+          exchangeRate:       tc,
+          sourceDocumentId:   transaction.id,
+          sourceDocumentType: 'bank_transaction',
+          autoPost:           true,
+        })
+      } catch (jeErr: unknown) {
+        /**
+         * Si la póliza no se pudo crear, la categorización NO se queda.
+         * Misma regla que el camino de una sola cuenta: un movimiento
+         * categorizado sin póliza se ve completo en Bancos y es invisible
+         * en el mayor.
+         */
+        await updateTransaction(account.id, transaction.id, {
+          status: 'pending', accountId: null,
+        } as any).catch(() => null)
+        const msg = (jeErr as any)?.response?.data?.message ?? (jeErr as any)?.message ?? 'Error al crear la póliza'
+        message.error(`No se categorizó: la póliza contable no se pudo crear. ${msg}`, 8)
+        return
+      }
+
+      await updateTransaction(account.id, transaction.id, {
+        matchedJournalEntryId: asiento.id,
+      } as any)
+
+      message.success(`Movimiento repartido en ${repartidas.length} cuentas`)
+      setResultado({
+        titulo:             `Movimiento repartido en ${repartidas.length} cuentas`,
+        journalEntryId:     asiento.id,
+        journalEntryNumber: asiento.entryNumber,
+        journalLines: lines.map(l => ({
+          accountCode: l.accountCode,
+          accountName: l.accountName,
+          debe:  l.debit,
+          haber: l.credit,
+        })),
+      })
+      cerrarReparto()
+    } catch (e: unknown) {
+      message.error(periodMsg(e, 'No se pudo repartir el movimiento'))
+    } finally {
+      setSavingReparto(false)
     }
   }
 
@@ -1261,8 +1462,8 @@ export default function CategorizarDrawer({
         {monedasMezcladas && !resultado && (
           <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10 }}>
             <Text type="warning" style={{ fontSize: 11 }}>
-              Los documentos listados están en monedas distintas. Filtre para dejar
-              una sola moneda antes de repartir este movimiento.
+              La lista trae documentos en monedas distintas. El reparto admite
+              una sola: al elegir el primero, los de otra moneda quedan fuera.
             </Text>
           </div>
         )}
@@ -1684,6 +1885,78 @@ export default function CategorizarDrawer({
               Categorizar con cuenta seleccionada
             </Button>
           </div>
+
+          {/*
+            ── REPARTIR ENTRE VARIAS CUENTAS ──────────────────────────────────
+            Bloque aparte: el de arriba sigue igual para quien solo necesita
+            una cuenta. Sale UNA póliza con varias líneas contra el banco.
+          */}
+          {!showReparto ? (
+            <Button block size="small" icon={<PlusOutlined />}
+              style={{ marginTop: 8, borderColor: NAVY, color: NAVY }}
+              onClick={() => setShowReparto(true)}>
+              Repartir en varias cuentas
+            </Button>
+          ) : (
+            <div style={{ marginTop: 10, border: `1px solid ${NAVY}22`, borderRadius: 6, padding: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <Text strong style={{ fontSize: 12, color: NAVY }}>Repartir entre varias cuentas</Text>
+                <Text type="secondary" style={{ fontSize: 11 }}>
+                  {moneyFmt(montoDelMovimiento, monedaDelMovimiento)} a repartir
+                </Text>
+              </div>
+
+              <div style={{ display: 'grid', gap: 6 }}>
+                {partes.map(p => (
+                  <div key={p.key} style={{ display: 'grid', gridTemplateColumns: '1fr 110px 28px', gap: 6, alignItems: 'start' }}>
+                    <AccountSelect filter={{}} placeholder="Cuenta contable..."
+                      value={p.accountId ?? undefined} size="small"
+                      onChange={(v: string | undefined) => cambiarParte(p.key, { accountId: v ?? null })}
+                      onChangeAccount={(a: Account | undefined) => cambiarParte(p.key, { account: a ?? null })} />
+                    <InputNumber size="small" style={{ width: '100%' }} min={0} step={0.01} precision={2}
+                      placeholder="0.00" value={p.monto === undefined ? null : Number(p.monto)}
+                      onChange={(v) => cambiarParte(p.key, { monto: v === null ? '' : String(v) })}
+                      onFocus={() => { if (!p.monto) asignarElResto(p.key) }} />
+                    <Button size="small" type="text" danger icon={<DeleteOutlined />}
+                      disabled={partes.length <= 1} onClick={() => quitarParte(p.key)} />
+                  </div>
+                ))}
+              </div>
+
+              <Button size="small" type="link" icon={<PlusOutlined />} style={{ padding: 0, marginTop: 4 }}
+                onClick={agregarParte}>
+                Agregar cuenta
+              </Button>
+
+              {/* El pendiente a la vista en cada tecla, no al final. */}
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', marginTop: 8,
+                paddingTop: 8, borderTop: '1px dashed #e8e8e8', fontSize: 12,
+              }}>
+                <Text type="secondary">Asignado</Text>
+                <Text strong>{moneyFmt(reparto.asignado, monedaDelMovimiento)}</Text>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                <Text type="secondary">{reparto.sePaso ? 'Se pasa por' : 'Falta asignar'}</Text>
+                <Text strong style={{ color: reparto.sePaso ? '#e5484d' : reparto.pendiente === 0 ? '#2ea172' : '#ff7f00' }}>
+                  {moneyFmt(Math.abs(reparto.pendiente), monedaDelMovimiento)}
+                </Text>
+              </div>
+
+              {reparto.motivo && (
+                <Alert type={reparto.sePaso ? 'error' : 'info'} showIcon style={{ marginTop: 8, fontSize: 11 }}
+                  message={<span style={{ fontSize: 11 }}>{reparto.motivo}</span>} />
+              )}
+
+              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                <Button type="primary" style={{ flex: 1, background: NAVY, color: 'white' }}
+                  disabled={!reparto.completo} loading={savingReparto} onClick={applyReparto}>
+                  Categorizar repartido
+                </Button>
+                <Button size="middle" onClick={cerrarReparto}>Cancelar</Button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </Drawer>
