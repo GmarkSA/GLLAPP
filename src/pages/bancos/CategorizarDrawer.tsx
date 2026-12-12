@@ -17,6 +17,7 @@ import { moneyFmt, NAVY } from './bancosShared'
 import {
   estadoDelReparto, repartoEnQuetzales, importeDelMovimiento,
 } from './repartir-en-cuentas'
+import { documentoDelContacto } from './documento-del-contacto'
 // La regla única de monedas: no se duplica aquí lo que ya vive en utils.
 import { esLocal, fmtMoneda, monedaDeLosDocumentos, type DocumentoACobrar } from '../../utils/moneda'
 import TrasladoEnCategorizacion from './TrasladoEnCategorizacion'
@@ -344,8 +345,12 @@ export default function CategorizarDrawer({
         setInvoices(ordenarParaAplicar(r.data))
       } else {
         const [r1, r2] = await Promise.all([
-          getBills({ status: 'open', search: q || undefined, limit: 15 }),
-          getBills({ status: 'partial', search: q || undefined, limit: 10 }),
+          /*
+            Más facturas a la vista: el panel ahora es alto y con 15+10 se
+            quedaba a medias. El tope sigue existiendo, solo sube.
+          */
+          getBills({ status: 'open', search: q || undefined, limit: 40 }),
+          getBills({ status: 'partial', search: q || undefined, limit: 25 }),
         ])
         setBills(ordenarParaAplicar([...r1.data, ...r2.data]))
       }
@@ -797,6 +802,18 @@ export default function CategorizarDrawer({
     }
   }
 
+  /**
+   * El alto de la lista de facturas.
+   *
+   * Estaba fijo en 200px y dejaba la mitad de abajo del panel en blanco
+   * mientras la lista se desplazaba en una ventanita. Se calcula de la
+   * pantalla, con un mínimo para que en un monitor bajo siga siendo usable.
+   */
+  const altoDeLaLista = Math.max(
+    240,
+    Math.round((typeof window !== 'undefined' ? window.innerHeight : 800) * 0.42),
+  )
+
   const applyManual = async () => {
     if (!transaction || !account || !manualAccountId) return
     if (transaction.matchedJournalEntryId) {
@@ -1241,6 +1258,28 @@ export default function CategorizarDrawer({
       ),
     },
     {
+      title: 'Documento',
+      key: 'documento',
+      width: 104,
+      render: (_: unknown, row: any) => {
+        /*
+          La serie y el número del DTE: lo que trae el papel que el usuario
+          tiene en la mano. Con solo el correlativo interno costaba ubicar a
+          qué factura aplicar el pago.
+        */
+        const doc = documentoDelContacto(row)
+        if (!doc.hay) return <Text type="secondary" style={{ fontSize: 11 }}>—</Text>
+        return (
+          <div style={{ lineHeight: 1.25 }}>
+            {doc.serie && (
+              <div><Text type="secondary" style={{ fontSize: 10 }}>{doc.serie}</Text></div>
+            )}
+            <Text style={{ fontSize: 11, fontWeight: 600 }}>{doc.numero}</Text>
+          </div>
+        )
+      },
+    },
+    {
       title: 'Pendiente',
       dataIndex: 'balance',
       width: 110,
@@ -1304,6 +1343,28 @@ export default function CategorizarDrawer({
           <Text type="secondary" style={{ fontSize: 11 }}>{row.invoiceNumber}</Text>
         </div>
       ),
+    },
+    {
+      title: 'Documento',
+      key: 'documento',
+      width: 104,
+      render: (_: unknown, row: any) => {
+        /*
+          La serie y el número del DTE: lo que trae el papel que el usuario
+          tiene en la mano. Con solo el correlativo interno costaba ubicar a
+          qué factura aplicar el pago.
+        */
+        const doc = documentoDelContacto(row)
+        if (!doc.hay) return <Text type="secondary" style={{ fontSize: 11 }}>—</Text>
+        return (
+          <div style={{ lineHeight: 1.25 }}>
+            {doc.serie && (
+              <div><Text type="secondary" style={{ fontSize: 10 }}>{doc.serie}</Text></div>
+            )}
+            <Text style={{ fontSize: 11, fontWeight: 600 }}>{doc.numero}</Text>
+          </div>
+        )
+      },
     },
     {
       title: 'Pendiente',
@@ -1665,11 +1726,11 @@ export default function CategorizarDrawer({
 
           {isCredit ? (
             <Table<Invoice> size="small" dataSource={invoices} rowKey="id" columns={invoiceCols}
-              loading={loadingList} pagination={false} scroll={{ y: 200 }}
+              loading={loadingList} pagination={false} scroll={{ y: altoDeLaLista }}
               locale={{ emptyText: 'Sin facturas pendientes' }} />
           ) : (
             <Table<PurchaseInvoice> size="small" dataSource={bills} rowKey="id" columns={billCols}
-              loading={loadingList} pagination={false} scroll={{ y: 200 }}
+              loading={loadingList} pagination={false} scroll={{ y: altoDeLaLista }}
               locale={{ emptyText: 'Sin facturas proveedor pendientes' }} />
           )}
 
