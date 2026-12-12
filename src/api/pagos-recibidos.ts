@@ -76,6 +76,23 @@ export interface CreatePagoRecibidoDto {
   commissionAccountId?: string
 }
 
+/** Lo que se aplica a una factura dentro de un cobro a varias facturas. */
+export interface AplicacionDelCobro {
+  invoiceId:           string
+  amount:              number
+  isrRetentionAmount?: number
+  commissionAmount?:   number
+}
+
+/**
+ * Un depósito aplicado a varias facturas, en una sola operación: el servidor
+ * reparte los quetzales del depósito entre ellas y guarda todo o nada.
+ */
+export type CreateLotePagosRecibidosDto =
+  Omit<CreatePagoRecibidoDto, 'invoiceId' | 'isAdvance' | 'amount' | 'isrRetentionAmount' | 'commissionAmount'> & {
+    aplicaciones: AplicacionDelCobro[]
+  }
+
 // ─── API ──────────────────────────────────────────────────────────────────────
 const BASE = '/ventas/pagos-recibidos'
 
@@ -89,6 +106,9 @@ export const getPagoRecibido = (id: string) =>
 
 export const createPagoRecibido = (dto: CreatePagoRecibidoDto) =>
   api.post(BASE, dto).then(unwrap) as Promise<PagoRecibido>
+
+export const createPagosRecibidosLote = (dto: CreateLotePagosRecibidosDto) =>
+  api.post(`${BASE}/lote`, dto).then(unwrap) as Promise<PagoRecibido[]>
 
 export const deletePagoRecibido = (id: string) =>
   api.delete(`${BASE}/${id}`)

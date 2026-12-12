@@ -29,7 +29,10 @@ vi.mock('../../../api/compras', async (original) => ({
   updatePurchaseOrder: vi.fn(async (_id: string, dto: any) => ({ ...dto, id: 'oc-1' })),
   getPurchaseOrder:    vi.fn(),
 }))
-vi.mock('../../../api/monedas', () => ({ getExchangeRateForDate: () => getExchangeRateForDate() }))
+vi.mock('../../../api/monedas', async (original) => ({
+  ...(await original<typeof import('../../../api/monedas')>()),
+  getExchangeRateForDate: () => getExchangeRateForDate(),
+}))
 vi.mock('../../../api/impuestos', () => ({ getTaxes: vi.fn(async () => []) }))
 vi.mock('../../../api/inventario', () => ({
   getProduct:  vi.fn(async () => null),

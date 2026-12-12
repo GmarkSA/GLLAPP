@@ -15,7 +15,7 @@ import {
 } from '../../../api/pagosRealizados'
 import { getVendors } from '../../../api/compras'
 import { getBankAccounts } from '../../../api/bancos'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { useTasaDelDia } from '../../../hooks/useTasaDelDia'
 import { esLocal, monedaDeLosDocumentos } from '../../../utils/moneda'
 
 const { Text, Title } = Typography
@@ -253,26 +253,18 @@ export default function PagoRealizadoFormPage() {
    * la diferencia es el diferencial cambiario, que el servidor ya sabe
    * asentar — pero no se activaba porque esta pantalla no mandaba tasa.
    */
-  const [tasaDelPago, setTasaDelPago] = useState<number>(1)
-  const [tasaMeta,    setTasaMeta]    = useState<{ effectiveDate: string; source: string } | null>(null)
-  const [cargandoTasa, setCargandoTasa] = useState(false)
   const fechaDelPago = Form.useWatch('paymentDate', form)
-
-  useEffect(() => {
-    if (!pagoEnDivisa) { setTasaDelPago(1); setTasaMeta(null); return }
-    const fecha = fechaDelPago
-      ? dayjs(fechaDelPago).format('YYYY-MM-DD')
-      : dayjs().format('YYYY-MM-DD')
-    setCargandoTasa(true)
-    getExchangeRateForDate(monedaDelPago, fecha)
-      .then((r: any) => {
-        const tasa = r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 1)
-        setTasaDelPago(Number(Number(tasa).toFixed(6)))
-        setTasaMeta({ effectiveDate: r.effectiveDate, source: r.source })
-      })
-      .catch(() => message.warning(`No se pudo cargar el tipo de cambio de ${monedaDelPago} para esa fecha`))
-      .finally(() => setCargandoTasa(false))
-  }, [pagoEnDivisa, monedaDelPago, fechaDelPago])
+  /**
+   * Al cambiar la fecha la tasa se borra antes de pedir la nueva: si la
+   * consulta fallaba, el pago se guardaba con la tasa del día anterior.
+   */
+  const {
+    tasa: tasaDelPago, meta: tasaMeta, cargando: cargandoTasa, cargada: tasaCargada,
+  } = useTasaDelDia(
+    monedaDelPago,
+    (fechaDelPago ? dayjs(fechaDelPago) : dayjs()).format('YYYY-MM-DD'),
+    pagoEnDivisa,
+  )
 
   // ── Submit regular ───────────────────────────────────────────────────────────
   const onFinishRegular = async (values: any) => {
@@ -285,7 +277,7 @@ export default function PagoRealizadoFormPage() {
     // Un pago en divisa sin tipo de cambio cargado se guardaría a tasa 1 (los
     // dólares anotados como quetzales) y descuadraría la cuenta de banco. El
     // backend ya lo rechaza; aquí se avisa antes de llegar al servidor.
-    if (pagoEnDivisa && !(tasaDelPago > 1)) {
+    if (pagoEnDivisa && !tasaCargada) {
       message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el pago.`, 8)
       return
     }
@@ -325,7 +317,7 @@ export default function PagoRealizadoFormPage() {
     if (!values.amount || Number(values.amount) <= 0) { message.warning('Ingresa el monto del anticipo'); return }
     // Igual que el pago: un anticipo en divisa sin tipo de cambio cargado se
     // guardaría a tasa 1 y descuadraría la cuenta de banco.
-    if (pagoEnDivisa && !(tasaDelPago > 1)) {
+    if (pagoEnDivisa && !tasaCargada) {
       message.error(`No se cargó el tipo de cambio de ${monedaDelPago} para esa fecha. Verifica el tipo de cambio antes de registrar el anticipo.`, 8)
       return
     }
@@ -521,7 +513,7 @@ export default function PagoRealizadoFormPage() {
                         <div>
                           <Text style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
                             {fmtQ(totalSelected * tasaDelPago)} · T/C{' '}
-                            {cargandoTasa ? '...' : tasaDelPago.toFixed(6)}
+                            {cargandoTasa ? '...' : tasaCargada ? tasaDelPago.toFixed(6) : '—'}
                             {tasaMeta ? ` (${tasaMeta.source})` : ''}
                           </Text>
                         </div>

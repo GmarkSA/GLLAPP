@@ -15,7 +15,7 @@ import {
   getAjustesMoneda, getCuentasDeDiferencial, type CuentasDeDiferencial, createAjusteMoneda, deleteAjusteMoneda,
   previewAjusteMoneda, type AjusteMoneda, type AjusteMonedaLinea,
 } from '../../../api/ajuste-moneda'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 
 const { Title, Text } = Typography
 
@@ -57,8 +57,7 @@ export default function AjusteMonedaListPage() {
     try {
       const res = await getExchangeRateForDate(moneda, fecha.format('YYYY-MM-DD'))
       if (fetchRef.current !== token) return
-      // officialRate = "1 USD = X GTQ" (Banguat oficial). rate = "1 GTQ = X USD" (inverso).
-      const tc = res.officialRate ?? (res.rate > 0 ? Math.round((1 / res.rate) * 1_000_000) / 1_000_000 : null)
+      const tc = tipoDeCambioOficial(res, 0)
       if (tc) form.setFieldValue('tipoCambio', tc)
     } catch {
       // no hay TC registrado para esa fecha — el usuario puede ingresarlo manualmente

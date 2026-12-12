@@ -17,7 +17,7 @@ import {
   getVendors,
   type JournalEntry, type JournalEntryLine,
 } from '../../../api/compras'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import { getAccounts, type Account } from '../../../api/catalogo'
 import LineItemsEditor, {
@@ -221,8 +221,7 @@ export default function NotaCreditoProveedorFormPage() {
     setLoadingFx(true)
     getExchangeRateForDate(watchCurr, date)
       .then(r => {
-        const rate = r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 1)
-        setExchangeRate(Number(rate.toFixed(6)))
+        setExchangeRate(tipoDeCambioOficial(r))
         setFxMeta({ effectiveDate: r.effectiveDate, source: r.source })
       })
       .catch(() => message.warning('No se pudo cargar el tipo de cambio'))

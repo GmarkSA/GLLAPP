@@ -31,7 +31,7 @@ import { getOrganizationProfile } from '../../../api/configuracion'
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import { getVendor, getVendors } from '../../../api/contactos'
 import { getUnidadesActivas, type UnidadMedida } from '../../../api/unidades-medida'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import { useCan } from '../../../auth/can'
 
 const { Title, Text } = Typography
@@ -587,7 +587,7 @@ export default function DteSatPage() {
       const fecha = row.fechaEmision ? dayjs(row.fechaEmision).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')
       getExchangeRateForDate(monedaDte, fecha)
         .then(r => setStepperTc({
-          rate: Number(r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 0)),
+          rate: tipoDeCambioOficial(r, 0),
           effectiveDate: r.effectiveDate,
           source: r.source,
         }))

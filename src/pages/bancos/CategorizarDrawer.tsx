@@ -9,7 +9,7 @@ import { getInvoices, createAnticipo, type Invoice } from '../../api/facturas'
 import { getAnticiposClientes, reembolsarAnticipoCliente, type AnticipoCliente } from '../../api/anticipos-clientes'
 import { getBills, getJournalEntry, recordBillPayment, getAccountDefaults, createVendorAdvance, getVendors, getVendorAdvances, applyVendorAdvanceRefund, type PurchaseInvoice, type AccountDefaults, type Vendor, type VendorAdvance } from '../../api/compras'
 import { getCustomers, type Customer } from '../../api/contactos'
-import { createPagoRecibido, getPagoRecibido, reprocessPagoJournal } from '../../api/pagos-recibidos'
+import { createPagoRecibido, createPagosRecibidosLote, getPagoRecibido, reprocessPagoJournal, type PagoRecibido } from '../../api/pagos-recibidos'
 import { createAsiento, updateAsiento } from '../../api/asientos'
 import { getExchangeRateForDate, tipoDeCambioOficial } from '../../api/monedas'
 import { getApiError } from '../../api/axios'
@@ -496,25 +496,57 @@ export default function CategorizarDrawer({
     const refs: string[] = []
 
     try {
-      for (const { invoice, amount } of selectedInvoices) {
-        const pago = await createPagoRecibido({
-          customerId:       invoice.customerId,
-          invoiceId:        invoice.id,
-          paymentDate:      txDate,
-          amount,
-          mode:             'bank_transfer',
-          reference:        transaction.reference || undefined,
-          bankAccountId:    account.id,
+      const monedaDe = (inv: any) => String(inv.currency ?? account.currency ?? 'GTQ').toUpperCase()
+      const primera  = selectedInvoices[0].invoice
+      /**
+       * Un depósito a varias facturas del mismo cliente y la misma moneda va en
+       * UNA sola operación: el servidor reparte los quetzales del movimiento
+       * entre las facturas y guarda todo o nada. Antes cada factura se cobraba
+       * por separado contra el depósito completo, y la suma podía salir mayor
+       * que lo que entró al banco; si una fallaba, las otras quedaban cobradas.
+       */
+      const unaSolaOperacion = selectedInvoices.length > 1 && selectedInvoices.every(({ invoice }) =>
+        invoice.customerId === primera.customerId && monedaDe(invoice) === monedaDe(primera))
+      const pagos: { pago: PagoRecibido; invoice: typeof primera }[] = []
+      if (unaSolaOperacion) {
+        const lote = await createPagosRecibidosLote({
+          customerId:        primera.customerId,
+          paymentDate:       txDate,
+          mode:              'bank_transfer',
+          reference:         transaction.reference || undefined,
+          bankAccountId:     account.id,
           bankTransactionId: transaction.id,
-          /**
-           * El monto ya viene en la moneda de la FACTURA, y la tasa es la de
-           * esa moneda. Mandar la moneda de la cuenta bancaria hacía que el
-           * servidor restara quetzales de un saldo en dólares.
-           */
-          currency:         (invoice as any).currency ?? account.currency,
-          exchangeRate:     tasaDeEnvio(invoice),
+          currency:          (primera as any).currency ?? account.currency,
+          exchangeRate:      tasaDeEnvio(primera),
+          aplicaciones: selectedInvoices.map(({ invoice, amount }) => ({ invoiceId: invoice.id, amount })),
         })
+        lote.forEach(pago => pagos.push({
+          pago, invoice: selectedInvoices.find(x => x.invoice.id === pago.invoiceId)?.invoice ?? primera,
+        }))
+      } else {
+        for (const { invoice, amount } of selectedInvoices) {
+          const pago = await createPagoRecibido({
+            customerId:       invoice.customerId,
+            invoiceId:        invoice.id,
+            paymentDate:      txDate,
+            amount,
+            mode:             'bank_transfer',
+            reference:        transaction.reference || undefined,
+            bankAccountId:    account.id,
+            bankTransactionId: transaction.id,
+            /**
+             * El monto ya viene en la moneda de la FACTURA, y la tasa es la de
+             * esa moneda. Mandar la moneda de la cuenta bancaria hacía que el
+             * servidor restara quetzales de un saldo en dólares.
+             */
+            currency:         (invoice as any).currency ?? account.currency,
+            exchangeRate:     tasaDeEnvio(invoice),
+          })
+          pagos.push({ pago, invoice })
+        }
+      }
 
+      for (const { pago, invoice } of pagos) {
         await updateTransaction(account.id, transaction.id, {
           status:           'categorized',
           matchedPaymentId: pago.id,

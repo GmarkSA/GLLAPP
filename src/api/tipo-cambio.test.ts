@@ -34,3 +34,23 @@ describe('tipo de cambio de una respuesta del historial', () => {
     expect(tipoDeCambioOficial({ rate: 0.130483, officialRate: 7.664585 })).toBeGreaterThan(1)
   })
 })
+
+/**
+ * Antes había trece copias de esta conversión, una por pantalla, y cada una
+ * decidía distinto qué hacer sin tasa: unas dejaban 1, otras 0, una null.
+ * Ahora es una sola y la pantalla dice qué quiere cuando no hay tasa.
+ */
+describe('qué devuelve cuando no hay tasa', () => {
+  it('por omisión deja 1, como los formularios de siempre', () => {
+    expect(tipoDeCambioOficial({ rate: 0 })).toBe(1)
+  })
+
+  it('la pantalla que necesita notarlo pide 0', () => {
+    expect(tipoDeCambioOficial(null, 0)).toBe(0)
+    expect(tipoDeCambioOficial({ rate: 0, officialRate: 0 }, 0)).toBe(0)
+  })
+
+  it('el oficial también queda en seis decimales', () => {
+    expect(tipoDeCambioOficial({ rate: 0.13, officialRate: 7.6633614 })).toBe(7.663361)
+  })
+})

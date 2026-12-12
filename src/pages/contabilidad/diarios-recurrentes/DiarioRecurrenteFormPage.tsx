@@ -20,7 +20,7 @@ import { getAccounts, getAccountGroups, type Account } from '../../../api/catalo
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import { getCustomers, getVendors, type Customer, type Vendor } from '../../../api/contactos'
 import { getActivosFijos, type ActivoFijo } from '../../../api/activos-fijos'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import SelectorDimensionesAnaliticas, { useCentrosOptions } from '../../../components/SelectorDimensionesAnaliticas'
 
 const { Title } = Typography
@@ -162,8 +162,7 @@ export default function DiarioRecurrenteFormPage() {
     setLoadingRate(true)
     getExchangeRateForDate(watchCurrency, date)
       .then(r => {
-        const rate = r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 1)
-        form.setFieldValue('exchangeRate', Number(rate.toFixed(6)))
+        form.setFieldValue('exchangeRate', tipoDeCambioOficial(r))
         setRateMeta({ effectiveDate: r.effectiveDate, source: r.source })
       })
       .catch(() => message.warning('No se pudo cargar el tipo de cambio para la fecha seleccionada'))
@@ -190,8 +189,7 @@ export default function DiarioRecurrenteFormPage() {
     setLoadingRate(true)
     getExchangeRateForDate(currencyCode, d)
       .then(r => {
-        const rate = r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 1)
-        form.setFieldValue('exchangeRate', Number(rate.toFixed(6)))
+        form.setFieldValue('exchangeRate', tipoDeCambioOficial(r))
         setRateMeta({ effectiveDate: r.effectiveDate, source: r.source })
       })
       .catch(() => message.warning('No se pudo cargar el tipo de cambio'))

@@ -51,14 +51,21 @@ export interface ExchangeRateForDate {
  * quetzal: `officialRate` es la de Banguat y `rate` la inversa (1 GTQ = 0.13 USD).
  * Tomar `rate` por error contabiliza los dólares en una octava parte.
  */
+/**
+ * Es la única conversión de la respuesta a tasa: antes había una copia en cada
+ * pantalla, y cada una decidía distinto qué hacer cuando no venía tasa.
+ * `sinTasa` dice qué devolver entonces: 1 en los formularios que ya lo hacían,
+ * 0 donde la pantalla tiene que poder notar que no hay tasa.
+ */
 export const tipoDeCambioOficial = (
   r?: Pick<ExchangeRateForDate, 'rate' | 'officialRate'> | null,
+  sinTasa = 1,
 ): number => {
   const oficial = Number(r?.officialRate)
-  if (oficial > 0) return oficial
+  if (oficial > 0) return Math.round(oficial * 1_000_000) / 1_000_000
   const inverso = Number(r?.rate)
   if (inverso > 0) return Math.round((1 / inverso) * 1_000_000) / 1_000_000
-  return 1
+  return sinTasa
 }
 
 const unwrap = (r: any) => r.data?.data ?? r.data
