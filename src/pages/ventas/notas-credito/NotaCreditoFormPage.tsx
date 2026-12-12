@@ -18,6 +18,9 @@ import {
 } from '../../../api/notas-credito'
 import { getCustomers } from '../../../api/contactos'
 import { FEL_TIPOS_FRASE, FEL_TIPOS_DOCUMENTO } from '../../../api/facturas'
+import {
+  LIMITE_DIAS_NCRE, tipoPropuesto, puedeEmitirNCRE, type TipoDeNota,
+} from './tipo-de-documento'
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import api, { getApiError } from '../../../api/axios'
 import LineItemsEditor, {
@@ -29,7 +32,7 @@ const { Title, Text } = Typography
 
 const fmt = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
-const LIMITE_DIAS_NCRE = 60   // SAT Guatemala: max 60 días para NC
+// La regla vive aparte y se prueba aparte: ver `tipo-de-documento.ts`.
 const statusLabel: Record<string, string> = {
   draft: 'Borrador', pending: 'Pendiente', sent: 'Emitida',
   partial: 'Pago parcial', paid: 'Pagada', overdue: 'Vencida',
@@ -64,7 +67,17 @@ export default function NotaCreditoFormPage() {
   const [felFrases,          setFelFrases]          = useState<{ tipoFrase: number; codigoEscenario: number }[]>([])
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
   const [selectedInvoice,    setSelectedInvoice]    = useState<InvoiceOption | null>(null)
-  const [docType,            setDocType]            = useState<'NCRE' | 'NABN'>('NCRE')
+  const [docType,            setDocType]            = useState<TipoDeNota>('NCRE')
+  /**
+   * El tipo lo eligió el usuario, no la regla de los 60 días.
+   *
+   * La regla sigue poniendo el valor por defecto al elegir la factura —eso no
+   * cambia—. Pero dentro del plazo también se puede emitir una Nota de Abono,
+   * y antes no había forma de pedirla: el formulario forzaba NCRE.
+   *
+   * Al cambiar de factura se vuelve a la regla, porque los días son otros.
+   */
+  const [docTypeManual,      setDocTypeManual]      = useState(false)
   const [diasTranscurridos,  setDiasTranscurridos]  = useState<number | null>(null)
   const [felCertResult,      setFelCertResult]      = useState<{ uuid?: string; serie?: string; numero?: string; url?: string } | null>(null)
 
@@ -127,7 +140,9 @@ export default function NotaCreditoFormPage() {
           felCertificadaAt:  nc.felCertificadaAt ? dayjs(nc.felCertificadaAt) : undefined,
         })
         setIsExenta(nc.facturaExenta ?? false)
-        setDocType((nc.felTipoDocumento as 'NCRE' | 'NABN') ?? 'NCRE')
+        setDocType((nc.felTipoDocumento as TipoDeNota) ?? 'NCRE')
+        // Lo que ya se guardó manda: la regla no debe reescribirlo al editar.
+        setDocTypeManual(true)
         if (nc.felUuid) setFelCertResult({ uuid: nc.felUuid, serie: nc.felSerie, numero: nc.felNumero, url: nc.felUrl })
 
         if (nc.items?.length) {
@@ -207,6 +222,7 @@ export default function NotaCreditoFormPage() {
     setSelectedInvoice(null)
     setDiasTranscurridos(null)
     setDocType('NCRE')
+    setDocTypeManual(false)         // otra factura, otros días: manda la regla
     setItems([newLineItem()])       // limpiar líneas al cambiar de cliente
     form.setFieldValue('originalInvoiceId', undefined)
     fetchInvoices(val)
@@ -227,14 +243,18 @@ export default function NotaCreditoFormPage() {
     if (!inv) {
       setDiasTranscurridos(null)
       setDocType('NCRE')
+      setDocTypeManual(false)
       setItems([newLineItem()])
       return
     }
 
-    // Regla 60 días
+    // Regla 60 días. Es el valor por defecto; el usuario puede cambiarlo a
+    // NABN desde el selector, pero al cambiar de factura manda la regla otra
+    // vez, porque los días transcurridos son otros.
     const dias = dayjs().diff(dayjs(inv.invoiceDate), 'day')
     setDiasTranscurridos(dias)
-    setDocType(dias <= LIMITE_DIAS_NCRE ? 'NCRE' : 'NABN')
+    setDocType(tipoPropuesto(dias))
+    setDocTypeManual(false)
 
     // Cargar líneas de la factura original
     try {
@@ -351,6 +371,50 @@ export default function NotaCreditoFormPage() {
 
   const { subtotal, taxAmount, total } = calcTotals(items)
 
+  /**
+   * Elegir el tipo de documento a mano.
+   *
+   * La regla de los 60 días sigue poniendo el valor por defecto. Lo que se
+   * agrega es poder pedir una NOTA DE ABONO dentro del plazo: SAT la admite
+   * y antes el formulario no dejaba emitirla, porque fijaba NCRE sin opción.
+   *
+   * Pasado el plazo solo queda NABN: una NCRE sobre una factura de más de 60
+   * días la rechaza SAT, así que esa opción se deshabilita en vez de dejar
+   * que el rechazo aparezca al certificar.
+   */
+  const renderSelectorDeTipo = () => {
+    const puedeNCRE = puedeEmitirNCRE(diasTranscurridos)
+    return (
+      <Space size={8} style={{ marginTop: 8 }} wrap>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          Tipo de documento:
+        </Typography.Text>
+        <Select
+          size="small"
+          style={{ width: 230 }}
+          value={docType}
+          onChange={(v: TipoDeNota) => { setDocType(v); setDocTypeManual(true) }}
+          options={[
+            {
+              value: 'NCRE',
+              label: 'NCRE — Nota de Crédito',
+              disabled: !puedeNCRE,
+            },
+            { value: 'NABN', label: 'NABN — Nota de Abono' },
+          ]}
+        />
+        {docTypeManual && (
+          <Tag color="#1B3A6B" style={{ fontSize: 10, margin: 0 }}>elegido a mano</Tag>
+        )}
+        {!puedeNCRE && (
+          <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+            Fuera del plazo de {LIMITE_DIAS_NCRE} días, SAT solo admite NABN.
+          </Typography.Text>
+        )}
+      </Space>
+    )
+  }
+
   // ── Alerta regla 60 días ─────────────────────────────────────────────────────
   const renderDiasAlert = () => {
     if (!selectedInvoice || diasTranscurridos === null) return null
@@ -369,6 +433,41 @@ export default function NotaCreditoFormPage() {
               Factura emitida hace <b>{diasTranscurridos} días</b>.{' '}
               Te quedan <b style={{ color: '#2ea172' }}>{diasRestantes} días</b> dentro del plazo legal de 60 días.
             </span>
+          }
+          description={renderSelectorDeTipo()}
+        />
+      )
+    }
+
+    /**
+     * Dentro del plazo, pero pidió una Nota de Abono.
+     *
+     * Se avisa en azul, no en naranja: no es que se haya pasado del plazo, es
+     * una elección suya. El naranja de abajo queda para cuando el plazo venció
+     * y el documento cambió solo.
+     */
+    if (docType === 'NABN' && diasTranscurridos <= LIMITE_DIAS_NCRE) {
+      return (
+        <Alert
+          type="info"
+          showIcon
+          icon={<InfoCircleOutlined />}
+          style={{ marginTop: 12 }}
+          message={
+            <span>
+              Documento: <Tag color="#ff7f00"><b>NABN — Nota de Abono</b></Tag>
+              Factura emitida hace <b>{diasTranscurridos} días</b>, todavía dentro del
+              plazo de {LIMITE_DIAS_NCRE} días.
+            </span>
+          }
+          description={
+            <>
+              <div style={{ marginBottom: 4 }}>
+                Se emitirá como Nota de Abono y así se reflejará en el libro, con el
+                tipo de documento <b>NABN</b>.
+              </div>
+              {renderSelectorDeTipo()}
+            </>
           }
         />
       )
@@ -391,6 +490,7 @@ export default function NotaCreditoFormPage() {
             <b>{diasTranscurridos} días</b>, superando el límite de{' '}
             <b>60 días</b> establecido por SAT Guatemala para emitir una Nota de Crédito (NCRE).{' '}
             El documento se emitirá como <b>Nota de Abono (NABN)</b> automáticamente.
+            <div style={{ marginTop: 6 }}>{renderSelectorDeTipo()}</div>
           </span>
         }
       />
@@ -490,7 +590,7 @@ export default function NotaCreditoFormPage() {
               disabled={!selectedCustomerId || loadingInvoices}
               loading={loadingInvoices} allowClear
               onChange={handleInvoiceSelect}
-              onClear={() => { setSelectedInvoice(null); setDiasTranscurridos(null); setDocType('NCRE'); setItems([newLineItem()]) }}
+              onClear={() => { setSelectedInvoice(null); setDiasTranscurridos(null); setDocType('NCRE'); setDocTypeManual(false); setItems([newLineItem()]) }}
               optionLabelProp="label"
               options={invoiceOptions.map(inv => ({ value: inv.value, label: inv.invoiceNumber, 'data-date': inv.invoiceDate, children: undefined }))}
               optionRender={(opt) => {
