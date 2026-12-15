@@ -23,6 +23,7 @@ import { getClasesActivoFijo, type ClaseActivoFijo } from '../../../api/clases-a
 import { getAccounts, type Account } from '../../../api/catalogo'
 import SelectorDimensionesAnaliticas, { type DimensionesValue, useCentrosOptions } from '../../../components/SelectorDimensionesAnaliticas'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { calcPrevision, type FilaDePrevision } from './prevision-de-depreciacion'
 
 const { Title, Text } = Typography
 const Q = (n: number | string) =>
@@ -49,44 +50,6 @@ export const ORIGENES_DE_POLIZA = [
   'activo_fijo_baja',
   'activo_fijo_venta',
 ]
-
-// ── Previsión de depreciación (cálculo local, línea recta) ────────────────────
-interface PrevisionRow {
-  fecha: string
-  periodo: string
-  cuota: number
-  depAcumulada: number
-  valorLibro: number
-}
-
-function calcPrevision(activo: ActivoFijo, clase: ClaseActivoFijo | undefined): PrevisionRow[] {
-  if (!clase || clase.esNoDepreciable || !activo.depreciacionMensual) return []
-  const cuota        = Number(activo.depreciacionMensual)
-  const salvage      = Number(activo.salvageValue)
-  const vidaMeses    = clase.vidaUtilMeses ?? 0
-  if (vidaMeses <= 0) return []
-
-  const rows: PrevisionRow[] = []
-  let depAcum   = 0
-  let valorLibro = Number(activo.originalCost)
-  const inicio  = dayjs(activo.acquisitionDate).add(1, 'month').date(25)
-
-  for (let i = 0; i < vidaMeses; i++) {
-    const cuotaReal = Math.min(cuota, Math.max(0, valorLibro - salvage))
-    if (cuotaReal <= 0) break
-    depAcum   += cuotaReal
-    valorLibro -= cuotaReal
-    const fecha = inicio.add(i, 'month')
-    rows.push({
-      fecha:        fecha.format('DD MMM YYYY'),
-      periodo:      fecha.format('YYYY-MM'),
-      cuota:        Math.round(cuotaReal * 100) / 100,
-      depAcumulada: Math.round(depAcum   * 100) / 100,
-      valorLibro:   Math.round(Math.max(valorLibro, salvage) * 100) / 100,
-    })
-  }
-  return rows
-}
 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function ActivoFijoDetallePage() {
@@ -372,7 +335,7 @@ export default function ActivoFijoDetallePage() {
   const previsionColumns = [
     {
       title: 'Fecha depreciación', dataIndex: 'fecha', width: 160,
-      render: (v: string, r: PrevisionRow) => {
+      render: (v: string, r: FilaDePrevision) => {
         const done = historial.some(h => h.periodo === r.periodo)
         return (
           <Space size={6}>
