@@ -26,7 +26,8 @@ const EQUIPO_30003 = {
   currentBookValue:        1346.97,
   depreciacionMensual:     1743.65,
 }
-const COMPUTO = { vidaUtilMeses: 36 }
+/** 33.33% al año, guardada en fracción. Lo que la ficha muestra como tasa. */
+const COMPUTO = { vidaUtilMeses: 36, tasaDepreciacionAnual: 0.3333 }
 
 const total = (filas: { cuota: number }[]) =>
   Math.round(filas.reduce((s, f) => s + f.cuota, 0) * 100) / 100
@@ -43,14 +44,36 @@ describe('la previsión de depreciación', () => {
       expect(total(filas())).not.toBeCloseTo(62771.43, 2)
     })
 
-    /** Le falta menos de una cuota, así que es un solo mes recortado. */
-    it('es un solo mes, por lo que falta y no por la cuota entera', () => {
-      expect(filas()).toHaveLength(1)
-      expect(filas()[0].cuota).toBeCloseTo(1346.97, 2)
+    /**
+     * LA CUOTA SALE DEL VALOR EN LIBROS POR LA TASA, NO DEL COSTO.
+     *
+     *   1,346.97 × 33.33% ÷ 12 = Q37.41 al mes
+     *
+     * La cuota guardada (costo ÷ vida útil = Q1,743.65) se llevaba el saldo
+     * entero en un mes. Al 33.33% anual le corresponden 36 meses de Q37.41.
+     */
+    it('la cuota es el valor en libros por la tasa entre doce', () => {
+      expect(filas()[0].cuota).toBeCloseTo(37.41, 2)
     })
 
-    it('la acumulada parte de la que ya traía', () => {
-      expect(filas()[0].depAcumulada).toBeCloseTo(62771.43, 2)
+    it('y no la cuota del costo, que se lo llevaría en un mes', () => {
+      expect(filas()[0].cuota).not.toBeCloseTo(1743.65, 2)
+      expect(filas().length).toBeGreaterThan(1)
+    })
+
+    it('se reparte en los 36 meses de la vida útil', () => {
+      expect(filas()).toHaveLength(36)
+    })
+
+    it('la acumulada parte de la que ya traía y llega al costo', () => {
+      expect(filas()[0].depAcumulada).toBeCloseTo(61461.87, 2)
+      expect(filas()[35].depAcumulada).toBeCloseTo(62771.43, 2)
+    })
+
+    /** 36 × 37.41 deja Q0.21: la última los absorbe, sin un mes 37. */
+    it('la última absorbe el redondeo y no se sale del plazo', () => {
+      expect(filas()[35].cuota).toBeCloseTo(37.62, 2)
+      expect(filas()[35].periodo).toBe('2028-12')
     })
 
     it('y termina en cero, sin pasarse', () => {
@@ -69,12 +92,19 @@ describe('la previsión de depreciación', () => {
       expect(filas()[0].periodo).toBe('2026-01')
     })
 
-    it('y no se va años adelante', () => {
-      expect(filas().every(f => f.periodo < '2027-01')).toBe(true)
+    it('y no arranca años adelante', () => {
+      expect(filas()[0].periodo).toBe('2026-01')
     })
   })
 
-  describe('un activo nuevo se comporta como antes', () => {
+  /**
+   * POR QUÉ MOBILIARIO Y EQUIPO SE VEÍA BIEN.
+   *
+   * En un activo NUEVO el valor en libros ES el costo, así que
+   * «costo ÷ vida útil» y «libros × tasa ÷ 12» dan lo mismo. Las dos
+   * fórmulas solo divergen cuando hay depreciación acumulada.
+   */
+  describe('un activo nuevo da lo mismo por las dos vías', () => {
     const NUEVO = {
       acquisitionDate:         '2025-12-31',
       originalCost:            36000,
@@ -83,7 +113,7 @@ describe('la previsión de depreciación', () => {
       currentBookValue:        36000,
       depreciacionMensual:     1000,
     }
-    const filas = () => calcPrevision(NUEVO, { vidaUtilMeses: 36 })
+    const filas = () => calcPrevision(NUEVO, { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 })
 
     it('lista su vida completa', () => {
       expect(filas()).toHaveLength(36)
@@ -111,13 +141,13 @@ describe('la previsión de depreciación', () => {
 
     /** Tres meses registrados: la previsión sigue en abril, no en enero. */
     it('sigue después del último período registrado', () => {
-      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 },
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 },
         [{ periodo: '2026-01' }, { periodo: '2026-02' }, { periodo: '2026-03' }])
       expect(f[0].periodo).toBe('2026-04')
     })
 
     it('aunque el historial venga desordenado', () => {
-      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 },
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 },
         [{ periodo: '2026-03' }, { periodo: '2026-01' }, { periodo: '2026-02' }])
       expect(f[0].periodo).toBe('2026-04')
     })
@@ -140,8 +170,31 @@ describe('la previsión de depreciación', () => {
 
     /** El día 25 es el del asiento del backend, no uno propio. */
     it('cae el día 25, como el asiento', () => {
-      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 }, [{ periodo: '2026-01' }])
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 }, [{ periodo: '2026-01' }])
       expect(f[0].fecha).toContain('25')
+    })
+  })
+
+  describe('SIN TASA EN LA CLASE, la cuota guardada sigue mandando', () => {
+    const SIN_TASA = {
+      acquisitionDate:         '2025-12-31',
+      originalCost:            36000,
+      salvageValue:            0,
+      accumulatedDepreciation: 0,
+      currentBookValue:        36000,
+      depreciacionMensual:     1000,
+    }
+
+    /** El comportamiento anterior, que se queda como respaldo. */
+    it('usa activo.depreciacionMensual', () => {
+      const f = calcPrevision(SIN_TASA, { vidaUtilMeses: 36 })
+      expect(f[0].cuota).toBeCloseTo(1000, 2)
+      expect(f).toHaveLength(36)
+    })
+
+    it('y sin tasa ni cuota no lista nada', () => {
+      expect(calcPrevision({ ...SIN_TASA, depreciacionMensual: null },
+        { vidaUtilMeses: 36 })).toHaveLength(0)
     })
   })
 
@@ -156,7 +209,7 @@ describe('la previsión de depreciación', () => {
     }
 
     it('nunca se deprecia por debajo del residual', () => {
-      const f = calcPrevision(CON_RESIDUAL, { vidaUtilMeses: 36 })
+      const f = calcPrevision(CON_RESIDUAL, { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 })
       expect(total(f)).toBeCloseTo(30000, 2)
       expect(f[f.length - 1].valorLibro).toBeCloseTo(6000, 2)
     })
@@ -164,7 +217,7 @@ describe('la previsión de depreciación', () => {
     it('y uno que ya llegó al residual no lista nada', () => {
       expect(calcPrevision({ ...CON_RESIDUAL,
         accumulatedDepreciation: 30000, currentBookValue: 6000 },
-        { vidaUtilMeses: 36 })).toHaveLength(0)
+        { vidaUtilMeses: 36, tasaDepreciacionAnual: 1 / 3 })).toHaveLength(0)
     })
   })
 
@@ -177,16 +230,17 @@ describe('la previsión de depreciación', () => {
 
     it('una clase no depreciable no lista nada', () => {
       expect(calcPrevision(EQUIPO_30003,
-        { vidaUtilMeses: 36, esNoDepreciable: true })).toHaveLength(0)
+        { ...COMPUTO, esNoDepreciable: true })).toHaveLength(0)
     })
 
-    it('sin cuota mensual no lista nada', () => {
-      expect(calcPrevision({ ...EQUIPO_30003, depreciacionMensual: null },
-        COMPUTO)).toHaveLength(0)
+    it('sin cuota guardada pero con tasa, la tasa resuelve', () => {
+      const f = calcPrevision({ ...EQUIPO_30003, depreciacionMensual: null }, COMPUTO)
+      expect(f[0].cuota).toBeCloseTo(37.41, 2)
     })
 
     it('sin vida útil no lista nada', () => {
-      expect(calcPrevision(EQUIPO_30003, { vidaUtilMeses: 0 })).toHaveLength(0)
+      expect(calcPrevision(EQUIPO_30003, { vidaUtilMeses: 0, tasaDepreciacionAnual: 0.3333 }))
+        .toHaveLength(0)
     })
 
     it('sin activo ni clase no lista nada', () => {
