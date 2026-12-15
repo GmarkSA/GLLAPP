@@ -509,7 +509,7 @@ export default function ActivoFijoDetallePage() {
           {esBorrador && (
             <Popconfirm
               title="¿Eliminar este activo fijo?"
-              description="Esta acción no se puede deshacer. Solo se permite eliminar activos en estado Borrador."
+              description="Se borrará el activo con sus depreciaciones y todas sus pólizas. Esta acción no se puede deshacer."
               onConfirm={handleEliminar}
               okText="Eliminar" cancelText="Cancelar"
               okButtonProps={{ danger: true }}>
@@ -566,7 +566,7 @@ export default function ActivoFijoDetallePage() {
           {esActivo && (
             <Popconfirm
               title="¿Revertir la activación?"
-              description="Se eliminará la póliza de alta y el activo regresará a BORRADOR para corregir y reactivar."
+              description="Se eliminarán la póliza de alta y las depreciaciones registradas, y el activo regresará a BORRADOR para corregir y reactivar."
               onConfirm={handleRevertirActivacion}
               okText="Revertir" cancelText="Cancelar"
               okButtonProps={{ danger: true }}>
