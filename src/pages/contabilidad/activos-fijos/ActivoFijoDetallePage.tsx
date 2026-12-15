@@ -115,7 +115,12 @@ export default function ActivoFijoDetallePage() {
   }, [id])
 
   const clase   = clases.find(c => c.id === activo?.claseActivoFijoId)
-  const prevision = useMemo(() => activo && clase ? calcPrevision(activo, clase) : [], [activo, clase])
+  // El historial dice hasta qué período ya se depreció: la previsión sigue
+  // desde ahí, no desde una fecha deducida.
+  const prevision = useMemo(
+    () => (activo && clase ? calcPrevision(activo, clase, historial) : []),
+    [activo, clase, historial],
+  )
 
   // Períodos para manual depreciation
   const periodos = Array.from({ length: 12 }, (_, i) => {

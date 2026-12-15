@@ -58,11 +58,19 @@ describe('la previsión de depreciación', () => {
     })
 
     /**
-     * 61,424.46 ÷ 1,743.65 = 35.2 meses corridos. La previsión empieza
-     * después de ellos, no en enero de 2026 otra vez.
+     * EMPIEZA EN ENERO DE 2026, el mes siguiente a la compra.
+     *
+     * La acumulada viene del sistema anterior: dice cuánto FALTA, no cuándo
+     * empieza. Correrla «después de los meses acumulados» mandaba la
+     * previsión a diciembre de 2028 y dejaba sin proyección los meses en que
+     * el activo sí se deprecia.
      */
-    it('empieza después de los meses ya corridos', () => {
-      expect(filas()[0].periodo).toBe('2028-12')
+    it('empieza en el inicio de depreciación, enero de 2026', () => {
+      expect(filas()[0].periodo).toBe('2026-01')
+    })
+
+    it('y no se va años adelante', () => {
+      expect(filas().every(f => f.periodo < '2027-01')).toBe(true)
     })
   })
 
@@ -88,6 +96,52 @@ describe('la previsión de depreciación', () => {
 
     it('y llega a cero al final', () => {
       expect(filas()[35].valorLibro).toBeCloseTo(0, 2)
+    })
+  })
+
+  describe('EL HISTORIAL dice desde qué mes sigue', () => {
+    const CON_SALDO = {
+      acquisitionDate:         '2025-12-31',
+      originalCost:            36000,
+      salvageValue:            0,
+      accumulatedDepreciation: 3000,
+      currentBookValue:        33000,
+      depreciacionMensual:     1000,
+    }
+
+    /** Tres meses registrados: la previsión sigue en abril, no en enero. */
+    it('sigue después del último período registrado', () => {
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 },
+        [{ periodo: '2026-01' }, { periodo: '2026-02' }, { periodo: '2026-03' }])
+      expect(f[0].periodo).toBe('2026-04')
+    })
+
+    it('aunque el historial venga desordenado', () => {
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 },
+        [{ periodo: '2026-03' }, { periodo: '2026-01' }, { periodo: '2026-02' }])
+      expect(f[0].periodo).toBe('2026-04')
+    })
+
+    /**
+     * Sin historial empieza en el inicio del activo: es el caso del activo
+     * que entra por saldos iniciales, donde la acumulada viene de otro
+     * sistema y aquí no se registró ningún período.
+     */
+    it('sin historial empieza en el inicio del activo', () => {
+      expect(calcPrevision(EQUIPO_30003, COMPUTO, [])[0].periodo).toBe('2026-01')
+      expect(calcPrevision(EQUIPO_30003, COMPUTO)[0].periodo).toBe('2026-01')
+    })
+
+    it('un historial con basura no corre la fecha', () => {
+      const f = calcPrevision(EQUIPO_30003, COMPUTO,
+        [{ periodo: '' }, { periodo: 'xx' }] as any)
+      expect(f[0].periodo).toBe('2026-01')
+    })
+
+    /** El día 25 es el del asiento del backend, no uno propio. */
+    it('cae el día 25, como el asiento', () => {
+      const f = calcPrevision(CON_SALDO, { vidaUtilMeses: 36 }, [{ periodo: '2026-01' }])
+      expect(f[0].fecha).toContain('25')
     })
   })
 

@@ -30,12 +30,24 @@ export interface ClaseParaPrevision {
   esNoDepreciable?: boolean
 }
 
+/** Lo que ya se depreció DE VERDAD, como el backend lo registró. */
+export interface PeriodoDepreciado {
+  periodo: string   // YYYY-MM
+}
+
 const n  = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0 }
 const c2 = (v: number) => Math.round(v * 100) / 100
 
 export function calcPrevision(
   activo: ActivoParaPrevision | null | undefined,
   clase:  ClaseParaPrevision | null | undefined,
+  /**
+   * El historial de depreciación del activo. La previsión continúa DESPUÉS
+   * del último período registrado, porque el backend rechaza repetir un
+   * período que ya existe (activos-fijos.service.ts: «Ya existe depreciación
+   * para el período»). Vacío, la previsión empieza en el inicio del activo.
+   */
+  historial?: PeriodoDepreciado[] | null,
 ): FilaDePrevision[] {
   if (!activo || !clase || clase.esNoDepreciable || !activo.depreciacionMensual) return []
   const cuota     = n(activo.depreciacionMensual)
@@ -74,16 +86,34 @@ export function calcPrevision(
   let valorLibro = enLibros
 
   /**
-   * Y DESDE QUÉ MES.
+   * Y DESDE QUÉ MES. No se supone: se lee.
    *
-   * Los meses ya depreciados no se vuelven a listar: la previsión empieza
-   * después de ellos. Si la acumulada no es un múltiplo exacto de la cuota
-   * —lo normal en un saldo inicial que viene de otro sistema— se toma el mes
-   * siguiente al último completo.
+   * Los períodos que YA se depreciaron están en el historial del activo, que
+   * es lo que el backend escribió. La previsión sigue a partir del último.
+   *
+   * Lo que NO dice desde cuándo es la depreciación acumulada: en un activo
+   * que entra por saldos iniciales viene del sistema anterior y nadie
+   * registró esos meses aquí. Deducir los meses corridos dividiéndola entre
+   * la cuota mandaba la previsión años adelante —al 30003 lo puso en
+   * diciembre de 2028— y dejaba sin proyección los meses en que el activo sí
+   * se está depreciando.
+   *
+   * La acumulada fija CUÁNTO falta. El historial fija DESDE CUÁNDO sigue.
    */
-  const mesesCorridos = cuota > 0 ? Math.floor(c2(yaDepreciado) / cuota + 1e-9) : 0
-  const primerMes = dayjs(activo.acquisitionDate)
-    .add(1, 'month').date(25).add(mesesCorridos, 'month')
+  const ultimoPeriodo = (historial ?? [])
+    .map(h => String(h?.periodo ?? ''))
+    .filter(p => /^\d{4}-\d{2}$/.test(p))
+    .sort()
+    .pop()
+
+  /**
+   * El día 25 y el formato del período son los del backend, que asienta en
+   * `${periodo}-25` (activos-fijos.service.ts). La previsión no inventa un
+   * calendario propio: muestra las fechas en que el asiento va a caer.
+   */
+  const primerMes = ultimoPeriodo
+    ? dayjs(`${ultimoPeriodo}-25`).add(1, 'month')
+    : dayjs(activo.acquisitionDate).add(1, 'month').date(25)
 
   const filas: FilaDePrevision[] = []
   for (let i = 0; i < vidaMeses; i++) {
