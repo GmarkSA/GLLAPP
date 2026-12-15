@@ -28,6 +28,8 @@ export interface ActivoParaPrevision {
 export interface ClaseParaPrevision {
   vidaUtilMeses?:   number | null
   esNoDepreciable?: boolean
+  /** La tasa del año, en fracción: 0.3333 es 33.33%. */
+  tasaDepreciacionAnual?: number | null
 }
 
 /** Lo que ya se depreció DE VERDAD, como el backend lo registró. */
@@ -49,11 +51,10 @@ export function calcPrevision(
    */
   historial?: PeriodoDepreciado[] | null,
 ): FilaDePrevision[] {
-  if (!activo || !clase || clase.esNoDepreciable || !activo.depreciacionMensual) return []
-  const cuota     = n(activo.depreciacionMensual)
+  if (!activo || !clase || clase.esNoDepreciable) return []
   const salvage   = n(activo.salvageValue)
   const vidaMeses = clase.vidaUtilMeses ?? 0
-  if (vidaMeses <= 0 || cuota <= 0) return []
+  if (vidaMeses <= 0) return []
 
   const costo = n(activo.originalCost)
 
@@ -81,6 +82,29 @@ export function calcPrevision(
   const enLibros = activo.currentBookValue === null || activo.currentBookValue === undefined
     ? costo - yaDepreciado
     : n(activo.currentBookValue)
+
+  /**
+   * LA CUOTA SALE DEL VALOR EN LIBROS, NO DEL COSTO.
+   *
+   *     cuota = (valor en libros − residual) × tasa del año ÷ 12
+   *
+   * `activo.depreciacionMensual` es costo ÷ vida útil, que es la cuota con
+   * la que el activo nació. En un activo NUEVO las dos fórmulas dan lo
+   * mismo, porque el valor en libros ES el costo —por eso mobiliario y
+   * equipo se veía bien—. Divergen en cuanto hay depreciación acumulada:
+   * al 30003, con Q1,346.97 en libros, la cuota del costo (Q1,743.65) se lo
+   * llevaba entero en un mes, cuando al 33.33% anual le corresponden
+   * Q37.42 al mes.
+   *
+   * Si la clase no tiene tasa, se usa la cuota guardada: ese es el
+   * comportamiento anterior y se queda como respaldo.
+   */
+  const tasaAnual = n(clase.tasaDepreciacionAnual)
+  const porDepreciarTotal = Math.max(0, enLibros - salvage)
+  const cuota = tasaAnual > 0
+    ? c2((porDepreciarTotal * tasaAnual) / 12)
+    : n(activo.depreciacionMensual)
+  if (cuota <= 0) return []
 
   let depAcum    = yaDepreciado
   let valorLibro = enLibros
@@ -120,8 +144,14 @@ export function calcPrevision(
     const porDepreciar = c2(Math.max(0, valorLibro - salvage))
     if (porDepreciar <= 0) break
 
-    /** La última cuota se recorta: nunca se baja del residual. */
-    const cuotaReal = c2(Math.min(cuota, porDepreciar))
+    /**
+     * La última cuota se recorta para no bajar del residual, y la última
+     * del plazo absorbe lo que el redondeo dejó: 36 cuotas de Q37.41 suman
+     * Q1,346.76 y faltarían Q0.21, que no merecen un mes 37 fuera de la
+     * vida útil. El activo termina dentro de su plazo, en cero exacto.
+     */
+    const esLaUltima = i === vidaMeses - 1
+    const cuotaReal  = esLaUltima ? porDepreciar : c2(Math.min(cuota, porDepreciar))
     if (cuotaReal <= 0) break
 
     depAcum    = c2(depAcum + cuotaReal)
