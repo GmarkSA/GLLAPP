@@ -9,15 +9,15 @@ import {
   DeleteOutlined, InfoCircleOutlined, EditOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { createPagoRecibido, type PaymentMode, PAYMENT_MODE_LABELS } from '../../../api/pagos-recibidos'
+import { createPagoRecibido, createPagosRecibidosLote, type PaymentMode, PAYMENT_MODE_LABELS } from '../../../api/pagos-recibidos'
 import { getInvoices, type Invoice } from '../../../api/facturas'
 import { getCustomers } from '../../../api/contactos'
 import { getBankAccounts, type BankAccount } from '../../../api/bancos'
 import AccountSelect from '../../../components/AccountSelect'
 import { getAccountDefaults } from '../../../api/compras'
 import { getAccounts } from '../../../api/catalogo'
-import { getExchangeRateForDate } from '../../../api/monedas'
-import { esLocal, fmtQ, fmtMoneda, monedaDeLosDocumentos } from '../../../utils/moneda'
+import { esLocal, fmtQ, fmtMoneda, monedaDeLosDocumentos, repartirEnProporcion } from '../../../utils/moneda'
+import { useTasaDelDia } from '../../../hooks/useTasaDelDia'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -45,9 +45,6 @@ export default function PagoRecibidoFormPage() {
    * `currency: 'GTQ'` fijo, así que ese cobro quedaba guardado como quetzales
    * con tasa 1 — la cifra correcta con la moneda equivocada.
    */
-  const [tasaDelCobro, setTasaDelCobro] = useState<number>(1)
-  const [tasaMeta,     setTasaMeta]     = useState<{ effectiveDate: string; source: string } | null>(null)
-  const [cargandoTasa, setCargandoTasa] = useState(false)
   const [editandoTasa, setEditandoTasa] = useState(false)
   const [loadingInv,   setLoadingInv]   = useState(false)
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([])
@@ -157,21 +154,24 @@ export default function PagoRecibidoFormPage() {
    * servidor, pero nunca se activaba porque esta pantalla no mandaba tasa.
    */
   const fechaDelPago = Form.useWatch('paymentDate', form)
-  useEffect(() => {
-    if (!cobroEnDivisa) { setTasaDelCobro(1); setTasaMeta(null); return }
-    const fecha = fechaDelPago
-      ? dayjs(fechaDelPago).format('YYYY-MM-DD')
-      : dayjs().format('YYYY-MM-DD')
-    setCargandoTasa(true)
-    getExchangeRateForDate(monedaDelCobro, fecha)
-      .then((r: any) => {
-        const tasa = r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 1)
-        setTasaDelCobro(Number(Number(tasa).toFixed(6)))
-        setTasaMeta({ effectiveDate: r.effectiveDate, source: r.source })
-      })
-      .catch(() => message.warning(`No se pudo cargar el tipo de cambio de ${monedaDelCobro} para esa fecha`))
-      .finally(() => setCargandoTasa(false))
-  }, [cobroEnDivisa, monedaDelCobro, fechaDelPago])
+  const {
+    tasa: tasaDelCobro, setTasa: setTasaDelCobro, meta: tasaMeta,
+    cargando: cargandoTasa, cargada: tasaCargada,
+  } = useTasaDelDia(
+    monedaDelCobro,
+    (fechaDelPago ? dayjs(fechaDelPago) : dayjs()).format('YYYY-MM-DD'),
+    cobroEnDivisa,
+  )
+  /**
+   * Un cobro en divisa sin tasa se guardaría con la de otro día (la pantalla
+   * dejaba puesta la anterior al cambiar la fecha) o a tasa 1. Se avisa aquí,
+   * antes de llegar al servidor.
+   */
+  const faltaLaTasa = () => {
+    if (!cobroEnDivisa || tasaCargada) return false
+    message.error(`No hay tipo de cambio de ${monedaDelCobro} para esa fecha. Escríbelo antes de registrar el cobro.`, 8)
+    return true
+  }
 
   const clearAllocations = () => {
     setAllocations(Object.fromEntries(openInvoices.map(inv => [inv.id, 0])))
@@ -222,6 +222,7 @@ export default function PagoRecibidoFormPage() {
     if (isAdvance) {
       // Anticipo — flujo simple existente
       try { await form.validateFields(['amount']) } catch { return }
+      if (faltaLaTasa()) return
       setSaving(true)
       try {
         const vals        = form.getFieldsValue()
@@ -266,6 +267,7 @@ export default function PagoRecibidoFormPage() {
       message.error('Las facturas elegidas están en monedas distintas. Haz un cobro por cada moneda.', 8)
       return
     }
+    if (faltaLaTasa()) return
 
     setSaving(true)
     try {
@@ -281,42 +283,33 @@ export default function PagoRecibidoFormPage() {
         notes:         vals.notes || undefined,
         currency:      monedaDelCobro,
         exchangeRate:  cobroEnDivisa ? tasaDelCobro : 1,
-        ...(isrEnabled && isrAmount > 0 ? { isrRetentionAmount: isrAmount } : {}),
-        ...(comision > 0 && comisionCuenta ? { commissionAccountId: comisionCuenta } : {}),
       }
 
       /**
-       * La comisión es UNA sola del depósito, pero cada factura se cobra por
-       * separado: se reparte en proporción a lo aplicado y la última absorbe
-       * el centavo del redondeo, para que la suma dé exacto.
+       * La comisión y la retención de ISR son UNA sola del depósito. Se
+       * reparten en proporción a lo aplicado a cada factura; antes el ISR se
+       * mandaba completo con cada una y se contaba tantas veces como facturas.
        */
-      const repartoComision = (() => {
-        if (comision <= 0) return {} as Record<string, number>
-        const porFactura: Record<string, number> = {}
-        let repartido = 0
-        invoicesToPay.forEach((inv, i) => {
-          const parte = i === invoicesToPay.length - 1
-            ? r2(comision - repartido)
-            : r2(comision * (allocations[inv.id] ?? 0) / (totalApplied || 1))
-          porFactura[inv.id] = parte
-          repartido = r2(repartido + parte)
-        })
-        return porFactura
-      })()
+      const pesos     = invoicesToPay.map(inv => allocations[inv.id] ?? 0)
+      const comisiones = repartirEnProporcion(comision, pesos)
+      const retenciones = repartirEnProporcion(isrEnabled ? isrAmount : 0, pesos)
 
-      const results = []
-      for (const inv of invoicesToPay) {
-        const suComision = repartoComision[inv.id] ?? 0
-        const pago = await createPagoRecibido({
-          ...baseDto,
+      /**
+       * Todas las facturas en una sola operación: el servidor guarda todo o
+       * nada, así que no puede quedar una factura cobrada y la otra no.
+       */
+      const results = await createPagosRecibidosLote({
+        ...baseDto,
+        ...(comision > 0 && comisionCuenta ? { commissionAccountId: comisionCuenta } : {}),
+        aplicaciones: invoicesToPay.map((inv, i) => ({
           invoiceId: inv.id,
           // Al banco entra lo aplicado MENOS su parte de comisión: esa parte
           // nunca llegó a la cuenta.
-          amount: r2((allocations[inv.id] ?? 0) - suComision),
-          ...(suComision > 0 ? { commissionAmount: suComision } : {}),
-        })
-        results.push(pago)
-      }
+          amount: r2((allocations[inv.id] ?? 0) - comisiones[i]),
+          ...(comisiones[i] > 0 ? { commissionAmount: comisiones[i] } : {}),
+          ...(retenciones[i] > 0 ? { isrRetentionAmount: retenciones[i] } : {}),
+        })),
+      })
 
       // Si hay excedente y el usuario optó por registrarlo como anticipo
       let advanceNumber: string | undefined
@@ -763,13 +756,13 @@ export default function PagoRecibidoFormPage() {
                     <InputNumber
                       value={tasaDelCobro} precision={6} min={0.000001} step={0.01}
                       style={{ width: 130 }} autoFocus addonAfter="GTQ"
-                      onChange={(v: number | null) => setTasaDelCobro(v ?? 1)}
+                      onChange={(v: number | null) => setTasaDelCobro(v ?? 0)}
                       onBlur={() => setEditandoTasa(false)}
                       onPressEnter={() => setEditandoTasa(false)}
                     />
                   ) : (
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums' }}>
-                      {cargandoTasa ? '...' : tasaDelCobro.toFixed(6)} GTQ
+                      {cargandoTasa ? '...' : tasaCargada ? tasaDelCobro.toFixed(6) : '—'} GTQ
                     </span>
                   )}
                   <Button
@@ -781,7 +774,7 @@ export default function PagoRecibidoFormPage() {
                   <span style={{ fontSize: 11, color: '#9aa1ab', marginLeft: 4 }}>
                     {cargandoTasa
                       ? 'Consultando Banguat...'
-                      : tasaMeta
+                      : tasaMeta && tasaCargada
                         ? `Tasa del ${dayjs(tasaMeta.effectiveDate).format('DD/MM/YYYY')} (${tasaMeta.source})`
                         : 'Escríbela si Banguat no la tiene'}
                   </span>

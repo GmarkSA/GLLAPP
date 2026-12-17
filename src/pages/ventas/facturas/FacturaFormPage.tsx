@@ -22,7 +22,7 @@ import { companyIntegrationsApi } from '../../../api/companyIntegrations'
 import { useCompanyStore } from '../../../store/companyStore'
 import { getCustomers, getCustomer } from '../../../api/contactos'
 import { getTaxes, type Tax } from '../../../api/impuestos'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import LineItemsEditor, { recalc,
   type LineItem,
   newLineItem,
@@ -511,8 +511,7 @@ export default function FacturaFormPage() {
     setLoadingExchangeRate(true)
     getExchangeRateForDate('USD', date)
       .then((result) => {
-        const rate = result.officialRate ?? (result.rate > 0 ? 1 / result.rate : 1)
-        form.setFieldValue('exchangeRate', Number(rate.toFixed(6)))
+        form.setFieldValue('exchangeRate', tipoDeCambioOficial(result))
         setExchangeRateMeta({ effectiveDate: result.effectiveDate, source: result.source })
       })
       .catch(() => {

@@ -23,7 +23,7 @@ import {
 import { getOrganizationProfile } from '../../../api/configuracion'
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import { getAccounts, type Account } from '../../../api/catalogo'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import LineItemsEditor, {
   type LineItem,
   newLineItem,
@@ -535,8 +535,7 @@ export default function FacturaProveedorFormPage() {
     setLoadingExchangeRate(true)
     getExchangeRateForDate(watchCurr, date)
       .then((result) => {
-        const rate = result.officialRate ?? (result.rate > 0 ? 1 / result.rate : 1)
-        setExchangeRate(Number(rate.toFixed(6)))
+        setExchangeRate(tipoDeCambioOficial(result))
         setExchangeRateMeta({ effectiveDate: result.effectiveDate, source: result.source })
       })
       .catch(() => {

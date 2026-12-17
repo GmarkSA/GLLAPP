@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { esLocal, fmtQ, fmtMoneda, enQuetzales, fmtTasa, monedaDeLosDocumentos } from './moneda'
+import { esLocal, fmtQ, fmtMoneda, enQuetzales, fmtTasa, monedaDeLosDocumentos, repartirEnProporcion } from './moneda'
 
 /** El caso real de LUUM: cartera en dólares que se leía como quetzales. */
 const EN_DOLARES = { currency: 'USD', exchangeRate: 7.675855127 }
@@ -64,5 +64,38 @@ describe('en qué moneda se está cobrando', () => {
   /** Un mismo depósito no puede ser en dos monedas: se avisa. */
   it('avisa cuando las facturas no coinciden', () => {
     expect(monedaDeLosDocumentos([factura('1', 'USD'), factura('2', 'GTQ')]).mezcla).toBe(true)
+  })
+})
+
+
+/**
+ * Un cobro a varias facturas trae UNA retención de ISR y UNA comisión. Antes
+ * el ISR se mandaba completo con cada factura: con dos facturas, Q100 de
+ * retención quedaban registrados como Q200.
+ */
+describe('repartir la retención o la comisión entre facturas', () => {
+  it('reparte en proporción a lo aplicado y la suma da exacto', () => {
+    const partes = repartirEnProporcion(100, [300, 700])
+    expect(partes).toEqual([30, 70])
+    expect(partes.reduce((s, p) => s + p, 0)).toBe(100)
+  })
+
+  it('el centavo del redondeo se lo queda la última', () => {
+    const partes = repartirEnProporcion(10, [1, 1, 1])
+    expect(partes).toEqual([3.33, 3.33, 3.34])
+  })
+
+  it('con una sola factura no cambia nada', () => {
+    expect(repartirEnProporcion(45.5, [1200])).toEqual([45.5])
+  })
+
+  it('sin monto que repartir, todo en cero', () => {
+    expect(repartirEnProporcion(0, [100, 200])).toEqual([0, 0])
+  })
+
+  it('una factura sin monto aplicado no recibe nada, ni el redondeo', () => {
+    const partes = repartirEnProporcion(10, [1, 1, 0])
+    expect(partes[2]).toBe(0)
+    expect(partes[0] + partes[1]).toBeCloseTo(10, 2)
   })
 })

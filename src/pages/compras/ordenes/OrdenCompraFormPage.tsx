@@ -17,7 +17,7 @@ import {
   sendPurchaseOrder, deletePurchaseOrder, approvePurchaseOrder,
   getVendors, PO_STATUS_CONFIG, type POStatus,
 } from '../../../api/compras'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import { getTaxes, type Tax } from '../../../api/impuestos'
 import LineItemsEditor, {
   type LineItem,
@@ -135,8 +135,7 @@ export default function OrdenCompraFormPage() {
     setLoadingExchangeRate(true)
     getExchangeRateForDate(watchCurr, fecha)
       .then((result: any) => {
-        const tasa = result.officialRate ?? (result.rate > 0 ? 1 / result.rate : 1)
-        setExchangeRate(Number(Number(tasa).toFixed(6)))
+        setExchangeRate(tipoDeCambioOficial(result))
         setExchangeRateMeta({ effectiveDate: result.effectiveDate, source: result.source })
       })
       .catch(() => message.warning('No se pudo cargar el tipo de cambio para la fecha de la orden'))

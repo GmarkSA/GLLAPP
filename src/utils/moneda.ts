@@ -92,3 +92,27 @@ export const monedaDeLosDocumentos = (
   if (monedas.length === 1) return { moneda: monedas[0], mezcla: false }
   return { moneda: monedas[0], mezcla: true }
 }
+
+/**
+ * Reparte un monto entre partes en proporción a sus pesos, en centavos, y la
+ * última se queda con lo que sobra del redondeo para que la suma dé exacto.
+ *
+ * Un cobro a varias facturas trae UNA retención de ISR y UNA comisión del
+ * depósito; si cada factura se manda con el monto completo, el ISR se cuenta
+ * tantas veces como facturas haya.
+ */
+export const repartirEnProporcion = (total: number, pesos: number[]): number[] => {
+  const r2 = (n: number) => Math.round(n * 100) / 100
+  const limpios = pesos.map(p => (Number.isFinite(p) && p > 0 ? p : 0))
+  const suma = limpios.reduce((s, p) => s + p, 0)
+  if (!(total > 0) || suma <= 0 || limpios.length === 0) return limpios.map(() => 0)
+  const ultima = limpios.reduce((u, p, i) => (p > 0 ? i : u), -1)
+  const partes: number[] = []
+  let repartido = 0
+  limpios.forEach((p, i) => {
+    const parte = i === ultima ? r2(total - repartido) : r2(total * p / suma)
+    partes.push(parte)
+    repartido = r2(repartido + parte)
+  })
+  return partes
+}

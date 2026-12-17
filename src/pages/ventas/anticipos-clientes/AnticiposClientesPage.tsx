@@ -22,6 +22,7 @@ import { getInvoices, type Invoice } from '../../../api/facturas'
 import { getCustomers } from '../../../api/contactos'
 import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales, numeros } from '../../../utils/moneda'
+import { facturasDeSuMoneda } from './facturas-de-su-moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 
@@ -96,6 +97,7 @@ export default function AnticiposClientesPage() {
   const [loadingInv,   setLoadingInv]   = useState(false)
   const [selectedInv,  setSelectedInv]  = useState<string | undefined>()
   const [applyLoading, setApplyLoading] = useState(false)
+  const [enOtraMoneda, setEnOtraMoneda] = useState(0)
   const [applyDate,    setApplyDate]    = useState<string>(dayjs().format('YYYY-MM-DD'))
 
   // Anular
@@ -163,10 +165,14 @@ export default function AnticiposClientesPage() {
     setSelectedInv(undefined)
     setApplyDate(dayjs().format('YYYY-MM-DD'))
     setLoadingInv(true)
+    setEnOtraMoneda(0)
     try {
       const res = await getInvoices({ customerId: ant.customerId, status: 'pending,sent,partial,overdue', limit: 100 })
       const list: Invoice[] = Array.isArray(res) ? res : (res?.data ?? [])
-      setOpenInvoices(list.filter((inv: Invoice) => Number(inv.balance) > 0.01))
+      const { aplicables, enOtraMoneda } = facturasDeSuMoneda(
+        ant, list.filter((inv: Invoice) => Number(inv.balance) > 0.01))
+      setOpenInvoices(aplicables)
+      setEnOtraMoneda(enOtraMoneda)
     } catch { setOpenInvoices([]) }
     finally { setLoadingInv(false) }
   }
@@ -176,7 +182,7 @@ export default function AnticiposClientesPage() {
     setApplyLoading(true)
     try {
       const res = await aplicarAnticipoCliente(applying.id, { invoiceId: selectedInv, date: applyDate }) as any
-      message.success(`Anticipo ${applying.invoiceNumber} aplicado — ${fmtQ(Number(res.amount ?? 0))} acreditados`)
+      message.success(`Anticipo ${applying.invoiceNumber} aplicado — ${fmtMoneda(Number(res.amount ?? 0), applying.currency)} acreditados`)
       setApplying(null)
       load()
     } catch (e: any) {
@@ -510,7 +516,7 @@ export default function AnticiposClientesPage() {
 
       {/* ── Modal: Aplicar anticipo a factura ──────────────────── */}
       <Modal
-        title={applying ? `Aplicar ${applying.invoiceNumber} — Saldo: ${fmtQ(applying.balance)}` : 'Aplicar anticipo'}
+        title={applying ? `Aplicar ${applying.invoiceNumber} — Saldo: ${fmtMoneda(applying.balance, applying.currency)}` : 'Aplicar anticipo'}
         open={!!applying}
         onCancel={() => setApplying(null)}
         onOk={handleApply}
@@ -533,7 +539,9 @@ export default function AnticiposClientesPage() {
           {loadingInv ? (
             <Select disabled placeholder="Cargando facturas..." style={{ width: '100%' }} />
           ) : openInvoices.length === 0 ? (
-            <Alert type="warning" message="Este cliente no tiene facturas con saldo pendiente." />
+            <Alert type="warning" message={enOtraMoneda > 0
+              ? `Este cliente no tiene facturas con saldo pendiente en ${applying?.currency || 'GTQ'}.`
+              : 'Este cliente no tiene facturas con saldo pendiente.'} />
           ) : (
             <Select
               placeholder="Seleccionar factura..."
@@ -543,10 +551,16 @@ export default function AnticiposClientesPage() {
               optionFilterProp="label"
               showSearch
               options={openInvoices.map(inv => ({
-                label: `${inv.invoiceNumber} — ${fmtQ(Number(inv.balance))} pendiente`,
+                label: `${inv.invoiceNumber} — ${fmtMoneda(Number(inv.balance), inv.currency)} pendiente`,
                 value: inv.id,
               }))}
             />
+          )}
+          {!loadingInv && enOtraMoneda > 0 && (
+            <div style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>
+              {enOtraMoneda === 1 ? 'Una factura' : `${enOtraMoneda} facturas`} en otra moneda no
+              {enOtraMoneda === 1 ? ' aparece' : ' aparecen'}: el anticipo solo se aplica a facturas en {applying?.currency || 'GTQ'}.
+            </div>
           )}
         </div>
         {applying && selectedInv && (() => {
@@ -555,8 +569,8 @@ export default function AnticiposClientesPage() {
           const applyAmt = Math.min(applying.balance, Number(inv.balance))
           return (
             <Alert type="success" showIcon
-              message={`Se aplicarán ${fmtQ(applyAmt)} al saldo de ${inv.invoiceNumber}`}
-              description={`Saldo restante del anticipo: ${fmtQ(Math.max(0, applying.balance - applyAmt))}`}
+              message={`Se aplicarán ${fmtMoneda(applyAmt, applying.currency)} al saldo de ${inv.invoiceNumber}`}
+              description={`Saldo restante del anticipo: ${fmtMoneda(Math.max(0, applying.balance - applyAmt), applying.currency)}`}
             />
           )
         })()}

@@ -27,7 +27,7 @@ import {
   FEL_TIPOS_FRASE, INCOTERMS,
 } from '../../../api/facturas'
 import { PAYMENT_TERMS_CONFIG } from '../../../api/compras'
-import { getExchangeRateForDate } from '../../../api/monedas'
+import { getExchangeRateForDate, tipoDeCambioOficial } from '../../../api/monedas'
 import { getAccounts, type Account } from '../../../api/catalogo'
 import { getOrganizationProfile } from '../../../api/configuracion'
 import { getTaxes, type Tax } from '../../../api/impuestos'
@@ -476,7 +476,7 @@ export default function DteSatVentasPage() {
       const fecha = dte.fechaEmision ? dayjs(dte.fechaEmision).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')
       getExchangeRateForDate(monedaDte, fecha)
         .then(r => setStepperTc({
-          rate: Number(r.officialRate ?? (r.rate > 0 ? 1 / r.rate : 0)),
+          rate: tipoDeCambioOficial(r, 0),
           effectiveDate: r.effectiveDate,
           source: r.source,
         }))
