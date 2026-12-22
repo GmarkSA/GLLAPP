@@ -74,10 +74,26 @@ export function puedeAbrirRutaAdmin(u: IdentidadAdmin | null | undefined, path: 
   return RUTAS_POR_CAP.some(([prefijo, cap]) => bajo(p, prefijo) && capsDe(u).includes(cap))
 }
 
-/** A dónde lleva el botón Admin: el panel de plataforma al Super Admin, el inicio al staff. */
+/**
+ * A dónde lleva el botón Admin. El Ops System (EOS) va primero para quien puede
+ * usarlo (el Super Admin siempre); el staff sin esa cap llega al inicio de Admin.
+ */
 export function inicioAdmin(u: IdentidadAdmin | null | undefined): string | null {
   const nivel = nivelAdmin(u)
-  if (nivel === 'full') return '/admin/platform'
-  if (nivel === 'acceso') return '/admin/inicio'
-  return null
+  if (!nivel) return null
+  if (tieneCapAdmin(u, 'admin.operaciones')) return '/admin/ops'
+  return '/admin/inicio'
 }
+
+/** Secciones del Ops System (EOS), en el orden del menú de Admin. */
+export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'semana' | 'planeacion' }> = [
+  { clave: 'resumen',      titulo: 'Resumen',      grupo: 'semana' },
+  { clave: 'scorecard',    titulo: 'Scorecard',    grupo: 'semana' },
+  { clave: 'rocks',        titulo: 'Rocks',        grupo: 'semana' },
+  { clave: 'todos',        titulo: 'To-Dos',       grupo: 'semana' },
+  { clave: 'issues',       titulo: 'Issues',       grupo: 'semana' },
+  { clave: 'reuniones',    titulo: 'Reuniones',    grupo: 'semana' },
+  { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana' },
+  { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion' },
+  { clave: 'organigrama',  titulo: 'Organigrama',  grupo: 'planeacion' },
+]

@@ -6,7 +6,7 @@ import {
   LogoutOutlined, UserOutlined, BellOutlined,
   ProjectOutlined, AuditOutlined, InboxOutlined,
   MenuFoldOutlined, MenuUnfoldOutlined,
-  TabletOutlined, SearchOutlined, GlobalOutlined,
+  TabletOutlined, SearchOutlined,
   TeamOutlined, HomeOutlined, FundOutlined, ClockCircleOutlined,
   CheckCircleOutlined, StopOutlined,
 } from '@ant-design/icons'
@@ -217,7 +217,6 @@ const menuItems = [
   ]},
   { key: '/proyectos',       icon: <ProjectOutlined />,      label: 'Proyectos' },
   { key: '/reportes',        icon: <BarChartOutlined />,     label: 'Reportes' },
-  { key: '/admin/platform',  icon: <GlobalOutlined />,       label: 'Platform Admin' },
 ]
 
 const pageVariants = {

@@ -4,6 +4,7 @@ import { Spin } from 'antd'
 import { useAuthStore } from './store/authStore'
 import { useCompanyStore } from './store/companyStore'
 import MainLayout from './layouts/MainLayout'
+import AdminLayout from './layouts/AdminLayout'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { AdminRoute, AdminIndex } from './auth/AdminRoute'
 
@@ -30,6 +31,7 @@ const PlantillasCorreoPage       = lazy(() => import('./pages/configuracion/Plan
 const PlatformAdminPage          = lazy(() => import('./pages/admin/PlatformAdminPage'))
 const ComprobantePagoPage        = lazy(() => import('./pages/admin/ComprobantePagoPage'))
 const AdminInicioPage            = lazy(() => import('./pages/admin/AdminInicioPage'))
+const OpsSeccionPage             = lazy(() => import('./pages/admin/OpsSeccionPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
 const SetupGuidePage         = lazy(() => import('./pages/onboarding/SetupGuidePage'))
@@ -242,6 +244,15 @@ export default function App() {
         <Route path="/admin/comprobante-pago/:id"                 element={<PrivateRoute><ComprobantePagoPage /></PrivateRoute>} />
         <Route path="/configuracion/suscripcion/comprobante/:id"  element={<PrivateRoute><ComprobantePagoPage cliente /></PrivateRoute>} />
 
+        {/* Área Admin interna de GLL: espacio aparte, con su propio layout y sin cliente */}
+        <Route path="/admin" element={<AdminRoute><ErrorBoundary><AdminLayout /></ErrorBoundary></AdminRoute>}>
+          <Route index element={<AdminIndex />} />
+          <Route path="inicio"         element={<AdminInicioPage />} />
+          <Route path="platform"       element={<PlatformAdminPage />} />
+          <Route path="ops"            element={<OpsSeccionPage />} />
+          <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
+        </Route>
+
         <Route path="/" element={<PrivateRoute><ErrorBoundary><MainLayout /></ErrorBoundary></PrivateRoute>}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
@@ -410,9 +421,6 @@ export default function App() {
           <Route path="configuracion/empresas/:id"                            element={<EmpresaFormPage />} />
           <Route path="configuracion/empresas/:id/usuarios"                   element={<CompanyUsersPage />} />
           <Route path="configuracion/empresas/:id/sucursales"                 element={<SucursalesPage />} />
-          <Route path="admin"                                                  element={<AdminRoute><AdminIndex /></AdminRoute>} />
-          <Route path="admin/inicio"                                           element={<AdminRoute><AdminInicioPage /></AdminRoute>} />
-          <Route path="admin/platform"                                         element={<AdminRoute><PlatformAdminPage /></AdminRoute>} />
           <Route path="onboarding"                                             element={<OnboardingWizardPage />} />
           <Route path="onboarding/setup"                                       element={<SetupGuidePage />} />
           <Route path="onboarding/rapido"                                      element={<OnboardingRapidoPage />} />

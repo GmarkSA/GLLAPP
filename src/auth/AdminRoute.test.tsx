@@ -98,10 +98,15 @@ describe('Puerta del área Admin', () => {
   describe('el Super Admin', () => {
     beforeEach(() => entrar(superAdmin))
 
-    it('ve el botón y /admin lo lleva al panel de plataforma, como siempre', async () => {
+    it('ve el botón y /admin lo lleva al Ops System', async () => {
       await ir('/boton')
       expect(hayBoton()).toBe(true)
       await ir('/admin')
+      expect(texto()).toBe('ops')
+    })
+
+    it('sigue entrando al panel de plataforma', async () => {
+      await ir('/admin/platform')
       expect(texto()).toBe('panel-plataforma')
     })
   })
