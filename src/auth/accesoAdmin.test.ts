@@ -68,8 +68,9 @@ describe('Acceso al área Admin', () => {
       expect(puedeAbrirRutaAdmin(superAdmin, '/admin/ops')).toBe(true)
     })
 
-    it('el botón lleva al panel o al inicio según el nivel', () => {
-      expect(inicioAdmin(superAdmin)).toBe('/admin/platform')
+    it('el botón lleva al EOS a quien puede usarlo, y al inicio al resto del staff', () => {
+      expect(inicioAdmin(superAdmin)).toBe('/admin/ops')
+      expect(inicioAdmin(staffOps)).toBe('/admin/ops')
       expect(inicioAdmin(staff)).toBe('/admin/inicio')
       expect(inicioAdmin(adminCliente)).toBeNull()
     })
