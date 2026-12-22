@@ -15,6 +15,10 @@ interface User {
   roles?: UserRole[]
   tenantIds: string[]
   isSuperAdmin?: boolean
+  /** Staff interno de GLL y sus caps del área Admin (ver src/auth/accesoAdmin.ts) */
+  esStaff?: boolean
+  capsAdmin?: string[]
+  nivelAdmin?: 'full' | 'acceso' | null
   /** Clave inicial asignada por el admin: debe cambiarla antes de operar (estilo SAP) */
   mustChangePassword?: boolean
   /** /auth/me con X-Company-ID: la asignación a la empresa activa acota el perfil (rol por

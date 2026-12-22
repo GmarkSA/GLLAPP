@@ -5,6 +5,7 @@ import { useAuthStore } from './store/authStore'
 import { useCompanyStore } from './store/companyStore'
 import MainLayout from './layouts/MainLayout'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { AdminRoute, AdminIndex } from './auth/AdminRoute'
 
 // Carga inmediata — rutas críticas
 import LoginPage    from './pages/auth/LoginPage'
@@ -28,6 +29,7 @@ const PlantillasImpresionPage    = lazy(() => import('./pages/configuracion/Plan
 const PlantillasCorreoPage       = lazy(() => import('./pages/configuracion/PlantillasCorreoPage'))
 const PlatformAdminPage          = lazy(() => import('./pages/admin/PlatformAdminPage'))
 const ComprobantePagoPage        = lazy(() => import('./pages/admin/ComprobantePagoPage'))
+const AdminInicioPage            = lazy(() => import('./pages/admin/AdminInicioPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
 const SetupGuidePage         = lazy(() => import('./pages/onboarding/SetupGuidePage'))
@@ -187,14 +189,6 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthStore()
   if (isLoading) return <PageLoader />
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />
-}
-
-function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated, isLoading } = useAuthStore()
-  if (isLoading) return <PageLoader />
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (!user?.isSuperAdmin) return <Navigate to="/dashboard" replace />
-  return <>{children}</>
 }
 
 function ComingSoon({ title }: { title: string }) {
@@ -416,7 +410,8 @@ export default function App() {
           <Route path="configuracion/empresas/:id"                            element={<EmpresaFormPage />} />
           <Route path="configuracion/empresas/:id/usuarios"                   element={<CompanyUsersPage />} />
           <Route path="configuracion/empresas/:id/sucursales"                 element={<SucursalesPage />} />
-          <Route path="admin"                                                  element={<Navigate to="/admin/platform" replace />} />
+          <Route path="admin"                                                  element={<AdminRoute><AdminIndex /></AdminRoute>} />
+          <Route path="admin/inicio"                                           element={<AdminRoute><AdminInicioPage /></AdminRoute>} />
           <Route path="admin/platform"                                         element={<AdminRoute><PlatformAdminPage /></AdminRoute>} />
           <Route path="onboarding"                                             element={<OnboardingWizardPage />} />
           <Route path="onboarding/setup"                                       element={<SetupGuidePage />} />

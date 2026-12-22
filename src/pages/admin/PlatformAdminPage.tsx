@@ -16,6 +16,8 @@ import {
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import AdminSupportPanel from './AdminSupportPanel'
+import EquipoGllPanel from './EquipoGllPanel'
+import { nivelAdmin } from '../../auth/accesoAdmin'
 import { adminUnreadCount } from '../../api/support'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
@@ -1677,7 +1679,8 @@ export default function PlatformAdminPage() {
     },
   ]
 
-  if (!user?.isSuperAdmin) return null
+  // Panel de plataforma: solo Super Admin (el staff de GLL no entra aquí)
+  if (nivelAdmin(user) !== 'full') return null
 
   return (
     <div style={{ padding: '24px' }}>
@@ -2113,6 +2116,11 @@ export default function PlatformAdminPage() {
             key: 'demos',
             label: <Space><SendOutlined style={{ color: '#1faec2' }} />Demos</Space>,
             children: <DemosTab />,
+          },
+          {
+            key: 'equipo',
+            label: <Space><TeamOutlined />Equipo GLL</Space>,
+            children: <EquipoGllPanel />,
           },
         ]}
       />

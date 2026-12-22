@@ -13,6 +13,8 @@ import {
 import { useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../store/authStore'
+import { nivelAdmin } from '../auth/accesoAdmin'
+import BotonAdmin from '../components/BotonAdmin'
 import { useVersionCheck } from '../hooks/useVersionCheck'
 import { useMenuColapsable } from '../hooks/useMediaQuery'
 import { useCompanyStore } from '../store/companyStore'
@@ -390,7 +392,7 @@ export default function MainLayout() {
   const visibleMenuItems = filteredMenuItems
     .filter(item => {
       if (item.key === '/dashboard')      return true
-      if (item.key === '/admin/platform') return !!user?.isSuperAdmin
+      if (item.key === '/admin/platform') return nivelAdmin(user) === 'full'
       return canSeeModule(resolveModuleKey(item.key))
     })
     // Submenú: cada ítem exige su permiso de lectura (p. ej. Empleados → planillas:empleados:read)
@@ -642,6 +644,8 @@ export default function MainLayout() {
 
           {/* Right */}
           <Space size={8}>
+            {/* Área Admin interna: solo Super Admin y staff de GLL, nunca usuarios de clientes */}
+            <BotonAdmin compacto={isMobile} />
             <Tooltip title="Buscar  Cmd+K">
               <Button
                 type="text"
