@@ -11,6 +11,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { useMenuColapsable } from '../hooks/useMediaQuery'
 import { SECCIONES_EOS, nivelAdmin, tieneCapAdmin } from '../auth/accesoAdmin'
+import ForcePasswordChangeModal from '../components/ForcePasswordChangeModal'
 
 const { Header, Sider, Content } = Layout
 
@@ -185,6 +186,9 @@ export default function AdminLayout() {
           <Outlet />
         </Content>
       </Layout>
+
+      {/* Clave temporal: el mismo bloqueo que en el espacio de clientes, también aquí */}
+      <ForcePasswordChangeModal />
     </Layout>
   )
 }

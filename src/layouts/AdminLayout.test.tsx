@@ -100,6 +100,12 @@ describe('Espacio Admin', () => {
       expect(texto()).toBe('espacio-clientes')
     })
 
+    it('quien tiene clave temporal debe cambiarla antes de usar Admin', async () => {
+      useAuthStore.setState({ user: { ...superAdmin, mustChangePassword: true } } as any)
+      await dibujar('/admin/ops')
+      expect(document.body.textContent ?? '').toContain('Define tu contraseña')
+    })
+
     it('el panel izquierdo también tiene el enlace para volver', async () => {
       await dibujar('/admin/ops')
       expect(div.querySelector('[data-testid="volver-clientes-menu"]')).not.toBeNull()
