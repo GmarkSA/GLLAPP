@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Drawer, Table, Typography, Row, Col, Spin, Card, Statistic, Tag, Button } from 'antd'
+import { Drawer, Table, Typography, Row, Col, Spin, Card, Statistic, Button } from 'antd'
 import { FileExcelOutlined, SwapOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import * as XLSX from 'xlsx'
 import { getLibroMayor, type LibroMayorData, type LibroMayorMovement } from '../api/reportes'
 import { PRESENTACION, estiloEncabezado } from '../pages/reportes/presentacionDelReporte'
+import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from './ui'
 
 const { Text } = Typography
 
@@ -31,22 +33,11 @@ const SRC_LABEL: Record<string, string> = {
   adjustment:               'Ajuste',
 }
 
-const SRC_COLOR: Record<string, string> = {
-  invoice:                  'blue',
-  invoice_cost:             'orange',
-  invoice_payment:          'green',
-  invoice_writeoff:         'red',
-  credit_note:              'purple',
-  credit_note_refund:       'purple',
-  purchase_invoice:         'volcano',
-  purchase_invoice_payment: '#1faec2',
-}
 
 function TipoTag({ sourceType, entryType }: { sourceType?: string | null; entryType?: string | null }) {
   const key   = sourceType || entryType || 'manual'
   const label = SRC_LABEL[key] ?? key
-  const color = SRC_COLOR[key] ?? 'default'
-  return <Tag color={color} style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>{label}</Tag>
+  return <EtiquetaNeutra>{label}</EtiquetaNeutra>
 }
 
 // ─── Excel export ───────────────────────────────────────────────────────────────
@@ -212,7 +203,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
           return (
             <span
               role="button"
-              style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2', cursor: 'pointer', textDecoration: 'none' }}
+              style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.action, cursor: 'pointer', textDecoration: 'none' }}
               onMouseEnter={e => ((e.currentTarget as HTMLElement).style.textDecoration = 'underline')}
               onMouseLeave={e => ((e.currentTarget as HTMLElement).style.textDecoration = 'none')}
               onClick={() => { onClose(); navigate(url) }}
@@ -221,7 +212,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
             </span>
           )
         }
-        return <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>{num}</Text>
+        return <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.action }}>{num}</Text>
       },
     },
     ...(hasRef ? [{
@@ -255,8 +246,8 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
       render: (_: unknown, row: LibroMayorMovement) => {
         const v = importe(row, 'debit')
         return v > 0
-          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>{fmtVista(v)}</Text>
-          : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>
+          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.action }}>{fmtVista(v)}</Text>
+          : <Text style={{ color: colors.muted2, fontSize: 13 }}>—</Text>
       },
     },
     {
@@ -265,8 +256,8 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
       render: (_: unknown, row: LibroMayorMovement) => {
         const v = importe(row, 'credit')
         return v > 0
-          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#e5484d' }}>{fmtVista(v)}</Text>
-          : <Text style={{ color: '#9aa1ab', fontSize: 13 }}>—</Text>
+          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.danger }}>{fmtVista(v)}</Text>
+          : <Text style={{ color: colors.muted2, fontSize: 13 }}>—</Text>
       },
     },
     {
@@ -275,7 +266,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
       render: (_: unknown, row: LibroMayorMovement) => {
         const v = importe(row, 'balance')
         return (
-          <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: v >= 0 ? '#1faec2' : '#e5484d' }}>
+          <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: v >= 0 ? colors.action : colors.danger }}>
             {fmtVista(Math.abs(v))}
           </Text>
         )
@@ -318,7 +309,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
               icon={<SwapOutlined />}
               size="small"
               onClick={() => setEnDivisa(v => !v)}
-              style={enDivisa ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+              style={enDivisa ? { borderColor: colors.action, color: colors.action } : undefined}
             >
               {enDivisa ? 'Ver en quetzales' : `Ver en ${monedaFx}`}
             </Button>
@@ -328,7 +319,6 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
               icon={<FileExcelOutlined />}
               size="small"
               onClick={() => exportToExcel(data, target!.accountName, target!.fromDate, target!.toDate)}
-              style={{ background: '#217346', borderColor: '#217346', color: '#fff' }}
             >
               Exportar Excel
             </Button>
@@ -345,10 +335,10 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
           <>
             <Row gutter={10} style={{ marginBottom: 14 }}>
               {[
-                { label: 'Saldo Inicial',  value: viendoFx ? (data.openingBalanceFx ?? 0) : data.openingBalance, color: '#6b7280' },
-                { label: 'Total Débitos',  value: viendoFx ? (data.totalDebitFx     ?? 0) : data.totalDebit,     color: '#1faec2' },
-                { label: 'Total Créditos', value: viendoFx ? (data.totalCreditFx    ?? 0) : data.totalCredit,    color: '#e5484d' },
-                { label: 'Saldo Final',    value: viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance, color: (viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance) >= 0 ? '#2ea172' : '#e5484d' },
+                { label: 'Saldo Inicial',  value: viendoFx ? (data.openingBalanceFx ?? 0) : data.openingBalance, color: colors.muted },
+                { label: 'Total Débitos',  value: viendoFx ? (data.totalDebitFx     ?? 0) : data.totalDebit,     color: colors.action },
+                { label: 'Total Créditos', value: viendoFx ? (data.totalCreditFx    ?? 0) : data.totalCredit,    color: colors.danger },
+                { label: 'Saldo Final',    value: viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance, color: (viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance) >= 0 ? colors.success : colors.danger },
               ].map(k => (
                 <Col span={6} key={k.label}>
                   <Card size="small" styles={{ body: { padding: '8px 10px' } }}>
@@ -357,7 +347,7 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
                       value={k.value}
                       precision={2}
                       valueStyle={{ fontSize: 16, fontVariantNumeric: 'tabular-nums', color: k.color }}
-                      prefix={<span style={{ fontSize: 12, color: '#9aa1ab' }}>{simbolo.trim()}</span>}
+                      prefix={<span style={{ fontSize: 12, color: colors.muted2 }}>{simbolo.trim()}</span>}
                       formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                     />
                   </Card>
@@ -377,22 +367,22 @@ export default function AccountDrilldownDrawer({ target, onClose }: Props) {
                 columns={columns}
                 pagination={data.movements.length > 50 ? { pageSize: 50, showTotal: t => `${t} movimientos` } : false}
                 summary={() => (
-                  <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                  <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                     <Table.Summary.Cell index={0} colSpan={columns.length - 3}>
                       <Text strong style={{ fontSize: 13 }}>Totales del período</Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 3} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#1faec2' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.action }}>
                         {fmtVista(viendoFx ? (data.totalDebitFx  ?? 0) : data.totalDebit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 2} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: '#e5484d' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: colors.danger }}>
                         {fmtVista(viendoFx ? (data.totalCreditFx ?? 0) : data.totalCredit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={columns.length - 1} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: data.closingBalance >= 0 ? '#2ea172' : '#e5484d' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: data.closingBalance >= 0 ? colors.success : colors.danger }}>
                         {fmtVista(Math.abs(viendoFx ? (data.closingBalanceFx ?? 0) : data.closingBalance))}
                       </Text>
                     </Table.Summary.Cell>

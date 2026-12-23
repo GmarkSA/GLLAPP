@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, message } from 'antd'
 import { FilePdfOutlined, FileTextOutlined, DownloadOutlined, LoadingOutlined } from '@ant-design/icons'
 import { requestDownloadUrl, type FelDocType } from '../api/storage'
+import { mensajeDeError } from './ui/mensajeDeError'
 
 interface DocumentLinkProps {
   documentKey: string | undefined
@@ -42,8 +43,8 @@ export default function DocumentLink({
     try {
       const { downloadUrl } = await requestDownloadUrl(documentKey)
       window.open(downloadUrl, '_blank', 'noopener,noreferrer')
-    } catch {
-      message.error('No se pudo acceder al documento')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo abrir el documento'))
     } finally {
       setLoading(false)
     }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, Progress } from 'antd'
 import { RocketOutlined, CloseOutlined } from '@ant-design/icons'
 import { useSetupSteps } from '../hooks/useSetupSteps'
+import { colors } from '../styles/theme'
 
 const DISMISS_KEY = 'setup_banner_dismissed'
 
@@ -40,24 +41,24 @@ export default function SetupProgressBanner() {
         background: 'linear-gradient(135deg, #1faec2, #0e8fa0)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <RocketOutlined style={{ color: '#fff', fontSize: 18 }} />
+        <RocketOutlined style={{ color: colors.surface, fontSize: 18 }} />
       </div>
 
       {/* Texto + barra */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 13, color: '#0a0a0a', marginBottom: 2 }}>
+        <div style={{ fontWeight: 700, fontSize: 13, color: colors.ink, marginBottom: 2 }}>
           Configura tu empresa — {pending} {pending === 1 ? 'paso pendiente' : 'pasos pendientes'}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Progress
             percent={completionPercent}
-            strokeColor="#1faec2"
+            strokeColor={colors.action}
             trailColor="rgba(10,10,10,0.10)"
             showInfo={false}
             strokeWidth={6}
             style={{ flex: 1, margin: 0 }}
           />
-          <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 12, color: colors.muted, whiteSpace: 'nowrap' }}>
             {completedCount} de {steps.length}
           </span>
         </div>
@@ -67,7 +68,7 @@ export default function SetupProgressBanner() {
       <Button
         type="primary"
         size="small"
-        style={{ background: '#1faec2', borderColor: '#1faec2', flexShrink: 0 }}
+        style={{ background: colors.action, borderColor: colors.action, flexShrink: 0 }}
         onClick={() => navigate('/onboarding/setup')}
       >
         Continuar configuración →
@@ -78,7 +79,7 @@ export default function SetupProgressBanner() {
         type="text"
         size="small"
         icon={<CloseOutlined style={{ fontSize: 11 }} />}
-        style={{ color: '#9aa1ab', flexShrink: 0, padding: '0 4px' }}
+        style={{ color: colors.muted2, flexShrink: 0, padding: '0 4px' }}
         onClick={handleDismiss}
         title="Ocultar hasta el próximo inicio de sesión"
       />

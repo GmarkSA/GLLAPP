@@ -4,6 +4,7 @@ import { ApartmentOutlined, CheckOutlined, DownOutlined, SearchOutlined } from '
 import { getMisOrganizaciones, type Organizacion } from '../api/tenants'
 import { useAuthStore, recordarOrganizacion } from '../store/authStore'
 import { CLAVES_SOPORTE, enSesionDeSoporte } from '../api/soporteGll'
+import { colors } from '../styles/theme'
 
 /**
  * Selector de ORGANIZACIÓN (cliente), hermano del de empresa.
@@ -51,8 +52,8 @@ export default function OrganizationSelector() {
             background: 'rgba(27,58,107,0.06)', border: '1px solid rgba(27,58,107,0.18)', maxWidth: 220,
           }}
         >
-          <ApartmentOutlined style={{ fontSize: 12, color: '#1B3A6B' }} />
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#1B3A6B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <ApartmentOutlined style={{ fontSize: 12, color: colors.muted }} />
+          <span style={{ fontSize: 12, fontWeight: 600, color: colors.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {nombre}
           </span>
         </div>
@@ -82,10 +83,10 @@ export default function OrganizationSelector() {
   }
 
   const overlay = (
-    <div style={{ background: '#fff', borderRadius: 8, boxShadow: '0 6px 24px rgba(0,0,0,0.15)', width: 320, overflow: 'hidden' }}>
+    <div style={{ background: colors.surface, borderRadius: 8, boxShadow: '0 6px 24px rgba(0,0,0,0.15)', width: 320, overflow: 'hidden' }}>
       <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
         <Input
-          prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+          prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
           placeholder="Buscar organización..."
           value={busqueda}
           onChange={e => setBusqueda(e.target.value)}
@@ -104,29 +105,29 @@ export default function OrganizationSelector() {
             onClick={() => cambiar(o)}
             style={{
               padding: '10px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-              background: o.id === tenantId ? '#e6f4ff' : 'transparent', transition: 'background 0.15s',
+              background: o.id === tenantId ? colors.actionSoft : 'transparent', transition: 'background 0.15s',
             }}
-            onMouseEnter={e => { if (o.id !== tenantId) e.currentTarget.style.background = '#fafbfc' }}
-            onMouseLeave={e => { e.currentTarget.style.background = o.id === tenantId ? '#e6f4ff' : 'transparent' }}
+            onMouseEnter={e => { if (o.id !== tenantId) e.currentTarget.style.background = colors.neutralSoft }}
+            onMouseLeave={e => { e.currentTarget.style.background = o.id === tenantId ? colors.actionSoft : 'transparent' }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: o.id === tenantId ? 600 : 400, fontSize: 13, lineHeight: 1.3 }}>
                 {o.name}
               </div>
               {o.legalName && o.legalName !== o.name && (
-                <div style={{ fontSize: 11, color: '#6b7280' }}>{o.legalName}</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>{o.legalName}</div>
               )}
               <div style={{ marginTop: 2, display: 'flex', gap: 6, alignItems: 'center' }}>
                 {o.plan && <Tag style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>{o.plan}</Tag>}
-                {o.taxId && <span style={{ fontSize: 10, color: '#aaa' }}>NIT: {o.taxId}</span>}
+                {o.taxId && <span style={{ fontSize: 10, color: colors.muted2 }}>NIT: {o.taxId}</span>}
               </div>
             </div>
-            {o.id === tenantId && <CheckOutlined style={{ color: '#1faec2', fontSize: 13 }} />}
+            {o.id === tenantId && <CheckOutlined style={{ color: colors.action, fontSize: 13 }} />}
           </div>
         ))}
       </div>
 
-      <div style={{ borderTop: '1px solid rgba(10,10,10,0.08)', padding: '8px 12px', fontSize: 11, color: '#6b7280' }}>
+      <div style={{ borderTop: '1px solid rgba(10,10,10,0.08)', padding: '8px 12px', fontSize: 11, color: colors.muted }}>
         Al cambiar de organización se recarga Lucía: cada una tiene sus propias empresas y datos.
       </div>
     </div>
@@ -141,14 +142,14 @@ export default function OrganizationSelector() {
           background: abierto ? 'rgba(27,58,107,0.12)' : 'rgba(27,58,107,0.06)',
           border: '1px solid rgba(27,58,107,0.18)', transition: 'background 0.2s', maxWidth: 220,
         }}>
-          <ApartmentOutlined style={{ fontSize: 12, color: '#1B3A6B' }} />
+          <ApartmentOutlined style={{ fontSize: 12, color: colors.muted }} />
           <span style={{
-            fontSize: 12, fontWeight: 600, color: '#1B3A6B',
+            fontSize: 12, fontWeight: 600, color: colors.ink,
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
             {actual?.name ?? 'Organización'}
           </span>
-          <DownOutlined style={{ fontSize: 9, color: '#1B3A6B' }} />
+          <DownOutlined style={{ fontSize: 9, color: colors.ink }} />
         </div>
       </Tooltip>
     </Dropdown>

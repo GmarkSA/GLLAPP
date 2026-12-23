@@ -9,13 +9,15 @@ import { useCompanyStore } from '../store/companyStore'
 import { getBillingState } from '../api/billing'
 import { rutaAlCambiarDeEmpresa } from './rutaAlCambiarDeEmpresa'
 import type { Company } from '../store/authStore'
+import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from './ui'
 
 const COUNTRY_FLAG: Record<string, string> = {
   GT: '🇬🇹', HN: '🇭🇳', SV: '🇸🇻', PA: '🇵🇦', CR: '🇨🇷', MX: '🇲🇽',
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  active: '#2ea172', suspended: '#ff7f00', liquidated: '#e5484d',
+  active: colors.success, suspended: colors.accent, liquidated: colors.danger,
 }
 
 interface CompanySelectorProps {
@@ -69,7 +71,7 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
 
   const overlay = (
     <div style={{
-      background: '#fff',
+      background: colors.surface,
       borderRadius: 8,
       boxShadow: '0 6px 24px rgba(0,0,0,0.15)',
       width: 320,
@@ -79,7 +81,7 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
       <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
         <Input
           ref={searchRef}
-          prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+          prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
           placeholder="Buscar empresa..."
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -108,11 +110,11 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              background: c.id === activeCompany?.id ? '#e6f4ff' : 'transparent',
+              background: c.id === activeCompany?.id ? colors.actionSoft : 'transparent',
               transition: 'background 0.15s',
             }}
-            onMouseEnter={e => { if (c.id !== activeCompany?.id) e.currentTarget.style.background = '#fafbfc' }}
-            onMouseLeave={e => { e.currentTarget.style.background = c.id === activeCompany?.id ? '#e6f4ff' : 'transparent' }}
+            onMouseEnter={e => { if (c.id !== activeCompany?.id) e.currentTarget.style.background = colors.neutralSoft }}
+            onMouseLeave={e => { e.currentTarget.style.background = c.id === activeCompany?.id ? colors.actionSoft : 'transparent' }}
           >
             {/* Icono estado */}
             <Tooltip title={c.status === 'active' ? 'Activa' : 'Inactiva'}>
@@ -129,18 +131,18 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
                 {COUNTRY_FLAG[c.countryCode] ?? '🏢'} {c.legalName}
               </div>
               {c.tradeName && c.tradeName !== c.legalName && (
-                <div style={{ fontSize: 11, color: '#6b7280' }}>{c.tradeName}</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>{c.tradeName}</div>
               )}
               <Space size={4} style={{ marginTop: 2 }}>
                 <Tag style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>{c.countryCode}</Tag>
-                <Tag color="#1faec2" style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>{c.currencyCode}</Tag>
-                {c.taxId && <span style={{ fontSize: 10, color: '#aaa' }}>NIT: {c.taxId}</span>}
+                <EtiquetaNeutra>{c.currencyCode}</EtiquetaNeutra>
+                {c.taxId && <span style={{ fontSize: 10, color: colors.muted2 }}>NIT: {c.taxId}</span>}
               </Space>
             </div>
 
             {/* Check activa */}
             {c.id === activeCompany?.id && (
-              <CheckOutlined style={{ color: '#1faec2', fontSize: 13 }} />
+              <CheckOutlined style={{ color: colors.action, fontSize: 13 }} />
             )}
           </div>
         ))}
@@ -150,27 +152,27 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
       <div style={{ borderTop: '1px solid rgba(10,10,10,0.08)', padding: '6px 8px', display: 'flex', gap: 4 }}>
         <div
           onClick={() => { setOpen(false); loadCompanies() }}
-          style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: '#666', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
+          style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: colors.inkSoft, fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
         >
           <ReloadOutlined /> Recargar
         </div>
         {companies.length >= maxCompanies ? (
           <Tooltip title={`Tu plan permite ${maxCompanies} empresa${maxCompanies !== 1 ? 's' : ''}. Actualiza tu suscripción.`}>
-            <div style={{ flex: 1, padding: '5px 8px', cursor: 'not-allowed', borderRadius: 4, color: '#bbb', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ flex: 1, padding: '5px 8px', cursor: 'not-allowed', borderRadius: 4, color: colors.muted2, fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
               <PlusOutlined /> Nueva empresa
             </div>
           </Tooltip>
         ) : (
           <div
             onClick={() => { setOpen(false); navigate('/configuracion/empresas/nueva') }}
-            style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: '#1faec2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: colors.action, fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <PlusOutlined /> Nueva empresa
           </div>
         )}
         <div
           onClick={() => { setOpen(false); navigate('/configuracion/empresas') }}
-          style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: '#666', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
+          style={{ flex: 1, padding: '5px 8px', cursor: 'pointer', borderRadius: 4, color: colors.inkSoft, fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
         >
           <BankOutlined /> Gestionar
         </div>
@@ -195,15 +197,15 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
           cursor: 'pointer', padding: '0 10px 0 8px',
           height: 28,
           borderRadius: 20,
-          background: open ? '#1a97a8' : '#1faec2',
+          background: open ? colors.actionHover : colors.action,
           border: 'none',
           transition: 'background 0.2s',
         }}
-          onMouseEnter={e => !open && (e.currentTarget.style.background = '#1a97a8')}
-          onMouseLeave={e => !open && (e.currentTarget.style.background = '#1faec2')}
+          onMouseEnter={e => !open && (e.currentTarget.style.background = colors.actionHover)}
+          onMouseLeave={e => !open && (e.currentTarget.style.background = colors.action)}
         >
-          <BankOutlined style={{ fontSize: 11, color: '#fff', flexShrink: 0 }} />
-          <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 150 }}>
+          <BankOutlined style={{ fontSize: 11, color: colors.surface, flexShrink: 0 }} />
+          <span style={{ fontSize: 11, fontWeight: 600, color: colors.surface, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 150 }}>
             {activeCompany
               ? `${COUNTRY_FLAG[activeCompany.countryCode] ?? ''} ${activeCompany.legalName}`
               : 'Seleccionar empresa'}
@@ -226,14 +228,14 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          color: '#0a0a0a',
+          color: colors.ink,
           transition: 'background 0.2s',
           border: '1px solid rgba(10,10,10,0.09)',
         }}
           onMouseEnter={e => !open && (e.currentTarget.style.background = 'rgba(10,10,10,0.06)')}
           onMouseLeave={e => !open && (e.currentTarget.style.background = 'rgba(10,10,10,0.03)')}
         >
-          <BankOutlined style={{ fontSize: 15, color: '#ff7f00', flexShrink: 0 }} />
+          <BankOutlined style={{ fontSize: 15, color: colors.accent, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 600, fontSize: 12, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {activeCompany
@@ -241,13 +243,13 @@ export default function CompanySelector({ placement = 'sidebar' }: CompanySelect
                 : 'Seleccionar empresa'}
             </div>
             {activeCompany && (
-              <div style={{ fontSize: 10, color: '#6b7280', marginTop: 1 }}>
+              <div style={{ fontSize: 10, color: colors.muted, marginTop: 1 }}>
                 {activeCompany.countryCode} · {activeCompany.currencyCode}
                 {companies.length > 1 && ` · ${companies.length} empresas`}
               </div>
             )}
           </div>
-          <DownOutlined style={{ fontSize: 9, color: '#9aa1ab', flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+          <DownOutlined style={{ fontSize: 9, color: colors.muted2, flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
         </div>
       )}
     </Dropdown>

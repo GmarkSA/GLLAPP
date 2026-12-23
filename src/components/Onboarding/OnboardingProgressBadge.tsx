@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Popover, Progress, Typography, Space, Button, List } from 'antd'
 import { CheckCircleFilled, ClockCircleOutlined } from '@ant-design/icons'
 import { useSetupSteps } from '../../hooks/useSetupSteps'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -27,8 +28,8 @@ export default function OnboardingProgressBadge() {
           >
             <Space>
               {step.done
-                ? <CheckCircleFilled style={{ color: '#2ea172' }} />
-                : <ClockCircleOutlined style={{ color: '#ff7f00' }} />}
+                ? <CheckCircleFilled style={{ color: colors.success }} />
+                : <ClockCircleOutlined style={{ color: colors.accent }} />}
               <Text
                 delete={step.done}
                 type={step.done ? 'secondary' : undefined}
@@ -44,7 +45,7 @@ export default function OnboardingProgressBadge() {
         type="primary"
         size="small"
         block
-        style={{ background: '#1faec2' }}
+        style={{ background: colors.action }}
         onClick={() => navigate('/onboarding/setup')}
       >
         Ver guía completa →
@@ -59,10 +60,10 @@ export default function OnboardingProgressBadge() {
           type="circle"
           percent={completionPercent}
           size={22}
-          strokeColor="#24cae2"
+          strokeColor={colors.brandVibe}
           format={() => ''}
         />
-        <Text style={{ fontSize: 12, color: '#0a0a0a', fontWeight: 500 }}>Configuración {completionPercent}%</Text>
+        <Text style={{ fontSize: 12, color: colors.ink, fontWeight: 500 }}>Configuración {completionPercent}%</Text>
       </Button>
     </Popover>
   )

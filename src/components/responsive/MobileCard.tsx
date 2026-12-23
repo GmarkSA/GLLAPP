@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { RightOutlined } from '@ant-design/icons'
+import { colors } from '../../styles/theme'
 
 // Tarjeta de fila para móvil, estilo Zoho Books:
 //   izquierda: título (nombre) + subtítulo (número · fecha)
@@ -23,7 +24,7 @@ export default function MobileCard({
     <div
       onClick={onClick}
       style={{
-        background: '#fff',
+        background: colors.surface,
         border: '1px solid #eceef2',
         borderRadius: 12,
         padding: '12px 14px',
@@ -36,28 +37,28 @@ export default function MobileCard({
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: 14, color: '#1a1a2e', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, color: colors.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {title}
           </div>
           {subtitle && (
-            <div style={{ fontSize: 12, color: '#8493a8', marginTop: 2 }}>{subtitle}</div>
+            <div style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{subtitle}</div>
           )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, flexShrink: 0 }}>
           {amount !== undefined && (
-            <div style={{ fontWeight: 700, fontSize: 14, color: '#1a1a2e', fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontWeight: 700, fontSize: 14, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>
               {amount}
             </div>
           )}
           {status}
           {amountSub !== undefined && (
-            <div style={{ fontSize: 11, color: '#8493a8', fontVariantNumeric: 'tabular-nums' }}>{amountSub}</div>
+            <div style={{ fontSize: 11, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>{amountSub}</div>
           )}
         </div>
 
         {chevron && onClick && (
-          <RightOutlined style={{ color: '#c3cad6', fontSize: 12, alignSelf: 'center' }} />
+          <RightOutlined style={{ color: colors.muted2, fontSize: 12, alignSelf: 'center' }} />
         )}
       </div>
 

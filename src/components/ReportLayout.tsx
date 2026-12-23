@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Button, Space, DatePicker, Tooltip, Modal, Form, Input, Select,
-  message, Spin, Alert, Typography, Tag,
+  message, Spin, Alert, Typography,
 } from 'antd'
 import {
   ArrowLeftOutlined, FileExcelOutlined, FilePdfOutlined,
@@ -11,6 +11,9 @@ import {
 import dayjs from 'dayjs'
 import { useDispositivo } from '../hooks/useMediaQuery'
 import { exportReporte, nextCorrelativo, type CorrelativoData } from '../api/reportes'
+import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from './ui'
+import { mensajeDeError } from './ui/mensajeDeError'
 
 const { RangePicker } = DatePicker
 const { Text } = Typography
@@ -78,8 +81,8 @@ export default function ReportLayout({
     try {
       await exportReporte(tipoExport, fmt, buildParams())
       message.success(`Descargando ${fmt === 'excel' ? 'Excel' : 'PDF'}...`)
-    } catch {
-      message.error('Error al exportar. Intenta de nuevo.')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo exportar el reporte. Intenta de nuevo.'))
     } finally {
       setExporting(false)
     }
@@ -112,8 +115,8 @@ export default function ReportLayout({
         correlativo: String(vals.correlativo || ''),
       })
       message.success('Exportando con folio y correlativo...')
-    } catch {
-      message.error('Error al exportar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo exportar el reporte con folio'))
     } finally {
       setExporting(false)
     }
@@ -121,7 +124,7 @@ export default function ReportLayout({
 
   return (
     <div style={{
-      background: '#fff', borderRadius: 12,
+      background: colors.surface, borderRadius: 12,
       padding: esTelefono ? 12 : 24,
       boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
     }}>
@@ -136,9 +139,9 @@ export default function ReportLayout({
             onClick={() => navigate('/reportes')}
             style={{ marginTop: 2 }}
           />
-          {icon && <span style={{ fontSize: 22, color: '#1faec2', lineHeight: 1, display: 'flex', alignItems: 'center' }}>{icon}</span>}
+          {icon && <span style={{ fontSize: 22, color: colors.action, lineHeight: 1, display: 'flex', alignItems: 'center' }}>{icon}</span>}
           <div>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#0a0a0a' }}>{title}</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: colors.ink }}>{title}</div>
             <Text type="secondary" style={{ fontSize: 12 }}>{subtitle}</Text>
           </div>
         </Space>
@@ -184,7 +187,7 @@ export default function ReportLayout({
           {/* Export actions */}
           <Tooltip title="Exportar Excel">
             <Button
-              icon={<FileExcelOutlined style={{ color: '#217346' }} />}
+              icon={<FileExcelOutlined style={{ color: colors.muted }} />}
               loading={exporting}
               onClick={() => handleExport('excel')}
             >
@@ -193,7 +196,7 @@ export default function ReportLayout({
           </Tooltip>
           <Tooltip title="Exportar PDF">
             <Button
-              icon={<FilePdfOutlined style={{ color: '#c0392b' }} />}
+              icon={<FilePdfOutlined style={{ color: colors.danger }} />}
               loading={exporting}
               onClick={() => handleExport('pdf')}
             >
@@ -242,7 +245,7 @@ export default function ReportLayout({
       <Modal
         title={
           <Space>
-            <NumberOutlined style={{ color: '#1faec2' }} />
+            <NumberOutlined style={{ color: colors.action }} />
             Folio y Correlativo SAT
           </Space>
         }
@@ -254,7 +257,7 @@ export default function ReportLayout({
             <Button icon={<FilePdfOutlined />} type="primary" danger onClick={() => handleFolioExport('pdf')}>
               Exportar PDF con folio
             </Button>
-            <Button icon={<FileExcelOutlined style={{ color: '#217346' }} />} onClick={() => handleFolioExport('excel')}>
+            <Button icon={<FileExcelOutlined style={{ color: colors.muted }} />} onClick={() => handleFolioExport('excel')}>
               Exportar Excel con folio
             </Button>
           </Space>
@@ -284,7 +287,7 @@ export default function ReportLayout({
               <Space size={4}>
                 Correlativo del reporte
                 <Tooltip title="Número secuencial del libro contable para este año fiscal. Se incrementa automáticamente.">
-                  <InfoCircleOutlined style={{ color: '#6b7280' }} />
+                  <InfoCircleOutlined style={{ color: colors.muted }} />
                 </Tooltip>
               </Space>
             }
@@ -297,7 +300,7 @@ export default function ReportLayout({
               <Space size={4}>
                 Folio (número de página inicial)
                 <Tooltip title="Número de la primera página de este reporte en el libro habilitado por SAT.">
-                  <InfoCircleOutlined style={{ color: '#6b7280' }} />
+                  <InfoCircleOutlined style={{ color: colors.muted }} />
                 </Tooltip>
               </Space>
             }
@@ -307,9 +310,9 @@ export default function ReportLayout({
         </Form>
         {folioData && (
           <div style={{ marginTop: 8 }}>
-            <Tag color="#1faec2">
+            <EtiquetaNeutra>
               Correlativo {folioData.current_correlativo} · Año {folioData.fiscal_year}
-            </Tag>
+            </EtiquetaNeutra>
             {folioData.last_generated && (
               <Text type="secondary" style={{ fontSize: 11, marginLeft: 8 }}>
                 Último: {new Date(folioData.last_generated).toLocaleString('es-GT')}

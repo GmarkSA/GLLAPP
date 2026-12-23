@@ -13,6 +13,7 @@
 import { Divider, Tag, Typography, InputNumber, Form } from 'antd'
 import type { TaxBreakdownItem } from './LineItemsEditor'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../utils/moneda'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -63,7 +64,7 @@ const Row = ({ label, value, sub, danger, bold, large, muted }: {
         style={{
           fontSize:   large ? 15 : 13,
           fontWeight: bold  ? 600  : 400,
-          color:      muted ? '#6b7280' : undefined,
+          color:      muted ? colors.muted : undefined,
         }}
       >
         {label}
@@ -78,7 +79,7 @@ const Row = ({ label, value, sub, danger, bold, large, muted }: {
       style={{
         fontSize:   large ? 15 : 13,
         fontWeight: bold  ? 600  : 400,
-        color:      danger ? '#e5484d' : (bold ? '#1faec2' : undefined),
+        color:      danger ? colors.danger : (bold ? colors.action : undefined),
         textAlign:  'right',
         minWidth:   90,
       }}
@@ -134,7 +135,7 @@ export default function DocumentTotals({
       {/* ── Descuento ────────────────────────────────────────────────────── */}
       {showDiscountInput && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0' }}>
-          <Text style={{ fontSize: 13, color: '#6b7280' }}>Descuento (%)</Text>
+          <Text style={{ fontSize: 13, color: colors.muted }}>Descuento (%)</Text>
           <InputNumber
             size="small"
             style={{ width: 100 }}
@@ -177,17 +178,17 @@ export default function DocumentTotals({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Text style={{ fontSize: 13, color: '#6b7280' }}>
+                  <Text style={{ fontSize: 13, color: colors.muted }}>
                     {t.name}
                   </Text>
                   <Tag
-                    color="#1faec2"
+                    color={colors.action}
                     style={{ fontSize: 10, padding: '0 5px', lineHeight: '18px', margin: 0 }}
                   >
                     {t.rate}%
                   </Tag>
                 </div>
-                <Text style={{ fontSize: 13, color: '#6b7280' }}>
+                <Text style={{ fontSize: 13, color: colors.muted }}>
                   {fmtNum(scaledAmt, currency)}
                 </Text>
               </div>
@@ -199,17 +200,17 @@ export default function DocumentTotals({
             display:         'flex',
             justifyContent:  'space-between',
             alignItems:      'center',
-            background:      '#e6fafd',
+            background:      colors.actionSoft,
             borderRadius:    6,
             padding:         '6px 10px',
             margin:          '6px 0',
             border:          '1px solid #e8edf5',
           }}>
-            <Text style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>
+            <Text style={{ fontSize: 12, color: colors.muted, fontWeight: 500 }}>
               Importe total de impuestos
             </Text>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontSize: 13, fontWeight: 600, color: '#1faec2' }}>
+              <Text style={{ fontSize: 13, fontWeight: 600, color: colors.action }}>
                 {displayTax.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
               <Tag style={{ margin: 0, fontSize: 11 }}>{currency}</Tag>
@@ -232,15 +233,15 @@ export default function DocumentTotals({
         display:        'flex',
         justifyContent: 'space-between',
         alignItems:     'center',
-        background:     '#1faec2',
+        background:     colors.action,
         borderRadius:   8,
         padding:        '12px 14px',
         marginTop:      4,
       }}>
-        <Text style={{ color: '#fff', fontWeight: 600, fontSize: 14 }}>
+        <Text style={{ color: colors.surface, fontWeight: 600, fontSize: 14 }}>
           Total ({currency})
         </Text>
-        <Text style={{ color: '#fff', fontWeight: 700, fontSize: 20 }}>
+        <Text style={{ color: colors.surface, fontWeight: 700, fontSize: 20 }}>
           {grandTotal.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
         </Text>
       </div>
