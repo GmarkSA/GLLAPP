@@ -38,6 +38,7 @@ const IssuesPage                 = lazy(() => import('./pages/admin/eos/IssuesPa
 const TodosPage                  = lazy(() => import('./pages/admin/eos/TodosPage'))
 const CalendarioPage             = lazy(() => import('./pages/admin/eos/CalendarioPage'))
 const OrganigramaPage            = lazy(() => import('./pages/admin/eos/OrganigramaPage'))
+const VisionPage                 = lazy(() => import('./pages/admin/eos/VisionPage'))
 const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
@@ -263,6 +264,7 @@ export default function App() {
           <Route path="ops/todos"      element={<TodosPage />} />
           <Route path="ops/calendario" element={<CalendarioPage />} />
           <Route path="ops/organigrama" element={<OrganigramaPage />} />
+          <Route path="ops/vision"     element={<VisionPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
           <Route path="soporte"        element={<SoporteClientesPage />} />
         </Route>
