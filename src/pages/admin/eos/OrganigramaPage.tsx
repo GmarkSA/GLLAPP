@@ -5,6 +5,7 @@ import { opsEosApi, type PersonaEos, type Puesto } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { nombrePersona } from './planImport'
 import { EncabezadoEos, Responsables, SelectorResponsables, usePersonas } from './comunes'
+import { colors } from '../../../styles/theme'
 
 const { Text, Paragraph } = Typography
 
@@ -60,7 +61,7 @@ function Tarjeta({ p, personas, onEditar, onEliminar, onSubpuesto }: {
   return (
     <Card
       size="small"
-      style={{ width: 240, borderTop: '3px solid #1B3A6B' }}
+      style={{ width: 240, borderTop: `3px solid ${colors.admin}` }}
       title={<span style={{ whiteSpace: 'normal' }}>{p.nombre}</span>}
       extra={(
         <Dropdown
@@ -192,8 +193,8 @@ export default function OrganigramaPage() {
         />
         {suyos.length > 0 && (
           <>
-            <div style={{ width: 2, height: 16, background: '#c5d0e0' }} />
-            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', borderTop: suyos.length > 1 ? '2px solid #c5d0e0' : undefined, paddingTop: 16 }}>
+            <div style={{ width: 2, height: 16, background: colors.borderStrong }} />
+            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', borderTop: suyos.length > 1 ? `2px solid ${colors.borderStrong}` : undefined, paddingTop: 16 }}>
               {suyos.map(rama)}
             </div>
           </>

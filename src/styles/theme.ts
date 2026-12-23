@@ -7,6 +7,7 @@ export const colors = {
   actionSoft:   '#e6fafd',
   /* Cian para texto y enlaces sobre blanco: el cian de acción da 2.7:1, este 4.7:1 */
   actionText:   '#0b7f8e',
+  actionTextHover: '#096b78',
 
   /* Acento — un CTA naranja por pantalla */
   accent:       '#ff7f00',
@@ -39,7 +40,36 @@ export const colors = {
   successSoft:  '#e8f5ef',
   danger:       '#e5484d',
   dangerSoft:   '#fdecec',
+
+  /* Texto de encabezado de tabla y etiquetas de campo, un paso más claro que ink */
+  inkSoft:      '#374151',
+
+  /* Solo Admin GLL: su color propio. Nunca en el espacio del cliente. */
+  admin:        '#1b3a6b',
+  adminSoft:    '#eef2f8',
+  /* Ícono claro sobre el panel navy de Admin */
+  adminAccent:  '#7dd3fc',
 } as const
+
+/**
+ * Tonos de estado del estilo «neutra»: el texto va en negro y el color queda
+ * solo en un punto. Cuatro tonos, los mismos en toda la app.
+ *   bien      → pagado, activo, conciliado, emitido
+ *   atencion  → pendiente, parcial, por vencer
+ *   alerta    → vencido, anulado, rechazado, con error
+ *   neutro    → borrador, inactivo
+ */
+export type Tono = 'bien' | 'atencion' | 'alerta' | 'neutro'
+
+export const colorDeTono: Record<Tono, string> = {
+  bien:     colors.success,
+  atencion: colors.accent,
+  alerta:   colors.danger,
+  neutro:   colors.muted2,
+}
+
+/** Escala de espacios: todo margen y separación sale de aquí. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const
 
 export const radius = {
   sm: 8,

@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { AutoComplete, Avatar, Select, Tag, Tooltip, Typography } from 'antd'
+import { AutoComplete, Avatar, Select, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { opsEosApi, type ClientesEos, type PersonaEos } from '../../../api/opsEos'
 import { nombrePersona } from './planImport'
+import { PageHeader, EstadoPunto } from '../../../components/ui'
+import { colors, type Tono } from '../../../styles/theme'
 
-const { Title, Text } = Typography
-
-/** Tinte suave y estable por persona: cada quien conserva su color. */
-const TINTES = ['#dbeafe', '#dcfce7', '#fef9c3', '#fce7f3', '#ede9fe', '#ffedd5', '#ccfbf1', '#e0e7ff']
-const TEXTOS = ['#1e40af', '#166534', '#854d0e', '#9d174d', '#5b21b6', '#9a3412', '#115e59', '#3730a3']
-
-function indiceColor(texto: string): number {
-  let h = 0
-  for (const c of texto) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return h % TINTES.length
-}
+const { Text } = Typography
 
 export const iniciales = (p: PersonaEos) =>
   nombrePersona(p).split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]?.toUpperCase()).join('') || '?'
@@ -39,10 +31,9 @@ export function Responsables({ ids, personas }: { ids: string[]; personas: Perso
       {ids.map(id => {
         const p = personas.find(x => x.id === id)
         const nombre = p ? nombrePersona(p) : 'Persona no encontrada'
-        const i = indiceColor(p?.email ?? id)
         return (
           <Tooltip key={id} title={nombre}>
-            <Avatar size="small" style={{ background: TINTES[i], color: TEXTOS[i], fontSize: 11, fontWeight: 600 }}>
+            <Avatar size="small" aria-label={nombre} style={{ background: colors.neutralSoft, color: colors.ink, fontSize: 11, fontWeight: 600, border: `1px solid ${colors.surface}` }}>
               {p ? iniciales(p) : '?'}
             </Avatar>
           </Tooltip>
@@ -96,40 +87,29 @@ export function FiltroPersona({ personas, value, onChange }: {
 
 export const fechaCorta = (f: string | null | undefined) => (f ? dayjs(f).format('DD/MM/YYYY') : '—')
 
-/** Encabezado de cada página del EOS: ícono, título, ayuda y acciones. */
+/** Encabezado de cada página del EOS: el encabezado común de Lucía. */
 export function EncabezadoEos({ icono, titulo, ayuda, acciones }: {
   icono: ReactNode
   titulo: string
   ayuda: string
   acciones?: ReactNode
 }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260 }}>
-        <span style={{ fontSize: 22, color: '#1B3A6B' }}>{icono}</span>
-        <div>
-          <Title level={4} style={{ margin: 0 }}>{titulo}</Title>
-          <Text type="secondary">{ayuda}</Text>
-        </div>
-      </div>
-      {acciones && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{acciones}</div>}
-    </div>
-  )
+  return <PageHeader icon={icono} title={titulo} subtitle={ayuda} actions={acciones} />
 }
 
 // ── Prioridad y cliente (issues y to-dos) ────────────────────────────────────
 
-export const PRIORIDADES: Record<number, { texto: string; color: string }> = {
-  1: { texto: 'Alta', color: 'red' },
-  2: { texto: 'Media', color: 'gold' },
-  3: { texto: 'Baja', color: 'default' },
+export const PRIORIDADES: Record<number, { texto: string; tono: Tono }> = {
+  1: { texto: 'Alta', tono: 'alerta' },
+  2: { texto: 'Media', tono: 'atencion' },
+  3: { texto: 'Baja', tono: 'neutro' },
 }
 
 export const OPCIONES_PRIORIDAD = [{ value: 1, label: 'Alta' }, { value: 2, label: 'Media' }, { value: 3, label: 'Baja' }]
 
 export function EtiquetaPrioridad({ valor }: { valor: number }) {
   const p = PRIORIDADES[valor] ?? PRIORIDADES[2]
-  return <Tag color={p.color}>{p.texto}</Tag>
+  return <EstadoPunto tono={p.tono}>{p.texto}</EstadoPunto>
 }
 
 /** Los clientes de Lucía y los nombres escritos a mano que ya se usan. */

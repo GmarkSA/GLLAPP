@@ -4,6 +4,7 @@ import { MailOutlined } from '@ant-design/icons'
 import { opsEosApi, type EstadoRecordatorios } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { useAuthStore } from '../../../store/authStore'
+import { colors } from '../../../styles/theme'
 
 const { Text, Paragraph } = Typography
 
@@ -73,7 +74,7 @@ export default function RecordatoriosCard() {
   }
 
   return (
-    <Card size="small" title={<span><MailOutlined style={{ color: '#1B3A6B', marginRight: 8 }} />Recordatorios por correo</span>}>
+    <Card size="small" title={<span><MailOutlined style={{ color: colors.muted, marginRight: 8 }} aria-hidden="true" />Recordatorios por correo</span>}>
       {error && <Alert type="error" showIcon message={error} />}
       {estado && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

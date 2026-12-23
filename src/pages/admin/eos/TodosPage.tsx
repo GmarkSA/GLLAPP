@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Select, Table, Tag, Typography, message } from 'antd'
+import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Select, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckSquareOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -10,6 +10,8 @@ import {
   CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, OPCIONES_PRIORIDAD, Responsables,
   SelectorResponsables, clienteParaGuardar, fechaCorta, useClientes, usePersonas,
 } from './comunes'
+import { TablaDatos, EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
+import { colors } from '../../../styles/theme'
 
 const { Text } = Typography
 const { RangePicker } = DatePicker
@@ -147,8 +149,8 @@ export default function TodosPage() {
     const i = t.issueId ? issues.find(x => x.id === t.issueId) : undefined
     return (
       <>
-        {r && <Tag color="blue" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>Rock: {r.titulo}</Tag>}
-        {i && <Tag color="purple" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>Issue: {i.titulo}</Tag>}
+        {r && <EtiquetaNeutra><span style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>Rock: {r.titulo}</span></EtiquetaNeutra>}
+        {i && <EtiquetaNeutra><span style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>Issue: {i.titulo}</span></EtiquetaNeutra>}
       </>
     )
   }
@@ -164,7 +166,7 @@ export default function TodosPage() {
       title: 'To-do', key: 'titulo',
       render: (_, t) => (
         <div>
-          <div style={{ fontWeight: 600, textDecoration: t.estado === 'hecho' ? 'line-through' : undefined, color: t.estado === 'hecho' ? '#8c8c8c' : undefined }}>
+          <div style={{ fontWeight: 600, textDecoration: t.estado === 'hecho' ? 'line-through' : undefined, color: t.estado === 'hecho' ? colors.muted2 : undefined }}>
             {t.titulo}
           </div>
           {t.descripcion && <Text type="secondary" style={{ fontSize: 12 }}>{t.descripcion}</Text>}
@@ -183,7 +185,7 @@ export default function TodosPage() {
     {
       title: 'Vence', key: 'fecha', width: 110,
       render: (_, t) => estaVencido(t, hoy)
-        ? <Tag color="red">{fechaCorta(t.fechaLimite)}</Tag>
+        ? <EstadoPunto tono="alerta">{fechaCorta(t.fechaLimite)}</EstadoPunto>
         : <span>{fechaCorta(t.fechaLimite)}</span>,
     },
     {
@@ -237,14 +239,14 @@ export default function TodosPage() {
           </Button>
         )}
         <Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>
-        {vencidos > 0 && <Tag color="red">{vencidos} vencido{vencidos === 1 ? '' : 's'}</Tag>}
+        {vencidos > 0 && <EstadoPunto tono="alerta">{vencidos} vencido{vencidos === 1 ? '' : 's'}</EstadoPunto>}
       </div>
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <Table<Todo>
+      <TablaDatos<Todo>
+        vacio={{ titulo: 'No hay to-dos con estos filtros' }}
         rowKey="id"
-        size="small"
         loading={cargando}
         dataSource={visibles}
         columns={columnas}

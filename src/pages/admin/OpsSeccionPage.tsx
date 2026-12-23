@@ -1,8 +1,9 @@
-import { Card, Typography, Tag } from 'antd'
+import { Card, Typography } from 'antd'
 import { useParams } from 'react-router-dom'
 import { SECCIONES_EOS } from '../../auth/accesoAdmin'
+import { PageHeader, EtiquetaNeutra } from '../../components/ui'
 
-const { Title, Paragraph, Text } = Typography
+const { Paragraph, Text } = Typography
 
 const DESCRIPCION: Record<string, string> = {
   resumen:     'La semana del equipo de un vistazo: scorecard, rocks, issues y la próxima reunión.',
@@ -27,11 +28,11 @@ export default function OpsSeccionPage() {
 
   return (
     <div style={{ maxWidth: 880, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-        <Title level={3} style={{ margin: 0 }}>{info.titulo}</Title>
-        <Tag color="cyan">Próximamente</Tag>
-      </div>
-      <Paragraph type="secondary">Ops System (EOS) · Espacio interno de GLL</Paragraph>
+      <PageHeader
+        title={info.titulo}
+        extra={<EtiquetaNeutra>Próximamente</EtiquetaNeutra>}
+        subtitle="Ops System (EOS) · Espacio interno de GLL"
+      />
       <Card>
         <Text>{DESCRIPCION[info.clave]}</Text>
         <Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>

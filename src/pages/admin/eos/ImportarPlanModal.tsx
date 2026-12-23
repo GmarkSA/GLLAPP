@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Alert, Button, DatePicker, Input, Modal, Select, Space, Table, Tag, Typography, Upload } from 'antd'
+import { Alert, Button, DatePicker, Input, Modal, Select, Space, Table, Typography, Upload } from 'antd'
 import type { Dayjs } from 'dayjs'
 import { InboxOutlined } from '@ant-design/icons'
 import { opsEosApi, type PersonaEos, type ResultadoImportacion } from '../../../api/opsEos'
@@ -7,6 +7,7 @@ import { getApiError, getApiErrorBody } from '../../../api/axios'
 import {
   conteoPorTipo, emparejar, filasParaCargar, leerPlan, nombrePersona, nombresDelPlan, origenDeArchivo, sinFecha, type FilaLeida,
 } from './planImport'
+import { EtiquetaNeutra } from '../../../components/ui'
 
 const { Text, Paragraph } = Typography
 
@@ -127,7 +128,7 @@ export default function ImportarPlanModal({ open, personas, onClose, onCargado }
             <>
               <div>
                 <Text strong>{filas.length} líneas: </Text>
-                {Object.entries(porTipo).map(([t, n]) => <Tag key={t}>{n} {t}</Tag>)}
+                {Object.entries(porTipo).map(([t, n]) => <EtiquetaNeutra key={t}>{n} {t}</EtiquetaNeutra>)}
               </div>
 
               <div>

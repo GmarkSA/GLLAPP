@@ -12,10 +12,12 @@ import { useAuthStore } from '../store/authStore'
 import { useMenuColapsable } from '../hooks/useMediaQuery'
 import { SECCIONES_EOS, nivelAdmin, tieneCapAdmin } from '../auth/accesoAdmin'
 import ForcePasswordChangeModal from '../components/ForcePasswordChangeModal'
+import { colors } from '../styles/theme'
 
 const { Header, Sider, Content } = Layout
 
-const NAVY = '#1B3A6B'
+/** Admin GLL conserva su navy: es su color propio, nunca el del cliente. */
+const NAVY = colors.admin
 const ANCHO = 248
 
 const ICONOS: Record<string, ReactNode> = {
@@ -130,9 +132,9 @@ export default function AdminLayout() {
         }}
       >
         <div style={{ height: 72, display: 'flex', alignItems: 'center', gap: 10, padding: '0 20px', borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
-          <SafetyCertificateOutlined style={{ fontSize: 26, color: '#7dd3fc' }} />
+          <SafetyCertificateOutlined style={{ fontSize: 26, color: colors.adminAccent }} />
           <div style={{ lineHeight: 1.2 }}>
-            <div style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>Admin GLL</div>
+            <div style={{ color: colors.surface, fontWeight: 700, fontSize: 16 }}>Admin GLL</div>
             <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11 }}>Espacio interno del equipo</div>
           </div>
         </div>
@@ -158,7 +160,7 @@ export default function AdminLayout() {
       <Layout style={{ marginLeft: esMovil ? 0 : ANCHO }}>
         <Header style={{
           position: 'sticky', top: 0, zIndex: 99, height: 60,
-          background: '#fff', borderBottom: '1px solid rgba(0,0,0,0.08)',
+          background: colors.surface, borderBottom: `1px solid ${colors.border}`,
           padding: esMovil ? '0 12px' : '0 24px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
         }}>
@@ -167,7 +169,7 @@ export default function AdminLayout() {
               <Button type="text" icon={abierto ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />} onClick={() => setAbierto(o => !o)} />
             )}
             <Tag color={NAVY} style={{ margin: 0, fontWeight: 700 }}>ADMIN</Tag>
-            {!esMovil && <span style={{ color: '#6b7280', fontSize: 13 }}>Estás en el espacio interno de GLL, separado de los clientes</span>}
+            {!esMovil && <span style={{ color: colors.muted, fontSize: 13 }}>Estás en el espacio interno de GLL, separado de los clientes</span>}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -182,7 +184,7 @@ export default function AdminLayout() {
                 {!esMovil && (
                   <div style={{ lineHeight: 1.25 }}>
                     <div style={{ fontSize: 12, fontWeight: 600 }}>{nombre}</div>
-                    <div style={{ fontSize: 10, color: '#9aa1ab' }}>{nivel === 'full' ? 'Super Admin' : 'Staff GLL'}</div>
+                    <div style={{ fontSize: 10, color: colors.muted }}>{nivel === 'full' ? 'Super Admin' : 'Staff GLL'}</div>
                   </div>
                 )}
               </div>
@@ -190,7 +192,7 @@ export default function AdminLayout() {
           </div>
         </Header>
 
-        <Content style={{ padding: esMovil ? 12 : 24, background: '#f5f7fb', minHeight: 'calc(100vh - 60px)' }}>
+        <Content style={{ padding: esMovil ? 12 : 24, background: colors.bg, minHeight: 'calc(100vh - 60px)' }}>
           <Outlet />
         </Content>
       </Layout>

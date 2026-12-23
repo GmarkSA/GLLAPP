@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Table, Tag, Button, Input, Checkbox, Space, Typography, Popconfirm, message, Alert } from 'antd'
+import { Button, Input, Checkbox, Space, Typography, Popconfirm, message, Alert } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { ReloadOutlined, UserAddOutlined } from '@ant-design/icons'
 import { staffGllApi, type MiembroStaff } from '../../api/staffGll'
 import { CAP_LABEL, type CapAdmin } from '../../auth/accesoAdmin'
+import { EtiquetaNeutra, TablaDatos } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -79,8 +80,8 @@ export default function EquipoGllPanel() {
       key: 'nivel',
       width: 140,
       render: (_, m) => m.isSuperAdmin
-        ? <Tag color="gold">Super Admin</Tag>
-        : <Tag color="cyan">Staff</Tag>,
+        ? <EtiquetaNeutra>Super Admin</EtiquetaNeutra>
+        : <EtiquetaNeutra>Staff</EtiquetaNeutra>,
     },
     {
       title: 'Puede abrir',
@@ -151,9 +152,9 @@ export default function EquipoGllPanel() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <Table<MiembroStaff>
+      <TablaDatos<MiembroStaff>
+        vacio={{ titulo: 'Todavía no hay nadie en el staff' }}
         rowKey="id"
-        size="small"
         loading={cargando}
         dataSource={equipo}
         columns={columnas}

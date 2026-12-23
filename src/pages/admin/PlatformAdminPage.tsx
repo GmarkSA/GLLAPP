@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Card, Table, Tag, Badge, Space, Typography, Statistic, Row, Col,
+  Card, Table, Badge, Space, Typography, Statistic, Row, Col,
   Button, message, Modal, Descriptions, Spin, Popconfirm, Tabs,
   Form, InputNumber, Input, Select, Tooltip, Segmented, Dropdown,
   Checkbox, Radio, DatePicker, Alert,
@@ -27,7 +27,6 @@ import {
   getGtqExchangeRate, setGtqExchangeRate,
   adminActivateTrial, adminSetBillingConfig, adminGetTenantBilling,
   adminRegistrarCobroManual, METODO_COBRO_LABEL,
-  planColorByIndex,
   type TenantBillingInfo, type TenantBillingPayment, type CobroManualDto,
 } from '../../api/billing'
 import { companiesApi } from '../../api/companies'
@@ -35,8 +34,10 @@ import { tenantsApi } from '../../api/tenants'
 import { platformTemplatesApi, type PlatformTemplate } from '../../api/platformTemplates'
 import { getAccounts, type Account } from '../../api/catalogo'
 import { guardarSesionSoporte } from '../../api/soporteGll'
+import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, FilaResumen, TablaDatos, mensajeDeError } from '../../components/ui'
+import { colors, type Tono } from '../../styles/theme'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 // ── Label de la pestaña Soporte con badge de tickets no leídos ─────────────────
 // Autónomo: consulta el contador y refresca cada 20s, sin acoplar el estado del padre.
@@ -101,7 +102,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
         message.success(`Reconciliadas ${r?.revisadas ?? 0} suscripción(es) · ${aprobados} pago(s) aprobado(s)`)
       }
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al reconciliar cobros')
+      message.error(mensajeDeError(e, 'No se pudo reconciliar cobros'))
     } finally { setReconciliando(false) }
   }
 
@@ -119,7 +120,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
         message.success(`${n} cobro(s) simulado(s) como aprobados. Ahora dale a "Emitir facturas pendientes ahora".`, 8)
       }
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al simular cobro')
+      message.error(mensajeDeError(e, 'No se pudo simular cobro'))
     } finally { setSimulando(false) }
   }
 
@@ -138,7 +139,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
         message.success(`${emitidas} factura(s) emitida(s)${fallidas ? `, ${fallidas} fallida(s)` : ''}`)
       }
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al emitir facturas')
+      message.error(mensajeDeError(e, 'No se pudo emitir facturas'))
     } finally { setEmitiendo(false) }
   }
 
@@ -170,7 +171,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
       const r = await getGtqExchangeRate()
       setInfo({ updatedAt: r.updatedAt, updatedBy: r.updatedBy })
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -183,7 +184,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
       setPlanAccounts(prev => ({ ...prev, [planKey]: accountId }))
       message.success('Cuenta de ingreso actualizada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar la cuenta')
+      message.error(mensajeDeError(e, 'No se pudo guardar la cuenta'))
     } finally { setSavingAccount(null) }
   }
 
@@ -194,7 +195,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
       await api.patch('/admin/suscripciones/dias-gracia', { dias: diasGracia })
       message.success(`Días de gracia: ${diasGracia}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar los días de gracia')
+      message.error(mensajeDeError(e, 'No se pudo guardar los días de gracia'))
     } finally { setSavingGracia(false) }
   }
 
@@ -208,7 +209,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
       setCxcAccount(accountId)
       message.success('Cuenta por cobrar actualizada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar la cuenta')
+      message.error(mensajeDeError(e, 'No se pudo guardar la cuenta'))
     } finally { setSavingCxc(false) }
   }
 
@@ -222,8 +223,8 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
           size="small"
           title={
             <Space>
-              <GlobalOutlined style={{ color: '#1faec2' }} />
-              <span style={{ color: '#1faec2', fontWeight: 600 }}>
+              <GlobalOutlined style={{ color: colors.muted }} aria-hidden="true" />
+              <span style={{ color: colors.ink, fontWeight: 600 }}>
                 Tipo de cambio GTQ / USD para suscripciones
               </span>
             </Space>
@@ -235,7 +236,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
             cuando un cliente elige esa moneda al suscribirse.
           </Text>
 
-          <div style={{ marginBottom: 8, fontSize: 12, color: '#6b7280' }}>1 USD =</div>
+          <div style={{ marginBottom: 8, fontSize: 12, color: colors.muted }}>1 USD =</div>
           <InputNumber
             value={rate}
             onChange={v => setRate(v ?? 7.70)}
@@ -251,8 +252,8 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
 
           {info.updatedBy && (
             <div style={{
-              background: '#f9fafb', borderRadius: 6, padding: '8px 12px', marginBottom: 16,
-              fontSize: 12, color: '#6b7280',
+              background: colors.neutralSoft, borderRadius: 6, padding: '8px 12px', marginBottom: 16,
+              fontSize: 12, color: colors.muted,
             }}>
               <div>Último cambio por: <strong>{info.updatedBy}</strong></div>
               {info.updatedAt && <div>Fecha: {new Date(info.updatedAt).toLocaleString('es-GT')}</div>}
@@ -267,7 +268,7 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
 
           <Button
             type="primary" loading={saving} onClick={handleSave}
-            style={{ background: '#1faec2', width: '100%' }}
+            style={{ width: '100%' }}
           >
             Guardar tipo de cambio
           </Button>
@@ -279,8 +280,8 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
           size="small"
           title={
             <Space>
-              <CheckCircleOutlined style={{ color: '#2ea172' }} />
-              <span style={{ color: '#1faec2', fontWeight: 600 }}>Vista previa en GTQ</span>
+              <CheckCircleOutlined style={{ color: colors.success }} />
+              <span style={{ color: colors.ink, fontWeight: 600 }}>Vista previa en GTQ</span>
             </Space>
           }
           style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.07)' }}
@@ -294,11 +295,11 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               padding: '10px 0', borderBottom: '1px solid rgba(10,10,10,0.08)',
             }}>
-              <Tag color={planColorByIndex(plan.plan, plans)}>
+              <EtiquetaNeutra>
                 {plan.displayName}
-              </Tag>
+              </EtiquetaNeutra>
               {Number(plan.priceMonthly) === 0 ? (
-                <Tag color="success">Gratis</Tag>
+                <EtiquetaNeutra>Gratis</EtiquetaNeutra>
               ) : (() => {
                 // El precio está en la moneda del plan. Antes se multiplicaba SIEMPRE
                 // por el tipo de cambio, así que un plan de Q149 se mostraba como
@@ -309,11 +310,11 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
                 const dolares     = enQuetzales ? (rate > 0 ? precio / rate : null) : precio
                 return (
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: '#1faec2' }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: colors.ink }}>
                       Q {quetzales.toFixed(2)}
                     </div>
                     {dolares != null && (
-                      <div style={{ fontSize: 11, color: '#9aa1ab' }}>
+                      <div style={{ fontSize: 11, color: colors.muted2 }}>
                         {enQuetzales ? `≈ $${dolares.toFixed(2)} USD` : `($${dolares.toFixed(2)} USD)`}
                       </div>
                     )}
@@ -330,8 +331,8 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
           size="small"
           title={
             <Space>
-              <DollarOutlined style={{ color: '#2ea172' }} />
-              <span style={{ color: '#1faec2', fontWeight: 600 }}>Facturación de suscripciones</span>
+              <DollarOutlined style={{ color: colors.success }} />
+              <span style={{ color: colors.ink, fontWeight: 600 }}>Facturación de suscripciones</span>
             </Space>
           }
           style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.07)' }}
@@ -339,15 +340,15 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
           <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>
             Cuenta de ingreso por plan (de tu nomenclatura). Se usa al emitir la factura de cada suscripción.
           </Text>
-          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: colors.muted, marginBottom: 16 }}>
             Tipo de documento: <b>FPEQ — Pequeño Contribuyente</b> · Descripción del ítem:{' '}
             <i>“Suscripción [nombre del plan] mes de {mesActual} {anioActual}”</i>
           </div>
           {plans.map(plan => (
             <div key={plan.plan} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid rgba(10,10,10,0.06)' }}>
-              <Tag color={planColorByIndex(plan.plan, plans)} style={{ minWidth: 120, textAlign: 'center' }}>
+              <EtiquetaNeutra>
                 {plan.displayName}
-              </Tag>
+              </EtiquetaNeutra>
               <Select
                 showSearch
                 allowClear
@@ -404,11 +405,11 @@ function BillingConfigTab({ plans }: { plans: PlanConfig[] }) {
               okText="Sí, simular"
               onConfirm={handleSimularCobro}
             >
-              <Button icon={<ClockCircleOutlined />} loading={simulando} style={{ color: '#b7791f', borderColor: '#e5c07b' }}>
+              <Button icon={<ClockCircleOutlined />} loading={simulando}>
                 Simular cobro aprobado (prueba)
               </Button>
             </Popconfirm>
-            <Button type="primary" icon={<FileTextOutlined />} loading={emitiendo} onClick={handleEmitirAhora} style={{ background: '#2ea172', borderColor: '#2ea172' }}>
+            <Button type="primary" icon={<FileTextOutlined />} loading={emitiendo} onClick={handleEmitirAhora} style={{ background: colors.success, borderColor: colors.success }}>
               Emitir facturas pendientes ahora
             </Button>
             <Text type="secondary" style={{ fontSize: 12, flexBasis: '100%' }}>
@@ -441,7 +442,7 @@ function DemosTab() {
       guardarSesionSoporte(res, '/admin/platform')
       navigate('/dashboard')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al acceder al demo')
+      message.error(mensajeDeError(e, 'No se pudo acceder al demo'))
     } finally { setAccediendo(null) }
   }
   const [rows, setRows] = useState<any[]>([])
@@ -487,7 +488,7 @@ function DemosTab() {
       render: (v: string, r: any) => (
         <div>
           <div style={{ fontWeight: 600, fontSize: 13 }}>{v}</div>
-          <div style={{ fontSize: 11, color: '#9aa1ab' }}>
+          <div style={{ fontSize: 11, color: colors.muted2 }}>
             enviado por {r.demo?.invitedBy ?? '—'}
           </div>
         </div>
@@ -498,7 +499,7 @@ function DemosTab() {
       render: (v: string, r: any) => (
         <div>
           <div style={{ fontSize: 13 }}>{[r.firstName, r.lastName].filter(Boolean).join(' ') || '—'}</div>
-          <div style={{ fontSize: 11, color: '#6b7280' }}>{v ?? '—'}</div>
+          <div style={{ fontSize: 11, color: colors.muted }}>{v ?? '—'}</div>
         </div>
       ),
     },
@@ -513,19 +514,19 @@ function DemosTab() {
     {
       title: 'Invitación', dataIndex: 'userStatus', width: 120,
       render: (v: string) => v === 'active'
-        ? <Tag color="success">Registrado</Tag>
-        : <Tag color="warning">Pendiente</Tag>,
+        ? <EstadoPunto tono="bien">Registrado</EstadoPunto>
+        : <EstadoPunto tono="atencion">Pendiente</EstadoPunto>,
     },
     {
       title: 'Configuración', width: 160,
       render: (_: any, r: any) => {
         const minAct = minutosActivacion(r)
         const actLabel = minAct != null
-          ? <div style={{ fontSize: 11, color: '#1faec2', marginTop: 2 }}>Activación: {fmtDur(minAct)}</div>
+          ? <div style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>Activación: {fmtDur(minAct)}</div>
           : null
         if (!r.setup?.completados) return (
           <div>
-            <span style={{ fontSize: 12, color: '#9aa1ab' }}>Sin iniciar</span>
+            <span style={{ fontSize: 12, color: colors.muted2 }}>Sin iniciar</span>
             {actLabel}
           </div>
         )
@@ -552,7 +553,7 @@ function DemosTab() {
     {
       title: 'Tenant', dataIndex: 'tenantStatus', width: 100,
       render: (v: string) => (
-        <Tag color={v === 'active' ? 'success' : v === 'trial' ? 'processing' : 'error'}>{v}</Tag>
+        <EstadoPunto tono={v === 'active' ? 'bien' : v === 'trial' ? 'atencion' : 'alerta'}>{v}</EstadoPunto>
       ),
     },
     {
@@ -567,7 +568,7 @@ function DemosTab() {
           size="small" type="primary" icon={<EyeOutlined />}
           loading={accediendo === r.tenantId}
           onClick={() => accederDemo(r)}
-          style={{ background: '#1B3A6B' }}
+         
           title="Acceder como este demo (para asistir al prospecto)"
         >
           Acceder
@@ -583,7 +584,7 @@ function DemosTab() {
               message.success(res?.message ?? 'Demo eliminado')
               load()
             } catch (e: any) {
-              message.error(e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'No se pudo eliminar el demo')
+              message.error(mensajeDeError(e, 'No se pudo eliminar el demo'))
             }
           }}
         >
@@ -599,50 +600,28 @@ function DemosTab() {
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
         <Button icon={<ReloadOutlined />} onClick={load} loading={loading} size="small">Actualizar</Button>
       </div>
-      <Row gutter={16} style={{ marginBottom: 16 }}>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280' }}>Demos enviados</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#1B3A6B' }}>{total}</div>
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280' }}>Registrados</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#2ea172' }}>{activados}</div>
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280' }}>Conversión</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: conversion >= 50 ? '#2ea172' : '#ff7f00' }}>{conversion}%</div>
-            {promedioConfig != null && (
-              <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>Configuración promedio: {fmtDur(promedioConfig)}</div>
-            )}
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 5 }}>
-              <ClockCircleOutlined style={{ color: '#1faec2' }} />Tiempo de activación
-            </div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#1B3A6B' }}>
-              {promedioActivacion != null ? fmtDur(promedioActivacion) : '—'}
-            </div>
-            <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
-              correo → primer acceso
-            </div>
-          </Card>
-        </Col>
-      </Row>
-      <Table
+      <FilaResumen min={180}>
+        <TarjetaResumen titulo="Demos enviados" valor={total} />
+        <TarjetaResumen titulo="Registrados" valor={activados} />
+        <TarjetaResumen
+          titulo="Conversión"
+          valor={`${conversion}%`}
+          tono={conversion >= 50 ? 'bien' : 'atencion'}
+          detalle={promedioConfig != null ? `Configuración promedio: ${fmtDur(promedioConfig)}` : undefined}
+        />
+        <TarjetaResumen
+          titulo="Tiempo de activación"
+          valor={promedioActivacion != null ? fmtDur(promedioActivacion) : '—'}
+          detalle="Del correo al primer acceso"
+        />
+      </FilaResumen>
+      <TablaDatos
         dataSource={rows}
         columns={cols}
         rowKey="tenantId"
         loading={loading}
-        size="small"
-        pagination={{ pageSize: 20, hideOnSinglePage: true }}
-        locale={{ emptyText: 'Aún no se han enviado demos — usa el botón "Enviar demo"' }}
+        pagination={{ pageSize: 25, hideOnSinglePage: true }}
+        vacio={{ titulo: 'Aún no se han enviado demos', descripcion: 'Usa el botón «Enviar demo» para mandar el primero.' }}
       />
     </div>
   )
@@ -678,7 +657,7 @@ function EnviarDemoModal({ open, onClose, onSent }: {
                 Plantilla “{r.cloned.template}”: {r.cloned.accounts} cuentas · {r.cloned.taxes} impuestos · {r.cloned.documentSeries} series
               </p>
             )}
-            {r.cloneError && <p style={{ margin: '4px 0', color: '#e5484d' }}>Plantilla: {r.cloneError}</p>}
+            {r.cloneError && <p style={{ margin: '4px 0', color: colors.danger }}>Plantilla: {r.cloneError}</p>}
           </div>
         ),
       })
@@ -686,7 +665,7 @@ function EnviarDemoModal({ open, onClose, onSent }: {
       onClose()
       onSent()
     } catch (e: any) {
-      message.error(e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'No se pudo enviar el demo')
+      message.error(mensajeDeError(e, 'No se pudo enviar el demo'))
     } finally {
       setSending(false)
     }
@@ -694,7 +673,7 @@ function EnviarDemoModal({ open, onClose, onSent }: {
 
   return (
     <Modal
-      title={<span><SendOutlined style={{ color: '#1faec2', marginRight: 8 }} />Enviar demo a un prospecto</span>}
+      title={<span><SendOutlined style={{ color: colors.muted, marginRight: 8 }} aria-hidden="true" />Enviar demo a un prospecto</span>}
       open={open}
       onCancel={() => { form.resetFields(); onClose() }}
       onOk={handleSend}
@@ -741,9 +720,8 @@ function EnviarDemoModal({ open, onClose, onSent }: {
   )
 }
 
-// planColorByIndex ya importado desde billing.ts — usa la paleta dinámica por precio.
-const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
-  active: 'success', trial: 'default', suspended: 'warning', cancelled: 'error',
+const STATUS_TONO: Record<string, Tono> = {
+  active: 'bien', trial: 'neutro', suspended: 'atencion', cancelled: 'alerta',
 }
 
 interface EmpresaDelCliente {
@@ -821,7 +799,7 @@ function TemplatesTab() {
       ])
       setTemplates(tpls)
       setCompanies(cos)
-    } catch { message.error('Error al cargar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar las plantillas')) }
     finally { setLoading(false) }
   }
 
@@ -865,7 +843,7 @@ function TemplatesTab() {
       }
       setModalOpen(false)
       loadAll()
-    } catch { message.error('Error al guardar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo guardar la plantilla')) }
     finally { setSaving(false) }
   }
 
@@ -874,7 +852,7 @@ function TemplatesTab() {
       await platformTemplatesApi.remove(tpl.id)
       message.success('Plantilla eliminada del onboarding')
       loadAll()
-    } catch { message.error('Error al eliminar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo eliminar la plantilla')) }
   }
 
   const unpublished = companies.filter(c => !publishedIds.has(c.id))
@@ -888,22 +866,22 @@ function TemplatesTab() {
       </Text>
 
       {/* Plantillas publicadas */}
-      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 12, color: '#0a0a0a' }}>
-        <StarFilled style={{ color: '#f59e0b', marginRight: 6 }} />
+      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 12, color: colors.ink }}>
+        <StarFilled style={{ color: colors.muted, marginRight: 6 }} aria-hidden="true" />
         Plantillas publicadas ({templates.length})
       </div>
 
       {loading ? <Spin style={{ display: 'block', margin: '24px auto' }} /> : (
         <>
           {templates.length === 0 && (
-            <div style={{ color: '#9aa1ab', fontSize: 13, marginBottom: 20 }}>
+            <div style={{ color: colors.muted2, fontSize: 13, marginBottom: 20 }}>
               Ninguna empresa publicada aún. Selecciona una empresa debajo y haz clic en "Publicar".
             </div>
           )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12, marginBottom: 28 }}>
             {templates.map(tpl => (
               <Card key={tpl.id} size="small"
-                style={{ border: '1.5px solid #1faec2', borderRadius: 10 }}
+                style={{ border: `1.5px solid ${colors.admin}`, borderRadius: 10 }}
                 extra={
                   <Space size={4}>
                     <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(tpl)} />
@@ -915,8 +893,8 @@ function TemplatesTab() {
                   <span style={{ fontSize: 36, lineHeight: 1 }}>{tpl.icon || '🏢'}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700, fontSize: 14 }}>{tpl.displayName}</div>
-                    <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>{tpl.description || '—'}</div>
-                    <div style={{ fontSize: 11, color: '#9aa1ab', marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{tpl.description || '—'}</div>
+                    <div style={{ fontSize: 11, color: colors.muted2, marginTop: 4 }}>
                       Empresa: {companies.find(c => c.id === tpl.sourceCompanyId)?.legalName ?? tpl.sourceCompanyId.slice(0, 8)}
                     </div>
                   </div>
@@ -926,8 +904,8 @@ function TemplatesTab() {
           </div>
 
           {/* Empresas disponibles para publicar */}
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 10, color: '#0a0a0a' }}>
-            <StarOutlined style={{ color: '#9aa1ab', marginRight: 6 }} />
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 10, color: colors.ink }}>
+            <StarOutlined style={{ color: colors.muted2, marginRight: 6 }} />
             Empresas disponibles para publicar como plantilla
           </div>
           <Table<Company>
@@ -942,18 +920,18 @@ function TemplatesTab() {
                 render: (_, r) => (
                   <div>
                     <b style={{ fontSize: 13 }}>{r.legalName}</b>
-                    <div style={{ fontSize: 11, color: '#6b7280' }}>{r.taxId ?? '—'} · {r.currencyCode}</div>
+                    <div style={{ fontSize: 11, color: colors.muted }}>{r.taxId ?? '—'} · {r.currencyCode}</div>
                   </div>
                 ),
               },
-              { title: 'País', dataIndex: 'countryCode', width: 70, render: (v: string) => <Tag>{v}</Tag> },
-              { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <Badge status={v === 'active' ? 'success' : 'warning'} text={v} /> },
+              { title: 'País', dataIndex: 'countryCode', width: 70, render: (v: string) => <EtiquetaNeutra>{v}</EtiquetaNeutra> },
+              { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <EstadoPunto tono={v === 'active' ? 'bien' : 'atencion'}>{v}</EstadoPunto> },
               {
                 title: '',
                 width: 160,
                 render: (_, r) => (
                   <Button size="small" type="primary" icon={<StarOutlined />}
-                    style={{ background: '#f59e0b', borderColor: '#f59e0b' }}
+                   
                     onClick={() => openAdd(r)}>
                     Publicar plantilla
                   </Button>
@@ -966,14 +944,13 @@ function TemplatesTab() {
 
       {/* Modal */}
       <Modal
-        title={<Space><StarFilled style={{ color: '#f59e0b' }} />{editing ? 'Editar plantilla' : `Publicar: ${pickedCompany?.legalName}`}</Space>}
+        title={<Space><StarFilled style={{ color: colors.muted }} aria-hidden="true" />{editing ? 'Editar plantilla' : `Publicar: ${pickedCompany?.legalName}`}</Space>}
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}
         confirmLoading={saving}
         okText={editing ? 'Guardar cambios' : 'Publicar plantilla'}
-        okButtonProps={{ style: { background: '#1faec2' } }}
-        width={480}
+                width={480}
       >
         <Form form={tplForm} layout="vertical" style={{ marginTop: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '72px 1fr', gap: '0 12px', alignItems: 'start' }}>
@@ -1058,7 +1035,7 @@ export default function PlatformAdminPage() {
       const info = await adminGetTenantBilling(tenant.id)
       setBillingInfo(info)
       setCustomPrice(info.customMonthlyPriceUSD)
-    } catch { message.error('Error al cargar facturación') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la facturación')) }
     finally { setBillingLoading(false) }
   }
 
@@ -1072,7 +1049,7 @@ export default function PlatformAdminPage() {
       const info = await adminGetTenantBilling(billingTenant.id)
       setBillingInfo(info)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al activar trial')
+      message.error(mensajeDeError(e, 'No se pudo activar trial'))
     } finally { setTrialActivating(false) }
   }
 
@@ -1084,7 +1061,7 @@ export default function PlatformAdminPage() {
       setCustomPrice(priceToSave)
       message.success(priceToSave == null ? 'Precio restablecido al del plan' : `Precio personalizado guardado: $${priceToSave}/mes`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar precio')
+      message.error(mensajeDeError(e, 'No se pudo guardar precio'))
     } finally { setSavingPrice(false) }
   }
 
@@ -1110,7 +1087,7 @@ export default function PlatformAdminPage() {
       await loadTenants()
       setBillingInfo(await adminGetTenantBilling(billingTenant.id))
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al registrar el cobro')
+      message.error(mensajeDeError(e, 'No se pudo registrar el cobro'))
     } finally { setSavingCobro(false) }
   }
 
@@ -1129,7 +1106,7 @@ export default function PlatformAdminPage() {
       ])
       setTenants(Array.isArray(t) ? t : [])
       setStats(s ?? null)
-    } catch { message.error('Error al cargar tenants') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los clientes')) }
     finally { setLoading(false) }
   }, [])
 
@@ -1149,7 +1126,7 @@ export default function PlatformAdminPage() {
       setDetail(d)
       // Facturación (suscripción + cobros) en paralelo — no bloquea el detalle
       adminGetTenantBilling(id).then(setDetailBilling).catch(() => setDetailBilling(null))
-    } catch { message.error('Error al cargar detalle') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el detalle del cliente')) }
     finally { setDetailLoading(false) }
   }
 
@@ -1160,7 +1137,7 @@ export default function PlatformAdminPage() {
       message.success(`Trial de ${days} días activado`)
       loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al activar trial')
+      message.error(mensajeDeError(e, 'No se pudo activar trial'))
     } finally { setTrialActingId(null) }
   }
 
@@ -1179,7 +1156,7 @@ export default function PlatformAdminPage() {
       avisarSincronizacion(r?.sincronizacion)
       loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al cambiar plan')
+      message.error(mensajeDeError(e, 'No se pudo cambiar plan'))
     } finally { setAssigningTenantId(null) }
   }
 
@@ -1211,7 +1188,7 @@ export default function PlatformAdminPage() {
       setClienteEditando(null)
       await loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo actualizar el cliente')
+      message.error(mensajeDeError(e, 'No se pudo actualizar el cliente'))
     } finally {
       setGuardandoCliente(false)
     }
@@ -1230,7 +1207,7 @@ export default function PlatformAdminPage() {
       setModTenant(null)
       loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo guardar', 6)
+      message.error(mensajeDeError(e, 'No se pudo guardar'), 6)
     } finally { setSavingMod(false) }
   }
 
@@ -1251,7 +1228,7 @@ export default function PlatformAdminPage() {
       setExpandedCompanies(prev => ({ ...prev, [tenantId]: d.companies ?? [] }))
       await loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cambiar la empresa principal')
+      message.error(mensajeDeError(e, 'No se pudo cambiar la empresa principal'))
     } finally { setHaciendoPrincipal(null) }
   }
   const [loadingExpanded, setLoadingExpanded] = useState<Set<string>>(new Set())
@@ -1264,7 +1241,7 @@ export default function PlatformAdminPage() {
       setTenantAEliminar(null); setConfirmNombre('')
       loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'No se pudo eliminar', 7)
+      message.error(mensajeDeError(e, 'No se pudo eliminar'), 7)
     } finally { setEliminandoTenant(false) }
   }
 
@@ -1281,7 +1258,7 @@ export default function PlatformAdminPage() {
       await loadTenants()
       if (detail?.id === tenantId) await refreshDetail(tenantId)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cambiar el estado del tenant')
+      message.error(mensajeDeError(e, 'No se pudo cambiar el estado del tenant'))
     }
   }
 
@@ -1295,7 +1272,7 @@ export default function PlatformAdminPage() {
       setUserToAssign(null)
       await refreshDetail(tenantId)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al asignar usuario')
+      message.error(mensajeDeError(e, 'No se pudo asignar usuario'))
     } finally { setSavingAssign(false) }
   }
 
@@ -1305,7 +1282,7 @@ export default function PlatformAdminPage() {
       message.success('Usuario removido de la empresa')
       await refreshDetail(tenantId)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al remover usuario')
+      message.error(mensajeDeError(e, 'No se pudo remover usuario'))
     }
   }
 
@@ -1316,7 +1293,7 @@ export default function PlatformAdminPage() {
       await loadTenants()
       await refreshDetail(tenantId)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cambiar el estado de la empresa')
+      message.error(mensajeDeError(e, 'No se pudo cambiar el estado de la empresa'))
     }
   }
 
@@ -1327,7 +1304,7 @@ export default function PlatformAdminPage() {
       await refreshDetail(tenantId)
       await loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cambiar el estado del usuario')
+      message.error(mensajeDeError(e, 'No se pudo cambiar el estado del usuario'))
     }
   }
 
@@ -1360,7 +1337,7 @@ export default function PlatformAdminPage() {
       await refreshDetail(tenantId)
       await loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo eliminar el usuario')
+      message.error(mensajeDeError(e, 'No se pudo eliminar el usuario'))
     }
   }
 
@@ -1416,7 +1393,7 @@ export default function PlatformAdminPage() {
       setPlanModalOpen(false)
       loadPlans()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar plan')
+      message.error(mensajeDeError(e, 'No se pudo guardar plan'))
     } finally { setSavingPlan(false) }
   }
 
@@ -1427,7 +1404,7 @@ export default function PlatformAdminPage() {
       loadPlans()
       loadTenants()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al eliminar plan')
+      message.error(mensajeDeError(e, 'No se pudo eliminar plan'))
     }
   }
 
@@ -1439,7 +1416,7 @@ export default function PlatformAdminPage() {
       guardarSesionSoporte(res, '/admin/platform')
       navigate('/dashboard')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al acceder al tenant')
+      message.error(mensajeDeError(e, 'No se pudo acceder al tenant'))
     } finally {
       setImpersonating(null)
     }
@@ -1500,7 +1477,7 @@ export default function PlatformAdminPage() {
   })
   const planOptions = plans.map(plan => ({
     value: plan.plan,
-    label: <Tag color={planColorByIndex(plan.plan, plans)}>{plan.displayName}</Tag>,
+    label: <EtiquetaNeutra>{plan.displayName}</EtiquetaNeutra>,
   }))
 
   const tenantColumns: ColumnsType<TenantSummary> = [
@@ -1513,16 +1490,16 @@ export default function PlatformAdminPage() {
         return (
           <div>
             <b style={{ fontSize: 13 }}>{r.name}</b>
-            {r.legalName && r.legalName !== r.name && <div style={{ fontSize: 11, color: '#6b7280' }}>{r.legalName}</div>}
-            {r.taxId && <div style={{ fontSize: 11, color: '#aaa' }}>NIT: {r.taxId}</div>}
+            {r.legalName && r.legalName !== r.name && <div style={{ fontSize: 11, color: colors.muted }}>{r.legalName}</div>}
+            {r.taxId && <div style={{ fontSize: 11, color: colors.muted2 }}>NIT: {r.taxId}</div>}
             {/* El esquema donde viven sus datos: sin esto no se podía cruzar una fila
                 del panel con lo que muestran las tablas de la base. */}
             {r.schemaName && (
               <Tooltip title="Esquema donde viven los datos de este cliente">
                 <span style={{
                   display: 'inline-block', marginTop: 3,
-                  fontSize: 11, fontFamily: 'monospace', color: '#4b5563',
-                  background: '#f1f5f9', border: '1px solid #e2e8f0',
+                  fontSize: 11, fontFamily: 'monospace', color: colors.inkSoft,
+                  background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`,
                   borderRadius: 4, padding: '1px 6px',
                 }}>
                   tenant_{r.schemaName}
@@ -1530,7 +1507,7 @@ export default function PlatformAdminPage() {
               </Tooltip>
             )}
             {coincidencias.map(c => (
-              <div key={c.id} style={{ fontSize: 11, color: '#1faec2', marginTop: 2 }}>
+              <div key={c.id} style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>
                 ↳ {c.tradeName || c.legalName}{c.taxId ? ` · NIT ${c.taxId}` : ''}
               </div>
             ))}
@@ -1557,15 +1534,13 @@ export default function PlatformAdminPage() {
       dataIndex: 'status', width: 140,
       render: (v?: string, r?: TenantSummary) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Badge status={STATUS_COLOR[v ?? ''] ?? 'default'} text={v ?? '—'} />
+          <EstadoPunto tono={STATUS_TONO[v ?? ''] ?? 'neutro'}>{v ?? '—'}</EstadoPunto>
           {v === 'trial' && r?.trialDaysLeft !== undefined && (
-            <Tag
-              color={!r.trialDaysLeft ? 'red' : r.trialDaysLeft <= 7 ? 'orange' : 'blue'}
-              style={{ fontSize: 11, marginLeft: 0, width: 'fit-content' }}
-              icon={<ClockCircleOutlined />}
-            >
-              {r.trialDaysLeft > 0 ? `${r.trialDaysLeft} días` : 'Vencido'}
-            </Tag>
+            <span style={{ fontSize: 12 }}>
+              <EstadoPunto tono={!r.trialDaysLeft ? 'alerta' : r.trialDaysLeft <= 7 ? 'atencion' : 'neutro'}>
+                {r.trialDaysLeft > 0 ? `${r.trialDaysLeft} días` : 'Vencido'}
+              </EstadoPunto>
+            </span>
           )}
         </div>
       ),
@@ -1575,7 +1550,7 @@ export default function PlatformAdminPage() {
       title: 'Usuarios', dataIndex: 'usersCount', width: 80, align: 'center' as const,
       render: (v: number | undefined, r) => (
         <Tooltip title="Ver / bloquear / habilitar usuarios">
-          <a style={{ color: '#1B3A6B', fontWeight: 500 }} onClick={() => openDetail(r.id)}>{v ?? 0}</a>
+          <a style={{ color: colors.admin, fontWeight: 500 }} onClick={() => openDetail(r.id)}>{v ?? 0}</a>
         </Tooltip>
       ),
     },
@@ -1584,7 +1559,7 @@ export default function PlatformAdminPage() {
       render: (_, r) => {
         const v = tenantMrr(r)
         return v > 0
-          ? <b style={{ color: '#1B3A6B' }}>{fmtMoney(v, tenantCur(r))}</b>
+          ? <b style={{ color: colors.ink }}>{fmtMoney(v, tenantCur(r))}</b>
           : <Text type="secondary">—</Text>
       },
     },
@@ -1592,14 +1567,16 @@ export default function PlatformAdminPage() {
       title: 'Próximo cobro', width: 130,
       render: (_, r) => {
         if (r.status === 'trial' && r.trialDaysLeft != null)
-          return <Tag color={r.trialDaysLeft <= 7 ? 'orange' : 'blue'} icon={<ClockCircleOutlined />} style={{ fontSize: 11 }}>trial · {r.trialDaysLeft}d</Tag>
+          return <EstadoPunto tono={r.trialDaysLeft <= 7 ? 'atencion' : 'neutro'}>trial · {r.trialDaysLeft}d</EstadoPunto>
         // Cobro vencido: se ve hasta cuándo sigue operando antes de pasar a solo lectura
         if (r.subscriptionStatus === 'past_due')
           return (
             <Tooltip title={r.graciaHasta ? `Sin pago: pasa a solo lectura después del ${dayjs(r.graciaHasta).format('DD/MM/YYYY')}` : 'Cobro vencido'}>
-              <Tag color={r.status === 'suspended' ? 'red' : 'orange'} style={{ fontSize: 11 }}>
-                {r.status === 'suspended' ? 'Vencido · solo lectura' : `Vencido · gracia ${r.graciaHasta ? dayjs(r.graciaHasta).format('DD/MM') : ''}`}
-              </Tag>
+              <span>
+                <EstadoPunto tono={r.status === 'suspended' ? 'alerta' : 'atencion'}>
+                  {r.status === 'suspended' ? 'Vencido · solo lectura' : `Vencido · gracia ${r.graciaHasta ? dayjs(r.graciaHasta).format('DD/MM') : ''}`}
+                </EstadoPunto>
+              </span>
             </Tooltip>
           )
         if (r.nextChargeAt)
@@ -1615,7 +1592,7 @@ export default function PlatformAdminPage() {
             size="small" type="primary" icon={<EyeOutlined />}
             loading={impersonating === r.id}
             onClick={() => handleImpersonate(r)}
-            style={{ background: '#1B3A6B' }}
+           
             title="Acceder como este tenant"
           >
             Acceder
@@ -1628,7 +1605,7 @@ export default function PlatformAdminPage() {
           </Tooltip>
           <Tooltip title="Facturación e historial de pagos">
             <Button size="small" icon={<DollarOutlined />} onClick={() => openBillingModal(r)}
-              style={{ color: '#2ea172', borderColor: '#2ea172' }} />
+              style={{ color: colors.success, borderColor: colors.success }} />
           </Tooltip>
           <Dropdown
             trigger={['click']}
@@ -1639,13 +1616,13 @@ export default function PlatformAdminPage() {
             ] }}
           >
             <Button size="small" icon={<ClockCircleOutlined />} loading={trialActingId === r.id}
-              title="Trial: activar o extender" style={{ color: '#b7791f', borderColor: '#e5c07b' }} />
+              title="Trial: activar o extender" />
           </Dropdown>
           {r.lastInvoiceUrl && (
             <Tooltip title={`Ver factura FEL ${r.lastInvoiceSerie ?? ''}`}>
               <Button size="small" icon={<FileTextOutlined />}
                 onClick={() => window.open(r.lastInvoiceUrl!, '_blank', 'noopener')}
-                style={{ color: '#1faec2', borderColor: '#1faec2' }} />
+                 />
             </Tooltip>
           )}
           <Popconfirm
@@ -1662,7 +1639,7 @@ export default function PlatformAdminPage() {
           </Popconfirm>
           <Tooltip title={((r as any).settings?.allowedModules?.length ? `Módulos restringidos (${(r as any).settings.allowedModules.length})` : 'Restringir módulos visibles')}>
             <Button size="small" icon={<AppstoreOutlined />}
-              style={(r as any).settings?.allowedModules?.length ? { color: '#b45309', borderColor: '#e5c07b' } : undefined}
+              
               onClick={() => { setModTenant(r); setModSel(((r as any).settings?.allowedModules as string[] | undefined) ?? null) }} />
           </Tooltip>
           <Tooltip title={r.status === 'active' ? 'No se puede eliminar un tenant activo (cliente pagando)' : 'Eliminar tenant definitivamente'}>
@@ -1678,24 +1655,22 @@ export default function PlatformAdminPage() {
   if (nivelAdmin(user) !== 'full') return null
 
   return (
-    <div style={{ padding: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div>
-          <Title level={3} style={{ margin: 0, color: '#0a0a0a' }}>
-            <GlobalOutlined style={{ marginRight: 10 }} />Platform Admin
-          </Title>
-          <Text type="secondary" style={{ fontSize: 12 }}>Vista global de todos los tenants y planes</Text>
-        </div>
-        <Space>
-          <Button type="primary" icon={<SendOutlined />} onClick={() => setDemoOpen(true)}
-            style={{ background: '#1faec2' }}>
-            Enviar demo
-          </Button>
-          <Button icon={<ReloadOutlined />} onClick={() => { loadTenants(); loadPlans() }} loading={loading}>
-            Actualizar
-          </Button>
-        </Space>
-      </div>
+    <div>
+      <PageHeader
+        icon={<GlobalOutlined />}
+        title="Panel de plataforma"
+        subtitle="Vista global de todos los clientes y planes"
+        actions={(
+          <>
+            <Button icon={<ReloadOutlined />} onClick={() => { loadTenants(); loadPlans() }} loading={loading}>
+              Actualizar
+            </Button>
+            <Button type="primary" icon={<SendOutlined />} onClick={() => setDemoOpen(true)}>
+              Enviar demo
+            </Button>
+          </>
+        )}
+      />
 
       {/* Modal: datos del cliente (nombre, razón social, NIT) */}
       <Modal
@@ -1704,35 +1679,35 @@ export default function PlatformAdminPage() {
         onCancel={() => setClienteEditando(null)}
         onOk={guardarCliente}
         okText="Guardar"
-        okButtonProps={{ loading: guardandoCliente, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: guardandoCliente }}
         cancelText="Cancelar"
         width={460}
         destroyOnClose
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {clienteEditando?.schemaName && (
-            <div style={{ fontSize: 12, color: '#6b7280' }}>
+            <div style={{ fontSize: 12, color: colors.muted }}>
               Esquema:{' '}
-              <span style={{ fontFamily: 'monospace', color: '#0a0a0a' }}>
+              <span style={{ fontFamily: 'monospace', color: colors.ink }}>
                 tenant_{clienteEditando.schemaName}
               </span>
-              <div style={{ fontSize: 11, color: '#aaa' }}>No cambia al renombrar al cliente.</div>
+              <div style={{ fontSize: 11, color: colors.muted2 }}>No cambia al renombrar al cliente.</div>
             </div>
           )}
           <div>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>Nombre del cliente</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Nombre del cliente</Text>
             <Input
               value={datosCliente.name}
               onChange={e => setDatosCliente(d => ({ ...d, name: e.target.value }))}
               placeholder="Ej: GLL Consulting"
             />
-            <div style={{ fontSize: 11, color: '#aaa', marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: colors.muted2, marginTop: 4 }}>
               Es el nombre con el que el cliente aparece en este panel y en la factura de su
               suscripción. No cambia el esquema de sus datos ni el nombre de sus empresas.
             </div>
           </div>
           <div>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>Razón social</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Razón social</Text>
             <Input
               value={datosCliente.legalName}
               onChange={e => setDatosCliente(d => ({ ...d, legalName: e.target.value }))}
@@ -1740,7 +1715,7 @@ export default function PlatformAdminPage() {
             />
           </div>
           <div>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>NIT</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>NIT</Text>
             <Input
               value={datosCliente.taxId}
               onChange={e => setDatosCliente(d => ({ ...d, taxId: e.target.value }))}
@@ -1757,7 +1732,7 @@ export default function PlatformAdminPage() {
         onCancel={() => setModTenant(null)}
         onOk={handleGuardarModulos}
         okText="Guardar"
-        okButtonProps={{ loading: savingMod, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: savingMod }}
         cancelText="Cancelar"
         width={460}
       >
@@ -1784,7 +1759,7 @@ export default function PlatformAdminPage() {
             />
           </>
         )}
-        <div style={{ fontSize: 12, color: '#6b7280', marginTop: 12 }}>
+        <div style={{ fontSize: 12, color: colors.muted, marginTop: 12 }}>
           Los módulos no permitidos desaparecen del menú del tenant y sus switches quedan bloqueados con
           "No incluido en tu plan". Por defecto ningún tenant tiene restricción.
         </div>
@@ -1792,7 +1767,7 @@ export default function PlatformAdminPage() {
 
       {/* Modal: eliminar tenant definitivamente */}
       <Modal
-        title={<Space><DeleteOutlined style={{ color: '#e5484d' }} />Eliminar tenant definitivamente</Space>}
+        title={<Space><DeleteOutlined style={{ color: colors.danger }} />Eliminar tenant definitivamente</Space>}
         open={!!tenantAEliminar}
         onCancel={() => { setTenantAEliminar(null); setConfirmNombre('') }}
         onOk={handleEliminarTenant}
@@ -1805,7 +1780,7 @@ export default function PlatformAdminPage() {
           Se borrará <b>todo</b> el tenant <b>{tenantAEliminar?.name ?? tenantAEliminar?.tenantName}</b>: sus empresas,
           datos contables, usuarios (si no pertenecen a otro tenant) y suscripciones. <b>No se puede deshacer.</b>
         </p>
-        <p style={{ fontSize: 12, color: '#6b7280' }}>
+        <p style={{ fontSize: 12, color: colors.muted }}>
           Protecciones automáticas: no aplica a tenants activos ni con cobros registrados (clientes convertidos).
         </p>
         <Input
@@ -1816,54 +1791,32 @@ export default function PlatformAdminPage() {
       </Modal>
 
       {/* KPIs de control */}
-      <Row gutter={16} style={{ marginBottom: 20 }}>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <DollarOutlined style={{ color: '#1B3A6B' }} />MRR mensual
-            </div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#1B3A6B', marginTop: 4 }}>{fmtMoney(mrrTotal)}</div>
-            <div style={{ fontSize: 12, color: '#2ea172', marginTop: 2 }}>{activeCount} activa(s){mrrIsReal ? '' : ' · aprox.'}</div>
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }}>
-            <div style={{ fontSize: 13, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <CheckCircleOutlined style={{ color: '#2ea172' }} />Tenants activos
-            </div>
-            <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4 }}>
-              {activeCount} <span style={{ fontSize: 14, color: '#aaa', fontWeight: 400 }}>/ {stats?.totalTenants ?? tenants.length}</span>
-            </div>
-            <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
-              Prof. {stats?.byPlan.professional ?? 0} · Ent. {stats?.byPlan.enterprise ?? 0}
-            </div>
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }} style={{ background: trialCount ? '#fff8ec' : undefined, borderColor: trialCount ? '#f5d9a0' : undefined }}>
-            <div style={{ fontSize: 13, color: trialCount ? '#b7791f' : '#6b7280', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ClockCircleOutlined />En trial
-            </div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: trialCount ? '#b7791f' : undefined, marginTop: 4 }}>{trialCount}</div>
-            <div style={{ fontSize: 12, color: trialCount ? '#b7791f' : '#6b7280', marginTop: 2 }}>
-              {soonestTrial
-                ? `${soonestTrial.name} — ${soonestTrial.trialDaysLeft! > 0 ? `vence en ${soonestTrial.trialDaysLeft} días` : 'vencido'}`
-                : 'sin trials activos'}
-            </div>
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card size="small" styles={{ body: { padding: '14px 16px' } }} style={{ background: suspendedCount ? '#fdecec' : undefined, borderColor: suspendedCount ? '#f3b9b9' : undefined }}>
-            <div style={{ fontSize: 13, color: suspendedCount ? '#c0392b' : '#6b7280', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <StopOutlined />Suspendidos
-            </div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: suspendedCount ? '#c0392b' : undefined, marginTop: 4 }}>{suspendedCount}</div>
-            <div style={{ fontSize: 12, color: suspendedCount ? '#c0392b' : '#2ea172', marginTop: 2 }}>
-              {suspendedCount ? 'requieren seguimiento' : 'todo al día'}
-            </div>
-          </Card>
-        </Col>
-      </Row>
+      <FilaResumen min={200}>
+        <TarjetaResumen
+          titulo="MRR mensual"
+          valor={fmtMoney(mrrTotal)}
+          detalle={`${activeCount} activa(s)${mrrIsReal ? '' : ' · aprox.'}`}
+        />
+        <TarjetaResumen
+          titulo="Clientes activos"
+          valor={<>{activeCount} <span style={{ fontSize: 14, color: colors.muted2, fontWeight: 400 }}>/ {stats?.totalTenants ?? tenants.length}</span></>}
+          detalle={`Prof. ${stats?.byPlan.professional ?? 0} · Ent. ${stats?.byPlan.enterprise ?? 0}`}
+        />
+        <TarjetaResumen
+          titulo="En trial"
+          valor={trialCount}
+          tono={trialCount ? 'atencion' : undefined}
+          detalle={soonestTrial
+            ? `${soonestTrial.name}: ${soonestTrial.trialDaysLeft! > 0 ? `vence en ${soonestTrial.trialDaysLeft} días` : 'vencido'}`
+            : 'Sin trials activos'}
+        />
+        <TarjetaResumen
+          titulo="Suspendidos"
+          valor={suspendedCount}
+          tono={suspendedCount ? 'alerta' : undefined}
+          detalle={suspendedCount ? 'Requieren seguimiento' : 'Todo al día'}
+        />
+      </FilaResumen>
 
       <Tabs
         defaultActiveKey="tenants"
@@ -1872,7 +1825,7 @@ export default function PlatformAdminPage() {
             key: 'tenants',
             label: <Space><GlobalOutlined />Tenants ({tenants.length})</Space>,
             children: (
-              <Card size="small" extra={<Tag color="#ff7f00">Super Admin</Tag>}>
+              <Card size="small" extra={<EtiquetaNeutra>Super Admin</EtiquetaNeutra>}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
                   <Segmented
                     size="small"
@@ -1888,20 +1841,19 @@ export default function PlatformAdminPage() {
                   <Input
                     allowClear
                     size="small"
-                    prefix={<SearchOutlined style={{ color: '#aaa' }} />}
+                    prefix={<SearchOutlined style={{ color: colors.muted }} aria-hidden="true" />}
                     placeholder="Buscar cliente o empresa, NIT…"
                     value={tenantSearch}
                     onChange={e => setTenantSearch(e.target.value)}
                     style={{ maxWidth: 260, marginLeft: 'auto' }}
                   />
                 </div>
-                <Table
+                <TablaDatos
+                  vacio={{ titulo: 'No hay clientes con esa búsqueda' }}
                   rowKey="id"
                   columns={tenantColumns}
                   dataSource={filteredTenants}
                   loading={loading}
-                  size="small"
-                  pagination={{ pageSize: 20 }}
                   expandable={{
                     expandedRowRender: (r) => (
                       <Table
@@ -1918,10 +1870,10 @@ export default function PlatformAdminPage() {
                               <span>
                                 <b>{c.legalName}</b>
                                 {c.tradeName && c.tradeName !== c.legalName && (
-                                  <span style={{ color: '#6b7280', fontSize: 11 }}> · {c.tradeName}</span>
+                                  <span style={{ color: colors.muted, fontSize: 11 }}> · {c.tradeName}</span>
                                 )}
                                 {c.isDefault && (
-                                  <Tag color="blue" style={{ marginLeft: 6, fontSize: 10, padding: '0 5px', lineHeight: '16px' }}>Principal</Tag>
+                                  <span style={{ marginLeft: 6 }}><EtiquetaNeutra>Principal</EtiquetaNeutra></span>
                                 )}
                               </span>
                             ),
@@ -1932,14 +1884,14 @@ export default function PlatformAdminPage() {
                           { title: 'Usuarios', dataIndex: 'usersCount', width: 80, align: 'center' as const },
                           {
                             title: 'Estado', dataIndex: 'isActive', width: 90,
-                            render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? 'Activa' : 'Inactiva'}</Tag>,
+                            render: (v: boolean) => <EstadoPunto tono={v ? 'bien' : 'neutro'}>{v ? 'Activa' : 'Inactiva'}</EstadoPunto>,
                           },
                           {
                             title: 'Principal', width: 150, align: 'center' as const,
                             render: (_: any, c: any) => {
                               // La principal con otro NIT que la cuenta: la factura saldría a nombre equivocado
                               const desalineada = c.isDefault && (c.taxId ?? '') !== (r.taxId ?? '')
-                              if (c.isDefault && !desalineada) return <StarFilled style={{ color: '#ff7f00' }} />
+                              if (c.isDefault && !desalineada) return <StarFilled style={{ color: colors.accent }} />
                               return (
                                 <Popconfirm
                                   title={desalineada ? '¿Facturar la suscripción a esta empresa?' : '¿Hacerla la empresa principal?'}
@@ -1948,7 +1900,7 @@ export default function PlatformAdminPage() {
                                   okText="Sí" cancelText="No"
                                 >
                                   <Button size="small" loading={haciendoPrincipal === c.id}
-                                    icon={desalineada ? <StarFilled style={{ color: '#ff7f00' }} /> : <StarOutlined />}>
+                                    icon={desalineada ? <StarFilled style={{ color: colors.accent }} /> : <StarOutlined />}>
                                     {desalineada ? 'Usar para facturar' : 'Hacer principal'}
                                   </Button>
                                 </Popconfirm>
@@ -1978,7 +1930,7 @@ export default function PlatformAdminPage() {
             children: (
               <>
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                <Button type="primary" icon={<PlusOutlined />} onClick={openCreatePlan} style={{ background: '#1faec2' }}>
+                <Button type="primary" icon={<PlusOutlined />} onClick={openCreatePlan}>
                   Nuevo plan
                 </Button>
               </div>
@@ -1989,9 +1941,9 @@ export default function PlatformAdminPage() {
                       size="small"
                       title={
                         <Space>
-                          <Tag color={planColorByIndex(plan.plan, plans)} style={{ fontSize: 13, padding: '2px 10px' }}>
+                          <EtiquetaNeutra>
                             {plan.displayName}
-                          </Tag>
+                          </EtiquetaNeutra>
                         </Space>
                       }
                       extra={
@@ -2018,22 +1970,22 @@ export default function PlatformAdminPage() {
                           value={Number(plan.priceMonthly)}
                           prefix={plan.currency === 'GTQ' ? 'Q' : plan.currency === 'EUR' ? '€' : '$'}
                           suffix={`/ mes ${plan.currency}`}
-                          valueStyle={{ fontSize: 24, color: '#0a0a0a' }}
+                          valueStyle={{ fontSize: 24, color: colors.ink }}
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12, fontSize: 13 }}>
                         <Space>
-                          <BankOutlined style={{ color: '#1faec2' }} />
+                          <BankOutlined style={{ color: colors.muted }} aria-hidden="true" />
                           <Text>{plan.maxCompanies >= 999 ? 'Empresas ilimitadas' : `${plan.maxCompanies} empresa${plan.maxCompanies !== 1 ? 's' : ''}`}</Text>
                         </Space>
                         <Space>
-                          <TeamOutlined style={{ color: '#6b7280' }} />
+                          <TeamOutlined style={{ color: colors.muted }} />
                           <Text>{plan.maxUsers >= 999 ? 'Usuarios ilimitados' : `${plan.maxUsers} usuario${plan.maxUsers !== 1 ? 's' : ''}`}</Text>
                         </Space>
                       </div>
                       {/* Matriz de módulos — misma vista que ve el cliente, para administrarla con contexto */}
-                      <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 10, marginBottom: 4 }}>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: '#1B3A6B', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 4 }}>
+                      <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 10, marginBottom: 4 }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 4 }}>
                           Módulos incluidos
                         </div>
                         {MODULOS_LUCIA.map(m => {
@@ -2041,24 +1993,24 @@ export default function PlatformAdminPage() {
                           return (
                             <div key={m.value} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, padding: '2px 0', opacity: incluido ? 1 : 0.4 }}>
                               {incluido
-                                ? <CheckCircleOutlined style={{ color: '#2ea172', flexShrink: 0 }} />
-                                : <MinusCircleOutlined style={{ color: '#9ca3af', flexShrink: 0 }} />}
-                              <span style={{ color: '#374151' }}>{m.label}</span>
+                                ? <CheckCircleOutlined style={{ color: colors.success, flexShrink: 0 }} />
+                                : <MinusCircleOutlined style={{ color: colors.muted2, flexShrink: 0 }} />}
+                              <span style={{ color: colors.inkSoft }}>{m.label}</span>
                             </div>
                           )
                         })}
                         {(plan.modules ?? []).length === 0 && (
-                          <div style={{ color: '#b45309', fontSize: 11, fontStyle: 'italic' }}>Sin módulos definidos — edítalo con el lápiz</div>
+                          <div style={{ color: colors.ink, fontSize: 11, fontStyle: 'italic' }}>Sin módulos definidos — edítalo con el lápiz</div>
                         )}
                       </div>
-                      <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 10, maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
+                      <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 10, maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
                         {(plan.features || []).length === 0 && (
-                          <div style={{ color: '#9ca3af', fontSize: 12, fontStyle: 'italic' }}>Sin características definidas</div>
+                          <div style={{ color: colors.muted2, fontSize: 12, fontStyle: 'italic' }}>Sin características definidas</div>
                         )}
                         {(plan.features || []).map((f, i) =>
                           f.startsWith('###') ? (
                             <div key={i} style={{
-                              fontSize: 10.5, fontWeight: 700, color: '#1B3A6B',
+                              fontSize: 10.5, fontWeight: 700, color: colors.muted,
                               textTransform: 'uppercase', letterSpacing: 0.6,
                               marginTop: i > 0 ? 12 : 0, marginBottom: 4,
                             }}>
@@ -2067,15 +2019,15 @@ export default function PlatformAdminPage() {
                           ) : (
                             <div key={i} style={{
                               display: 'flex', alignItems: 'flex-start', gap: 7,
-                              fontSize: 12.5, color: '#374151', padding: '3px 0',
+                              fontSize: 12.5, color: colors.inkSoft, padding: '3px 0',
                             }}>
-                              <CheckCircleOutlined style={{ color: '#2ea172', marginTop: 2, flexShrink: 0 }} />
+                              <CheckCircleOutlined style={{ color: colors.success, marginTop: 2, flexShrink: 0 }} />
                               <span>{f}</span>
                             </div>
                           )
                         )}
                       </div>
-                      <div style={{ marginTop: 12, color: '#6b7280', fontSize: 11 }}>
+                      <div style={{ marginTop: 12, color: colors.muted, fontSize: 11 }}>
                         {tenants.filter(t => (t.plan ?? 'basic') === plan.plan).length} tenant(s) en este plan
                       </div>
                     </Card>
@@ -2083,7 +2035,7 @@ export default function PlatformAdminPage() {
                 ))}
                 {plans.length === 0 && (
                   <Col span={24}>
-                    <div style={{ textAlign: 'center', padding: 40, color: '#aaa' }}>
+                    <div style={{ textAlign: 'center', padding: 40, color: colors.muted2 }}>
                       Cargando planes... (se crean automáticamente en el primer inicio del servidor)
                     </div>
                   </Col>
@@ -2094,7 +2046,7 @@ export default function PlatformAdminPage() {
           },
           {
             key: 'templates',
-            label: <Space><StarFilled style={{ color: '#f59e0b' }} />Plantillas onboarding</Space>,
+            label: <Space><StarFilled style={{ color: colors.muted }} aria-hidden="true" />Plantillas onboarding</Space>,
             children: <TemplatesTab />,
           },
           {
@@ -2109,7 +2061,7 @@ export default function PlatformAdminPage() {
           },
           {
             key: 'demos',
-            label: <Space><SendOutlined style={{ color: '#1faec2' }} />Demos</Space>,
+            label: <Space><SendOutlined style={{ color: colors.muted }} aria-hidden="true" />Demos</Space>,
             children: <DemosTab />,
           },
           {
@@ -2134,8 +2086,8 @@ export default function PlatformAdminPage() {
             <>
               {/* Encabezado de control */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-                <Tag color={planColorByIndex(detail.plan ?? '', plans)}>{detail.plan ?? 'basic'}</Tag>
-                <Badge status={STATUS_COLOR[detail.status ?? ''] ?? 'default'} text={detail.status} />
+                <EtiquetaNeutra>{detail.plan ?? 'basic'}</EtiquetaNeutra>
+                <EstadoPunto tono={STATUS_TONO[detail.status ?? ''] ?? 'neutro'}>{detail.status}</EstadoPunto>
                 {detail.taxId && <Text type="secondary" style={{ fontSize: 12 }}>NIT {detail.taxId}</Text>}
                 {detail.createdAt && <Text type="secondary" style={{ fontSize: 12 }}>· Creado {new Date(detail.createdAt).toLocaleDateString('es-GT')}</Text>}
                 {detail.setup?.completados > 0 && (() => {
@@ -2154,9 +2106,9 @@ export default function PlatformAdminPage() {
               {/* Tira de métricas */}
               <Row gutter={12} style={{ marginBottom: 16 }}>
                 <Col span={6}>
-                  <div style={{ background: '#f7f8fa', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>MRR mensual</div>
-                    <div style={{ fontSize: 18, fontWeight: 600, color: '#1B3A6B' }}>
+                  <div style={{ background: colors.neutralSoft, borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 12, color: colors.muted }}>MRR mensual</div>
+                    <div style={{ fontSize: 18, fontWeight: 600, color: colors.ink }}>
                       {detailBilling?.subscription
                         ? `${detailBilling.subscription.billingCurrency} ${Number(detailBilling.subscription.billingAmountLocal || detailBilling.subscription.monthlyPrice).toFixed(2)}`
                         : detail.status === 'active' ? fmtMoney(tenantMonthly(detail)) : '—'}
@@ -2164,21 +2116,21 @@ export default function PlatformAdminPage() {
                   </div>
                 </Col>
                 <Col span={6}>
-                  <div style={{ background: '#f7f8fa', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>Empresas</div>
+                  <div style={{ background: colors.neutralSoft, borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 12, color: colors.muted }}>Empresas</div>
                     <div style={{ fontSize: 18, fontWeight: 600 }}>{detail.companies?.length ?? 0}</div>
                   </div>
                 </Col>
                 <Col span={6}>
-                  <div style={{ background: '#f7f8fa', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>Usuarios</div>
+                  <div style={{ background: colors.neutralSoft, borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 12, color: colors.muted }}>Usuarios</div>
                     <div style={{ fontSize: 18, fontWeight: 600 }}>{detail.users?.length ?? 0}</div>
                   </div>
                 </Col>
                 <Col span={6}>
-                  <div style={{ background: '#f7f8fa', borderRadius: 8, padding: '10px 12px' }}>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>{detailBilling?.trialDaysLeft != null ? 'Trial' : 'Próx. cobro'}</div>
-                    <div style={{ fontSize: 18, fontWeight: 600, color: detailBilling?.trialDaysLeft != null ? '#b7791f' : undefined }}>
+                  <div style={{ background: colors.neutralSoft, borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontSize: 12, color: colors.muted }}>{detailBilling?.trialDaysLeft != null ? 'Trial' : 'Próx. cobro'}</div>
+                    <div style={{ fontSize: 18, fontWeight: 600, color: detailBilling?.trialDaysLeft != null ? colors.ink : undefined }}>
                       {detailBilling?.trialDaysLeft != null
                         ? `${detailBilling.trialDaysLeft} días`
                         : detailBilling?.subscription?.nextChargeAt
@@ -2192,9 +2144,9 @@ export default function PlatformAdminPage() {
               {/* Suscripción + cobros recientes */}
               {detailBilling && (
                 <Card size="small" style={{ marginBottom: 16 }}
-                  title={<Space><DollarOutlined style={{ color: '#2ea172' }} />Cobros recientes</Space>}>
+                  title={<Space><DollarOutlined style={{ color: colors.success }} />Cobros recientes</Space>}>
                   {detailBilling.subscription && (
-                    <div style={{ marginBottom: 10, fontSize: 12, color: '#374151' }}>
+                    <div style={{ marginBottom: 10, fontSize: 12, color: colors.inkSoft }}>
                       Suscripción <b>{detailBilling.subscription.plan}</b> · {detailBilling.subscription.status}
                       {detailBilling.subscription.qpayproCardLast4
                         ? ` · ${detailBilling.subscription.qpayproCardBrand} ••••${detailBilling.subscription.qpayproCardLast4}`
@@ -2208,11 +2160,11 @@ export default function PlatformAdminPage() {
                     columns={[
                       { title: 'Fecha', dataIndex: 'chargedAt', width: 100, render: (v: string) => v ? new Date(v).toLocaleDateString('es-GT') : '—' },
                       { title: 'Monto', width: 120, render: (_, p) => `${p.currency} ${Number(p.amount).toFixed(2)}` },
-                      { title: 'Estado', dataIndex: 'result', width: 90, render: (v: string) => <Tag color={v === 'approved' ? 'success' : v === 'declined' ? 'error' : 'default'}>{v}</Tag> },
+                      { title: 'Estado', dataIndex: 'result', width: 90, render: (v: string) => <EstadoPunto tono={v === 'approved' ? 'bien' : v === 'declined' ? 'alerta' : 'neutro'}>{v}</EstadoPunto> },
                       {
                         title: 'FEL',
                         render: (_, p) => p.felUuid
-                          ? <Space size={4}><Tag color="success" style={{ fontSize: 11 }}>{p.felSerie}-{p.felNumero}</Tag>{p.felInvoiceUrl && <Button size="small" href={p.felInvoiceUrl} target="_blank" icon={<FileTextOutlined />} />}</Space>
+                          ? <Space size={4}><EstadoPunto tono="bien">{p.felSerie}-{p.felNumero}</EstadoPunto>{p.felInvoiceUrl && <Button size="small" href={p.felInvoiceUrl} target="_blank" icon={<FileTextOutlined />} />}</Space>
                           : <Text type="secondary">—</Text>,
                       },
                     ]}
@@ -2226,7 +2178,7 @@ export default function PlatformAdminPage() {
                     dataSource={detail.companies}
                     expandable={{
                       expandedRowRender: (c) => (
-                        <div style={{ padding: '8px 16px', background: '#fafbfc' }}>
+                        <div style={{ padding: '8px 16px', background: colors.neutralSoft }}>
                           <Text style={{ fontSize: 12, fontWeight: 500 }}>Asignar usuario a {c.legalName}:</Text>
                           <Space style={{ marginTop: 8 }}>
                             <Select
@@ -2239,7 +2191,7 @@ export default function PlatformAdminPage() {
                               })) ?? []}
                             />
                             <Button size="small" type="primary" loading={savingAssign && assigningCompanyId === c.id}
-                              style={{ background: '#1faec2' }}
+                             
                               onClick={() => handleAssignUserToCompany(detail.id, c.id)}>
                               Asignar
                             </Button>
@@ -2253,14 +2205,14 @@ export default function PlatformAdminPage() {
                         render: (_, c) => (
                           <div>
                             <b>{c.legalName}</b>
-                            <div style={{ fontSize: 11, color: '#6b7280' }}>{c.companyNumber ?? 'Sin codigo'} · {c.taxId ?? 'Sin tax id'}</div>
+                            <div style={{ fontSize: 11, color: colors.muted }}>{c.companyNumber ?? 'Sin codigo'} · {c.taxId ?? 'Sin tax id'}</div>
                           </div>
                         ),
                       },
-                      { title: 'Pais', width: 70, render: (_, c) => <Tag>{c.countryCode}</Tag> },
-                      { title: 'Moneda', dataIndex: 'currencyCode', width: 80, render: (v: string) => <Tag>{v}</Tag> },
+                      { title: 'Pais', width: 70, render: (_, c) => <EtiquetaNeutra>{c.countryCode}</EtiquetaNeutra> },
+                      { title: 'Moneda', dataIndex: 'currencyCode', width: 80, render: (v: string) => <EtiquetaNeutra>{v}</EtiquetaNeutra> },
                       { title: 'Usuarios', dataIndex: 'usersCount', width: 80, align: 'center' as const },
-                      { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <Badge status={v === 'active' ? 'success' : 'warning'} text={v} /> },
+                      { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <EstadoPunto tono={v === 'active' ? 'bien' : 'atencion'}>{v}</EstadoPunto> },
                       {
                         title: '',
                         width: 90,
@@ -2295,10 +2247,10 @@ export default function PlatformAdminPage() {
                         title: 'Roles',
                         width: 160,
                         render: (_, u) => u.isSuperAdmin
-                          ? <Tag color="#e5484d">SuperAdmin</Tag>
-                          : (u.roles?.length ? u.roles.map(r => <Tag key={r}>{r}</Tag>) : <Tag>Usuario</Tag>),
+                          ? <EtiquetaNeutra>Super Admin</EtiquetaNeutra>
+                          : (u.roles?.length ? u.roles.map(r => <EtiquetaNeutra key={r}>{r}</EtiquetaNeutra>) : <EtiquetaNeutra>Usuario</EtiquetaNeutra>),
                       },
-                      { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <Badge status={v === 'active' ? 'success' : 'warning'} text={v} /> },
+                      { title: 'Estado', dataIndex: 'status', width: 100, render: (v: string) => <EstadoPunto tono={v === 'active' ? 'bien' : 'atencion'}>{v}</EstadoPunto> },
                       {
                         title: '',
                         width: 120,
@@ -2329,7 +2281,7 @@ export default function PlatformAdminPage() {
 
       {/* Modal facturación por tenant */}
       <Modal
-        title={<Space><DollarOutlined style={{ color: '#2ea172' }} />Facturación — {billingTenant?.name}</Space>}
+        title={<Space><DollarOutlined style={{ color: colors.success }} />Facturación — {billingTenant?.name}</Space>}
         open={billingModalOpen}
         onCancel={() => { setBillingModalOpen(false); setBillingTenant(null); setBillingInfo(null) }}
         footer={<Button onClick={() => { setBillingModalOpen(false); setBillingTenant(null); setBillingInfo(null) }}>Cerrar</Button>}
@@ -2340,23 +2292,23 @@ export default function PlatformAdminPage() {
           : billingInfo && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Trial */}
-              <Card size="small" title={<Space><ClockCircleOutlined style={{ color: '#f59e0b' }} /><span style={{ color: '#f59e0b', fontWeight: 600 }}>Trial de uso</span></Space>}>
+              <Card size="small" title={<Space><ClockCircleOutlined style={{ color: colors.muted }} aria-hidden="true" /><span style={{ color: colors.ink, fontWeight: 600 }}>Trial de uso</span></Space>}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
                   <Statistic
                     title="Días restantes"
                     value={billingInfo.trialDaysLeft ?? '—'}
                     suffix={billingInfo.trialDaysLeft !== null ? 'días' : ''}
                     valueStyle={{
-                      color: billingInfo.trialDaysLeft === null ? '#aaa'
-                        : billingInfo.trialDaysLeft <= 7 ? '#e5484d'
-                        : billingInfo.trialDaysLeft <= 15 ? '#f59e0b' : '#2ea172',
+                      color: billingInfo.trialDaysLeft === null ? colors.muted2
+                        : billingInfo.trialDaysLeft <= 7 ? colors.danger
+                        : billingInfo.trialDaysLeft <= 15 ? colors.accent : colors.success,
                       fontSize: 28,
                     }}
                   />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <Space>
                       <Button type="primary" loading={trialActivating} onClick={() => handleActivateTrial(30)}
-                        style={{ background: '#f59e0b', borderColor: '#f59e0b' }} icon={<PlayCircleOutlined />}>
+                        icon={<PlayCircleOutlined />}>
                         Activar 30 días
                       </Button>
                       <Button loading={trialActivating} onClick={() => handleActivateTrial(15)} icon={<PlayCircleOutlined />}>
@@ -2376,7 +2328,7 @@ export default function PlatformAdminPage() {
               </Card>
 
               {/* Precio personalizado */}
-              <Card size="small" title={<Space><DollarOutlined style={{ color: '#1faec2' }} /><span style={{ color: '#1faec2', fontWeight: 600 }}>Precio mensual personalizado</span></Space>}>
+              <Card size="small" title={<Space><DollarOutlined style={{ color: colors.muted }} aria-hidden="true" /><span style={{ color: colors.ink, fontWeight: 600 }}>Precio mensual personalizado</span></Space>}>
                 <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 12 }}>
                   Precio negociado para este cliente (referencia). Dejar vacío para usar el precio del plan.
                 </Text>
@@ -2391,7 +2343,7 @@ export default function PlatformAdminPage() {
                     placeholder={`Precio del plan`}
                   />
                   <Button type="primary" loading={savingPrice} onClick={() => handleSavePrice(customPrice)}
-                    style={{ background: '#1faec2' }}>
+                   >
                     Guardar
                   </Button>
                   {customPrice !== null && (
@@ -2406,8 +2358,8 @@ export default function PlatformAdminPage() {
               {billingInfo.subscription && (
                 <Card size="small" title="Suscripción activa">
                   <Descriptions size="small" column={3}>
-                    <Descriptions.Item label="Plan"><Tag color="#1faec2">{billingInfo.subscription.plan}</Tag></Descriptions.Item>
-                    <Descriptions.Item label="Estado"><Badge status={billingInfo.subscription.status === 'active' ? 'success' : 'warning'} text={billingInfo.subscription.status} /></Descriptions.Item>
+                    <Descriptions.Item label="Plan"><EtiquetaNeutra>{billingInfo.subscription.plan}</EtiquetaNeutra></Descriptions.Item>
+                    <Descriptions.Item label="Estado"><EstadoPunto tono={billingInfo.subscription.status === 'active' ? 'bien' : 'atencion'}>{billingInfo.subscription.status}</EstadoPunto></Descriptions.Item>
                     <Descriptions.Item label="Monto mensual">
                       {billingInfo.subscription.billingCurrency} {Number(billingInfo.subscription.billingAmountLocal || billingInfo.subscription.monthlyPrice).toFixed(2)}
                     </Descriptions.Item>
@@ -2457,14 +2409,14 @@ export default function PlatformAdminPage() {
                     {
                       title: 'Estado', dataIndex: 'result', width: 90,
                       render: (v: string) => (
-                        <Tag color={v === 'approved' ? 'success' : v === 'declined' ? 'error' : 'default'}>{v}</Tag>
+                        <EstadoPunto tono={v === 'approved' ? 'bien' : v === 'declined' ? 'alerta' : 'neutro'}>{v}</EstadoPunto>
                       ),
                     },
                     {
                       title: 'No. Trans.', dataIndex: 'qpayproTransactionId', width: 140,
                       render: (v: string | undefined, p) => p.metodo && p.metodo !== 'tarjeta' ? (
                         <Space direction="vertical" size={0}>
-                          <Tag style={{ fontSize: 11 }}>{METODO_COBRO_LABEL[p.metodo]}</Tag>
+                          <EtiquetaNeutra>{METODO_COBRO_LABEL[p.metodo]}</EtiquetaNeutra>
                           {p.referencia && <Text code style={{ fontSize: 11 }}>{p.referencia}</Text>}
                         </Space>
                       ) : v ? <Text code style={{ fontSize: 11 }}>{v.slice(0, 12)}</Text> : <Text type="secondary">—</Text>,
@@ -2473,7 +2425,7 @@ export default function PlatformAdminPage() {
                       title: 'FEL', width: 140,
                       render: (_, p) => p.felUuid ? (
                         <Space size={4}>
-                          <Tag color="success" style={{ fontSize: 11 }}>{p.felSerie}-{p.felNumero}</Tag>
+                          <EstadoPunto tono="bien">{p.felSerie}-{p.felNumero}</EstadoPunto>
                           {p.felInvoiceUrl && (
                             <Button size="small" href={p.felInvoiceUrl} target="_blank" icon={<FileTextOutlined />} />
                           )}
@@ -2481,7 +2433,7 @@ export default function PlatformAdminPage() {
                       ) : p.result === 'approved' ? (
                         // La emite sola la facturación automática, vinculada al cobro
                         <Tooltip title="La factura se emite automáticamente para cada cobro aprobado">
-                          <Tag style={{ fontSize: 11 }}>Por emitir</Tag>
+                          <EstadoPunto tono="atencion">Por emitir</EstadoPunto>
                         </Tooltip>
                       ) : <Text type="secondary">—</Text>,
                     },
@@ -2491,7 +2443,7 @@ export default function PlatformAdminPage() {
                         <Button
                           size="small" icon={<PrinterOutlined />}
                           onClick={() => navigate(`/admin/comprobante-pago/${p.id}`)}
-                          style={{ color: '#1B3A6B', borderColor: '#1B3A6B', fontSize: 11 }}
+                          style={{ fontSize: 11 }}
                         >
                           Ver
                         </Button>
@@ -2507,13 +2459,13 @@ export default function PlatformAdminPage() {
 
       {/* Modal registrar cobro manual (link de pago QPayPro / transferencia) */}
       <Modal
-        title={<Space><DollarOutlined style={{ color: '#2ea172' }} />Registrar cobro manual — {billingTenant?.name}</Space>}
+        title={<Space><DollarOutlined style={{ color: colors.success }} />Registrar cobro manual — {billingTenant?.name}</Space>}
         open={cobroModalOpen}
         onCancel={() => setCobroModalOpen(false)}
         onOk={() => cobroForm.submit()}
         confirmLoading={savingCobro}
         okText="Registrar cobro"
-        okButtonProps={{ style: { background: '#2ea172' } }}
+        okButtonProps={{ style: { background: colors.success } }}
         width={560}
       >
         <Form form={cobroForm} layout="vertical" size="small" onFinish={handleRegistrarCobro}
@@ -2559,8 +2511,7 @@ export default function PlatformAdminPage() {
         onOk={handleSavePlan}
         confirmLoading={savingPlan}
         okText="Guardar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
-        width={480}
+                width={480}
       >
         <Form form={planForm} layout="vertical" style={{ marginTop: 16 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 12px' }}>
@@ -2594,14 +2545,14 @@ export default function PlatformAdminPage() {
               options={MODULOS_LUCIA.map(m => ({ value: m.value, label: m.label }))}
               style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 16px',
-                border: '1px solid #f0f0f0', borderRadius: 8, padding: '12px 14px', width: '100%',
+                border: `1px solid ${colors.border}`, borderRadius: 8, padding: '12px 14px', width: '100%',
               }}
             />
           </Form.Item>
           <Form.Item
             name="featuresText"
             label="Características (una por línea — usa ### para secciones)"
-            extra={<span style={{ fontSize: 11, color: '#9ca3af' }}>Ej: <code>### Facturación</code> crea un encabezado de sección</span>}
+            extra={<span style={{ fontSize: 11, color: colors.muted2 }}>Ej: <code>### Facturación</code> crea un encabezado de sección</span>}
           >
             <Input.TextArea
               rows={5}

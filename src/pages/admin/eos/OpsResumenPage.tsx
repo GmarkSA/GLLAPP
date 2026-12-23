@@ -10,6 +10,7 @@ import { getApiError } from '../../../api/axios'
 import { EncabezadoEos, usePersonas } from './comunes'
 import ImportarPlanModal from './ImportarPlanModal'
 import RecordatoriosCard from './RecordatoriosCard'
+import { colors } from '../../../styles/theme'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -81,11 +82,11 @@ export default function OpsResumenPage() {
           {PIEZAS_EOS.map(p => (
             <Col key={p.clave} xs={24} sm={12} lg={8}>
               <div
-                style={{ background: '#f5f8fc', borderRadius: 8, padding: 14, height: '100%', cursor: p.ruta ? 'pointer' : 'default' }}
+                style={{ background: colors.neutralSoft, borderRadius: 8, padding: 14, height: '100%', cursor: p.ruta ? 'pointer' : 'default' }}
                 onClick={p.ruta ? () => navigate(p.ruta!) : undefined}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, marginBottom: 6 }}>
-                  <span style={{ color: '#1B3A6B' }}>{p.icono}</span>{p.titulo}
+                  <span style={{ color: colors.muted }} aria-hidden="true">{p.icono}</span>{p.titulo}
                 </div>
                 <Text type="secondary" style={{ fontSize: 13 }}>{p.texto}</Text>
               </div>

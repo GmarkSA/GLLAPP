@@ -1,10 +1,12 @@
-import { Card, Typography, Tag, Space } from 'antd'
+import { Card, Typography, Space } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { ControlOutlined, RocketOutlined } from '@ant-design/icons'
 import { useAuthStore } from '../../store/authStore'
 import { nivelAdmin, tieneCapAdmin } from '../../auth/accesoAdmin'
+import { PageHeader, EtiquetaNeutra } from '../../components/ui'
+import { colors } from '../../styles/theme'
 
-const { Title, Text, Paragraph } = Typography
+const { Text } = Typography
 
 /**
  * Inicio del área Admin interna para el staff de GLL. Aquí llega el botón Admin
@@ -19,17 +21,17 @@ export default function AdminInicioPage() {
 
   return (
     <div style={{ maxWidth: 880, margin: '0 auto', padding: '8px 0 32px' }}>
-      <Space align="center" style={{ marginBottom: 4 }}>
-        <Title level={3} style={{ margin: 0 }}>Admin GLL</Title>
-        <Tag color={nivel === 'full' ? 'gold' : 'cyan'}>{nivel === 'full' ? 'Super Admin' : 'Staff'}</Tag>
-      </Space>
-      <Paragraph type="secondary">Hola {nombre}. Esta área es solo para el equipo interno de GLL.</Paragraph>
+      <PageHeader
+        title="Admin GLL"
+        extra={<EtiquetaNeutra>{nivel === 'full' ? 'Super Admin' : 'Staff'}</EtiquetaNeutra>}
+        subtitle={`Hola ${nombre}. Esta área es solo para el equipo interno de GLL.`}
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
         {nivel === 'full' && (
           <Card hoverable onClick={() => navigate('/admin/platform')}>
             <Space direction="vertical" size={4}>
-              <ControlOutlined style={{ fontSize: 22, color: '#1B3A6B' }} />
+              <ControlOutlined style={{ fontSize: 20, color: colors.muted }} aria-hidden="true" />
               <Text strong>Panel de plataforma</Text>
               <Text type="secondary" style={{ fontSize: 13 }}>Clientes, planes, facturación, soporte y equipo GLL.</Text>
             </Space>
@@ -37,7 +39,7 @@ export default function AdminInicioPage() {
         )}
         <Card>
           <Space direction="vertical" size={4}>
-            <RocketOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+            <RocketOutlined style={{ fontSize: 20, color: colors.muted }} aria-hidden="true" />
             <Text strong>Ops System (EOS)</Text>
             <Text type="secondary" style={{ fontSize: 13 }}>
               {tieneCapAdmin(user, 'admin.operaciones')

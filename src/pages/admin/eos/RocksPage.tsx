@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Segmented, Select, Table, Tag, Typography, message } from 'antd'
+import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Segmented, Select, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { DeleteOutlined, EditOutlined, FlagOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, StopOutlined, UndoOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type EstadoRock, type Rock } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { EncabezadoEos, FiltroPersona, Responsables, SelectorResponsables, fechaCorta, usePersonas } from './comunes'
+import { TablaDatos, EstadoPunto } from '../../../components/ui'
+import type { Tono } from '../../../styles/theme'
 
 const { Text } = Typography
 
-export const ESTADO_ROCK: Record<EstadoRock, { texto: string; color: string }> = {
-  en_camino:       { texto: 'En camino', color: 'blue' },
-  fuera_de_camino: { texto: 'Fuera de camino', color: 'red' },
-  hecha:           { texto: 'Hecha', color: 'green' },
-  descartada:      { texto: 'Descartada', color: 'default' },
+export const ESTADO_ROCK: Record<EstadoRock, { texto: string; tono: Tono }> = {
+  en_camino:       { texto: 'En camino', tono: 'bien' },
+  fuera_de_camino: { texto: 'Fuera de camino', tono: 'alerta' },
+  hecha:           { texto: 'Hecha', tono: 'bien' },
+  descartada:      { texto: 'Descartada', tono: 'neutro' },
 }
 
 /** Trimestre «Q1-2027» de una fecha. */
@@ -124,7 +126,7 @@ export default function RocksPage() {
     {
       title: 'Estado', key: 'estado', width: 300,
       render: (_, r) => r.estado === 'descartada'
-        ? <Tag>Descartada</Tag>
+        ? <EstadoPunto tono="neutro">Descartada</EstadoPunto>
         : (
           <Segmented
             size="small"
@@ -187,9 +189,9 @@ export default function RocksPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <Table<Rock>
+      <TablaDatos<Rock>
+        vacio={{ titulo: 'No hay rocks con estos filtros' }}
         rowKey="id"
-        size="small"
         loading={cargando}
         dataSource={visibles}
         columns={columnas}

@@ -10,6 +10,7 @@
   --gll-cyan-hover:     #1a97a8;
   --gll-cyan-soft:      #e6fafd;
   --gll-cyan-text:      #0b7f8e;
+  --gll-cyan-text-hover: #096b78;
 
   /* Acento — un CTA naranja por pantalla */
   --gll-orange:         #ff7f00;
@@ -41,6 +42,10 @@
   --gll-success-soft:   #e8f5ef;
   --gll-danger:         #e5484d;
   --gll-danger-soft:    #fdecec;
+
+  /* Solo Admin GLL */
+  --gll-admin:          #1b3a6b;
+  --gll-admin-soft:     #eef2f8;
 
   /* Forma / sombra */
   --gll-radius:         12px;
@@ -98,17 +103,25 @@ body {
   transform: translateY(-2px) !important;
 }
 
-/* Botón primario */
-.ant-btn-primary {
-  background: var(--gll-cyan) !important;
+/* Botón primario: cian oscuro, que con texto blanco se lee (4.7:1).
+   El cian claro queda para la selección del menú, las pestañas y el foco. */
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+  background: var(--gll-cyan-text) !important;
   border: none !important;
-  box-shadow: 0 2px 8px rgba(31,174,194,0.3) !important;
+  box-shadow: 0 1px 2px rgba(10,10,10,0.08) !important;
   transition: all var(--gll-dur) var(--gll-ease) !important;
 }
-.ant-btn-primary:hover {
-  background: var(--gll-cyan-hover) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 14px rgba(31,174,194,0.38) !important;
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
+  background: var(--gll-cyan-text-hover) !important;
+  box-shadow: 0 2px 6px rgba(10,10,10,0.12) !important;
+}
+
+/* Admin GLL usa su navy en lugar del cian. */
+[data-espacio="admin"] .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+  background: var(--gll-admin) !important;
+}
+[data-espacio="admin"] .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
+  background: #142d54 !important;
 }
 
 /* Inputs */
@@ -126,7 +139,7 @@ body {
 /* Tabla */
 .ant-table { border-radius: var(--gll-radius) !important; overflow: hidden; }
 .ant-table-thead > tr > th {
-  background: #fafbfc !important;
+  background: var(--gll-neutral-soft) !important;
   font-weight: 600 !important;
   font-size: 12px !important;
   letter-spacing: 0.04em !important;

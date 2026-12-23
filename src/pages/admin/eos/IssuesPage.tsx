@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Table, Tabs, Tag, Typography, message } from 'antd'
+import { Alert, Button, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Tabs, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
   CheckCircleOutlined, DeleteOutlined, EditOutlined, IssuesCloseOutlined, MoreOutlined, PlusOutlined,
@@ -9,9 +9,10 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type EstadoIssue, type Issue, type PlazoIssue } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import {
-  CampoCliente, EncabezadoEos, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SelectorResponsables,
+  CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SelectorResponsables,
   clienteParaGuardar, fechaCorta, useClientes, usePersonas,
 } from './comunes'
+import { TablaDatos, EstadoPunto } from '../../../components/ui'
 
 const { Text, Paragraph } = Typography
 
@@ -138,7 +139,7 @@ export default function IssuesPage() {
   const columnas: ColumnsType<Issue> = [
     {
       title: 'Prioridad', key: 'prioridad', width: 90,
-      render: (_, i) => <Tag color={PRIORIDAD[i.prioridad]?.color}>{PRIORIDAD[i.prioridad]?.texto}</Tag>,
+      render: (_, i) => <EtiquetaPrioridad valor={i.prioridad} />,
     },
     {
       title: 'Issue', key: 'titulo',
@@ -164,7 +165,7 @@ export default function IssuesPage() {
       : {
           title: 'Vence', key: 'fecha', width: 110,
           render: (_, i) => i.estado === 'abierto' && i.fechaLimite < hoy
-            ? <Tag color="red">{fechaCorta(i.fechaLimite)}</Tag>
+            ? <EstadoPunto tono="alerta">{fechaCorta(i.fechaLimite)}</EstadoPunto>
             : <span>{fechaCorta(i.fechaLimite)}</span>,
         },
     {
@@ -235,9 +236,9 @@ export default function IssuesPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <Table<Issue>
+      <TablaDatos<Issue>
+        vacio={{ titulo: 'No hay issues con estos filtros' }}
         rowKey="id"
-        size="small"
         loading={cargando}
         dataSource={visibles}
         columns={columnas}
