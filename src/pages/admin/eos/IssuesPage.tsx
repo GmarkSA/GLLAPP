@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Dropdown, Form, Input, Modal, Radio, Segmented, Table, Tabs, Tag, Typography, message } from 'antd'
+import { Alert, Button, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Table, Tabs, Tag, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
   CheckCircleOutlined, DeleteOutlined, EditOutlined, IssuesCloseOutlined, MoreOutlined, PlusOutlined,
   ReloadOutlined, StopOutlined, SwapOutlined, UndoOutlined,
 } from '@ant-design/icons'
+import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type EstadoIssue, type Issue, type PlazoIssue } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
-import { EncabezadoEos, FiltroPersona, Responsables, SelectorResponsables, fechaCorta, usePersonas } from './comunes'
+import {
+  CampoCliente, EncabezadoEos, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SelectorResponsables,
+  clienteParaGuardar, fechaCorta, useClientes, usePersonas,
+} from './comunes'
 
 const { Text, Paragraph } = Typography
 
-export const PRIORIDAD: Record<number, { texto: string; color: string }> = {
-  1: { texto: 'Alta', color: 'red' },
-  2: { texto: 'Media', color: 'gold' },
-  3: { texto: 'Baja', color: 'default' },
-}
+export const PRIORIDAD = PRIORIDADES
 
 interface Formulario {
   titulo: string
@@ -23,6 +23,8 @@ interface Formulario {
   responsables: string[]
   plazo: PlazoIssue
   prioridad: 1 | 2 | 3
+  fechaLimite?: Dayjs | null
+  cliente?: string | null
 }
 
 /**
@@ -38,6 +40,9 @@ export default function IssuesPage() {
   const [plazo, setPlazo] = useState<PlazoIssue>('corto')
   const [estado, setEstado] = useState<EstadoIssue>('abierto')
   const [persona, setPersona] = useState<string | undefined>()
+  const [cliente, setCliente] = useState<string | undefined>()
+  const { clientes, recargar: recargarClientes } = useClientes()
+  const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
   const [editando, setEditando] = useState<Issue | 'nuevo' | null>(null)
   const [resolviendo, setResolviendo] = useState<Issue | null>(null)
   const [solucion, setSolucion] = useState('')
@@ -48,36 +53,52 @@ export default function IssuesPage() {
     setCargando(true)
     setError(null)
     try {
-      setIssues(await opsEosApi.issues.listar({ responsable: persona }))
+      setIssues(await opsEosApi.issues.listar({ responsable: persona, cliente }))
     } catch (e) {
       setError(getApiError(e, 'No se pudieron cargar los issues'))
     } finally {
       setCargando(false)
     }
-  }, [persona])
+  }, [persona, cliente])
 
   useEffect(() => { void cargar() }, [cargar])
 
   const visibles = useMemo(() => issues.filter(i => i.plazo === plazo && i.estado === estado), [issues, plazo, estado])
   const abiertos = (p: PlazoIssue) => issues.filter(i => i.plazo === p && i.estado === 'abierto').length
+  const clientesEnUso = useMemo(() => issues.map(i => i.clienteNombre).filter((n): n is string => !!n), [issues])
 
   const abrir = (i: Issue | 'nuevo') => {
     setEditando(i)
     form.setFieldsValue(i === 'nuevo'
-      ? { titulo: '', descripcion: '', responsables: [], plazo, prioridad: 2 }
-      : { titulo: i.titulo, descripcion: i.descripcion ?? '', responsables: i.responsables, plazo: i.plazo, prioridad: i.prioridad })
+      ? {
+          titulo: '', descripcion: '', responsables: [], plazo, prioridad: 2, fechaLimite: dayjs().add(7, 'day'),
+          cliente: cliente && cliente !== '__sin_cliente__' ? cliente : '',
+        }
+      : {
+          titulo: i.titulo, descripcion: i.descripcion ?? '', responsables: i.responsables, plazo: i.plazo,
+          prioridad: i.prioridad, fechaLimite: i.fechaLimite ? dayjs(i.fechaLimite) : null, cliente: i.clienteNombre ?? '',
+        })
   }
 
   const guardar = async () => {
     const v = await form.validateFields()
     setGuardando(true)
     try {
-      const datos = { ...v, descripcion: v.descripcion ?? '', responsables: v.responsables ?? [] }
+      const { cliente: nombreCliente, fechaLimite, ...resto } = v
+      const datos = {
+        ...resto,
+        descripcion: v.descripcion ?? '',
+        responsables: v.responsables ?? [],
+        // El formulario no deja guardar sin fecha.
+        fechaLimite: (fechaLimite as Dayjs).format('YYYY-MM-DD'),
+        ...clienteParaGuardar(nombreCliente, clientes),
+      }
       if (editando === 'nuevo') await opsEosApi.issues.crear(datos)
       else if (editando) await opsEosApi.issues.editar(editando.id, datos)
       message.success('Issue guardado')
       setEditando(null)
       void cargar()
+      void recargarClientes()
     } catch (e) {
       message.error(getApiError(e, 'No se pudo guardar el issue'))
     } finally {
@@ -131,11 +152,21 @@ export default function IssuesPage() {
         </div>
       ),
     },
-    { title: 'Responsables', key: 'resp', width: 130, render: (_, i) => <Responsables ids={i.responsables} personas={personas} /> },
     {
-      title: estado === 'resuelto' ? 'Resuelto' : 'Creado', key: 'fecha', width: 110,
-      render: (_, i) => fechaCorta(estado === 'resuelto' ? i.resueltoAt : i.createdAt),
+      title: 'Cliente', key: 'cliente', width: 150,
+      render: (_, i) => i.clienteNombre
+        ? <a onClick={() => setCliente(i.clienteNombre ?? undefined)} title="Ver solo este cliente">{i.clienteNombre}</a>
+        : <Text type="secondary">GLL</Text>,
     },
+    { title: 'Responsables', key: 'resp', width: 130, render: (_, i) => <Responsables ids={i.responsables} personas={personas} /> },
+    estado === 'resuelto'
+      ? { title: 'Resuelto', key: 'fecha', width: 110, render: (_, i) => fechaCorta(i.resueltoAt) }
+      : {
+          title: 'Vence', key: 'fecha', width: 110,
+          render: (_, i) => i.estado === 'abierto' && i.fechaLimite < hoy
+            ? <Tag color="red">{fechaCorta(i.fechaLimite)}</Tag>
+            : <span>{fechaCorta(i.fechaLimite)}</span>,
+        },
     {
       title: '', key: 'acciones', width: 150,
       render: (_, i) => (
@@ -198,6 +229,7 @@ export default function IssuesPage() {
           options={[{ value: 'abierto', label: 'Abiertos' }, { value: 'resuelto', label: 'Resueltos' }, { value: 'descartado', label: 'Descartados' }]}
         />
         <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
+        <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
         <Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>
       </div>
 
@@ -210,7 +242,7 @@ export default function IssuesPage() {
         dataSource={visibles}
         columns={columnas}
         pagination={{ pageSize: 50, hideOnSinglePage: true }}
-        scroll={{ x: 760 }}
+        scroll={{ x: 920 }}
         locale={{ emptyText: estado === 'abierto' ? 'Nada por resolver aquí.' : 'No hay issues en esta lista.' }}
       />
 
@@ -241,7 +273,13 @@ export default function IssuesPage() {
             <Form.Item name="prioridad" label="Prioridad">
               <Radio.Group options={[{ value: 1, label: 'Alta' }, { value: 2, label: 'Media' }, { value: 3, label: 'Baja' }]} optionType="button" />
             </Form.Item>
+            <Form.Item name="fechaLimite" label="Fecha de vencimiento" rules={[{ required: true, message: 'Elige la fecha de vencimiento' }]}>
+              <DatePicker format="DD/MM/YYYY" allowClear={false} />
+            </Form.Item>
           </div>
+          <Form.Item name="cliente" label="Cliente">
+            <CampoCliente clientes={clientes} />
+          </Form.Item>
         </Form>
       </Modal>
 

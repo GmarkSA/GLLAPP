@@ -9,6 +9,7 @@
   --gll-cyan:           #1faec2;
   --gll-cyan-hover:     #1a97a8;
   --gll-cyan-soft:      #e6fafd;
+  --gll-cyan-text:      #0b7f8e;
 
   /* Acento — un CTA naranja por pantalla */
   --gll-orange:         #ff7f00;
@@ -26,6 +27,7 @@
   /* Fondos */
   --gll-bg:             #fbfcfe;
   --gll-surface:        #ffffff;
+  --gll-neutral-soft:   #f3f5f7;
 
   /* Bordes */
   --gll-border:         rgba(10,10,10,0.08);

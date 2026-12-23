@@ -36,6 +36,8 @@ const OpsResumenPage             = lazy(() => import('./pages/admin/eos/OpsResum
 const RocksPage                  = lazy(() => import('./pages/admin/eos/RocksPage'))
 const IssuesPage                 = lazy(() => import('./pages/admin/eos/IssuesPage'))
 const TodosPage                  = lazy(() => import('./pages/admin/eos/TodosPage'))
+const CalendarioPage             = lazy(() => import('./pages/admin/eos/CalendarioPage'))
+const OrganigramaPage            = lazy(() => import('./pages/admin/eos/OrganigramaPage'))
 const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
@@ -259,6 +261,8 @@ export default function App() {
           <Route path="ops/rocks"      element={<RocksPage />} />
           <Route path="ops/issues"     element={<IssuesPage />} />
           <Route path="ops/todos"      element={<TodosPage />} />
+          <Route path="ops/calendario" element={<CalendarioPage />} />
+          <Route path="ops/organigrama" element={<OrganigramaPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
           <Route path="soporte"        element={<SoporteClientesPage />} />
         </Route>

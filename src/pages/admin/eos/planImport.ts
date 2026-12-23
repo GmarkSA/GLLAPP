@@ -122,12 +122,25 @@ export function origenDeArchivo(nombre: string): string {
   return (base || 'plan').slice(0, 60).replace(/-+$/, '')
 }
 
-/** Filas listas para el backend, con los nombres cambiados por ids. */
-export function filasParaCargar(filas: FilaLeida[], mapa: Record<string, string | null | undefined>): FilaPlan[] {
+/** ¿Es un issue o to-do? (las rocas pueden ir sin fecha; issues y to-dos no) */
+export const pideFecha = (tipo: string) => !/^roc|^rock/.test(clave(tipo))
+
+/** Issues y to-dos del archivo que vienen sin fecha. */
+export const sinFecha = (filas: FilaLeida[]) => filas.filter(f => pideFecha(f.tipo) && !f.fechaLimite)
+
+/**
+ * Filas listas para el backend, con los nombres cambiados por ids. Los issues
+ * y to-dos sin fecha toman `fechaParaVacios` (siempre llevan fecha).
+ */
+export function filasParaCargar(
+  filas: FilaLeida[],
+  mapa: Record<string, string | null | undefined>,
+  fechaParaVacios?: string | null,
+): FilaPlan[] {
   return filas.map(f => ({
     tipo:         f.tipo,
     titulo:       f.titulo,
-    fechaLimite:  f.fechaLimite,
+    fechaLimite:  f.fechaLimite ?? (pideFecha(f.tipo) ? fechaParaVacios ?? null : null),
     responsables: [...new Set(nombresDe(f.responsable).map(n => mapa[n]).filter((x): x is string => !!x))],
   }))
 }

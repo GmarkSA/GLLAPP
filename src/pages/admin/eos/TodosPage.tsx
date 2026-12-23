@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Segmented, Select, Table, Tag, Typography, message } from 'antd'
+import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Select, Table, Tag, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckSquareOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
-import { opsEosApi, type Issue, type Rock, type Todo } from '../../../api/opsEos'
+import { opsEosApi, type Issue, type Prioridad, type Rock, type Todo } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { useAuthStore } from '../../../store/authStore'
-import { EncabezadoEos, FiltroPersona, Responsables, SelectorResponsables, fechaCorta, usePersonas } from './comunes'
+import {
+  CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, OPCIONES_PRIORIDAD, Responsables,
+  SelectorResponsables, clienteParaGuardar, fechaCorta, useClientes, usePersonas,
+} from './comunes'
 
 const { Text } = Typography
+const { RangePicker } = DatePicker
 
 type Vista = 'abierto' | 'hecho' | 'todos'
 
@@ -17,6 +21,8 @@ interface Formulario {
   descripcion?: string
   responsables: string[]
   fechaLimite?: Dayjs | null
+  prioridad: Prioridad
+  cliente?: string | null
   rockId?: string | null
   issueId?: string | null
 }
@@ -26,8 +32,9 @@ export const estaVencido = (t: Pick<Todo, 'estado' | 'fechaLimite'>, hoy: string
   t.estado === 'abierto' && !!t.fechaLimite && t.fechaLimite < hoy
 
 /**
- * Admin › EOS › To-Dos: acciones concretas de una o dos semanas, con un
- * responsable y una fecha. Pueden venir de un rock o de un issue.
+ * Admin › EOS › To-Dos: acciones concretas con responsable, fecha de
+ * vencimiento (siempre) y prioridad. Pueden ser de un cliente y venir de un
+ * rock o de un issue. Se filtran por persona, cliente y fechas.
  */
 export default function TodosPage() {
   const yo = useAuthStore(s => s.user?.id)
@@ -39,6 +46,9 @@ export default function TodosPage() {
   const [error, setError] = useState<string | null>(null)
   const [vista, setVista] = useState<Vista>('abierto')
   const [persona, setPersona] = useState<string | undefined>()
+  const [cliente, setCliente] = useState<string | undefined>()
+  const [rango, setRango] = useState<[Dayjs, Dayjs] | null>(null)
+  const { clientes, recargar: recargarClientes } = useClientes()
   const [editando, setEditando] = useState<Todo | 'nuevo' | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
@@ -49,7 +59,12 @@ export default function TodosPage() {
     setError(null)
     try {
       const [t, r, i] = await Promise.all([
-        opsEosApi.todos.listar({ responsable: persona }),
+        opsEosApi.todos.listar({
+          responsable: persona,
+          cliente,
+          desde: rango?.[0].format('YYYY-MM-DD'),
+          hasta: rango?.[1].format('YYYY-MM-DD'),
+        }),
         opsEosApi.rocks.listar(),
         opsEosApi.issues.listar(),
       ])
@@ -59,20 +74,26 @@ export default function TodosPage() {
     } finally {
       setCargando(false)
     }
-  }, [persona])
+  }, [persona, cliente, rango])
 
   useEffect(() => { void cargar() }, [cargar])
 
   const visibles = useMemo(() => (vista === 'todos' ? todos : todos.filter(t => t.estado === vista)), [todos, vista])
   const vencidos = useMemo(() => todos.filter(t => estaVencido(t, hoy)).length, [todos, hoy])
+  const clientesEnUso = useMemo(() => todos.map(t => t.clienteNombre).filter((n): n is string => !!n), [todos])
+  const semana = () => setRango([dayjs().startOf('day'), dayjs().add(6, 'day').endOf('day')])
 
   const abrir = (t: Todo | 'nuevo') => {
     setEditando(t)
     form.setFieldsValue(t === 'nuevo'
-      ? { titulo: '', descripcion: '', responsables: yo ? [yo] : [], fechaLimite: dayjs().add(7, 'day'), rockId: null, issueId: null }
+      ? {
+          titulo: '', descripcion: '', responsables: yo ? [yo] : [], fechaLimite: dayjs().add(7, 'day'), prioridad: 2,
+          cliente: cliente && cliente !== '__sin_cliente__' ? cliente : '', rockId: null, issueId: null,
+        }
       : {
           titulo: t.titulo, descripcion: t.descripcion ?? '', responsables: t.responsables,
-          fechaLimite: t.fechaLimite ? dayjs(t.fechaLimite) : null, rockId: t.rockId, issueId: t.issueId,
+          fechaLimite: t.fechaLimite ? dayjs(t.fechaLimite) : null, prioridad: t.prioridad ?? 2,
+          cliente: t.clienteNombre ?? '', rockId: t.rockId, issueId: t.issueId,
         })
   }
 
@@ -84,7 +105,10 @@ export default function TodosPage() {
         titulo: v.titulo,
         descripcion: v.descripcion ?? '',
         responsables: v.responsables ?? [],
-        fechaLimite: v.fechaLimite ? v.fechaLimite.format('YYYY-MM-DD') : null,
+        // El formulario no deja guardar sin fecha.
+        fechaLimite: (v.fechaLimite as Dayjs).format('YYYY-MM-DD'),
+        prioridad: v.prioridad ?? 2,
+        ...clienteParaGuardar(v.cliente, clientes),
         rockId: v.rockId ?? null,
         issueId: v.issueId ?? null,
       }
@@ -93,6 +117,7 @@ export default function TodosPage() {
       message.success('To-do guardado')
       setEditando(null)
       void cargar()
+      void recargarClientes()
     } catch (e) {
       message.error(getApiError(e, 'No se pudo guardar el to-do'))
     } finally {
@@ -147,9 +172,16 @@ export default function TodosPage() {
         </div>
       ),
     },
+    { title: 'Prioridad', key: 'prioridad', width: 90, render: (_, t) => <EtiquetaPrioridad valor={t.prioridad} /> },
+    {
+      title: 'Cliente', key: 'cliente', width: 160,
+      render: (_, t) => t.clienteNombre
+        ? <a onClick={() => setCliente(t.clienteNombre ?? undefined)} title="Ver solo este cliente">{t.clienteNombre}</a>
+        : <Text type="secondary">GLL</Text>,
+    },
     { title: 'Responsables', key: 'resp', width: 130, render: (_, t) => <Responsables ids={t.responsables} personas={personas} /> },
     {
-      title: 'Fecha', key: 'fecha', width: 120,
+      title: 'Vence', key: 'fecha', width: 110,
       render: (_, t) => estaVencido(t, hoy)
         ? <Tag color="red">{fechaCorta(t.fechaLimite)}</Tag>
         : <span>{fechaCorta(t.fechaLimite)}</span>,
@@ -190,6 +222,15 @@ export default function TodosPage() {
           options={[{ value: 'abierto', label: 'Abiertos' }, { value: 'hecho', label: 'Hechos' }, { value: 'todos', label: 'Todos' }]}
         />
         <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
+        <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
+        <RangePicker
+          value={rango}
+          onChange={v => setRango(v && v[0] && v[1] ? [v[0], v[1]] : null)}
+          format="DD/MM/YYYY"
+          placeholder={['Vence desde', 'hasta']}
+          allowClear
+        />
+        <Button onClick={semana}>Próximos 7 días</Button>
         {yo && (
           <Button icon={<UserOutlined />} type={persona === yo ? 'primary' : 'default'} onClick={() => setPersona(persona === yo ? undefined : yo)}>
             Mis to-dos
@@ -208,7 +249,7 @@ export default function TodosPage() {
         dataSource={visibles}
         columns={columnas}
         pagination={{ pageSize: 50, hideOnSinglePage: true }}
-        scroll={{ x: 640 }}
+        scroll={{ x: 900 }}
         locale={{ emptyText: vista === 'abierto' ? 'Todo al día.' : 'No hay to-dos en esta lista.' }}
       />
 
@@ -232,8 +273,16 @@ export default function TodosPage() {
           <Form.Item name="responsables" label="Responsables">
             <SelectorResponsables personas={personas} />
           </Form.Item>
-          <Form.Item name="fechaLimite" label="Fecha">
-            <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <Form.Item name="fechaLimite" label="Fecha de vencimiento" rules={[{ required: true, message: 'Elige la fecha de vencimiento' }]} style={{ flex: 1, minWidth: 180 }}>
+              <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
+            </Form.Item>
+            <Form.Item name="prioridad" label="Prioridad">
+              <Radio.Group options={OPCIONES_PRIORIDAD} optionType="button" />
+            </Form.Item>
+          </div>
+          <Form.Item name="cliente" label="Cliente">
+            <CampoCliente clientes={clientes} />
           </Form.Item>
           <Form.Item name="rockId" label="Viene de un rock (opcional)">
             <Select

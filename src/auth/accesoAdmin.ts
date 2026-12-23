@@ -94,6 +94,7 @@ export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'seman
   { clave: 'rocks',        titulo: 'Rocks',        grupo: 'semana' },
   { clave: 'todos',        titulo: 'To-Dos',       grupo: 'semana' },
   { clave: 'issues',       titulo: 'Issues',       grupo: 'semana' },
+  { clave: 'calendario',   titulo: 'Calendario',   grupo: 'semana' },
   { clave: 'reuniones',    titulo: 'Reuniones',    grupo: 'semana' },
   { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana' },
   { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion' },
