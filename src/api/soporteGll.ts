@@ -1,4 +1,5 @@
 import api from './axios'
+import { useCompanyStore } from '../store/companyStore'
 
 const unwrap = (r: any) => r.data?.data ?? r.data
 
@@ -63,15 +64,26 @@ export function guardarSesionSoporte(entrada: Entrada, volverA: string): void {
   sessionStorage.setItem(CLAVES_SOPORTE.tenant,  entrada.tenantId)
   sessionStorage.setItem(CLAVES_SOPORTE.nombre,  entrada.tenantName)
   sessionStorage.setItem(CLAVES_SOPORTE.volverA, volverA)
-  // El cliente empieza sin empresa preseleccionada
+  olvidarEmpresaAnterior()
+}
+
+/**
+ * Al cambiar de cliente, lo cargado del anterior (empresa activa, lista de
+ * empresas, módulos) no sirve: se descarta para que se vuelva a cargar del
+ * cliente nuevo y no se mezclen.
+ */
+function olvidarEmpresaAnterior(): void {
   sessionStorage.removeItem('activeCompanyId')
+  sessionStorage.removeItem('activeCompany')
+  useCompanyStore.getState().clearCompany()
+  useCompanyStore.setState({ enabledModules: null, allowedModules: null })
 }
 
 /** Cierra la sesión de soporte y devuelve a dónde volver. */
 export function cerrarSesionSoporte(): string {
   const volverA = sessionStorage.getItem(CLAVES_SOPORTE.volverA) || '/admin/platform'
   for (const clave of Object.values(CLAVES_SOPORTE)) sessionStorage.removeItem(clave)
-  sessionStorage.removeItem('activeCompanyId')
+  olvidarEmpresaAnterior()
   return volverA
 }
 
