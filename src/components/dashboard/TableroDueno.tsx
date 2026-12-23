@@ -14,8 +14,10 @@ import {
 const { Text } = Typography
 
 // ── Tipos y período ───────────────────────────────────────────────────────────
-type Periodo = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Año'
-const PERIODOS: Periodo[] = ['Q1', 'Q2', 'Q3', 'Q4', 'Año']
+const PERIODOS = ['Q1', 'Q2', 'Q3', 'Q4', 'Año'] as const
+type Periodo = typeof PERIODOS[number]
+const leerSesion = (k: string): string | null => { try { return sessionStorage.getItem(k) } catch { return null } }
+const guardarSesion = (k: string, v: string) => { try { sessionStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }
 
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
@@ -209,8 +211,21 @@ const nivelRazonDeuda   = (v: number): Nivel => v > 0.8 ? 'critico' : v > 0.6 ? 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function TableroDueno() {
   const activeCompany = useCompanyStore(s => s.activeCompany)
-  const [periodo, setPeriodo] = useState<Periodo>(trimestreActual())
-  const [anio, setAnio]       = useState<number>(dayjs().year())
+  // El período y el año se guardan en la sesión: al cambiar de pestaña este tablero se
+  // desmonta, y al volver debe mostrar lo que el usuario había elegido.
+  const [periodo, setPeriodoEstado] = useState<Periodo>(() => {
+    const v = leerSesion('dashboard.dueno.periodo')
+    return v && (PERIODOS as readonly string[]).includes(v) ? v as Periodo : trimestreActual()
+  })
+  const [anio, setAnioEstado] = useState<number>(() => {
+    const v = Number(leerSesion('dashboard.dueno.anio'))
+    return Number.isInteger(v) && v > 1900 ? v : dayjs().year()
+  })
+  const setPeriodo = (p: Periodo) => { setPeriodoEstado(p); guardarSesion('dashboard.dueno.periodo', p) }
+  const setAnio = (a: number | null) => {
+    if (a == null) return
+    setAnioEstado(a); guardarSesion('dashboard.dueno.anio', String(a))
+  }
   const [data, setData]       = useState<ExecutiveDashboardData | null>(null)
   const [loading, setLoading] = useState(true)
 
