@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Layout, Menu, Button, Tag, Avatar, Dropdown, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import {
@@ -110,6 +110,14 @@ export default function AdminLayout() {
   }
 
   const visible = !esMovil || abierto
+
+  // Los modales y confirmaciones de Ant Design se dibujan en <body>, fuera de
+  // este layout: marcar también el body hace que sus botones principales tomen
+  // el navy de Admin y no el cian del cliente.
+  useEffect(() => {
+    document.body.dataset.espacio = 'admin'
+    return () => { delete document.body.dataset.espacio }
+  }, [])
 
   return (
     <Layout style={{ minHeight: '100vh' }} data-espacio="admin">
