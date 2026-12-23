@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, Col, DatePicker, Empty, Form, Input, Modal, Row, Space, Spin, Tag, Typography, message } from 'antd'
+import { Alert, Button, Card, DatePicker, Empty, Form, Input, Modal, Space, Spin, Tag, Typography, message, type FormInstance } from 'antd'
 import { AimOutlined, DeleteOutlined, EditOutlined, FileTextOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type Issue, type RespuestaVision, type Rock, type VisionGll } from '../../../api/opsEos'
@@ -11,6 +11,11 @@ import { ESTADO_ROCK } from './RocksPage'
 
 const { Text, Paragraph } = Typography
 const { TextArea } = Input
+
+/** Dos columnas (Visión y Tracción) que pasan a una sola en pantallas angostas. */
+const DOS_COLUMNAS: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 16, alignItems: 'start' }
+/** Fecha, ingresos y ganancia en una fila. */
+const TRES: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }
 
 /** Lo que edita el formulario: las listas van como un renglón por línea. */
 export interface FormularioVision {
@@ -123,28 +128,33 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: ReactNode }) {
 function Imagen({ v, comoSeVe }: { v: VisionGll['tresAnios'] | VisionGll['unAnio']; comoSeVe: { titulo: string; items: string[] } }) {
   return (
     <>
-      <Row gutter={12}>
-        <Col span={8}><Dato etiqueta="Fecha" valor={fechaCorta(v.fecha)} /></Col>
-        <Col span={8}><Dato etiqueta="Ingresos" valor={v.ingresos || '—'} /></Col>
-        <Col span={8}><Dato etiqueta="Ganancia" valor={v.ganancia || '—'} /></Col>
-      </Row>
+      <div style={TRES}>
+        <Dato etiqueta="Fecha" valor={fechaCorta(v.fecha)} />
+        <Dato etiqueta="Ingresos" valor={v.ingresos || '—'} />
+        <Dato etiqueta="Ganancia" valor={v.ganancia || '—'} />
+      </div>
       {v.medibles.length > 0 && <Dato etiqueta="Medibles" valor={<Renglones items={v.medibles} />} />}
       {comoSeVe.items.length > 0 && <Dato etiqueta={comoSeVe.titulo} valor={<Renglones items={comoSeVe.items} />} />}
     </>
   )
 }
 
+/** ¿La imagen a 3 años o el plan a 1 año no tienen nada escrito? */
+const imagenVacia = (v: VisionGll['tresAnios'] | VisionGll['unAnio'], lista: string[]) =>
+  !v.fecha && !v.ingresos && !v.ganancia && !v.medibles.length && !lista.length
+
+/** rocks o issues en null: no se pudieron leer (no es lo mismo que no haber ninguno). */
 function VistaVision({ v, rocks, issues, issuesAbiertos }: {
   v: VisionGll
-  rocks: Rock[]
-  issues: Issue[]
+  rocks: Rock[] | null
+  issues: Issue[] | null
   issuesAbiertos: number
 }) {
   const tres = v.tresAnios
   const uno = v.unAnio
   return (
-    <Row gutter={16}>
-      <Col xs={24} lg={12}>
+    <div style={DOS_COLUMNAS}>
+      <div>
         <Text strong style={{ display: 'block', margin: '4px 0 8px', color: '#1B3A6B' }}>VISIÓN · hacia dónde vamos</Text>
         <Seccion titulo="Valores centrales" vacio={!v.valores.length}
           ayuda="De 3 a 7 frases que describen cómo somos y cómo trabajamos. Sirven para contratar, reconocer y decidir.">
@@ -173,20 +183,21 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
           {v.marketing.proceso && <Dato etiqueta="Proceso probado" valor={v.marketing.proceso} />}
           {v.marketing.garantia && <Dato etiqueta="Garantía" valor={v.marketing.garantia} />}
         </Seccion>
-        <Seccion titulo="Imagen a 3 años" vacio={!tres.ingresos && !tres.medibles.length && !tres.comoSeVe.length}
+        <Seccion titulo="Imagen a 3 años" vacio={imagenVacia(tres, tres.comoSeVe)}
           ayuda="Cómo se ve GLL en 3 años: ingresos, ganancia, medibles y cómo se ve el negocio.">
           <Imagen v={tres} comoSeVe={{ titulo: 'Cómo se ve', items: tres.comoSeVe }} />
         </Seccion>
-      </Col>
-      <Col xs={24} lg={12}>
+      </div>
+      <div>
         <Text strong style={{ display: 'block', margin: '4px 0 8px', color: '#1B3A6B' }}>TRACCIÓN · cómo llegamos</Text>
-        <Seccion titulo="Plan a 1 año" vacio={!uno.ingresos && !uno.medibles.length && !uno.metas.length}
+        <Seccion titulo="Plan a 1 año" vacio={imagenVacia(uno, uno.metas)}
           ayuda="Lo que logramos este año: ingresos, ganancia, medibles y de 3 a 7 metas.">
           <Imagen v={uno} comoSeVe={{ titulo: 'Metas del año', items: uno.metas }} />
         </Seccion>
         <Card size="small" title="Rocks abiertos" style={{ marginBottom: 12, borderTop: '3px solid #1B3A6B' }}
           extra={<Link to="/admin/ops/rocks">Ver Rocks</Link>}>
-          {rocks.length
+          {rocks === null && <Text type="warning">No se pudieron cargar los rocks. Ábrelos en Rocks.</Text>}
+          {rocks && (rocks.length
             ? rocks.map(r => (
               <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'baseline', marginBottom: 6 }}>
                 <Tag>{r.trimestre}</Tag>
@@ -194,20 +205,21 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
                 <Tag color={ESTADO_ROCK[r.estado].color}>{ESTADO_ROCK[r.estado].texto}</Tag>
               </div>
             ))
-            : <Text type="secondary">No hay rocks abiertos.</Text>}
+            : <Text type="secondary">No hay rocks abiertos.</Text>)}
         </Card>
         <Card size="small" title="Issues de largo plazo" style={{ marginBottom: 12, borderTop: '3px solid #1B3A6B' }}
           extra={<Link to="/admin/ops/issues">Ver Issues</Link>}>
-          {issues.length
+          {issues === null && <Text type="warning">No se pudieron cargar los issues. Ábrelos en Issues.</Text>}
+          {issues && (issues.length
             ? <Renglones items={issues.map(i => i.titulo)} />
             : (
               <Text type="secondary">
                 Ningún issue marcado de largo plazo.{issuesAbiertos ? ` Hay ${issuesAbiertos} abiertos en Issues.` : ''}
               </Text>
-            )}
+            ))}
         </Card>
-      </Col>
-    </Row>
+      </div>
+    </div>
   )
 }
 
@@ -215,8 +227,8 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
 
 function EditorVision() {
   return (
-    <Row gutter={16}>
-      <Col xs={24} lg={12}>
+    <div style={DOS_COLUMNAS}>
+      <div>
         <Card size="small" title="Valores centrales" style={{ marginBottom: 12 }}>
           <Form.List name="valores">
             {(campos, { add, remove }) => (
@@ -252,22 +264,22 @@ function EditorVision() {
           <Form.Item name="garantia" label="Garantía" style={{ marginBottom: 0 }}><TextArea autoSize maxLength={2000} /></Form.Item>
         </Card>
         <Card size="small" title="Imagen a 3 años" style={{ marginBottom: 12 }}>
-          <Row gutter={8}>
-            <Col span={8}><Form.Item name="tresFecha" label="Fecha"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item></Col>
-            <Col span={8}><Form.Item name="tresIngresos" label="Ingresos"><Input maxLength={300} /></Form.Item></Col>
-            <Col span={8}><Form.Item name="tresGanancia" label="Ganancia"><Input maxLength={300} /></Form.Item></Col>
-          </Row>
+          <div style={TRES}>
+            <Form.Item name="tresFecha" label="Fecha"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
+            <Form.Item name="tresIngresos" label="Ingresos"><Input maxLength={300} /></Form.Item>
+            <Form.Item name="tresGanancia" label="Ganancia"><Input maxLength={300} /></Form.Item>
+          </div>
           <Form.Item name="tresMedibles" label="Medibles (uno por línea)"><TextArea autoSize={{ minRows: 3 }} /></Form.Item>
           <Form.Item name="tresComoSeVe" label="Cómo se ve (uno por línea)" style={{ marginBottom: 0 }}><TextArea autoSize={{ minRows: 4 }} /></Form.Item>
         </Card>
-      </Col>
-      <Col xs={24} lg={12}>
+      </div>
+      <div>
         <Card size="small" title="Plan a 1 año" style={{ marginBottom: 12 }}>
-          <Row gutter={8}>
-            <Col span={8}><Form.Item name="unoFecha" label="Fecha"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item></Col>
-            <Col span={8}><Form.Item name="unoIngresos" label="Ingresos"><Input maxLength={300} /></Form.Item></Col>
-            <Col span={8}><Form.Item name="unoGanancia" label="Ganancia"><Input maxLength={300} /></Form.Item></Col>
-          </Row>
+          <div style={TRES}>
+            <Form.Item name="unoFecha" label="Fecha"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
+            <Form.Item name="unoIngresos" label="Ingresos"><Input maxLength={300} /></Form.Item>
+            <Form.Item name="unoGanancia" label="Ganancia"><Input maxLength={300} /></Form.Item>
+          </div>
           <Form.Item name="unoMedibles" label="Medibles (uno por línea)"><TextArea autoSize={{ minRows: 3 }} /></Form.Item>
           <Form.Item name="unoMetas" label="Metas del año (una por línea)" style={{ marginBottom: 0 }}><TextArea autoSize={{ minRows: 4 }} /></Form.Item>
         </Card>
@@ -277,9 +289,19 @@ function EditorVision() {
           message="Rocks e issues se toman solos"
           description="La Visión muestra los rocks abiertos y los issues de largo plazo tal como están en sus pantallas. Se editan allí."
         />
-      </Col>
-    </Row>
+      </div>
+    </div>
   )
+}
+
+/** El formulario con su propio store: cada contenido nuevo (key) empieza limpio. */
+function FormularioEditor({ inicial, formRef }: { inicial: FormularioVision; formRef: MutableRefObject<FormInstance<FormularioVision> | null> }) {
+  const [form] = Form.useForm<FormularioVision>()
+  useEffect(() => {
+    formRef.current = form
+    return () => { if (formRef.current === form) formRef.current = null }
+  }, [form, formRef])
+  return <Form form={form} layout="vertical" size="small" initialValues={inicial}><EditorVision /></Form>
 }
 
 /**
@@ -290,15 +312,15 @@ function EditorVision() {
 export default function VisionPage() {
   const esSuperAdmin = useAuthStore(s => !!s.user?.isSuperAdmin)
   const [datos, setDatos] = useState<RespuestaVision | null>(null)
-  const [rocks, setRocks] = useState<Rock[]>([])
-  const [issues, setIssues] = useState<Issue[]>([])
+  const [rocks, setRocks] = useState<Rock[] | null>([])
+  const [issues, setIssues] = useState<Issue[] | null>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [inicial, setInicial] = useState<FormularioVision | null>(null)
   const [version, setVersion] = useState(0)
   const [deplantilla, setDeplantilla] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const [form] = Form.useForm<FormularioVision>()
+  const formRef = useRef<FormInstance<FormularioVision> | null>(null)
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -306,8 +328,8 @@ export default function VisionPage() {
     try {
       const [v, r, i] = await Promise.all([
         opsEosApi.vision.ver(),
-        opsEosApi.rocks.listar().catch(() => [] as Rock[]),
-        opsEosApi.issues.listar({ estado: 'abierto' }).catch(() => [] as Issue[]),
+        opsEosApi.rocks.listar().catch(() => null),
+        opsEosApi.issues.listar({ estado: 'abierto' }).catch(() => null),
       ])
       setDatos(v)
       setRocks(r)
@@ -321,13 +343,13 @@ export default function VisionPage() {
 
   useEffect(() => { void cargar() }, [cargar])
 
-  const abiertos = useMemo(() => rocksAbiertos(rocks), [rocks])
-  const largoPlazo = useMemo(() => issues.filter(i => i.plazo === 'largo'), [issues])
+  const abiertos = useMemo(() => (rocks ? rocksAbiertos(rocks) : null), [rocks])
+  const largoPlazo = useMemo(() => (issues ? issues.filter(i => i.plazo === 'largo') : null), [issues])
 
   const editando = inicial !== null
 
-  // El formulario se vuelve a montar con cada contenido nuevo (version), así
-  // toma sus valores iniciales sin depender de que ya esté en pantalla.
+  // Cada contenido nuevo monta un formulario nuevo (version), con su propio
+  // store: así la plantilla no se mezcla con lo que había en el editor.
   const abrirEditor = (f: FormularioVision) => {
     setInicial(f)
     setVersion(n => n + 1)
@@ -360,7 +382,7 @@ export default function VisionPage() {
   const guardar = async () => {
     setGuardando(true)
     try {
-      const r = await opsEosApi.vision.guardar(deFormulario(form.getFieldsValue(true)))
+      const r = await opsEosApi.vision.guardar(deFormulario(formRef.current?.getFieldsValue(true) ?? inicial ?? {}))
       setDatos(r)
       setInicial(null)
       setDeplantilla(null)
@@ -414,7 +436,7 @@ export default function VisionPage() {
                 description="Revísalo y ajusta lo que haga falta. Nada se guarda hasta que presiones Guardar."
               />
             )}
-            <Form key={version} form={form} layout="vertical" initialValues={inicial}><EditorVision /></Form>
+            <FormularioEditor key={version} inicial={inicial} formRef={formRef} />
           </>
         )}
 
@@ -434,7 +456,7 @@ export default function VisionPage() {
         )}
 
         {!cargando && datos && !editando && !datos.vacia && (
-          <VistaVision v={datos.vision} rocks={abiertos} issues={largoPlazo} issuesAbiertos={issues.length} />
+          <VistaVision v={datos.vision} rocks={abiertos} issues={largoPlazo} issuesAbiertos={issues?.length ?? 0} />
         )}
       </div>
     </div>

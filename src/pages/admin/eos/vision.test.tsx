@@ -26,6 +26,7 @@ const ROCK = (id: string, trimestre: string, estado: string) => ({
   createdAt: '', updatedAt: '', trimestre, fechaLimite: null, estado, completadoAt: null,
 })
 
+const rocksListar = vi.fn()
 const ver = vi.fn()
 const guardar = vi.fn()
 const plantillas = vi.fn(async () => [{ clave: 'p', titulo: 'Plan de prueba', vision: LLENA }])
@@ -33,7 +34,7 @@ const plantillas = vi.fn(async () => [{ clave: 'p', titulo: 'Plan de prueba', vi
 vi.mock('../../../api/opsEos', () => ({
   opsEosApi: {
     vision: { ver: () => ver(), guardar: (v: unknown) => guardar(v), plantillas: () => plantillas() },
-    rocks: { listar: vi.fn(async () => [ROCK('b', 'Q2-2027', 'en_camino'), ROCK('a', 'Q1-2027', 'fuera_de_camino'), ROCK('c', 'Q1-2027', 'hecha')]) },
+    rocks: { listar: () => rocksListar() },
     issues: { listar: vi.fn(async () => [{ id: 'i', titulo: 'Issue corto', plazo: 'corto', estado: 'abierto' }]) },
   },
 }))
@@ -47,6 +48,8 @@ describe('Visión (V/TO)', () => {
 
   beforeEach(() => {
     ver.mockReset(); guardar.mockReset(); plantillas.mockClear()
+    rocksListar.mockReset()
+    rocksListar.mockResolvedValue([ROCK('b', 'Q2-2027', 'en_camino'), ROCK('a', 'Q1-2027', 'fuera_de_camino'), ROCK('c', 'Q1-2027', 'hecha')])
     div = document.createElement('div')
     document.body.appendChild(div)
     root = createRoot(div)
@@ -70,7 +73,7 @@ describe('Visión (V/TO)', () => {
     await esperar()
   }
   const boton = (texto: string) =>
-    [...div.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement | undefined
+    [...document.body.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement | undefined
 
   it('formulario y visión van y vuelven sin perder nada', () => {
     expect(deFormulario(aFormulario(LLENA as any))).toEqual(LLENA)
@@ -120,5 +123,40 @@ describe('Visión (V/TO)', () => {
     await esperar()
     expect(guardar).toHaveBeenCalledWith(LLENA)
     expect(div.textContent).toContain('Meta del año de ejemplo')
+  })
+
+  it('si los rocks no cargan, lo dice en vez de decir que no hay', async () => {
+    rocksListar.mockRejectedValue(new Error('red'))
+    ver.mockResolvedValue({ vision: LLENA, vacia: false, actualizadoAt: null, actualizadoPor: null })
+    await dibujar()
+    expect(div.textContent).toContain('No se pudieron cargar los rocks')
+    expect(div.textContent).not.toContain('No hay rocks abiertos')
+  })
+
+  it('una sección con solo la fecha o la ganancia se muestra, no queda como vacía', async () => {
+    ver.mockResolvedValue({
+      vision: { ...VACIA, valores: [{ nombre: 'x', descripcion: '' }], unAnio: { ...VACIA.unAnio, ganancia: 'Q99 de ganancia' } },
+      vacia: false, actualizadoAt: null, actualizadoPor: null,
+    })
+    await dibujar()
+    expect(div.textContent).toContain('Q99 de ganancia')
+  })
+
+  it('llenar con el plan sobre una visión que se está editando reemplaza lo del editor', async () => {
+    useAuthStore.setState({ user: { id: 'c', isSuperAdmin: true } } as any)
+    const OTRA = { ...VACIA, valores: [{ nombre: 'Valor viejo', descripcion: '' }] }
+    ver.mockResolvedValue({ vision: OTRA, vacia: false, actualizadoAt: null, actualizadoPor: null })
+    guardar.mockImplementation(async (v: unknown) => ({ vision: v, vacia: false, actualizadoAt: null, actualizadoPor: null }))
+    await dibujar()
+
+    await act(async () => { boton('Editar')!.click() })
+    await esperar()
+    await act(async () => { boton('Llenar con el Plan 2027')!.click() })
+    await esperar()
+    await act(async () => { boton('Poner en el editor')!.click() })
+    await esperar()
+    await act(async () => { boton('Guardar')!.click() })
+    await esperar()
+    expect(guardar).toHaveBeenCalledWith(LLENA)
   })
 })
