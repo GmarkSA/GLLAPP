@@ -32,6 +32,10 @@ const PlatformAdminPage          = lazy(() => import('./pages/admin/PlatformAdmi
 const ComprobantePagoPage        = lazy(() => import('./pages/admin/ComprobantePagoPage'))
 const AdminInicioPage            = lazy(() => import('./pages/admin/AdminInicioPage'))
 const OpsSeccionPage             = lazy(() => import('./pages/admin/OpsSeccionPage'))
+const OpsResumenPage             = lazy(() => import('./pages/admin/eos/OpsResumenPage'))
+const RocksPage                  = lazy(() => import('./pages/admin/eos/RocksPage'))
+const IssuesPage                 = lazy(() => import('./pages/admin/eos/IssuesPage'))
+const TodosPage                  = lazy(() => import('./pages/admin/eos/TodosPage'))
 const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
@@ -250,7 +254,11 @@ export default function App() {
           <Route index element={<AdminIndex />} />
           <Route path="inicio"         element={<AdminInicioPage />} />
           <Route path="platform"       element={<PlatformAdminPage />} />
-          <Route path="ops"            element={<OpsSeccionPage />} />
+          <Route path="ops"            element={<OpsResumenPage />} />
+          <Route path="ops/resumen"    element={<Navigate to="/admin/ops" replace />} />
+          <Route path="ops/rocks"      element={<RocksPage />} />
+          <Route path="ops/issues"     element={<IssuesPage />} />
+          <Route path="ops/todos"      element={<TodosPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
           <Route path="soporte"        element={<SoporteClientesPage />} />
         </Route>
