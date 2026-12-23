@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Spin, Empty, Tooltip, Typography, Select } from 'antd'
-import { ArrowRightOutlined, ThunderboltOutlined, ReloadOutlined, DownloadOutlined } from '@ant-design/icons'
+import { ArrowRightOutlined, InfoCircleOutlined, ReloadOutlined, DownloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { useCompanyStore } from '../../store/companyStore'
 import {
@@ -14,8 +14,10 @@ import {
 const { Text } = Typography
 
 // ── Tipos y período ───────────────────────────────────────────────────────────
-type Periodo = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'Año'
-const PERIODOS: Periodo[] = ['Q1', 'Q2', 'Q3', 'Q4', 'Año']
+const PERIODOS = ['Q1', 'Q2', 'Q3', 'Q4', 'Año'] as const
+type Periodo = typeof PERIODOS[number]
+const leerSesion = (k: string): string | null => { try { return sessionStorage.getItem(k) } catch { return null } }
+const guardarSesion = (k: string, v: string) => { try { sessionStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }
 
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
@@ -54,13 +56,17 @@ const pct1 = (n: number): string => `${(Number(n) || 0).toFixed(1)}%`
 
 // ── Semáforo ──────────────────────────────────────────────────────────────────
 type Nivel = 'critico' | 'atencion' | 'saludable' | 'neutro'
-const COLOR_TXT: Record<Nivel, string>  = { critico: '#d03b3b', atencion: '#c98500', saludable: '#0ca30c', neutro: '#9aa1ab' }
-const COLOR_BAR: Record<Nivel, string>  = { critico: '#d03b3b', atencion: '#fab219', saludable: '#1baf7a', neutro: '#e5e7eb' }
-const BADGE: Record<Nivel, { bg: string; fg: string }> = {
-  critico:   { bg: '#fcebeb', fg: '#a32d2d' },
-  atencion:  { bg: '#faeeda', fg: '#854f0b' },
-  saludable: { bg: '#eaf3de', fg: '#3b6d11' },
-  neutro:    { bg: '#f1f3f5', fg: '#6b7280' },
+// Estilo «neutra»: el estado va en un círculo de color con el texto en negro;
+// rojo solo para lo que pide atención. Sin cafés ni rojos oscuros.
+const COLOR_TXT: Record<Nivel, string>  = { critico: '#e5484d', atencion: '#ff7f00', saludable: '#2ea172', neutro: '#9aa1ab' }
+const COLOR_BAR: Record<Nivel, string>  = { critico: '#e5484d', atencion: '#ff7f00', saludable: '#2ea172', neutro: '#e5e7eb' }
+const ETIQUETA_NIVEL: Record<Nivel, string> = { critico: 'Crítico', atencion: 'Atención', saludable: 'Saludable', neutro: 'Sin datos' }
+const GRIS = '#6b7280'
+const PANEL = '#f3f5f7'
+const CIAN_TEXTO = '#0b7f8e'
+
+function Punto({ color, size = 8 }: { color: string; size?: number }) {
+  return <span aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', background: color, display: 'inline-block', flex: 'none' }} />
 }
 // Morosidad (CxC/CxP): <30 saludable, 30-60 atención, >60 crítico
 const nivelMorosidad = (pct: number): Nivel => pct > 60 ? 'critico' : pct >= 30 ? 'atencion' : 'saludable'
@@ -119,14 +125,20 @@ const lblStyle: React.CSSProperties = {
 }
 const valStyle: React.CSSProperties = { fontSize: 17, fontWeight: 500, color: '#0a0a0a', marginBottom: 2 }
 
-function Metrica({ label, valor, sub, subColor, children }: {
-  label: string; valor: string; sub?: string; subColor?: string; children?: React.ReactNode
+function Metrica({ label, valor, sub, subColor, nivel, children }: {
+  label: string; valor: string; sub?: string; subColor?: string; nivel?: Nivel; children?: React.ReactNode
 }) {
+  // Con color de estado, el texto va en negro con un círculo; sin él, en gris.
+  const conEstado = !!subColor && subColor !== COLOR_TXT.neutro && subColor !== GRIS
   return (
     <div style={cssMc}>
       <div style={lblStyle}>{label}</div>
-      <div style={valStyle}>{valor}</div>
-      {sub && <div style={{ fontSize: 11, marginBottom: 6, color: subColor || '#6b7280' }}>{sub}</div>}
+      <div style={{ ...valStyle, color: nivel === 'critico' ? COLOR_TXT.critico : valStyle.color }}>{valor}</div>
+      {sub && (
+        <div style={{ fontSize: 12, marginBottom: 6, color: conEstado ? '#0a0a0a' : GRIS, display: 'flex', alignItems: 'center', gap: 6 }}>
+          {conEstado && <Punto color={subColor!} />}{sub}
+        </div>
+      )}
       {children}
     </div>
   )
@@ -136,15 +148,15 @@ function RazonFinanciera({ nivel, valor, nombre, porque, accion }: {
   nivel: Nivel; valor: string; nombre: string; porque: string; accion?: string
 }) {
   return (
-    <div style={{ padding: '11px 12px', background: '#f8fafc', minWidth: 0 }}>
-      <span style={{ display: 'inline-block', fontSize: 10, fontWeight: 500, padding: '2px 8px', borderRadius: 10, marginBottom: 6, background: BADGE[nivel].bg, color: BADGE[nivel].fg }}>
-        {nivel === 'neutro' ? 'Sin datos' : 'Razón financiera'}
+    <div style={{ padding: '11px 12px', background: PANEL, minWidth: 0 }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 500, padding: '2px 8px', borderRadius: 10, marginBottom: 6, background: '#fff', color: '#0a0a0a' }}>
+        <Punto color={COLOR_TXT[nivel]} />{ETIQUETA_NIVEL[nivel]}
       </span>
-      <div style={{ fontSize: 20, fontWeight: 500, color: nivel === 'neutro' ? '#9aa1ab' : '#0a0a0a', marginBottom: 2 }}>{valor}</div>
-      <div style={{ fontSize: 12, fontWeight: 600, color: '#1B3A6B', marginBottom: 6 }}>{nombre}</div>
+      <div style={{ fontSize: 20, fontWeight: 500, color: nivel === 'neutro' ? '#9aa1ab' : nivel === 'critico' ? COLOR_TXT.critico : '#0a0a0a', marginBottom: 2 }}>{valor}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: '#0a0a0a', marginBottom: 6 }}>{nombre}</div>
       <div style={{ fontSize: 10, color: '#6b7280', lineHeight: 1.5, marginBottom: 6, borderLeft: '2px solid #cbd5e1', paddingLeft: 6 }}>{porque}</div>
       {accion && (
-        <div style={{ fontSize: 10, color: '#1677ff', lineHeight: 1.5, display: 'flex', gap: 4, alignItems: 'flex-start' }}>
+        <div style={{ fontSize: 10, color: CIAN_TEXTO, lineHeight: 1.5, display: 'flex', gap: 4, alignItems: 'flex-start' }}>
           <ArrowRightOutlined style={{ fontSize: 11, flexShrink: 0, marginTop: 2 }} />
           <span>{accion}</span>
         </div>
@@ -153,15 +165,17 @@ function RazonFinanciera({ nivel, valor, nombre, porque, accion }: {
   )
 }
 
-function FilaOKR({ bg, icono, titulo, meta, children }: {
-  bg: string; icono: string; titulo: string; meta: string; children: React.ReactNode
+function FilaOKR({ nivel, titulo, meta, children }: {
+  nivel: Nivel; titulo: string; meta: string; children: React.ReactNode
 }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', border: '0.5px solid #e5e7eb', borderRadius: 12, overflow: 'hidden', marginBottom: 10 }}>
-      <div style={{ padding: '14px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, background: bg }}>
-        <div style={{ fontSize: 20 }}>{icono}</div>
-        <div style={{ fontSize: 13, fontWeight: 500, color: '#fff', lineHeight: 1.3 }}>{titulo}</div>
-        <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.55)', marginTop: 2 }}>{meta}</div>
+    <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', border: '1px solid rgba(10,10,10,0.07)', borderRadius: 12, overflow: 'hidden', marginBottom: 10, background: '#fff' }}>
+      <div style={{ padding: '14px 12px', display: 'flex', gap: 10, alignItems: 'flex-start', background: PANEL }} title={ETIQUETA_NIVEL[nivel]}>
+        <span style={{ marginTop: 3 }}><Punto color={COLOR_TXT[nivel]} size={14} /></span>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#0a0a0a', lineHeight: 1.3 }}>{titulo}</div>
+          <div style={{ fontSize: 11, color: GRIS, marginTop: 4 }}>{meta}</div>
+        </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderLeft: '0.5px solid #e5e7eb' }}>
         {children}
@@ -172,11 +186,11 @@ function FilaOKR({ bg, icono, titulo, meta, children }: {
 
 // ── Helpers de datos ──────────────────────────────────────────────────────────
 const AGING_DEFS: Array<{ key: keyof Pick<ExecutiveAgingRow, 'current' | 'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90'>; label: string; color: string }> = [
-  { key: 'current',    label: 'Al día', color: '#1baf7a' },
-  { key: 'days_1_30',  label: '1-30',   color: '#fab219' },
-  { key: 'days_31_60', label: '31-60',  color: '#eb6834' },
-  { key: 'days_61_90', label: '61-90',  color: '#e34948' },
-  { key: 'over_90',    label: '+90',    color: '#a32d2d' },
+  { key: 'current',    label: 'Al día', color: '#0b7f8e' },
+  { key: 'days_1_30',  label: '1-30',   color: '#1faec2' },
+  { key: 'days_31_60', label: '31-60',  color: '#b9c1c9' },
+  { key: 'days_61_90', label: '61-90',  color: '#9aa5b1' },
+  { key: 'over_90',    label: '+90',    color: '#e5484d' },
 ]
 
 function agingSegmentos(section: ExecutiveAgingSection): Segmento[] {
@@ -197,8 +211,21 @@ const nivelRazonDeuda   = (v: number): Nivel => v > 0.8 ? 'critico' : v > 0.6 ? 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function TableroDueno() {
   const activeCompany = useCompanyStore(s => s.activeCompany)
-  const [periodo, setPeriodo] = useState<Periodo>(trimestreActual())
-  const [anio, setAnio]       = useState<number>(dayjs().year())
+  // El período y el año se guardan en la sesión: al cambiar de pestaña este tablero se
+  // desmonta, y al volver debe mostrar lo que el usuario había elegido.
+  const [periodo, setPeriodoEstado] = useState<Periodo>(() => {
+    const v = leerSesion('dashboard.dueno.periodo')
+    return v && (PERIODOS as readonly string[]).includes(v) ? v as Periodo : trimestreActual()
+  })
+  const [anio, setAnioEstado] = useState<number>(() => {
+    const v = Number(leerSesion('dashboard.dueno.anio'))
+    return Number.isInteger(v) && v > 1900 ? v : dayjs().year()
+  })
+  const setPeriodo = (p: Periodo) => { setPeriodoEstado(p); guardarSesion('dashboard.dueno.periodo', p) }
+  const setAnio = (a: number | null) => {
+    if (a == null) return
+    setAnioEstado(a); guardarSesion('dashboard.dueno.anio', String(a))
+  }
   const [data, setData]       = useState<ExecutiveDashboardData | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -285,7 +312,7 @@ export default function TableroDueno() {
       {top.slice(0, 2).map((r, i) => (
         <div key={i} style={{ fontSize: 10, color: '#6b7280', padding: '2px 0', borderBottom: i === 0 ? '0.5px solid #e5e7eb' : 'none', display: 'flex', justifyContent: 'space-between', gap: 6 }}>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nombreEntidad(r, kind)}</span>
-          <span style={{ color: '#d03b3b', fontWeight: 500, flexShrink: 0 }}>{moneyC(Number(r.over_90 || r.total), cur)}</span>
+          <span style={{ color: COLOR_TXT.critico, fontWeight: 500, flexShrink: 0 }}>{moneyC(Number(r.over_90 || r.total), cur)}</span>
         </div>
       ))}
       {top.length === 0 && <div style={{ fontSize: 10, color: '#9aa1ab' }}>Sin casos críticos</div>}
@@ -304,9 +331,10 @@ export default function TableroDueno() {
               <button key={p} onClick={() => setPeriodo(p)}
                 style={{
                   fontSize: 11, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
-                  border: `0.5px solid ${on ? '#1677ff' : '#d0d5dd'}`,
-                  background: on ? '#e6f0ff' : 'transparent',
-                  color: on ? '#1677ff' : '#6b7280',
+                  border: `0.5px solid ${on ? '#0a0a0a' : '#d0d5dd'}`,
+                  background: on ? PANEL : 'transparent',
+                  color: on ? '#0a0a0a' : '#6b7280',
+                  fontWeight: on ? 600 : 400,
                 }}>
                 {p}
               </button>
@@ -329,12 +357,12 @@ export default function TableroDueno() {
       </div>
 
       {/* FILA 1 — Cobrar lo que le deben */}
-      <FilaOKR bg="#042C53" icono="💰" titulo="Cobrar lo que le deben" meta="Meta: CxC vencida < 30%">
-        <Metrica label="Total por cobrar" valor={moneyC(Number(s.arTotal), cur)} sub={`${pct1(arVencPct)} vencida`} subColor={COLOR_TXT[nCxc]}>
+      <FilaOKR nivel={nCxc} titulo="Cobrar lo que le deben" meta="Meta: CxC vencida < 30%">
+        <Metrica label="Total por cobrar" nivel={nCxc} valor={moneyC(Number(s.arTotal), cur)} sub={`${pct1(arVencPct)} vencida`} subColor={COLOR_TXT[nCxc]}>
           <Barra pct={arVencPct} color={COLOR_BAR[nCxc]} />
           <div style={{ fontSize: 9, color: '#9aa1ab' }}>Actual {pct1(arVencPct)} · Meta &lt;30%</div>
         </Metrica>
-        <Metrica label="Críticos +90 días" valor={moneyC(critCxc, cur)} sub={`${topCxc.length} cliente(s) urgente(s)`} subColor="#d03b3b">
+        <Metrica label="Críticos +90 días" nivel={critCxc > 0 ? 'critico' : 'neutro'} valor={moneyC(critCxc, cur)} sub={`${topCxc.length} cliente(s) urgente(s)`} subColor={critCxc > 0 ? COLOR_TXT.critico : undefined}>
           {listaClientes(topCxc, 'ar')}
         </Metrica>
         <Metrica label="Antigüedad de la deuda" valor="Aging CxC" sub="Distribución por tramos">
@@ -354,18 +382,18 @@ export default function TableroDueno() {
       </FilaOKR>
 
       {/* FILA 2 — Controlar lo que debe */}
-      <FilaOKR bg="#26215C" icono="⚖️" titulo="Controlar lo que debe" meta="Meta: CxP vencida < 30%">
-        <Metrica label="Total por pagar" valor={moneyC(Number(s.apTotal), cur)} sub={`${pct1(apVencPct)} vencida`} subColor={COLOR_TXT[nCxp]}>
+      <FilaOKR nivel={nCxp} titulo="Controlar lo que debe" meta="Meta: CxP vencida < 30%">
+        <Metrica label="Total por pagar" nivel={nCxp} valor={moneyC(Number(s.apTotal), cur)} sub={`${pct1(apVencPct)} vencida`} subColor={COLOR_TXT[nCxp]}>
           <Barra pct={apVencPct} color={COLOR_BAR[nCxp]} />
           <div style={{ fontSize: 9, color: '#9aa1ab' }}>Actual {pct1(apVencPct)} · Meta &lt;30%</div>
         </Metrica>
-        <Metrica label="Proveedores críticos" valor={moneyC(critCxp, cur)} sub="+90 días sin pagar" subColor="#d03b3b">
+        <Metrica label="Proveedores críticos" nivel={critCxp > 0 ? 'critico' : 'neutro'} valor={moneyC(critCxp, cur)} sub="+90 días sin pagar" subColor={critCxp > 0 ? COLOR_TXT.critico : undefined}>
           {listaClientes(topCxp, 'ap')}
         </Metrica>
         <Metrica label="CxP vs CxC" valor={hayApalanca ? `${apalanca.toFixed(2)}x` : '—'} sub={hayApalanca ? (apalanca > 1 ? 'Debe más de lo que le deben' : 'Le deben más de lo que debe') : 'Sin movimientos'} subColor={COLOR_TXT[nApalanca]}>
           <BarraSegmentada alto={16} segmentos={[
-            { valor: Number(s.arTotal), color: '#2a78d6', label: `CxC ${moneyC(Number(s.arTotal), cur)}` },
-            { valor: Number(s.apTotal), color: '#e34948', label: `CxP ${moneyC(Number(s.apTotal), cur)}` },
+            { valor: Number(s.arTotal), color: '#1faec2', label: `CxC ${moneyC(Number(s.arTotal), cur)}` },
+            { valor: Number(s.apTotal), color: '#9aa5b1', label: `CxP ${moneyC(Number(s.apTotal), cur)}` },
           ]} />
         </Metrica>
         <RazonFinanciera
@@ -382,17 +410,17 @@ export default function TableroDueno() {
       </FilaOKR>
 
       {/* FILA 3 — Mantener caja saludable */}
-      <FilaOKR bg="#173404" icono="🏦" titulo="Mantener caja saludable" meta="Meta: liquidez ≥ 1.5x">
-        <Metrica label="Caja disponible hoy" valor={moneyC(Number(s.cashEnd), cur)} sub={Number(s.cashNetChange) === 0 ? 'Sin cambio en el período' : `${Number(s.cashNetChange) > 0 ? 'Creció' : 'Bajó'} ${moneyC(Math.abs(Number(s.cashNetChange)), cur)} en el período`} subColor={Number(s.cashNetChange) === 0 ? '#9aa1ab' : Number(s.cashNetChange) > 0 ? '#0ca30c' : '#d03b3b'}>
+      <FilaOKR nivel={nLiq} titulo="Mantener caja saludable" meta="Meta: liquidez ≥ 1.5x">
+        <Metrica label="Caja disponible hoy" valor={moneyC(Number(s.cashEnd), cur)} sub={Number(s.cashNetChange) === 0 ? 'Sin cambio en el período' : `${Number(s.cashNetChange) > 0 ? 'Creció' : 'Bajó'} ${moneyC(Math.abs(Number(s.cashNetChange)), cur)} en el período`} subColor={Number(s.cashNetChange) === 0 ? COLOR_TXT.neutro : Number(s.cashNetChange) > 0 ? COLOR_TXT.saludable : COLOR_TXT.critico}>
           <Barra pct={cajaRecomendada > 0 ? cajaPct : 0} color={cajaRecomendada > 0 ? COLOR_BAR[cajaPct >= 100 ? 'saludable' : cajaPct >= 50 ? 'atencion' : 'critico'] : COLOR_BAR.neutro} />
           <div style={{ fontSize: 9, color: '#9aa1ab' }}>{cajaRecomendada > 0 ? `${Math.round(cajaPct)}% de lo que debe a proveedores` : 'Sin cuentas por pagar de referencia'}</div>
         </Metrica>
-        <Metrica label="De dónde vino el efectivo" valor="Flujo de caja" sub={flujoConMovs ? (flujo!.operating.total >= 0 ? 'Operación positiva' : 'Operación negativa') : 'Sin movimientos'} subColor={flujoConMovs ? (flujo!.operating.total >= 0 ? '#0ca30c' : '#d03b3b') : '#9aa1ab'}>
+        <Metrica label="De dónde vino el efectivo" valor="Flujo de caja" sub={flujoConMovs ? (flujo!.operating.total >= 0 ? 'Operación positiva' : 'Operación negativa') : 'Sin movimientos'} subColor={flujoConMovs ? (flujo!.operating.total >= 0 ? COLOR_TXT.saludable : COLOR_TXT.critico) : COLOR_TXT.neutro}>
           {flujoConMovs ? (
             <BarraSegmentada alto={16} segmentos={[
-              { valor: flujo!.operating.total,  color: '#1baf7a', label: `Operación ${moneyC(flujo!.operating.total, cur)}` },
-              { valor: flujo!.financing.total,  color: '#2a78d6', label: `Financiación ${moneyC(flujo!.financing.total, cur)}` },
-              { valor: flujo!.investing.total,  color: '#e34948', label: `Inversión ${moneyC(flujo!.investing.total, cur)}` },
+              { valor: flujo!.operating.total,  color: '#0b7f8e', label: `Operación ${moneyC(flujo!.operating.total, cur)}` },
+              { valor: flujo!.financing.total,  color: '#1faec2', label: `Financiación ${moneyC(flujo!.financing.total, cur)}` },
+              { valor: flujo!.investing.total,  color: '#9aa5b1', label: `Inversión ${moneyC(flujo!.investing.total, cur)}` },
             ]} />
           ) : <div style={{ fontSize: 10, color: '#9aa1ab' }}>Sin movimientos de efectivo en el período</div>}
         </Metrica>
@@ -412,7 +440,7 @@ export default function TableroDueno() {
       </FilaOKR>
 
       {/* FILA 4 — Mejorar la rentabilidad */}
-      <FilaOKR bg="#4A1B0C" icono="📈" titulo="Mejorar la rentabilidad" meta="Meta: margen neto > 0%">
+      <FilaOKR nivel={nMargen} titulo="Mejorar la rentabilidad" meta="Meta: margen neto > 0%">
         <Metrica label="Margen bruto" valor={hayVentas ? pct1(margenBruto) : '—'} sub={hayVentas ? `Por cada Q100 vendido, quedan Q${Math.round(margenBruto)}` : 'Sin ventas en el período'} subColor={COLOR_TXT[nBruto]}>
           <Barra pct={hayVentas ? Math.min(100, Math.max(0, margenBruto * 2)) : 0} color={COLOR_BAR[nBruto]} />
           <div style={{ fontSize: 9, color: '#9aa1ab' }}>Meta &gt;35%</div>
@@ -439,7 +467,7 @@ export default function TableroDueno() {
       </FilaOKR>
 
       {/* FILA 5 — Cuidar el nivel de deuda (Endeudamiento y estructura de capital) */}
-      <FilaOKR bg="#04342C" icono="🏛️" titulo="Cuidar el nivel de deuda" meta="Meta: Deuda/Capital < 1.5x">
+      <FilaOKR nivel={nDeudaCap} titulo="Cuidar el nivel de deuda" meta="Meta: Deuda/Capital < 1.5x">
         <Metrica label="Deuda / Capital" valor={deudaCapital != null ? `${deudaCapital.toFixed(2)}x` : '—'} sub={nDeudaCap === 'neutro' ? 'Sin datos' : (deudaCapital ?? 0) > 1.5 ? 'Depende mucho de deuda' : (deudaCapital ?? 0) >= 1 ? 'Deuda ≈ capital propio' : 'Se financia sano'} subColor={COLOR_TXT[nDeudaCap]}>
           <Barra pct={deudaCapital != null ? Math.min(100, (deudaCapital / 2) * 100) : 0} color={COLOR_BAR[nDeudaCap]} />
           <div style={{ fontSize: 9, color: '#9aa1ab' }}>Meta &lt; 1.5x</div>
@@ -466,10 +494,10 @@ export default function TableroDueno() {
       {/* Diagnóstico de Lucía */}
       {/* TODO(backend): reemplazar por POST /reportes/informe-dueno/narrativa { periodo, anio }.
           Mientras el endpoint no exista, se muestra un diagnóstico preliminar basado en reglas. */}
-      <div style={{ background: '#e6f0ff', border: '0.5px solid #b3d1ff', borderRadius: 12, padding: '12px 14px', marginTop: 10, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-        <ThunderboltOutlined style={{ color: '#1677ff', fontSize: 15, flexShrink: 0, marginTop: 2 }} />
+      <div style={{ background: PANEL, border: '1px solid rgba(10,10,10,0.07)', borderRadius: 12, padding: '12px 14px', marginTop: 10, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <InfoCircleOutlined style={{ color: GRIS, fontSize: 15, flexShrink: 0, marginTop: 2 }} />
         <p style={{ fontSize: 12, color: '#0a0a0a', lineHeight: 1.6, margin: 0 }}>
-          <strong style={{ color: '#1677ff' }}>Diagnóstico de Lucía (preliminar) — </strong>
+          <strong style={{ color: '#0a0a0a' }}>Diagnóstico de Lucía (preliminar): </strong>
           {diagnosticoPreliminar({ periodoVacio, hayCxc, hayVentas, nCxc, nMargen, arVencPct, apalanca, hayApalanca, margenBruto, margenOper, cur, critCxc })}
         </p>
       </div>
@@ -477,7 +505,7 @@ export default function TableroDueno() {
       {/* Acciones */}
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <button onClick={cargar}
-          style={{ flex: 1, padding: 9, borderRadius: 6, border: '0.5px solid #b3d1ff', background: '#e6f0ff', color: '#1677ff', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+          style={{ flex: 1, padding: 9, borderRadius: 10, border: '1px solid rgba(10,10,10,0.12)', background: '#fff', color: '#0a0a0a', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
           <ReloadOutlined style={{ fontSize: 13 }} /> Actualizar análisis
         </button>
         <Tooltip title="Próximamente">
