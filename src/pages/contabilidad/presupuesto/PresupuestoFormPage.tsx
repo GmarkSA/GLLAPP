@@ -11,6 +11,8 @@ import { getAccounts, type Account } from '../../../api/catalogo'
 import { createPresupuesto, prefillPresupuesto, type BudgetPeriodo } from '../../../api/presupuesto'
 import { getCentrosCosto, type CentroCosto } from '../../../api/centros-costo'
 import { getCentrosBeneficio, type CentroBeneficio } from '../../../api/centros-beneficio'
+import { colors } from '../../../styles/theme'
+import { mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -95,7 +97,7 @@ function AccountSelectorModal({ open, accounts, selected, title, onClose, onChan
       width={640}
       footer={
         <Space>
-          <Button type="primary" style={{ background: '#1faec2' }} onClick={() => { onChange(checked); onClose() }}>
+          <Button type="primary" onClick={() => { onChange(checked); onClose() }}>
             Actualizar
           </Button>
           <Button onClick={onClose}>Cancelar</Button>
@@ -103,8 +105,8 @@ function AccountSelectorModal({ open, accounts, selected, title, onClose, onChan
       }
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <span style={{ color: '#e5484d', fontWeight: 500 }}>Seleccionar cuentas *</span>
-        <a onClick={selectAll} style={{ color: '#1faec2', fontSize: 12 }}>Seleccionar todo</a>
+        <span style={{ color: colors.danger, fontWeight: 500 }}>Seleccionar cuentas *</span>
+        <a onClick={selectAll} style={{ color: colors.action, fontSize: 12 }}>Seleccionar todo</a>
       </div>
       <Input
         prefix={<SearchOutlined />}
@@ -123,7 +125,7 @@ function AccountSelectorModal({ open, accounts, selected, title, onClose, onChan
             onCheck={(keys: any) => setChecked(Array.isArray(keys) ? keys : keys.checked)}
           />
         ) : (
-          <div style={{ textAlign: 'center', padding: 24, color: '#6b7280' }}>Sin resultados</div>
+          <div style={{ textAlign: 'center', padding: 24, color: colors.muted }}>Sin resultados</div>
         )}
       </div>
     </Modal>
@@ -230,7 +232,7 @@ export default function PresupuestoFormPage() {
 
       navigate(`/contabilidad/presupuesto/${budget.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al crear')
+      message.error(mensajeDeError(e, 'No se pudo crear'))
     } finally { setSaving(false) }
   }
 
@@ -242,7 +244,7 @@ export default function PresupuestoFormPage() {
 
   return (
     <div style={{ padding: 24, maxWidth: 700, margin: '0 auto' }}>
-      <Title level={4} style={{ color: '#0a0a0a' }}>Nuevo presupuesto</Title>
+      <Title level={4} style={{ color: colors.ink }}>Nuevo presupuesto</Title>
 
       <Steps current={step} items={stepItems} style={{ marginBottom: 32 }} size="small" />
 
@@ -288,7 +290,7 @@ export default function PresupuestoFormPage() {
             <Divider />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button type="primary" style={{ background: '#1faec2' }}
+              <Button type="primary"
                 onClick={async () => {
                   try { await form.validateFields(['nombre', 'anioFiscal', 'periodo']); setStep(1) }
                   catch { /* faltan datos: el formulario ya los marca y se queda en este paso */ }
@@ -306,7 +308,7 @@ export default function PresupuestoFormPage() {
               <div style={{ textAlign: 'center', padding: 32 }}><Spin /></div>
             ) : (
               <>
-                <div style={{ color: '#6b7280', fontSize: 11, fontWeight: 600, marginBottom: 12, letterSpacing: 1 }}>
+                <div style={{ color: colors.muted, fontSize: 11, fontWeight: 600, marginBottom: 12, letterSpacing: 1 }}>
                   CUENTAS DE INGRESOS Y GASTOS
                 </div>
 
@@ -322,7 +324,7 @@ export default function PresupuestoFormPage() {
                   </Space>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: '1px solid #fafbfc' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: `1px solid ${colors.border}` }}>
                   <span style={{ fontWeight: 500 }}>Cuentas de gastos</span>
                   <Space>
                     {selectedGastos.length > 0 && (
@@ -354,9 +356,9 @@ export default function PresupuestoFormPage() {
                 </div>
 
                 {totalSelected > 0 && (
-                  <div style={{ marginTop: 12, padding: '8px 12px', background: '#f0f9ff', borderRadius: 6, border: '1px solid #bae6fd' }}>
-                    <CheckCircleOutlined style={{ color: '#1faec2', marginRight: 6 }} />
-                    <Text style={{ color: '#374151', fontSize: 13 }}>
+                  <div style={{ marginTop: 12, padding: '8px 12px', background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd' }}>
+                    <CheckCircleOutlined style={{ color: colors.action, marginRight: 6 }} />
+                    <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
                       {totalSelected} cuentas seleccionadas en total
                     </Text>
                   </div>
@@ -369,7 +371,7 @@ export default function PresupuestoFormPage() {
               <Button onClick={() => setStep(0)}>← Anterior</Button>
               <Space>
                 <Button onClick={() => navigate('/contabilidad/presupuesto')}>Cancelar</Button>
-                <Button type="primary" style={{ background: '#1faec2' }}
+                <Button type="primary"
                   onClick={() => {
                     if (!totalSelected) { message.warning('Seleccione al menos una cuenta'); return }
                     setStep(2)
@@ -384,7 +386,7 @@ export default function PresupuestoFormPage() {
         {/* ── Paso 3: proyección inteligente ─────────────────────────────── */}
         {step === 2 && (
           <Card>
-            <div style={{ color: '#6b7280', fontSize: 11, fontWeight: 600, marginBottom: 16, letterSpacing: 1 }}>
+            <div style={{ color: colors.muted, fontSize: 11, fontWeight: 600, marginBottom: 16, letterSpacing: 1 }}>
               PROYECCIÓN DE MONTOS
             </div>
 
@@ -396,10 +398,10 @@ export default function PresupuestoFormPage() {
               <Radio value="inteligente" style={{ alignItems: 'flex-start' }}>
                 <div>
                   <span style={{ fontWeight: 600 }}>
-                    <ThunderboltOutlined style={{ color: '#1faec2', marginRight: 6 }} />
+                    <ThunderboltOutlined style={{ color: colors.action, marginRight: 6 }} />
                     Proyección inteligente desde histórico
                   </span>
-                  <div style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>
+                  <div style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
                     El sistema toma los movimientos reales del año de referencia y proyecta cada período con el crecimiento que definas
                   </div>
                 </div>
@@ -407,10 +409,10 @@ export default function PresupuestoFormPage() {
               <Radio value="blank">
                 <div>
                   <span style={{ fontWeight: 600 }}>
-                    <EditOutlined style={{ color: '#6b7280', marginRight: 6 }} />
+                    <EditOutlined style={{ color: colors.muted, marginRight: 6 }} />
                     En blanco — ingresar montos manualmente
                   </span>
-                  <div style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>
+                  <div style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
                     Crea el presupuesto con todos los montos en Q 0.00 para rellenarlos tú mismo
                   </div>
                 </div>
@@ -418,10 +420,10 @@ export default function PresupuestoFormPage() {
             </Radio.Group>
 
             {proyeccion === 'inteligente' && (
-              <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 20 }}>
+              <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 20 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 8 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, marginBottom: 8 }}>
                       Año de referencia
                     </div>
                     <Select
@@ -430,13 +432,13 @@ export default function PresupuestoFormPage() {
                       options={ANIO_FUENTE_OPTIONS}
                       style={{ width: '100%' }}
                     />
-                    <div style={{ fontSize: 11, color: '#6b7280', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: colors.muted, marginTop: 4 }}>
                       Se leerán los movimientos contables de este año
                     </div>
                   </div>
 
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 8 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, marginBottom: 8 }}>
                       Crecimiento esperado
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -446,7 +448,7 @@ export default function PresupuestoFormPage() {
                           size="small"
                           type={crecimientoCustom === null && crecimiento === pct ? 'primary' : 'default'}
                           style={crecimientoCustom === null && crecimiento === pct
-                            ? { background: '#1faec2', borderColor: '#1faec2' }
+                            ? { background: colors.action, borderColor: colors.action }
                             : {}}
                           onClick={() => { setCrecimiento(pct); setCrecimientoCustom(null) }}
                         >
@@ -463,7 +465,7 @@ export default function PresupuestoFormPage() {
                         addonAfter="%"
                       />
                     </div>
-                    <div style={{ fontSize: 11, color: '#6b7280', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: colors.muted, marginTop: 4 }}>
                       Porcentaje aplicado sobre los montos del año {anioFuente}
                     </div>
                   </div>
@@ -492,7 +494,7 @@ export default function PresupuestoFormPage() {
               <Button onClick={() => setStep(1)}>← Anterior</Button>
               <Space>
                 <Button onClick={() => navigate('/contabilidad/presupuesto')}>Cancelar</Button>
-                <Button type="primary" style={{ background: '#1faec2' }}
+                <Button type="primary"
                   loading={saving} onClick={handleCreate}>
                   Crear presupuesto
                 </Button>

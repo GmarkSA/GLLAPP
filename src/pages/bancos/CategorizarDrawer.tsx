@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Divider, Drawer, Input, InputNumber, Select, Table, Tag, Tooltip, Typography, message } from 'antd'
+import { Alert, Button, Divider, Drawer, Input, InputNumber, Select, Table, Tooltip, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckCircleOutlined, ClockCircleOutlined, DeleteOutlined, EditOutlined, LinkOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
 import AccountSelect from '../../components/AccountSelect'
@@ -21,6 +21,8 @@ import { documentoDelContacto } from './documento-del-contacto'
 // La regla única de monedas: no se duplica aquí lo que ya vive en utils.
 import { esLocal, fmtMoneda, monedaDeLosDocumentos, type DocumentoACobrar } from '../../utils/moneda'
 import TrasladoEnCategorizacion from './TrasladoEnCategorizacion'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 // Si el backend indica período bloqueado, muestra mensaje claro en lugar del técnico
 function periodMsg(e: unknown, fallback: string): string {
@@ -1234,8 +1236,8 @@ export default function CategorizarDrawer({
       })
       message.success('Póliza actualizada')
       setEditingJE(false)
-    } catch {
-      message.error('No se pudo actualizar la póliza')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar la póliza'))
     } finally {
       setSavingJE(false)
     }
@@ -1293,7 +1295,7 @@ export default function CategorizarDrawer({
             aplicar. Debajo, su equivalente en la moneda del movimiento, que
             es lo que de verdad permite compararlos.
           */}
-          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>
+          <Text strong style={{ color: colors.danger, fontSize: 12 }}>
             {fmtMoneda(Number(v), (row as any).currency ?? monedaDelBanco)}
           </Text>
           {hayQueConvertir && (
@@ -1301,9 +1303,9 @@ export default function CategorizarDrawer({
               ≈ {fmtMoneda(aMonedaDelBanco(Number(v)), monedaDelBanco)}
             </Text>
           )}
-          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
+          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Etiqueta color={colors.success} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Etiqueta>}
           {coincidencia?.numero && row.invoiceNumber === coincidencia.numero && (
-            <Tag color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Tag>
+            <Etiqueta color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Etiqueta>
           )}
         </div>
       ),
@@ -1322,8 +1324,7 @@ export default function CategorizarDrawer({
               icon={inQueue ? <MinusOutlined /> : <PlusOutlined />}
               danger={inQueue}
               disabled={!inQueue && remaining < 0.005}
-              style={!inQueue ? { background: NAVY } : {}}
-              onClick={() => toggleInvoice(row)}
+                            onClick={() => toggleInvoice(row)}
             />
           </Tooltip>
         )
@@ -1380,7 +1381,7 @@ export default function CategorizarDrawer({
             aplicar. Debajo, su equivalente en la moneda del movimiento, que
             es lo que de verdad permite compararlos.
           */}
-          <Text strong style={{ color: '#e5484d', fontSize: 12 }}>
+          <Text strong style={{ color: colors.danger, fontSize: 12 }}>
             {fmtMoneda(Number(v), (row as any).currency ?? monedaDelBanco)}
           </Text>
           {hayQueConvertir && (
@@ -1388,9 +1389,9 @@ export default function CategorizarDrawer({
               ≈ {fmtMoneda(aMonedaDelBanco(Number(v)), monedaDelBanco)}
             </Text>
           )}
-          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Tag color="#2ea172" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Tag>}
+          {isExactMatch(aMonedaDelBanco(Number(row.balance))) && <Etiqueta color={colors.success} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>Coincide</Etiqueta>}
           {coincidencia?.numero && row.invoiceNumber === coincidencia.numero && (
-            <Tag color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Tag>
+            <Etiqueta color={NAVY} style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>La más antigua</Etiqueta>
           )}
         </div>
       ),
@@ -1439,14 +1440,14 @@ export default function CategorizarDrawer({
       onClose={handleClose}
       width={640}
       extra={
-        <Tag color={isCredit ? 'success' : 'error'} style={{ fontSize: 13, padding: '2px 10px' }}>
+        <Etiqueta color={isCredit ? 'success' : 'error'} style={{ fontSize: 13, padding: '2px 10px' }}>
           {isCredit ? 'INGRESO' : 'EGRESO'}
-        </Tag>
+        </Etiqueta>
       }
       styles={{ body: { padding: 16 } }}
     >
       {/* ── Resumen del movimiento ───────────────────────────────────────── */}
-      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+      <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <div>
             <Text type="secondary" style={{ fontSize: 11 }}>FECHA</Text>
@@ -1455,7 +1456,7 @@ export default function CategorizarDrawer({
           <div style={{ textAlign: 'right' }}>
             <Text type="secondary" style={{ fontSize: 11 }}>MONTO{isForeign ? ` (${account?.currency})` : ''}</Text>
             <div>
-              <Text strong style={{ fontSize: 18, color: isCredit ? '#2ea172' : '#e5484d' }}>
+              <Text strong style={{ fontSize: 18, color: isCredit ? colors.success : colors.danger }}>
                 {isCredit ? '+' : '–'} {moneyFmt(txAmount, account?.currency)}
               </Text>
               {/*
@@ -1469,7 +1470,7 @@ export default function CategorizarDrawer({
                     Ya contabilizado: {moneyFmt(yaAplicado, account?.currency)}
                   </Text>
                   <div>
-                    <Text strong style={{ fontSize: 12, color: porRepartir > 0.005 ? '#d46b08' : '#2ea172' }}>
+                    <Text strong style={{ fontSize: 12, color: porRepartir > 0.005 ? colors.accent : colors.success }}>
                       {porRepartir > 0.005
                         ? `Queda por repartir ${moneyFmt(porRepartir, account?.currency)}`
                         : 'Movimiento completo'}
@@ -1487,7 +1488,7 @@ export default function CategorizarDrawer({
         </div>
 
         {isForeign && !resultado && (
-          <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ marginTop: 10, borderTop: `1px dashed ${colors.borderStrong}`, paddingTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Tipo de cambio 1 {account?.currency} =</Text>
             <InputNumber size="small" min={0.000001} precision={6} value={exchangeRate}
               onChange={v => setExchangeRate(Number(v) || 1)} style={{ width: 140 }} />
@@ -1505,7 +1506,7 @@ export default function CategorizarDrawer({
           se puede cambiar.
         */}
         {hayQueConvertir && !resultado && (
-          <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ marginTop: 10, borderTop: `1px dashed ${colors.borderStrong}`, paddingTop: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Tipo de cambio 1 {monedaDocs} =</Text>
             <InputNumber size="small" min={0.000001} precision={6} value={tasaDelDocumento}
               onChange={v => { setTasaDelDocumento(Number(v) || 0); setTasaEditada(true) }}
@@ -1515,13 +1516,13 @@ export default function CategorizarDrawer({
               Este movimiento equivale a {fmtMoneda(aMonedaDelDoc(txAmount), monedaDocs)}
             </Text>
             {tasaEditada && (
-              <Tag color="#1faec2" style={{ fontSize: 10, margin: 0 }}>Tasa puesta a mano</Tag>
+              <Etiqueta color={colors.action} style={{ fontSize: 10, margin: 0 }}>Tasa puesta a mano</Etiqueta>
             )}
           </div>
         )}
 
         {monedasMezcladas && !resultado && (
-          <div style={{ marginTop: 10, borderTop: '1px dashed #cbd5e1', paddingTop: 10 }}>
+          <div style={{ marginTop: 10, borderTop: `1px dashed ${colors.borderStrong}`, paddingTop: 10 }}>
             <Text type="warning" style={{ fontSize: 11 }}>
               La lista trae documentos en monedas distintas. El reparto admite
               una sola: al elegir el primero, los de otra moneda quedan fuera.
@@ -1566,7 +1567,6 @@ export default function CategorizarDrawer({
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <Button size="small" type="primary" loading={savingOverpay}
                         icon={<ClockCircleOutlined />}
-                        style={{ background: '#d46b08', borderColor: '#d46b08' }}
                         onClick={applyOverpayAsAdvance}
                       >
                         Anticipo proveedor
@@ -1581,7 +1581,7 @@ export default function CategorizarDrawer({
                         value={overpayAccountId} onChange={setOverpayAccountId} onChangeAccount={setOverpayAccountObj} />
                       <div style={{ display: 'flex', gap: 6 }}>
                         <Button size="small" type="primary" loading={savingOverpayAccount}
-                          disabled={!overpayAccountId} style={{ background: NAVY }}
+                          disabled={!overpayAccountId}
                           onClick={applyOverpayAsAccount}
                         >
                           Registrar {moneyFmt(overpayAmount, account?.currency)} en cuenta
@@ -1615,7 +1615,6 @@ export default function CategorizarDrawer({
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <Button size="small" type="primary" loading={savingOverpay}
                         icon={<ClockCircleOutlined />}
-                        style={{ background: '#d46b08', borderColor: '#d46b08' }}
                         onClick={applyOverpayAsCustomerAdvance}
                       >
                         Anticipo cliente
@@ -1630,7 +1629,7 @@ export default function CategorizarDrawer({
                         value={overpayAccountId} onChange={setOverpayAccountId} onChangeAccount={setOverpayAccountObj} />
                       <div style={{ display: 'flex', gap: 6 }}>
                         <Button size="small" type="primary" loading={savingOverpayAccount}
-                          disabled={!overpayAccountId} style={{ background: NAVY }}
+                          disabled={!overpayAccountId}
                           onClick={applyOverpayAsAccount}
                         >
                           Registrar {moneyFmt(overpayAmount, account?.currency)} en cuenta
@@ -1664,7 +1663,7 @@ export default function CategorizarDrawer({
               </div>
 
               {editingJE && resultado.journalEntryId && (
-                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+                <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: 12, marginBottom: 12 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: isForeign ? '1fr 1fr' : '1fr', gap: 8, marginBottom: 8 }}>
                     <div>
                       <Text style={{ fontSize: 12 }}>Fecha del asiento</Text>
@@ -1678,7 +1677,7 @@ export default function CategorizarDrawer({
                       </div>
                     )}
                   </div>
-                  <Button size="small" type="primary" loading={savingJE} style={{ background: NAVY }} onClick={saveJE}>
+                  <Button size="small" type="primary" loading={savingJE} onClick={saveJE}>
                     Guardar cambios
                   </Button>
                 </div>
@@ -1692,7 +1691,7 @@ export default function CategorizarDrawer({
           ) : null}
 
           <Tooltip title={hasUnresolvedRemainder ? `Registra la diferencia de ${moneyFmt(overpayAmount, account?.currency)} antes de cerrar` : undefined}>
-            <Button type="primary" block style={{ background: NAVY }} onClick={handleClose} disabled={hasUnresolvedRemainder}>
+            <Button type="primary" block onClick={handleClose} disabled={hasUnresolvedRemainder}>
               Cerrar
             </Button>
           </Tooltip>
@@ -1736,14 +1735,14 @@ export default function CategorizarDrawer({
 
           {/* ── Cola de distribución ─────────────────────────────────── */}
           {selectedList.length > 0 && (
-            <div style={{ border: `1px solid ${NAVY}30`, borderRadius: 8, padding: 12, marginTop: 12, background: '#f8fafc' }}>
+            <div style={{ border: `1px solid ${NAVY}30`, borderRadius: 8, padding: 12, marginTop: 12, background: colors.neutralSoft }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <Text strong style={{ fontSize: 13 }}>Distribución del {isCredit ? 'cobro' : 'pago'}</Text>
-                <Tag color={Math.abs(remaining) < 0.01 ? '#2ea172' : remaining < 0 ? '#e5484d' : '#ff7f00'}>
+                <Etiqueta color={Math.abs(remaining) < 0.01 ? colors.success : remaining < 0 ? colors.danger : colors.accent}>
                   {remaining < -0.005
                     ? `Excede Q ${Math.abs(remaining).toFixed(2)}`
                     : `Restante: ${moneyFmt(remaining, account?.currency)}`}
-                </Tag>
+                </Etiqueta>
               </div>
 
               {isCredit
@@ -1781,8 +1780,8 @@ export default function CategorizarDrawer({
                   ))
               }
 
-              <div style={{ borderTop: '1px dashed #e2e8f0', paddingTop: 8, marginTop: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: 12, color: '#6b7280' }}>
+              <div style={{ borderTop: `1px dashed ${colors.borderStrong}`, paddingTop: 8, marginTop: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 12, color: colors.muted }}>
                   {selectedList.length} documento{selectedList.length > 1 ? 's' : ''} · Total: <strong>{moneyFmt(allocated, account?.currency)}</strong>
                 </Text>
                 <Button
@@ -1790,7 +1789,6 @@ export default function CategorizarDrawer({
                   icon={<CheckCircleOutlined />}
                   loading={applying}
                   disabled={allocated < 0.005 || remaining < -0.005}
-                  style={{ background: NAVY }}
                   onClick={isCredit ? applyAllInvoices : applyAllBills}
                 >
                   {isCredit ? 'Aplicar cobros' : 'Registrar pagos'}
@@ -1808,8 +1806,8 @@ export default function CategorizarDrawer({
             <>
               {/* Anticipo de cliente */}
               {showCustomerForm ? (
-                <div style={{ border: '1px solid #6b7280', borderRadius: 6, padding: 10, marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 6 }}>
+                <div style={{ border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: 10, marginBottom: 8 }}>
+                  <Text strong style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 6 }}>
                     Cliente para el anticipo (cta {accountDefaults.customerAdvanceAccountCode || '2110'})
                   </Text>
                   <Select showSearch allowClear placeholder="Buscar cliente..." size="small"
@@ -1821,13 +1819,13 @@ export default function CategorizarDrawer({
                     notFoundContent={customerSearching ? 'Buscando…' : 'Sin resultados'} />
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button size="small" type="primary" icon={<ClockCircleOutlined />} loading={savingAdvance}
-                      disabled={!selectedCustomerId} style={{ flex: 1, background: '#6b7280', borderColor: '#6b7280' }}
+                      disabled={!selectedCustomerId} style={{ flex: 1 }}
                       onClick={applyAsCustomerAdvance}>Registrar anticipo</Button>
                     <Button size="small" onClick={() => { setShowCustomerForm(false); setSelectedCustomerId(undefined); setSelectedCustomerName(undefined) }}>Cancelar</Button>
                   </div>
                 </div>
               ) : (
-                <Button block icon={<ClockCircleOutlined />} style={{ marginBottom: 8, borderColor: '#6b7280', color: '#6b7280' }}
+                <Button block icon={<ClockCircleOutlined />} style={{ marginBottom: 8, borderColor: colors.muted, color: colors.muted }}
                   onClick={() => { setShowCustomerForm(true); setShowRefundForm(false); searchCustomers('') }}>
                   Anticipo de cliente
                   <Text type="secondary" style={{ fontSize: 11, marginLeft: 6 }}>({accountDefaults.customerAdvanceAccountCode || '2110'})</Text>
@@ -1836,8 +1834,8 @@ export default function CategorizarDrawer({
 
               {/* Reembolso de proveedor */}
               {showRefundForm ? (
-                <div style={{ border: '1px solid #1faec2', borderRadius: 6, padding: 10, marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 12, color: '#1faec2', display: 'block', marginBottom: 6 }}>
+                <div style={{ border: `1px solid ${colors.action}`, borderRadius: 6, padding: 10, marginBottom: 8 }}>
+                  <Text strong style={{ fontSize: 12, color: colors.action, display: 'block', marginBottom: 6 }}>
                     Selecciona el anticipo a cancelar
                   </Text>
                   <Select allowClear placeholder="Anticipo abierto del proveedor..." size="small"
@@ -1851,13 +1849,13 @@ export default function CategorizarDrawer({
                     notFoundContent={refundSearching ? 'Cargando…' : 'Sin anticipos abiertos'} />
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={savingRefund}
-                      disabled={!selectedRefund} style={{ flex: 1, background: '#1faec2', borderColor: '#1faec2' }}
+                      disabled={!selectedRefund} style={{ flex: 1 }}
                       onClick={applyAsVendorRefund}>Aplicar reembolso</Button>
                     <Button size="small" onClick={() => { setShowRefundForm(false); setSelectedRefund(undefined) }}>Cancelar</Button>
                   </div>
                 </div>
               ) : (
-                <Button block icon={<LinkOutlined />} style={{ marginBottom: 8, borderColor: '#1faec2', color: '#1faec2' }}
+                <Button block icon={<LinkOutlined />} style={{ marginBottom: 8, borderColor: colors.action, color: colors.action }}
                   onClick={() => { setShowRefundForm(true); setShowCustomerForm(false); searchRefundAdvances() }}>
                   Reembolso de proveedor
                   <Text type="secondary" style={{ fontSize: 11, marginLeft: 6 }}>(cancela anticipo abierto)</Text>
@@ -1868,8 +1866,8 @@ export default function CategorizarDrawer({
             <>
               {/* Anticipo a proveedor */}
               {showVendorForm ? (
-                <div style={{ border: '1px solid #6b7280', borderRadius: 6, padding: 10, marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 6 }}>
+                <div style={{ border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: 10, marginBottom: 8 }}>
+                  <Text strong style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 6 }}>
                     Proveedor para el anticipo (cta {accountDefaults.vendorAdvanceAccountCode || '1500'})
                   </Text>
                   <Select showSearch allowClear placeholder="Buscar proveedor..." size="small"
@@ -1881,13 +1879,13 @@ export default function CategorizarDrawer({
                     notFoundContent={vendorSearching ? 'Buscando…' : 'Sin resultados'} />
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button size="small" type="primary" icon={<ClockCircleOutlined />} loading={savingAdvance}
-                      disabled={!selectedVendorId} style={{ flex: 1, background: '#6b7280', borderColor: '#6b7280' }}
+                      disabled={!selectedVendorId} style={{ flex: 1 }}
                       onClick={applyAsVendorAdvance}>Registrar anticipo</Button>
                     <Button size="small" onClick={() => { setShowVendorForm(false); setSelectedVendorId(undefined); setSelectedVendorName(undefined) }}>Cancelar</Button>
                   </div>
                 </div>
               ) : (
-                <Button block icon={<ClockCircleOutlined />} style={{ marginBottom: 8, borderColor: '#6b7280', color: '#6b7280' }}
+                <Button block icon={<ClockCircleOutlined />} style={{ marginBottom: 8, borderColor: colors.muted, color: colors.muted }}
                   onClick={() => { setShowVendorForm(true); setShowCustomerRefundForm(false); searchVendors('') }}>
                   Anticipo a proveedor
                   <Text type="secondary" style={{ fontSize: 11, marginLeft: 6 }}>({accountDefaults.vendorAdvanceAccountCode || '1500'})</Text>
@@ -1896,8 +1894,8 @@ export default function CategorizarDrawer({
 
               {/* Reembolso de cliente */}
               {showCustomerRefundForm ? (
-                <div style={{ border: '1px solid #1faec2', borderRadius: 6, padding: 10, marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 12, color: '#1faec2', display: 'block', marginBottom: 6 }}>
+                <div style={{ border: `1px solid ${colors.action}`, borderRadius: 6, padding: 10, marginBottom: 8 }}>
+                  <Text strong style={{ fontSize: 12, color: colors.action, display: 'block', marginBottom: 6 }}>
                     Selecciona el anticipo de cliente a cancelar
                   </Text>
                   <Select allowClear placeholder="Anticipo ANT abierto del cliente..." size="small"
@@ -1911,13 +1909,13 @@ export default function CategorizarDrawer({
                     notFoundContent={customerRefundSearching ? 'Cargando…' : 'Sin anticipos abiertos'} />
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={savingCustomerRefund}
-                      disabled={!selectedCustomerRefund} style={{ flex: 1, background: '#1faec2', borderColor: '#1faec2' }}
+                      disabled={!selectedCustomerRefund} style={{ flex: 1 }}
                       onClick={applyAsCustomerRefund}>Aplicar reembolso</Button>
                     <Button size="small" onClick={() => { setShowCustomerRefundForm(false); setSelectedCustomerRefund(undefined) }}>Cancelar</Button>
                   </div>
                 </div>
               ) : (
-                <Button block icon={<LinkOutlined />} style={{ marginBottom: 8, borderColor: '#1faec2', color: '#1faec2' }}
+                <Button block icon={<LinkOutlined />} style={{ marginBottom: 8, borderColor: colors.action, color: colors.action }}
                   onClick={() => { setShowCustomerRefundForm(true); setShowVendorForm(false); searchCustomerRefundAdvances() }}>
                   Reembolso de cliente
                   <Text type="secondary" style={{ fontSize: 11, marginLeft: 6 }}>(cancela anticipo ANT abierto)</Text>
@@ -1941,8 +1939,7 @@ export default function CategorizarDrawer({
               value={manualNote}
               onChange={e => setManualNote(e.target.value)}
             />
-            <Button type="primary" block disabled={!manualAccountId} loading={savingManual}
-              style={{ background: NAVY, color: 'white' }} onClick={applyManual}>
+            <Button type="primary" block disabled={!manualAccountId} loading={savingManual} onClick={applyManual}>
               Categorizar con cuenta seleccionada
             </Button>
           </div>
@@ -1954,14 +1951,14 @@ export default function CategorizarDrawer({
           */}
           {!showReparto ? (
             <Button block size="small" icon={<PlusOutlined />}
-              style={{ marginTop: 8, borderColor: NAVY, color: NAVY }}
+              style={{ marginTop: 8 }}
               onClick={() => setShowReparto(true)}>
               Repartir en varias cuentas
             </Button>
           ) : (
             <div style={{ marginTop: 10, border: `1px solid ${NAVY}22`, borderRadius: 6, padding: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Text strong style={{ fontSize: 12, color: NAVY }}>Repartir entre varias cuentas</Text>
+                <Text strong style={{ fontSize: 12, color: colors.ink }}>Repartir entre varias cuentas</Text>
                 <Text type="secondary" style={{ fontSize: 11 }}>
                   {moneyFmt(montoDelMovimiento, monedaDelMovimiento)} a repartir
                 </Text>
@@ -1992,14 +1989,14 @@ export default function CategorizarDrawer({
               {/* El pendiente a la vista en cada tecla, no al final. */}
               <div style={{
                 display: 'flex', justifyContent: 'space-between', marginTop: 8,
-                paddingTop: 8, borderTop: '1px dashed #e8e8e8', fontSize: 12,
+                paddingTop: 8, borderTop: `1px dashed ${colors.border}`, fontSize: 12,
               }}>
                 <Text type="secondary">Asignado</Text>
                 <Text strong>{moneyFmt(reparto.asignado, monedaDelMovimiento)}</Text>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                 <Text type="secondary">{reparto.sePaso ? 'Se pasa por' : 'Falta asignar'}</Text>
-                <Text strong style={{ color: reparto.sePaso ? '#e5484d' : reparto.pendiente === 0 ? '#2ea172' : '#ff7f00' }}>
+                <Text strong style={{ color: reparto.sePaso ? colors.danger : reparto.pendiente === 0 ? colors.success : colors.accent }}>
                   {moneyFmt(Math.abs(reparto.pendiente), monedaDelMovimiento)}
                 </Text>
               </div>
@@ -2010,7 +2007,7 @@ export default function CategorizarDrawer({
               )}
 
               <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                <Button type="primary" style={{ flex: 1, background: NAVY, color: 'white' }}
+                <Button type="primary" style={{ flex: 1 }}
                   disabled={!reparto.completo} loading={savingReparto} onClick={applyReparto}>
                   Categorizar repartido
                 </Button>

@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  Button, Table, Tag, Space, Popconfirm, message, Modal, Form, Input, Typography,
+  Button, Table, Space, Popconfirm, message, Modal, Form, Input, Typography,
 } from 'antd'
 import { PlusOutlined, EditOutlined, LockOutlined, UnlockOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -10,6 +10,8 @@ import {
   getCentrosBeneficio, crearCentroBeneficio, actualizarCentroBeneficio, eliminarCentroBeneficio,
   type CentroBeneficio,
 } from '../../../api/centros-beneficio'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -56,7 +58,7 @@ export default function CentrosBeneficioPage() {
       setModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -65,11 +67,11 @@ export default function CentrosBeneficioPage() {
       await actualizarCentroBeneficio(id, { activo: !activo })
       message.success(activo ? 'División bloqueada' : 'División desbloqueada')
       load()
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
   }
 
   const columns = [
-    { title: 'Grupo',            dataIndex: 'grupo',       width: 140, render: (v: string) => v ? <Tag>{v}</Tag> : '—' },
+    { title: 'Grupo',            dataIndex: 'grupo',       width: 140, render: (v: string) => v ? <Etiqueta>{v}</Etiqueta> : '—' },
     { title: 'Código',           dataIndex: 'codigo',      width: 100 },
     { title: 'Línea de negocio', dataIndex: 'nombre' },
     { title: 'Responsable',      dataIndex: 'responsable', width: 160, render: (v: string) => v || '—' },
@@ -79,7 +81,7 @@ export default function CentrosBeneficioPage() {
     },
     {
       title: 'Estado', dataIndex: 'activo', width: 90,
-      render: (v: boolean) => <Tag color={v ? 'success' : 'default'}>{v ? 'Activo' : 'Inactivo'}</Tag>,
+      render: (v: boolean) => <Etiqueta color={v ? 'success' : 'default'}>{v ? 'Activo' : 'Inactivo'}</Etiqueta>,
     },
     {
       title: 'Acciones', width: 130,
@@ -94,7 +96,7 @@ export default function CentrosBeneficioPage() {
               size="small"
               icon={r.activo ? <LockOutlined /> : <UnlockOutlined />}
               danger={r.activo}
-              style={!r.activo ? { color: '#2ea172', borderColor: '#2ea172' } : undefined}
+              style={!r.activo ? { color: colors.success, borderColor: colors.success } : undefined}
             >
               {r.activo ? 'Bloquear' : 'Desbloquear'}
             </Button>
@@ -107,9 +109,8 @@ export default function CentrosBeneficioPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>División / Líneas de Negocio</Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openNew}
-          style={{ background: '#1faec2' }}>Nueva</Button>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>División / Líneas de Negocio</Title>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openNew}>Nueva</Button>
       </div>
 
       <ResponsiveTable
@@ -129,7 +130,7 @@ export default function CentrosBeneficioPage() {
                 {r.responsable ? <><br />{r.responsable}</> : null}
               </span>
             }
-            status={<Tag color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activo' : 'Inactivo'}</Tag>}
+            status={<Etiqueta color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activo' : 'Inactivo'}</Etiqueta>}
             extra={
               <Space size={4}>
                 <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)}>Editar</Button>
@@ -139,7 +140,7 @@ export default function CentrosBeneficioPage() {
                 >
                   <Button size="small" icon={r.activo ? <LockOutlined /> : <UnlockOutlined />}
                     danger={r.activo}
-                    style={!r.activo ? { color: '#2ea172', borderColor: '#2ea172' } : undefined}>
+                    style={!r.activo ? { color: colors.success, borderColor: colors.success } : undefined}>
                     {r.activo ? 'Bloquear' : 'Desbloquear'}
                   </Button>
                 </Popconfirm>
@@ -153,7 +154,7 @@ export default function CentrosBeneficioPage() {
         title={editing ? 'Editar División' : 'Nueva División'}
         open={modal} onCancel={() => setModal(false)}
         onOk={handleSave} okText="Guardar" confirmLoading={saving}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
       >
         <Form form={form} layout="vertical" size="small" style={{ marginTop: 16 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>

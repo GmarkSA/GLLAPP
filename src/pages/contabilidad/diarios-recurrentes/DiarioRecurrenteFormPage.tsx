@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   Button, Form, Input, DatePicker, Select, Typography, Divider,
-  Table, InputNumber, Space, Tag, message, Checkbox, Radio, Tooltip, Popconfirm,
+  Table, InputNumber, Space, message, Checkbox, Radio, Tooltip, Popconfirm,
 } from 'antd'
 import {
   PlusOutlined, DeleteOutlined, ArrowLeftOutlined, SaveOutlined, ReloadOutlined,
@@ -22,6 +22,8 @@ import { getCustomers, getVendors, type Customer, type Vendor } from '../../../a
 import { getActivosFijos, type ActivoFijo } from '../../../api/activos-fijos'
 import { getExchangeRateForDate } from '../../../api/monedas'
 import SelectorDimensionesAnaliticas, { useCentrosOptions } from '../../../components/SelectorDimensionesAnaliticas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -146,7 +148,7 @@ export default function DiarioRecurrenteFormPage() {
         nuncaVence: nv, autoPublicar: p.autoPublicar, currency: 'GTQ',
       })
       setLines(p.lineas.map(fromPlantilla))
-    } catch { message.error('Error al cargar la plantilla') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la plantilla')) }
     try { setHistorial(await getHistorialAsientoRecurrente(id!)) } catch { /* no crítico */ }
   }, [id, isNew, form])
 
@@ -321,7 +323,7 @@ export default function DiarioRecurrenteFormPage() {
           void:   { color: 'error',   label: 'Anulado' },
         }
         const s = m[v] ?? { color: 'default', label: v }
-        return <Tag color={s.color}>{s.label}</Tag>
+        return <Etiqueta color={s.color}>{s.label}</Etiqueta>
       },
     },
     {
@@ -337,9 +339,9 @@ export default function DiarioRecurrenteFormPage() {
     {
       title: 'Estado gen.', dataIndex: 'estado', width: 100,
       render: (v: string) => (
-        <Tag color={v === 'generado' ? 'success' : 'error'}>
+        <Etiqueta color={v === 'generado' ? 'success' : 'error'}>
           {v === 'generado' ? 'OK' : 'Error'}
-        </Tag>
+        </Etiqueta>
       ),
     },
   ]
@@ -390,7 +392,7 @@ export default function DiarioRecurrenteFormPage() {
             options={assets.map(a => ({ label: `${a.assetNumber} - ${a.name}`, value: a.id }))}
             onChange={v => updateLine(r.key, { auxiliarId: v ?? '' })} />
         )
-        return <span style={{ color: '#ccc', fontSize: 11, paddingLeft: 8 }}>—</span>
+        return <span style={{ color: colors.muted2, fontSize: 11, paddingLeft: 8 }}>—</span>
       },
     },
     {
@@ -447,8 +449,8 @@ export default function DiarioRecurrenteFormPage() {
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/contabilidad/diarios-recurrentes')}>
           Volver
         </Button>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{pageTitle}</Title>
-        {plantilla && <Tag color={plantilla.activo ? 'success' : 'default'}>{plantilla.activo ? 'Activa' : 'Inactiva'}</Tag>}
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>{pageTitle}</Title>
+        {plantilla && <Etiqueta color={plantilla.activo ? 'success' : 'default'}>{plantilla.activo ? 'Activa' : 'Inactiva'}</Etiqueta>}
         <div style={{ flex: 1 }} />
         {!isNew && !desdeDiario && plantilla?.activo && (
           <Popconfirm
@@ -517,7 +519,7 @@ export default function DiarioRecurrenteFormPage() {
                     addonAfter={
                       <Tooltip title="Recargar tasa desde configuración">
                         <ReloadOutlined spin={loadingRate} onClick={() => fetchRate(currency)}
-                          style={{ cursor: 'pointer', color: '#1faec2' }} />
+                          style={{ cursor: 'pointer', color: colors.action }} />
                       </Tooltip>
                     } />
                 </Form.Item>
@@ -554,8 +556,8 @@ export default function DiarioRecurrenteFormPage() {
             showExpandColumn: false,
             expandedRowKeys: lines.map(l => l.key),
             expandedRowRender: (r: LineState) => (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px 6px', background: '#fafbfc' }}>
-                <span style={{ fontSize: 11, color: '#6b7280', whiteSpace: 'nowrap' }}>Dimensiones:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px 6px', background: colors.neutralSoft }}>
+                <span style={{ fontSize: 11, color: colors.muted, whiteSpace: 'nowrap' }}>Dimensiones:</span>
                 <SelectorDimensionesAnaliticas
                   layout="compact" size="small"
                   centrosCosto={centrosCosto} centrosBeneficio={centrosBeneficio}
@@ -574,7 +576,7 @@ export default function DiarioRecurrenteFormPage() {
           <table style={{ borderCollapse: 'collapse', fontSize: 13, minWidth: 420 }}>
             <tbody>
               <tr>
-                <td style={{ padding: '4px 20px', color: '#666' }}>Subtotal</td>
+                <td style={{ padding: '4px 20px', color: colors.inkSoft }}>Subtotal</td>
                 <td style={{ padding: '4px 20px', textAlign: 'right' }}>{fmtCur(totalDebit)}</td>
                 <td style={{ padding: '4px 20px', textAlign: 'right' }}>{fmtCur(totalCredit)}</td>
               </tr>
@@ -584,8 +586,8 @@ export default function DiarioRecurrenteFormPage() {
                 <td style={{ padding: '4px 20px', textAlign: 'right', borderTop: '1px solid rgba(10,10,10,0.08)' }}>{fmtCur(totalCredit)}</td>
               </tr>
               <tr>
-                <td style={{ padding: '4px 20px', color: diferencia !== 0 ? '#e5484d' : '#2ea172' }}>Diferencia</td>
-                <td colSpan={2} style={{ padding: '4px 20px', textAlign: 'right', color: diferencia !== 0 ? '#e5484d' : '#2ea172', fontWeight: 600 }}>{fmtCur(Math.abs(diferencia))}</td>
+                <td style={{ padding: '4px 20px', color: diferencia !== 0 ? colors.danger : colors.success }}>Diferencia</td>
+                <td colSpan={2} style={{ padding: '4px 20px', textAlign: 'right', color: diferencia !== 0 ? colors.danger : colors.success, fontWeight: 600 }}>{fmtCur(Math.abs(diferencia))}</td>
               </tr>
             </tbody>
           </table>
@@ -593,7 +595,7 @@ export default function DiarioRecurrenteFormPage() {
 
         <Divider style={{ margin: '16px 0' }} />
         <Space>
-          <Button type="primary" icon={<SaveOutlined />} style={{ background: '#1faec2' }}
+          <Button type="primary" icon={<SaveOutlined />}
             loading={saving} disabled={Math.abs(diferencia) > 0.01} onClick={handleSave}>
             {isNew || desdeDiario ? 'Crear plantilla' : 'Guardar cambios'}
           </Button>
@@ -605,8 +607,8 @@ export default function DiarioRecurrenteFormPage() {
         <>
           <Divider style={{ margin: '24px 0 12px' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <HistoryOutlined style={{ color: '#1faec2' }} />
-            <span style={{ fontWeight: 600, color: '#1faec2' }}>
+            <HistoryOutlined style={{ color: colors.action }} />
+            <span style={{ fontWeight: 600, color: colors.action }}>
               Historial de generaciones {historial.length > 0 ? `(${historial.length})` : ''}
             </span>
           </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Table, Tag, Typography, Space, Modal, Form, Select, DatePicker,
+  Button, Table, Typography, Space, Modal, Form, Select, DatePicker,
   InputNumber, message, Tooltip, Popconfirm, Tabs, Spin,
 } from 'antd'
 import {
@@ -16,6 +16,8 @@ import {
   previewAjusteMoneda, type AjusteMoneda, type AjusteMonedaLinea,
 } from '../../../api/ajuste-moneda'
 import { getExchangeRateForDate } from '../../../api/monedas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -96,7 +98,7 @@ export default function AjusteMonedaListPage() {
       setPreview(lines)
       setStep('preview')
     } catch (e: any) {
-      const msg = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al calcular'
+      const msg = mensajeDeError(e, 'No se pudo calcular')
       message.error(msg)
     } finally { setSaving(false) }
   }
@@ -115,9 +117,9 @@ export default function AjusteMonedaListPage() {
       load()
     } catch (e: any) {
       if (e?.response?.status === 401) {
-        message.error('La sesión expiró. Recarga la página e ingresa nuevamente.')
+        message.error(mensajeDeError(e, 'La sesión expiró. Recarga la página e ingresa nuevamente.'))
       } else {
-        const msg = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al guardar'
+        const msg = mensajeDeError(e, 'No se pudo guardar')
         message.error(msg)
       }
     } finally { setSaving(false) }
@@ -129,7 +131,7 @@ export default function AjusteMonedaListPage() {
       message.success('Ajuste y póliza eliminados correctamente')
       load()
     } catch (e: any) {
-      const msg = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al anular'
+      const msg = mensajeDeError(e, 'No se pudo anular')
       message.error(msg)
     }
   }
@@ -146,7 +148,7 @@ export default function AjusteMonedaListPage() {
       render: (v: string, r: AjusteMonedaLinea) => (
         <div>
           <div style={{ fontWeight: 600 }}>{v}</div>
-          <div style={{ fontSize: 11, color: '#6b7280' }}>{r.accountCode}</div>
+          <div style={{ fontSize: 11, color: colors.muted }}>{r.accountCode}</div>
         </div>
       ) },
     { title: 'Cliente / Proveedor / Factura', key: 'aux', width: 210,
@@ -155,9 +157,9 @@ export default function AjusteMonedaListPage() {
         return nombre || r.invoiceNumber ? (
           <div>
             {nombre && <div style={{ fontSize: 12, fontWeight: 500 }}>{nombre}</div>}
-            {r.invoiceNumber && <div style={{ fontSize: 11, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{r.invoiceNumber}</div>}
+            {r.invoiceNumber && <div style={{ fontSize: 11, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>{r.invoiceNumber}</div>}
           </div>
-        ) : <span style={{ color: '#9aa1ab', fontSize: 11 }}>—</span>
+        ) : <span style={{ color: colors.muted2, fontSize: 11 }}>—</span>
       } },
     { title: 'Monto USD', dataIndex: 'saldoUSD', key: 'usd', align: 'right' as const,
       render: (v: number) => (
@@ -184,7 +186,7 @@ export default function AjusteMonedaListPage() {
       render: (v: number, r: AjusteMonedaLinea) => (
         r.sinConvertir ? (
           <Tooltip title="El valor en libros de esta cuenta nunca se convirtió a quetzales: sus pólizas se registraron a 1 × 1. Corrige esas pólizas antes de revaluar — la ganancia que aparece aquí no es diferencia cambiaria.">
-            <span style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d', fontWeight: 600, cursor: 'help' }}>
+            <span style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger, fontWeight: 600, cursor: 'help' }}>
               {fmtQ(v)} ⚠
             </span>
           </Tooltip>
@@ -194,7 +196,7 @@ export default function AjusteMonedaListPage() {
       ) },
     { title: 'TC Cierre', key: 'tccierre', align: 'right' as const,
       render: () => (
-        <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>
+        <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>
           {fmtTC(form.getFieldValue('tipoCambio') ?? 0)}
         </span>
       ) },
@@ -202,7 +204,7 @@ export default function AjusteMonedaListPage() {
       render: (v: number) => <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{fmtQ(v)}</span> },
     { title: 'Gan. / Pérd. GTQ', dataIndex: 'gananciasPerdidas', key: 'gp', align: 'right' as const,
       render: (v: number) => (
-        <span style={{ color: v >= 0 ? '#2ea172' : '#e5484d', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+        <span style={{ color: v >= 0 ? colors.success : colors.danger, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
           {v >= 0 ? '+' : ''}{fmtQ(v)}
         </span>
       ) },
@@ -212,17 +214,17 @@ export default function AjusteMonedaListPage() {
     { title: 'Fecha de Ajuste', dataIndex: 'fechaAjuste', key: 'fecha',
       render: (v: string) => dayjs(v).format('DD MMMM YYYY') },
     { title: 'Moneda', dataIndex: 'moneda', key: 'moneda',
-      render: (v: string) => <Tag color="#1faec2">{v}</Tag> },
+      render: (v: string) => <Etiqueta color={colors.action}>{v}</Etiqueta> },
     { title: 'Tipo de Cambio', dataIndex: 'tipoCambio', key: 'tc',
       render: (v: number) => `1 ${/*will be filled*/''} = ${Number(v).toFixed(6)} GTQ` },
     { title: 'Ganancias / Pérdidas', dataIndex: 'gananciasPerdidas', key: 'gp', align: 'right' as const,
       render: (v: number) => (
-        <span style={{ color: Number(v) >= 0 ? '#2ea172' : '#e5484d', fontWeight: 600 }}>
+        <span style={{ color: Number(v) >= 0 ? colors.success : colors.danger, fontWeight: 600 }}>
           {Number(v) >= 0 ? '+' : ''}GTQ{Math.abs(Number(v)).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
         </span>
       ) },
     { title: 'Estado', dataIndex: 'status', key: 'status',
-      render: (v: string) => <Tag color="#2ea172">Publicado</Tag> },
+      render: (v: string) => <Etiqueta color={colors.success}>Publicado</Etiqueta> },
     {
       title: '',
       key: 'actions',
@@ -248,7 +250,7 @@ export default function AjusteMonedaListPage() {
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <DollarOutlined style={{ marginRight: 8 }} />
             Ajustes de la Moneda Base
           </Title>
@@ -256,7 +258,7 @@ export default function AjusteMonedaListPage() {
             Revaluación de cuentas en moneda extranjera al tipo de cambio de cierre
           </Text>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }}
+        <Button type="primary" icon={<PlusOutlined />}
           onClick={() => { setOpen(true); setStep('form'); setPreview([]) }}>
           + Nuevo
         </Button>
@@ -281,11 +283,11 @@ export default function AjusteMonedaListPage() {
               </span>
             }
             amount={
-              <span style={{ color: Number(r.gananciasPerdidas) >= 0 ? '#2ea172' : '#e5484d' }}>
+              <span style={{ color: Number(r.gananciasPerdidas) >= 0 ? colors.success : colors.danger }}>
                 {Number(r.gananciasPerdidas) >= 0 ? '+' : '-'}GTQ{Math.abs(Number(r.gananciasPerdidas)).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </span>
             }
-            status={<Tag color="#2ea172">Publicado</Tag>}
+            status={<Etiqueta color={colors.success}>Publicado</Etiqueta>}
             extra={
               <Space size={4}>
                 <Button size="small" icon={<EyeOutlined />}
@@ -352,7 +354,7 @@ export default function AjusteMonedaListPage() {
 
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
               <Button onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button type="primary" style={{ background: '#1faec2' }}
+              <Button type="primary"
                 loading={saving} onClick={handleContinuar}>
                 Continuar →
               </Button>
@@ -361,27 +363,27 @@ export default function AjusteMonedaListPage() {
         ) : (
           <div>
             {/* Resumen header */}
-            <div style={{ padding: '10px 16px', background: '#fafbfc', borderRadius: 6, marginBottom: 16,
+            <div style={{ padding: '10px 16px', background: colors.neutralSoft, borderRadius: 6, marginBottom: 16,
               display: 'flex', gap: 40, alignItems: 'center', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>Moneda</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>Moneda</div>
                 <div style={{ fontWeight: 700 }}>{form.getFieldValue('moneda')}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>Fecha de ajuste</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>Fecha de ajuste</div>
                 <div style={{ fontWeight: 700 }}>{form.getFieldValue('fechaAjuste')?.format('DD/MM/YYYY')}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>TC cierre</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>TC cierre</div>
                 <div style={{ fontWeight: 700 }}>{Number(form.getFieldValue('tipoCambio')).toFixed(6)} GTQ</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>Cuentas afectadas</div>
+                <div style={{ fontSize: 11, color: colors.muted }}>Cuentas afectadas</div>
                 <div style={{ fontWeight: 700 }}>{preview.length}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>Gan./Pérd. neta</div>
-                <div style={{ fontWeight: 700, color: netTotal >= 0 ? '#2ea172' : '#e5484d' }}>
+                <div style={{ fontSize: 11, color: colors.muted }}>Gan./Pérd. neta</div>
+                <div style={{ fontWeight: 700, color: netTotal >= 0 ? colors.success : colors.danger }}>
                   {netTotal >= 0 ? '+' : ''}{fmtQ(netTotal)}
                 </div>
               </div>
@@ -402,7 +404,7 @@ export default function AjusteMonedaListPage() {
                       pagination={false}
                       scroll={{ x: 950 }}
                       summary={() => (
-                        <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                        <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                           <Table.Summary.Cell index={0} colSpan={5}>
                             <strong>TOTAL</strong>
                           </Table.Summary.Cell>
@@ -413,7 +415,7 @@ export default function AjusteMonedaListPage() {
                             </strong>
                           </Table.Summary.Cell>
                           <Table.Summary.Cell index={3} align="right">
-                            <strong style={{ color: netTotal >= 0 ? '#2ea172' : '#e5484d', fontVariantNumeric: 'tabular-nums' }}>
+                            <strong style={{ color: netTotal >= 0 ? colors.success : colors.danger, fontVariantNumeric: 'tabular-nums' }}>
                               {netTotal >= 0 ? '+' : ''}{fmtQ(netTotal)}
                             </strong>
                           </Table.Summary.Cell>
@@ -490,18 +492,18 @@ export default function AjusteMonedaListPage() {
                     const polizaColumns = [
                       { title: 'Descripción', dataIndex: 'descripcion', key: 'desc',
                         render: (v: string, r: any) => (
-                          <span style={{ fontWeight: r.tipo === 'fx' ? 700 : 400, color: r.tipo === 'fx' ? '#1faec2' : undefined }}>
+                          <span style={{ fontWeight: r.tipo === 'fx' ? 700 : 400, color: r.tipo === 'fx' ? colors.action : undefined }}>
                             {v}
                           </span>
                         ) },
                       { title: 'Débito', dataIndex: 'debito', key: 'deb', width: 160, align: 'right' as const,
                         render: (v: number) => v > 0
                           ? <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</span>
-                          : <span style={{ color: '#9aa1ab' }}>—</span> },
+                          : <span style={{ color: colors.muted2 }}>—</span> },
                       { title: 'Crédito', dataIndex: 'credito', key: 'cred', width: 160, align: 'right' as const,
                         render: (v: number) => v > 0
                           ? <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</span>
-                          : <span style={{ color: '#9aa1ab' }}>—</span> },
+                          : <span style={{ color: colors.muted2 }}>—</span> },
                     ]
 
                     const totalDeb = Math.round((totalGain + totalLoss) * 100) / 100
@@ -516,7 +518,7 @@ export default function AjusteMonedaListPage() {
                         pagination={false}
                         rowClassName={(r: any) => r.tipo === 'fx' ? '' : ''}
                         summary={() => (
-                          <Table.Summary.Row style={{ background: '#fafbfc', fontWeight: 700 }}>
+                          <Table.Summary.Row style={{ background: colors.neutralSoft, fontWeight: 700 }}>
                             <Table.Summary.Cell index={0}><strong>TOTAL</strong></Table.Summary.Cell>
                             <Table.Summary.Cell index={1} align="right">
                               <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(totalDeb)}</strong>
@@ -535,7 +537,7 @@ export default function AjusteMonedaListPage() {
 
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
               <Button onClick={() => setStep('form')}>← Regresar</Button>
-              <Button type="primary" style={{ background: '#1faec2' }}
+              <Button type="primary"
                 loading={saving} onClick={handleGuardar}>
                 Guardar y Publicar
               </Button>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
@@ -17,6 +17,8 @@ import {
   type BankRuleCondition,
 } from '../../api/bancos'
 import { formGrid, NAVY, pageHeaderStyle, panelStyle } from './bancosShared'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -70,8 +72,8 @@ function RuleModal({ open, accounts, onClose, onSaved }: {
       form.resetFields()
       onSaved()
       onClose()
-    } catch {
-      message.error('No se pudo crear la regla')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo crear la regla'))
     } finally {
       setSaving(false)
     }
@@ -84,7 +86,7 @@ function RuleModal({ open, accounts, onClose, onSaved }: {
       onCancel={() => { form.resetFields(); onClose() }}
       onOk={handleSave}
       okText="Guardar"
-      okButtonProps={{ loading: saving, style: { background: NAVY } }}
+      okButtonProps={{ loading: saving }}
       width={760}
       destroyOnClose
     >
@@ -189,8 +191,8 @@ export default function ReglasBancariasPage() {
       const res = await applyBankRules({ bankAccountId, ruleId })
       message.success(`Revisadas ${res.reviewed}; aplicadas ${res.applied}`)
       await load()
-    } catch {
-      message.error('No se pudieron aplicar las reglas')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron aplicar las reglas'))
     } finally {
       setLoading(false)
     }
@@ -205,13 +207,13 @@ export default function ReglasBancariasPage() {
         <div><Text type="secondary">{accountName(row.bankAccountId)}</Text></div>
       </div>
     ) },
-    { title: 'Tipo', dataIndex: 'applyTo', width: 110, render: v => <Tag>{v === 'credit' ? 'Ingresos' : v === 'debit' ? 'Egresos' : 'Todos'}</Tag> },
+    { title: 'Tipo', dataIndex: 'applyTo', width: 110, render: v => <Etiqueta>{v === 'credit' ? 'Ingresos' : v === 'debit' ? 'Egresos' : 'Todos'}</Etiqueta> },
     { title: 'Criterios', dataIndex: 'conditions', ellipsis: true, render: (conditions: BankRuleCondition[]) => (
-      <Space wrap>{(conditions || []).map((c, i) => <Tag key={i}>{c.field} {c.operator} {String(c.value)}</Tag>)}</Space>
+      <Space wrap>{(conditions || []).map((c, i) => <Etiqueta key={i}>{c.field} {c.operator} {String(c.value)}</Etiqueta>)}</Space>
     ) },
     { title: 'Cuenta contable', dataIndex: ['action', 'accountCode'], width: 160, render: (_, row) => row.action?.accountCode || row.action?.accountName || <Text type="secondary">Sin asignar</Text> },
     { title: 'Aplicada', dataIndex: 'timesApplied', width: 100, align: 'right' },
-    { title: 'Estado', dataIndex: 'isActive', width: 100, render: v => <Tag color={v ? '#2ea172' : 'default'}>{v ? 'Activa' : 'Inactiva'}</Tag> },
+    { title: 'Estado', dataIndex: 'isActive', width: 100, render: v => <Etiqueta color={v ? colors.success : 'default'}>{v ? 'Activa' : 'Inactiva'}</Etiqueta> },
     { title: '', key: 'actions', fixed: 'right', width: 120, render: (_, row) => (
       <Space>
         <Button size="small" icon={<PlayCircleOutlined />} onClick={() => handleApply(row.id)} />
@@ -226,9 +228,9 @@ export default function ReglasBancariasPage() {
     <div>
       <div style={pageHeaderStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ControlOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <ControlOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Reglas bancarias</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Reglas bancarias</Title>
             <Text type="secondary">Automatiza la categorizacion de movimientos importados por descripcion, referencia, monto, tipo o moneda.</Text>
           </div>
         </div>
@@ -243,7 +245,7 @@ export default function ReglasBancariasPage() {
           />
           <Button icon={<ReloadOutlined />} loading={loading} onClick={load}>Actualizar</Button>
           <Button icon={<PlayCircleOutlined />} onClick={() => handleApply()}>Aplicar reglas</Button>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }} onClick={() => setOpen(true)}>Nueva regla</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>Nueva regla</Button>
         </Space>
       </div>
 
@@ -271,13 +273,13 @@ export default function ReglasBancariasPage() {
                   {row.action?.accountCode || row.action?.accountName || 'Sin cuenta asignada'}
                 </span>
               }
-              status={<Tag color={row.isActive ? '#2ea172' : 'default'}>{row.isActive ? 'Activa' : 'Inactiva'}</Tag>}
+              status={<Etiqueta color={row.isActive ? colors.success : 'default'}>{row.isActive ? 'Activa' : 'Inactiva'}</Etiqueta>}
               amountSub={`Aplicada ${row.timesApplied ?? 0} veces`}
               extra={
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <Space wrap size={4}>
                     {(row.conditions || []).map((c, i) => (
-                      <Tag key={i} style={{ marginInlineEnd: 0 }}>{c.field} {c.operator} {String(c.value)}</Tag>
+                      <Etiqueta key={i} style={{ marginInlineEnd: 0 }}>{c.field} {c.operator} {String(c.value)}</Etiqueta>
                     ))}
                   </Space>
                   <Space>

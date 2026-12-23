@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Table, Button, Space, Tag, Modal, Form, Input, Select,
+  Table, Button, Space, Modal, Form, Input, Select,
   InputNumber, Switch, Divider, message, Typography, Tooltip,
   Popconfirm,
 } from 'antd'
@@ -15,6 +15,8 @@ import {
   type BankPaymentConfig, type CheckFormat, type AchFileFormat, type PrinterType,
 } from '../../api/pagosRealizados'
 import CheckLayoutEditor from '../../components/CheckLayoutEditor'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -98,7 +100,7 @@ export default function BankPaymentConfigPage() {
       setModalOpen(false)
       await reload()
     } catch (e: any) {
-      const msg = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al guardar'
+      const msg = mensajeDeError(e, 'No se pudo guardar')
       message.error(msg)
     } finally {
       setSaving(false)
@@ -111,8 +113,8 @@ export default function BankPaymentConfigPage() {
       await deleteBankPaymentConfig(cfg.id)
       message.success('Configuración eliminada')
       await reload()
-    } catch {
-      message.error('Error al eliminar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -148,7 +150,7 @@ export default function BankPaymentConfigPage() {
       key: 'fmt',
       render: (_: any, r: BankPaymentConfig) => (
         <Space direction="vertical" size={0}>
-          <Tag>{CHECK_FORMATS.find(f => f.value === r.checkFormat)?.label ?? r.checkFormat}</Tag>
+          <Etiqueta>{CHECK_FORMATS.find(f => f.value === r.checkFormat)?.label ?? r.checkFormat}</Etiqueta>
           <Text type="secondary" style={{ fontSize: 11 }}>
             {r.printerType === 'laser' ? '🖨 Láser' : '🖨 Matriz'}{r.matrixCpi ? ` ${r.matrixCpi} cpi` : ''}
           </Text>
@@ -161,7 +163,7 @@ export default function BankPaymentConfigPage() {
       render: (_: any, r: BankPaymentConfig) => r.achEnabled
         ? (
           <Space direction="vertical" size={0}>
-            <Tag color="#1faec2">{ACH_FORMATS.find(f => f.value === r.achFileFormat)?.label ?? r.achFileFormat}</Tag>
+            <Etiqueta color={colors.action}>{ACH_FORMATS.find(f => f.value === r.achFileFormat)?.label ?? r.achFileFormat}</Etiqueta>
             <Text type="secondary" style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>
               {r.achNomenclature ?? ''}
             </Text>

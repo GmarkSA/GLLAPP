@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Table, Tag, Space, Popconfirm, message, DatePicker, Select,
+  Button, Table, Space, Popconfirm, message, DatePicker, Select,
   Typography, Tooltip, Input, Drawer, InputNumber, Divider, Badge,
 } from 'antd'
 import {
@@ -16,6 +16,8 @@ import {
   getAsientos, getAsiento, postAsiento, voidAsiento, reverseAsiento, deleteAsiento, resetToDraftAsiento,
   type AsientoListItem, type GetAsientosParams,
 } from '../../../api/asientos'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { RangePicker } = DatePicker
@@ -98,7 +100,7 @@ export default function DiariosManualesPage() {
   const act = async (id: string, fn: () => Promise<any>, ok: string) => {
     setActing(id)
     try { await fn(); message.success(ok); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
     finally { setActing(null) }
   }
 
@@ -107,7 +109,7 @@ export default function DiariosManualesPage() {
     try {
       const full = await getAsiento(id)
       navigate('/contabilidad/diarios-manuales/nuevo', { state: { clonarDe: full } })
-    } catch { message.error('Error al cargar datos para clonar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los datos para clonar')) }
     finally { setActing(null) }
   }
 
@@ -138,7 +140,7 @@ export default function DiariosManualesPage() {
       sorter: (a: AsientoListItem, b: AsientoListItem) => (a.description ?? '').localeCompare(b.description ?? ''),
       render: (v: string) => (
         <Tooltip title={v}>
-          <span style={{ color: '#0a0a0a' }}>{v || <span style={{ color: '#9aa1ab' }}>—</span>}</span>
+          <span style={{ color: colors.ink }}>{v || <span style={{ color: colors.muted2 }}>—</span>}</span>
         </Tooltip>
       ),
     },
@@ -146,8 +148,8 @@ export default function DiariosManualesPage() {
       title: 'Referencia', dataIndex: 'reference', width: 150,
       sorter: (a: AsientoListItem, b: AsientoListItem) => (a.reference ?? '').localeCompare(b.reference ?? ''),
       render: (v?: string) => v
-        ? <span style={{ color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>{v}</span>
-        : <span style={{ color: '#9aa1ab' }}>—</span>,
+        ? <span style={{ color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>{v}</span>
+        : <span style={{ color: colors.muted2 }}>—</span>,
     },
     {
       title: 'Tipo', dataIndex: 'type', width: 105,
@@ -158,7 +160,7 @@ export default function DiariosManualesPage() {
       title: 'Estado', dataIndex: 'status', width: 105,
       sorter: (a: AsientoListItem, b: AsientoListItem) => (a.status ?? '').localeCompare(b.status ?? ''),
       render: (v: string) => (
-        <Tag color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Tag>
+        <Etiqueta color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Etiqueta>
       ),
     },
     {
@@ -166,7 +168,7 @@ export default function DiariosManualesPage() {
       sorter: (a: AsientoListItem, b: AsientoListItem) => Number(a.totalDebit ?? 0) - Number(b.totalDebit ?? 0),
       render: (v: number, r: AsientoListItem) => (
         <span style={{ fontWeight: 500 }}>
-          <span style={{ color: '#6b7280', fontSize: 11, marginRight: 4 }}>{r.currency ?? 'GTQ'}</span>
+          <span style={{ color: colors.muted, fontSize: 11, marginRight: 4 }}>{r.currency ?? 'GTQ'}</span>
           {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
         </span>
       ),
@@ -194,8 +196,7 @@ export default function DiariosManualesPage() {
               <Popconfirm title="¿Publicar este asiento? Quedará registrado en los reportes financieros."
                 okText="Publicar"
                 onConfirm={() => act(r.id, () => postAsiento(r.id), 'Asiento publicado')}>
-                <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                  style={{ background: '#1faec2' }} loading={acting === r.id} />
+                <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={acting === r.id} />
               </Popconfirm>
             </Tooltip>
           )}
@@ -251,11 +252,10 @@ export default function DiariosManualesPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Todos los diarios manuales</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Todos los diarios manuales</Title>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={load} />
           <Button type="primary" icon={<PlusOutlined />}
-            style={{ background: '#1faec2' }}
             onClick={() => navigate('/contabilidad/diarios-manuales/nuevo')}>
             Nuevo
           </Button>
@@ -298,7 +298,7 @@ export default function DiariosManualesPage() {
           <Button
             icon={<FilterOutlined />}
             onClick={openDmFilters}
-            style={dmActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+            style={dmActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
           >
             Filtros
           </Button>
@@ -330,7 +330,7 @@ export default function DiariosManualesPage() {
               </span>
             }
             amount={`${r.currency ?? 'GTQ'} ${Number(r.totalDebit ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`}
-            status={<Tag color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Tag>}
+            status={<Etiqueta color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Etiqueta>}
           />
         )}
       />
@@ -345,17 +345,17 @@ export default function DiariosManualesPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearDmFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyDmFiltersHandler}>Aplicar</Button>
+            <Button type="primary" onClick={applyDmFiltersHandler}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="N.° Diario" size="small" value={dmDraft.filterEntryNumber ?? ''} onChange={e => setDmDraft(d => ({ ...d, filterEntryNumber: e.target.value || undefined }))} allowClear />
           <Input placeholder="Referencia" size="small" value={dmDraft.filterReference ?? ''} onChange={e => setDmDraft(d => ({ ...d, filterReference: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Monto total</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Monto total</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={dmDraft.filterTotalMin ?? null} onChange={v => setDmDraft(d => ({ ...d, filterTotalMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={dmDraft.filterTotalMax ?? null} onChange={v => setDmDraft(d => ({ ...d, filterTotalMax: v ?? null }))} min={0} prefix="Q" />

@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Button, Tabs, Table, Tag, Typography, Space, message,
+  Button, Tabs, Table, Typography, Space, message,
   Popconfirm, Modal, Form, Select, InputNumber, Divider,
   DatePicker, Input, Spin, Card, Statistic, Steps, Result, Alert,
 } from 'antd'
@@ -24,6 +24,8 @@ import { getAccounts, type Account } from '../../../api/catalogo'
 import SelectorDimensionesAnaliticas, { type DimensionesValue, useCentrosOptions } from '../../../components/SelectorDimensionesAnaliticas'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import { calcPrevision, type FilaDePrevision } from './prevision-de-depreciacion'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const Q = (n: number | string) =>
@@ -102,7 +104,7 @@ export default function ActivoFijoDetallePage() {
       setActivo(af)
       setHistorial(hist)
       setPolizas(pols)
-    } catch { message.error('Error al cargar activo fijo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el activo fijo')) }
     finally { setLoading(false) }
   }
 
@@ -305,8 +307,8 @@ export default function ActivoFijoDetallePage() {
         smooth: false,
         symbol: 'circle',
         symbolSize: 5,
-        itemStyle: { color: (params: any) => depreciados.has(labelsExt[params.dataIndex]) ? '#2ea172' : '#1faec2' },
-        lineStyle: { color: '#1faec2', width: 2 },
+        itemStyle: { color: (params: any) => depreciados.has(labelsExt[params.dataIndex]) ? colors.success : colors.action },
+        lineStyle: { color: colors.action, width: 2 },
         areaStyle: { color: 'rgba(27,58,107,0.08)' },
       }],
     }
@@ -320,7 +322,7 @@ export default function ActivoFijoDetallePage() {
     },
     { title: 'Cuota',           dataIndex: 'cuota',                   width: 130, align: 'right' as const, render: (v: number) => Q(v) },
     { title: 'Dep. Acumulada',  dataIndex: 'depreciacionAcumuladaFin', width: 140, align: 'right' as const, render: (v: number) => <Text type="warning">{Q(v)}</Text> },
-    { title: 'Valor en Libros', dataIndex: 'valorLibroFin',            width: 140, align: 'right' as const, render: (v: number) => <Text strong style={{ color: '#1faec2' }}>{Q(v)}</Text> },
+    { title: 'Valor en Libros', dataIndex: 'valorLibroFin',            width: 140, align: 'right' as const, render: (v: number) => <Text strong style={{ color: colors.action }}>{Q(v)}</Text> },
     { title: 'Fecha',           dataIndex: 'fechaCalculo',             width: 130, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
     {
       title: 'Póliza', dataIndex: 'asientoId', width: 90,
@@ -344,7 +346,7 @@ export default function ActivoFijoDetallePage() {
         const done = historial.some(h => h.periodo === r.periodo)
         return (
           <Space size={6}>
-            {done && <Tag color="success" style={{ margin: 0, fontSize: 10 }}>Registrado</Tag>}
+            {done && <Etiqueta color="success" style={{ margin: 0, fontSize: 10 }}>Registrado</Etiqueta>}
             <Text style={{ fontSize: 12 }}>{v}</Text>
           </Space>
         )
@@ -352,7 +354,7 @@ export default function ActivoFijoDetallePage() {
     },
     { title: 'Valor depreciación',          dataIndex: 'cuota',        align: 'right' as const, render: (v: number) => Q(v) },
     { title: 'Dep. acumulada',              dataIndex: 'depAcumulada', align: 'right' as const, render: (v: number) => <Text type="warning">{Q(v)}</Text> },
-    { title: 'Valor actual',                dataIndex: 'valorLibro',   align: 'right' as const, render: (v: number) => <Text strong style={{ color: '#1faec2' }}>{Q(v)}</Text> },
+    { title: 'Valor actual',                dataIndex: 'valorLibro',   align: 'right' as const, render: (v: number) => <Text strong style={{ color: colors.action }}>{Q(v)}</Text> },
   ]
 
   if (loading) return <div style={{ textAlign: 'center', padding: 80 }}><Spin size="large" /></div>
@@ -461,12 +463,12 @@ export default function ActivoFijoDetallePage() {
           Activos Fijos
         </Button>
         <Divider type="vertical" />
-        <Title level={5} style={{ margin: 0, color: '#0a0a0a', fontWeight: 700 }}>
+        <Title level={5} style={{ margin: 0, color: colors.ink, fontWeight: 700 }}>
           {activo.name}
         </Title>
-        <Tag color={ESTADO_COLOR[activo.estado as EstadoActivoFijo]} style={{ margin: 0 }}>
+        <Etiqueta color={ESTADO_COLOR[activo.estado as EstadoActivoFijo]} style={{ margin: 0 }}>
           {ESTADO_LABEL[activo.estado as EstadoActivoFijo]}
-        </Tag>
+        </Etiqueta>
         <div style={{ flex: 1 }} />
 
         {/* Acciones */}
@@ -494,16 +496,15 @@ export default function ActivoFijoDetallePage() {
               }
               onConfirm={handleActivar}
               okText="Activar" cancelText="Cancelar"
-              okButtonProps={{ style: { background: '#2ea172', borderColor: '#2ea172' } }}>
-              <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                style={{ background: '#2ea172', borderColor: '#2ea172' }}>
+              >
+              <Button size="small" type="primary" icon={<CheckCircleOutlined />}>
                 Marcar como activo
               </Button>
             </Popconfirm>
           )}
           {esActivo && depreciable && (
             <Button size="small" icon={<ThunderboltOutlined />}
-              style={{ color: '#6b7280', borderColor: '#6b7280' }}
+              style={{ color: colors.muted, borderColor: colors.muted }}
               onClick={() => { formDep.resetFields(); setModalDep(true) }}>
               Registrar depreciación
             </Button>
@@ -538,7 +539,7 @@ export default function ActivoFijoDetallePage() {
               onConfirm={handleRevertirActivacion}
               okText="Revertir" cancelText="Cancelar"
               okButtonProps={{ danger: true }}>
-              <Button size="small" icon={<RollbackOutlined />} style={{ color: '#f59e0b', borderColor: '#f59e0b' }}>
+              <Button size="small" icon={<RollbackOutlined />} style={{ color: colors.accent, borderColor: colors.accent }}>
                 Revertir activación
               </Button>
             </Popconfirm>
@@ -562,27 +563,27 @@ export default function ActivoFijoDetallePage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
         <Card size="small" style={{ borderRadius: 10 }}>
           <Statistic
-            title={<Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Tipo de activo fijo</Text>}
+            title={<Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Tipo de activo fijo</Text>}
             value={clase ? `${clase.codigo} — ${clase.nombre}` : 'Sin clase asignada'}
-            valueStyle={{ fontSize: 14, color: '#0a0a0a', fontWeight: 600 }}
+            valueStyle={{ fontSize: 14, color: colors.ink, fontWeight: 600 }}
           />
         </Card>
         <Card size="small" style={{ borderRadius: 10 }}>
           <Statistic
-            title={<Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Valor de compra</Text>}
+            title={<Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Valor de compra</Text>}
             value={Q(activo.originalCost)}
-            valueStyle={{ fontSize: 16, color: '#0a0a0a', fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}
+            valueStyle={{ fontSize: 16, color: colors.ink, fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}
           />
         </Card>
         <Card size="small" style={{ borderRadius: 10 }}>
           <Statistic
-            title={<Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Valor actual (en libros)</Text>}
+            title={<Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Valor actual (en libros)</Text>}
             value={Q(activo.currentBookValue)}
             valueStyle={{
               fontSize: 16,
               fontVariantNumeric: 'tabular-nums',
               fontWeight: 700,
-              color: Number(activo.currentBookValue) < Number(activo.originalCost) ? '#ff7f00' : '#2ea172',
+              color: Number(activo.currentBookValue) < Number(activo.originalCost) ? colors.accent : colors.success,
             }}
           />
         </Card>
@@ -597,31 +598,31 @@ export default function ActivoFijoDetallePage() {
           <div style={{
             display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20,
             padding: '14px 16px', borderRadius: 10,
-            background: resultado > 0 ? '#e8f5ef' : resultado < 0 ? '#fff1f0' : '#fafbfc',
-            border: `1px solid ${resultado > 0 ? '#c3e5d8' : resultado < 0 ? '#f8c9cb' : 'rgba(10,10,10,0.08)'}`,
+            background: resultado > 0 ? colors.successSoft : resultado < 0 ? colors.dangerSoft : colors.neutralSoft,
+            border: `1px solid ${resultado > 0 ? colors.successSoft : resultado < 0 ? colors.dangerSoft : 'rgba(10,10,10,0.08)'}`,
           }}>
             <div>
-              <Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Fecha de venta</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Fecha de venta</Text>
               <Text strong>{activo.disposedAt ? dayjs(activo.disposedAt).format('DD/MM/YYYY') : '—'}</Text>
             </div>
             <div>
-              <Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Precio de venta (neto)</Text>
-              <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{Q(precioNeto)}</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Precio de venta (neto)</Text>
+              <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{Q(precioNeto)}</Text>
             </div>
             <div>
-              <Text style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Valor en libros</Text>
-              <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#ff7f00' }}>{Q(valorLibro)}</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Valor en libros</Text>
+              <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.accent }}>{Q(valorLibro)}</Text>
             </div>
             <div>
               <Text style={{
                 fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', fontWeight: 700,
-                color: resultado > 0 ? '#2ea172' : resultado < 0 ? '#e5484d' : '#6b7280',
+                color: resultado > 0 ? colors.success : resultado < 0 ? colors.danger : colors.muted,
               }}>
                 {resultado > 0 ? '↑ Ganancia en venta' : resultado < 0 ? '↓ Pérdida en venta' : 'Sin resultado'}
               </Text>
               <Text strong style={{
                 fontVariantNumeric: 'tabular-nums', fontSize: 15,
-                color: resultado > 0 ? '#2ea172' : resultado < 0 ? '#e5484d' : '#6b7280',
+                color: resultado > 0 ? colors.success : resultado < 0 ? colors.danger : colors.muted,
               }}>
                 {resultado !== 0 ? Q(Math.abs(resultado)) : '—'}
               </Text>
@@ -643,15 +644,15 @@ export default function ActivoFijoDetallePage() {
 
                 {/* Detalles del activo */}
                 <div>
-                  <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
                     Detalles del activo
                   </Text>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px 32px', fontSize: 13 }}>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Nombre del activo</Text><Text strong>{activo.name}</Text></div>
-                    <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Número de activo</Text><Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{activo.assetNumber}</Text></div>
+                    <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Número de activo</Text><Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{activo.assetNumber}</Text></div>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Fecha de compra</Text><Text>{dayjs(activo.acquisitionDate).format('DD MMM YYYY')}</Text></div>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Valor residual</Text><Text>{Q(activo.salvageValue)}</Text></div>
-                    <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Dep. acumulada</Text><Text style={{ color: '#ff7f00' }}>{Q(activo.accumulatedDepreciation)}</Text></div>
+                    <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Dep. acumulada</Text><Text style={{ color: colors.accent }}>{Q(activo.accumulatedDepreciation)}</Text></div>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Ubicación</Text><Text>{activo.location ?? '—'}</Text></div>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Número de serie</Text><Text style={{ fontVariantNumeric: 'tabular-nums' }}>{activo.serialNumber ?? '—'}</Text></div>
                     <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Centro de Costo</Text><Text>{activo.centroCostoId ? (centrosCosto.find(c => c.id === activo.centroCostoId)?.nombre ?? activo.centroCostoId) : '—'}</Text></div>
@@ -669,18 +670,18 @@ export default function ActivoFijoDetallePage() {
 
                 {/* Detalles de la depreciación */}
                 <div>
-                  <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
                     Detalles de la depreciación
                   </Text>
                   {clase?.esNoDepreciable ? (
-                    <Tag color="default">No depreciable</Tag>
+                    <Etiqueta color="default">No depreciable</Etiqueta>
                   ) : (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px 32px', fontSize: 13 }}>
                       <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Método</Text><Text>Línea recta</Text></div>
                       <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Frecuencia</Text><Text>Mensual</Text></div>
                       <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Tasa anual</Text><Text>{clase ? `${(Number(clase.tasaDepreciacionAnual) * 100).toFixed(2)}%` : '—'}</Text></div>
                       <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Vida útil (meses)</Text><Text>{clase?.vidaUtilMeses ?? '—'}</Text></div>
-                      <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Cuota mensual</Text><Text style={{ fontVariantNumeric: 'tabular-nums', color: '#6b7280' }}>{activo.depreciacionMensual ? Q(activo.depreciacionMensual) : esBorrador ? 'Se calcula al activar' : '—'}</Text></div>
+                      <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Cuota mensual</Text><Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.muted }}>{activo.depreciacionMensual ? Q(activo.depreciacionMensual) : esBorrador ? 'Se calcula al activar' : '—'}</Text></div>
                       <div><Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Inicio depreciación</Text><Text>{dayjs(activo.acquisitionDate).add(1, 'month').startOf('month').format('DD MMM YYYY')}</Text></div>
                     </div>
                   )}
@@ -691,7 +692,7 @@ export default function ActivoFijoDetallePage() {
                 {/* Detalles de la cuenta */}
                 {clase && (clase.cuentaAltasId || clase.cuentaDepreciacionAcumuladaId || clase.cuentaGastoDepreciacionId) && (
                   <div>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
                       Detalles de la cuenta
                     </Text>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px 32px', fontSize: 13 }}>
@@ -737,10 +738,10 @@ export default function ActivoFijoDetallePage() {
                     <Divider style={{ margin: '4px 0' }} />
                     <div style={{ marginBottom: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-                        <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                           {labelMap[pol.sourceDocumentType] ?? pol.sourceDocumentType}
                         </Text>
-                        <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 12, fontWeight: 600 }}>
+                        <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 12, fontWeight: 600 }}>
                           {pol.entryNumber}
                         </Text>
                         <Text type="secondary" style={{ fontSize: 12 }}>
@@ -785,7 +786,7 @@ export default function ActivoFijoDetallePage() {
                         ]}
                         summary={() => (
                           <Table.Summary>
-                            <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                            <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                               <Table.Summary.Cell index={0} colSpan={2}>
                                 <Text strong style={{ fontSize: 12 }}>Total</Text>
                               </Table.Summary.Cell>
@@ -816,7 +817,7 @@ export default function ActivoFijoDetallePage() {
                 {/* Gráfica — solo activos vigentes */}
                 {!esDisposed && chartOption && (
                   <div style={{ marginBottom: 24 }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
                       Curva de depreciación — Valor en libros
                     </Text>
                     <ReactECharts option={chartOption} style={{ height: 220 }} />
@@ -841,7 +842,7 @@ export default function ActivoFijoDetallePage() {
                 {/* Previsión — solo activos vigentes */}
                 {!esDisposed && prevision.length > 0 && (
                   <>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
                       Previsión de depreciación
                     </Text>
                     <ResponsiveTable
@@ -859,7 +860,7 @@ export default function ActivoFijoDetallePage() {
                 {historial.length > 0 && (
                   <>
                     {!esDisposed && <Divider style={{ margin: '20px 0 12px' }} />}
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
                       Historial registrado
                     </Text>
                     <ResponsiveTable
@@ -893,7 +894,7 @@ export default function ActivoFijoDetallePage() {
         onOk={handleDepreciar}
         confirmLoading={savingDep}
         okText="Registrar"
-        okButtonProps={{ style: { background: '#6b7280', borderColor: '#6b7280' } }}
+        
         width={360}
       >
         <Form form={formDep} layout="vertical" size="small">
@@ -911,7 +912,7 @@ export default function ActivoFijoDetallePage() {
         onOk={handleEdit}
         confirmLoading={savingEdit}
         okText="Guardar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={540}
       >
         <Form form={formEdit} layout="vertical" size="small" style={{ marginTop: 8 }}>
@@ -995,19 +996,19 @@ export default function ActivoFijoDetallePage() {
             {polizaPreview && (
               <>
                 <Divider style={{ margin: '16px 0 12px' }}>
-                  <Text style={{ fontSize: 12, color: '#6b7280' }}>Póliza de reversa que se generará</Text>
+                  <Text style={{ fontSize: 12, color: colors.muted }}>Póliza de reversa que se generará</Text>
                 </Divider>
 
                 {/* Banner ganancia / pérdida + ISR estimado */}
                 <div style={{
                   padding: '10px 14px', borderRadius: 6, marginBottom: 12,
-                  background: polizaPreview.ganancia > 0 ? '#e8f5ef' : polizaPreview.ganancia < 0 ? '#fff1f0' : '#fafbfc',
-                  border: `1px solid ${polizaPreview.ganancia > 0 ? '#c3e5d8' : polizaPreview.ganancia < 0 ? '#f8c9cb' : 'rgba(10,10,10,0.08)'}`,
+                  background: polizaPreview.ganancia > 0 ? colors.successSoft : polizaPreview.ganancia < 0 ? colors.dangerSoft : colors.neutralSoft,
+                  border: `1px solid ${polizaPreview.ganancia > 0 ? colors.successSoft : polizaPreview.ganancia < 0 ? colors.dangerSoft : 'rgba(10,10,10,0.08)'}`,
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                     <Text strong style={{
                       fontSize: 13,
-                      color: polizaPreview.ganancia > 0 ? '#2ea172' : polizaPreview.ganancia < 0 ? '#e5484d' : '#6b7280',
+                      color: polizaPreview.ganancia > 0 ? colors.success : polizaPreview.ganancia < 0 ? colors.danger : colors.muted,
                     }}>
                       {polizaPreview.ganancia > 0 ? '↑ Ganancia en venta:'
                         : polizaPreview.ganancia < 0 ? '↓ Pérdida en venta:'
@@ -1016,7 +1017,7 @@ export default function ActivoFijoDetallePage() {
                     {polizaPreview.ganancia !== 0 && (
                       <Text style={{
                         fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 14,
-                        color: polizaPreview.ganancia > 0 ? '#2ea172' : '#e5484d',
+                        color: polizaPreview.ganancia > 0 ? colors.success : colors.danger,
                       }}>
                         {Q(Math.abs(polizaPreview.ganancia))}
                       </Text>
@@ -1028,8 +1029,8 @@ export default function ActivoFijoDetallePage() {
                   </div>
                   {polizaPreview.isr > 0 && (
                     <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px dashed #c3e5d8', display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <Text style={{ fontSize: 11, color: '#2ea172' }}>ISR estimado 10% (Art. 84 LUE):</Text>
-                      <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 12, color: '#2ea172' }}>
+                      <Text style={{ fontSize: 11, color: colors.success }}>ISR estimado 10% (Art. 84 LUE):</Text>
+                      <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 12, color: colors.success }}>
                         {Q(polizaPreview.isr)}
                       </Text>
                       <Text type="secondary" style={{ fontSize: 10 }}>— a pagar dentro de los 10 días del mes siguiente</Text>
@@ -1049,11 +1050,11 @@ export default function ActivoFijoDetallePage() {
                       title: 'Cuenta', dataIndex: 'cuenta',
                       render: (v: string, r: any) => {
                         const colorMap: Record<string, string> = {
-                          cobro:   '#1faec2',
-                          depAcum: '#ff7f00',
-                          activo:  '#6b7280',
-                          ganancia:'#2ea172',
-                          perdida: '#e5484d',
+                          cobro:   colors.action,
+                          depAcum: colors.accent,
+                          activo:  colors.muted,
+                          ganancia:colors.success,
+                          perdida: colors.danger,
                         }
                         return <Text style={{ fontSize: 12, color: colorMap[r.tipo] ?? 'inherit' }}>{v}</Text>
                       },
@@ -1073,7 +1074,7 @@ export default function ActivoFijoDetallePage() {
                   ]}
                   summary={() => (
                     <Table.Summary>
-                      <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                      <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                         <Table.Summary.Cell index={0}>
                           <Text strong style={{ fontSize: 12 }}>Total</Text>
                         </Table.Summary.Cell>
@@ -1097,8 +1098,7 @@ export default function ActivoFijoDetallePage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
               <Button onClick={closeVenderModal}>Cancelar</Button>
               <Button
-                type="primary" loading={savingVenta} onClick={handleVender}
-                style={{ background: '#1faec2' }} icon={<DollarOutlined />}
+                type="primary" loading={savingVenta} onClick={handleVender} icon={<DollarOutlined />}
               >
                 Registrar venta
               </Button>
@@ -1114,7 +1114,6 @@ export default function ActivoFijoDetallePage() {
             extra={[
               <Button
                 key="ventas" type="primary"
-                style={{ background: '#1faec2' }}
                 onClick={() => { closeVenderModal(); navigate('/ventas/facturas/nueva') }}
               >
                 Ir a Ventas → Crear factura FEL
@@ -1152,21 +1151,21 @@ export default function ActivoFijoDetallePage() {
         {polizaBajaPreview && (
           <>
             <Divider style={{ margin: '16px 0 12px' }}>
-              <Text style={{ fontSize: 12, color: '#6b7280' }}>Póliza contable que se generará</Text>
+              <Text style={{ fontSize: 12, color: colors.muted }}>Póliza contable que se generará</Text>
             </Divider>
 
             {/* Banner valor en libros */}
             <div style={{
               padding: '10px 14px', borderRadius: 6, marginBottom: 12,
-              background: polizaBajaPreview.valorLibro > 0 ? '#fff1f0' : '#fafbfc',
-              border: `1px solid ${polizaBajaPreview.valorLibro > 0 ? '#f8c9cb' : 'rgba(10,10,10,0.08)'}`,
+              background: polizaBajaPreview.valorLibro > 0 ? colors.dangerSoft : colors.neutralSoft,
+              border: `1px solid ${polizaBajaPreview.valorLibro > 0 ? colors.dangerSoft : 'rgba(10,10,10,0.08)'}`,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <Text strong style={{ fontSize: 13, color: polizaBajaPreview.valorLibro > 0 ? '#e5484d' : '#6b7280' }}>
+                <Text strong style={{ fontSize: 13, color: polizaBajaPreview.valorLibro > 0 ? colors.danger : colors.muted }}>
                   {polizaBajaPreview.valorLibro > 0 ? '↓ Pérdida por deterioro:' : '✓ Activo totalmente depreciado'}
                 </Text>
                 {polizaBajaPreview.valorLibro > 0 && (
-                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 14, color: '#e5484d' }}>
+                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 14, color: colors.danger }}>
                     {Q(polizaBajaPreview.valorLibro)}
                   </Text>
                 )}
@@ -1188,7 +1187,7 @@ export default function ActivoFijoDetallePage() {
                   render: (v: string, r: any) => (
                     <Text style={{
                       fontSize: 12,
-                      color: r.tipo === 'perdida' ? '#e5484d' : r.tipo === 'activo' ? '#1faec2' : 'inherit',
+                      color: r.tipo === 'perdida' ? colors.danger : r.tipo === 'activo' ? colors.action : 'inherit',
                     }}>
                       {v}
                     </Text>
@@ -1209,7 +1208,7 @@ export default function ActivoFijoDetallePage() {
               ]}
               summary={() => (
                 <Table.Summary>
-                  <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                  <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                     <Table.Summary.Cell index={0}>
                       <Text strong style={{ fontSize: 12 }}>Total</Text>
                     </Table.Summary.Cell>
