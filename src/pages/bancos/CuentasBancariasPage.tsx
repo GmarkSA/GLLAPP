@@ -250,7 +250,8 @@ export default function CuentasBancariasPage() {
       render: (_, row) => {
         if (row.bankBalance == null) return <Text type="secondary">-</Text>
         const diff = Number(row.bankBalance) - Number(row.currentBalance)
-        const cuadra = Math.abs(diff) <= 0.01
+        // En centavos redondeados: un centavo de diferencia ya no cuadra.
+        const cuadra = Math.round(diff * 100) === 0
         return (
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>
             <Punto color={cuadra ? colors.success : colors.danger}>{cuadra ? 'Cuadra' : moneyFmt(diff, row.currency)}</Punto>
