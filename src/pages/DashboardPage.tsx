@@ -1,10 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import SetupProgressBanner from '../components/SetupProgressBanner'
 import AlertaCierreFiscalBanner from '../components/AlertaCierreFiscalBanner'
 import {
   Alert, Badge, Card, Col, Empty, Progress, Row,
-  Space, Spin, Statistic, Table, Tag, Tooltip, Typography,
+  Space, Spin, Statistic, Table, Tabs, Tag, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -19,6 +19,7 @@ import {
   type RatioItem,
 } from '../api/reportes'
 import TableroDueno from '../components/dashboard/TableroDueno'
+import GraficasDashboard from '../components/dashboard/graficas/GraficasDashboard'
 import ResponsiveTable from '../components/responsive/ResponsiveTable'
 
 const { Text } = Typography
@@ -834,15 +835,31 @@ function ResumenTab({ data, currency, loading }: {
 // ── DashboardPage ─────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
-  // El Dashboard muestra únicamente el Tablero del dueño, que trae sus propios datos
-  // y su propio selector de período (Q1-Q4 / Año). Los paneles CxC / CxP / Flujo de Caja
+  // Dos pestañas en el mismo espacio: «Gráficas» (tablero tipo Power BI con un filtro
+  // de fechas para toda la página) y «Tablero del dueño», que trae sus propios datos y
+  // su propio selector de período (Q1-Q4 / Año). Los paneles CxC / CxP / Flujo de Caja
   // / KPIs (AgingPanel, CashFlowPanel, KpiPanel, ResumenTab) se conservan en el archivo
   // como fallback reutilizable, fuera de la vista.
+  const [pestana, setPestana] = useState<string>(() => {
+    try { return sessionStorage.getItem('dashboard.pestana') ?? 'graficas' } catch { return 'graficas' }
+  })
+  const cambiar = (k: string) => {
+    setPestana(k)
+    try { sessionStorage.setItem('dashboard.pestana', k) } catch { /* sin almacenamiento */ }
+  }
   return (
     <div>
       <SetupProgressBanner />
       <AlertaCierreFiscalBanner />
-      <TableroDueno />
+      <Tabs
+        activeKey={pestana}
+        onChange={cambiar}
+        destroyOnHidden
+        items={[
+          { key: 'graficas', label: 'Gráficas', children: <GraficasDashboard /> },
+          { key: 'dueno', label: 'Tablero del dueño', children: <TableroDueno /> },
+        ]}
+      />
     </div>
   )
 }

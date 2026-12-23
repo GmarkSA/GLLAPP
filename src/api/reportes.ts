@@ -589,3 +589,46 @@ export const actualizarDeclaracionIso = (
     'iusiPagado' | 'isrAcreditado'>>,
 ) =>
   api.patch(`${BASE}/impuestos/declaracion-iso/${id}`, dto).then(unwrap) as Promise<DeclaracionIso>
+
+// ─── Dashboard de gráficas ────────────────────────────────────────────────────
+// Series diarias sin huecos que la pestaña Gráficas agrupa por día, semana o mes.
+
+export interface DiaGraficas {
+  fecha:    string   // YYYY-MM-DD
+  ventas:   number   // facturas emitidas (sin borradores ni anuladas)
+  ingresos: number   // cuentas de ingresos contabilizadas
+  gastos:   number   // cuentas de costos y gastos contabilizadas
+  cobros:   number   // pagos recibidos de clientes
+  caja:     number   // saldo de caja y bancos al cierre del día
+}
+
+export interface ClienteGraficas {
+  clienteId:  string
+  nombre:     string
+  facturado:  number
+  cobrado:    number
+  saldo:      number
+  vencido:    number
+  mas90:      number
+  diasCobro:  number | null
+  ultimoPago: string | null
+}
+
+export interface DashboardGraficasData {
+  periodo:     { desde: string; hasta: string }
+  comparacion: { desde: string; hasta: string } | null
+  hoy:         string
+  moneda:      string
+  dias:        DiaGraficas[]
+  aging: {
+    actual: { current: number; days_1_30: number; days_31_60: number; days_61_90: number; over_90: number; total: number }
+    comparacion: number | null
+  }
+  gastosPorCuenta: Array<{ codigo: string; nombre: string; total: number }>
+  clientes:    ClienteGraficas[]
+  embudo:      { facturado: number; cobrado: number; depositado: number }
+  presupuesto: { anio: number; nombre: string | null; meses: number[] | null; ingresosMes: number[] }
+}
+
+export const getDashboardGraficas = (params: { fromDate: string; toDate: string; compFrom?: string; compTo?: string }) =>
+  api.get<any>(`${BASE}/dashboard-graficas`, { params }).then(unwrap) as Promise<DashboardGraficasData>
