@@ -146,6 +146,26 @@ export interface EstadoRecordatorios {
   destinatarios:     Array<{ id: string; email: string; nombre: string }>
 }
 
+/** Visión (V/TO) de GLL: las seis secciones de la hoja de visión y tracción. */
+export interface VisionGll {
+  valores:   Array<{ nombre: string; descripcion: string }>
+  enfoque:   { proposito: string; nicho: string }
+  meta10:    { fecha: string | null; texto: string }
+  marketing: { mercado: string; diferenciadores: string[]; proceso: string; garantia: string }
+  tresAnios: { fecha: string | null; ingresos: string; ganancia: string; medibles: string[]; comoSeVe: string[] }
+  unAnio:    { fecha: string | null; ingresos: string; ganancia: string; medibles: string[]; metas: string[] }
+}
+
+export interface RespuestaVision {
+  vision:         VisionGll
+  vacia:          boolean
+  actualizadoAt:  string | null
+  actualizadoPor: string | null
+}
+
+/** Contenido para llenar el editor; vive en el backend y solo se guarda al presionar Guardar. */
+export interface PlantillaVision { clave: string; titulo: string; vision: VisionGll }
+
 type Seccion = 'rocks' | 'issues' | 'todos'
 
 const crud = <T,>(seccion: Seccion) => ({
@@ -180,6 +200,11 @@ export const opsEosApi = {
     estado:  () => api.get('/admin/ops/recordatorios').then(unwrap) as Promise<EstadoRecordatorios>,
     cambiar: (activo: boolean) => api.patch('/admin/ops/recordatorios', { activo }).then(unwrap) as Promise<EstadoRecordatorios>,
     prueba:  () => api.post('/admin/ops/recordatorios/prueba').then(unwrap) as Promise<{ enviado: boolean; tenia: boolean; email: string | null }>,
+  },
+  vision: {
+    ver:        () => api.get('/admin/ops/vision').then(unwrap) as Promise<RespuestaVision>,
+    guardar:    (vision: VisionGll) => api.put('/admin/ops/vision', vision).then(unwrap) as Promise<RespuestaVision>,
+    plantillas: () => api.get('/admin/ops/vision/plantillas').then(unwrap) as Promise<PlantillaVision[]>,
   },
   rocks:  crud<Rock>('rocks'),
   issues: crud<Issue>('issues'),
