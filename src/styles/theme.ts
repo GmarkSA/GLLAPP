@@ -5,6 +5,8 @@ export const colors = {
   action:       '#1faec2',
   actionHover:  '#1a97a8',
   actionSoft:   '#e6fafd',
+  /* Cian para texto y enlaces sobre blanco: el cian de acción da 2.7:1, este 4.7:1 */
+  actionText:   '#0b7f8e',
 
   /* Acento — un CTA naranja por pantalla */
   accent:       '#ff7f00',
@@ -22,6 +24,8 @@ export const colors = {
   /* Fondos */
   bg:           '#fbfcfe',
   surface:      '#ffffff',
+  /* Fondo neutro para íconos y etiquetas (estilo «neutra») */
+  neutralSoft:  '#f3f5f7',
 
   /* Bordes */
   border:       'rgba(10,10,10,0.08)',

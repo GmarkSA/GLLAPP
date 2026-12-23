@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Button,
@@ -7,7 +7,6 @@ import {
   Input,
   Select,
   Space,
-  Statistic,
   Table,
   Tag,
   Tooltip,
@@ -22,9 +21,6 @@ import type { ColumnsType } from 'antd/es/table'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
 import {
-  ApartmentOutlined,
-  BankOutlined,
-  BranchesOutlined,
   CheckCircleOutlined,
   EditOutlined,
   FileSearchOutlined,
@@ -46,9 +42,39 @@ import {
   type BankAccount,
   type BankAccountType,
 } from '../../api/bancos'
-import { accountTypeIcon, moneyFmt, NAVY, pageHeaderStyle, panelStyle } from './bancosShared'
+import { accountTypeIcon, moneyFmt, pageHeaderStyle, panelStyle } from './bancosShared'
+import { colors } from '../../styles/theme'
 
 const { Title, Text } = Typography
+
+/**
+ * Estilo «neutra»: el texto de un estado va en negro y el color queda solo en
+ * un punto, así el verde, el rojo y el naranja no compiten con el cian.
+ */
+function Punto({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: colors.ink, whiteSpace: 'nowrap' }}>
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
+      {children}
+    </span>
+  )
+}
+
+/** Etiqueta neutra: fondo gris claro y texto negro, sin color por tipo. */
+const etiquetaNeutra = { background: colors.neutralSoft, color: colors.ink, border: 'none', margin: 0 } as const
+
+/** Tarjeta de resumen: etiqueta gris, cifra en negro. */
+function Resumen({ titulo, valor, punto }: { titulo: string; valor: ReactNode; punto?: string }) {
+  return (
+    <Card size="small" style={panelStyle}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.muted }}>
+        {punto && <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: punto }} />}
+        {titulo}
+      </div>
+      <div style={{ marginTop: 6, fontSize: 22, fontWeight: 700, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>{valor}</div>
+    </Card>
+  )
+}
 
 // ── Filtros avanzados ─────────────────────────────────────────────────────────
 interface CbAdFilters {
@@ -159,7 +185,6 @@ export default function CuentasBancariasPage() {
       fixed: 'left',
       sorter: (a, b) => (a.name ?? '').localeCompare(b.name ?? ''),
       render: (_, row) => {
-        const cfg = ACCOUNT_TYPE_CONFIG[row.type]
         return (
           <Space align="start">
             <div style={{
@@ -168,16 +193,16 @@ export default function CuentasBancariasPage() {
               borderRadius: 8,
               display: 'grid',
               placeItems: 'center',
-              background: `${cfg.color}16`,
+              background: colors.neutralSoft,
             }}>
-              {accountTypeIcon(row.type, cfg.color)}
+              {accountTypeIcon(row.type, colors.muted)}
             </div>
             <div>
-              <Button type="link" style={{ padding: 0, height: 'auto', color: NAVY, fontWeight: 700 }}
+              <Button type="link" style={{ padding: 0, height: 'auto', color: colors.actionText, fontWeight: 600 }}
                 onClick={() => navigate(`/bancos/${row.id}`)}>
                 {row.name}
               </Button>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>
+              <div style={{ fontSize: 12, color: colors.muted }}>
                 {row.bankName || 'Banco no indicado'}
                 {row.accountNumber ? ` - ****${row.accountNumber.slice(-4)}` : ''}
               </div>
@@ -192,8 +217,7 @@ export default function CuentasBancariasPage() {
       width: 160,
       sorter: (a, b) => (a.type ?? '').localeCompare(b.type ?? ''),
       render: (v: BankAccountType) => {
-        const cfg = ACCOUNT_TYPE_CONFIG[v]
-        return <Tag color={cfg.color}>{cfg.label}</Tag>
+        return <Tag style={etiquetaNeutra}>{ACCOUNT_TYPE_CONFIG[v]?.label ?? v}</Tag>
       },
     },
     {
@@ -201,7 +225,7 @@ export default function CuentasBancariasPage() {
       dataIndex: 'currency',
       width: 90,
       sorter: (a, b) => (a.currency ?? '').localeCompare(b.currency ?? ''),
-      render: v => <Tag>{v}</Tag>,
+      render: v => <Text>{v}</Text>,
     },
     {
       title: 'Saldo sistema',
@@ -209,7 +233,7 @@ export default function CuentasBancariasPage() {
       width: 160,
       align: 'right',
       sorter: (a, b) => Number(a.currentBalance ?? 0) - Number(b.currentBalance ?? 0),
-      render: (v, row) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: Number(v) < 0 ? '#e5484d' : NAVY }}>{moneyFmt(Number(v), row.currency)}</Text>,
+      render: (v, row) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.ink }}>{moneyFmt(Number(v), row.currency)}</Text>,
     },
     {
       title: 'Saldo banco',
@@ -226,7 +250,12 @@ export default function CuentasBancariasPage() {
       render: (_, row) => {
         if (row.bankBalance == null) return <Text type="secondary">-</Text>
         const diff = Number(row.bankBalance) - Number(row.currentBalance)
-        return <Text style={{ fontVariantNumeric: 'tabular-nums', color: Math.abs(diff) > 0.01 ? '#e5484d' : '#2ea172' }}>{moneyFmt(diff, row.currency)}</Text>
+        const cuadra = Math.abs(diff) <= 0.01
+        return (
+          <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Punto color={cuadra ? colors.success : colors.danger}>{cuadra ? 'Cuadra' : moneyFmt(diff, row.currency)}</Punto>
+          </span>
+        )
       },
     },
     {
@@ -234,18 +263,20 @@ export default function CuentasBancariasPage() {
       dataIndex: 'glAccountCode',
       width: 130,
       render: (_, row) => row.glAccountCode
-        ? <Tooltip title={row.glAccountName}><Tag color="#6b7280">{row.glAccountCode}</Tag></Tooltip>
-        : <Tag color="#ff7f00">Sin vincular</Tag>,
+        ? <Tooltip title={row.glAccountName}><Tag style={etiquetaNeutra}>{row.glAccountCode}</Tag></Tooltip>
+        : <Punto color={colors.accent}>Sin vincular</Punto>,
     },
     {
       title: 'Pendientes',
       dataIndex: 'uncategorizedCount',
       width: 110,
       align: 'center',
-      render: v => <Tag color={Number(v || 0) > 0 ? '#ff7f00' : '#2ea172'}>{Number(v || 0)}</Tag>,
+      render: v => Number(v || 0) > 0
+        ? <Punto color={colors.accent}>{Number(v)}</Punto>
+        : <Text type="secondary">0</Text>,
     },
     {
-      title: 'Ultimo estado',
+      title: 'Último estado',
       dataIndex: 'lastStatementDate',
       width: 130,
       render: v => {
@@ -258,8 +289,8 @@ export default function CuentasBancariasPage() {
     {
       title: 'Estado',
       dataIndex: 'status',
-      width: 80,
-      render: v => <Tag color={v === 'active' ? '#2ea172' : 'default'}>{v === 'active' ? 'Activa' : 'Inactiva'}</Tag>,
+      width: 100,
+      render: v => <Punto color={v === 'active' ? colors.success : colors.muted2}>{v === 'active' ? 'Activa' : 'Inactiva'}</Punto>,
     },
     {
       title: 'Acciones',
@@ -269,20 +300,21 @@ export default function CuentasBancariasPage() {
       render: (_, row) => (
         <Space size={2}>
           <Tooltip title="Ver movimientos">
-            <Button size="small" type="text" icon={<FileSearchOutlined />} onClick={() => navigate(`/bancos/${row.id}`)} />
+            <Button size="small" type="text" aria-label={`Ver movimientos de ${row.name}`} icon={<FileSearchOutlined />} onClick={() => navigate(`/bancos/${row.id}`)} />
           </Tooltip>
           <Tooltip title="Editar">
-            <Button size="small" type="text" icon={<EditOutlined />} onClick={() => navigate(`/bancos/${row.id}/editar`)} />
+            <Button size="small" type="text" aria-label={`Editar ${row.name}`} icon={<EditOutlined />} onClick={() => navigate(`/bancos/${row.id}/editar`)} />
           </Tooltip>
           <Tooltip title="Conciliación">
-            <Button size="small" type="text" icon={<CheckCircleOutlined />} onClick={() => navigate(`/bancos/${row.id}/conciliacion`)} />
+            <Button size="small" type="text" aria-label={`Conciliación de ${row.name}`} icon={<CheckCircleOutlined />} onClick={() => navigate(`/bancos/${row.id}/conciliacion`)} />
           </Tooltip>
           <Tooltip title="Actualizar saldo">
-            <Button size="small" type="text" icon={<ReloadOutlined />} onClick={() => handleRefreshBalance(row)} />
+            <Button size="small" type="text" aria-label={`Actualizar saldo de ${row.name}`} icon={<ReloadOutlined />} onClick={() => handleRefreshBalance(row)} />
           </Tooltip>
           <Tooltip title={row.status === 'active' ? 'Desactivar' : 'Activar'}>
             <Button
               size="small" type="text"
+              aria-label={`${row.status === 'active' ? 'Desactivar' : 'Activar'} ${row.name}`}
               icon={row.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />}
               danger={row.status === 'active'}
               onClick={() => handleToggleStatus(row)}
@@ -296,29 +328,27 @@ export default function CuentasBancariasPage() {
   return (
     <div>
       <div style={pageHeaderStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <BankOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Bancos y Tesorería</Title>
-            <Text type="secondary">
-              Cuentas bancarias, tarjetas y saldos por empresa
-              {activeCompany ? ` - ${activeCompany.tradeName || activeCompany.legalName}` : ''}
-            </Text>
-          </div>
+        <div>
+          <div style={{ fontSize: 13, color: colors.muted, marginBottom: 4 }}>Bancos y tesorería</div>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Cuentas bancarias</Title>
+          <Text type="secondary">
+            Saldos de cuentas y tarjetas
+            {activeCompany ? ` de ${activeCompany.tradeName || activeCompany.legalName}` : ''}
+          </Text>
         </div>
         <Space wrap>
-          <Button icon={<SwapOutlined />} onClick={() => navigate('/bancos/transferencias/nueva')}>Agregar transacción</Button>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }} onClick={() => navigate('/bancos/nuevo')}>
+          <Button icon={<SwapOutlined style={{ color: colors.muted }} />} onClick={() => navigate('/bancos/transferencias/nueva')}>Agregar transacción</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/bancos/nuevo')}>
             <span data-tour="bancos-cuenta-nueva">Nueva cuenta</span>
           </Button>
         </Space>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 12 }}>
-        <Card size="small" style={panelStyle}><Statistic title="Saldo activo" value={totals.balance} formatter={v => moneyFmt(Number(v))} valueStyle={{ color: NAVY, fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Cuentas activas" value={totals.active} prefix={<BankOutlined />} valueStyle={{ color: '#2ea172', fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Tarjetas" value={totals.cards} prefix={<ApartmentOutlined />} valueStyle={{ color: '#e5484d', fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Sin categorizar" value={totals.pending} prefix={<BranchesOutlined />} valueStyle={{ color: totals.pending ? '#ff7f00' : '#2ea172', fontSize: 18 }} /></Card>
+        <Resumen titulo="Saldo activo" valor={moneyFmt(totals.balance)} />
+        <Resumen titulo="Cuentas activas" valor={totals.active} />
+        <Resumen titulo="Tarjetas" valor={totals.cards} />
+        <Resumen titulo="Sin categorizar" valor={totals.pending} punto={totals.pending ? colors.accent : undefined} />
       </div>
 
       <Card size="small" style={{ ...panelStyle, marginBottom: 12 }}>
@@ -329,7 +359,7 @@ export default function CuentasBancariasPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             onPressEnter={load}
-            placeholder="Buscar cuenta, banco o numero"
+            placeholder="Buscar cuenta, banco o número"
             prefix={<SearchOutlined />}
             style={{ width: 280 }}
           />
@@ -358,7 +388,7 @@ export default function CuentasBancariasPage() {
               size="small"
               icon={<FilterOutlined />}
               onClick={openCbFilters}
-              style={cbActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+              style={cbActiveCount > 0 ? { borderColor: colors.action, color: colors.actionText } : undefined}
             >
               Filtros
             </Button>
@@ -413,16 +443,16 @@ export default function CuentasBancariasPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearCbFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyCbFiltersHandler}>Aplicar</Button>
+            <Button type="primary" onClick={applyCbFiltersHandler}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Banco</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Banco</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="Nombre del banco" size="small" value={cbDraft.filterBankName ?? ''} onChange={e => setCbDraft(d => ({ ...d, filterBankName: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Moneda</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Moneda</Text>
         <div style={{ marginTop: 8, marginBottom: 16 }}>
           <Select
             mode="multiple" size="small" placeholder="Moneda"
@@ -433,7 +463,7 @@ export default function CuentasBancariasPage() {
           />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Saldo sistema</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Saldo sistema</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={cbDraft.filterBalanceMin ?? null} onChange={v => setCbDraft(d => ({ ...d, filterBalanceMin: v ?? null }))} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={cbDraft.filterBalanceMax ?? null} onChange={v => setCbDraft(d => ({ ...d, filterBalanceMax: v ?? null }))} prefix="Q" />
