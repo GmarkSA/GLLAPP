@@ -20,7 +20,7 @@ export const TIPOS: Record<TipoEvento, { texto: string; color: string }> = {
   vacaciones: { texto: 'Vacaciones', color: colors.action },
   permiso:    { texto: 'Permiso', color: colors.accent },
   evento:     { texto: 'Evento', color: colors.success },
-  feriado:    { texto: 'Feriado de GLL', color: colors.admin },
+  feriado:    { texto: 'Feriado de GLL', color: colors.inkSoft },
 }
 const COLOR_FERIADO_GT = colors.danger
 const COLOR_VENCEN = colors.muted

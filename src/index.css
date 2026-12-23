@@ -44,8 +44,6 @@
   --gll-danger-soft:    #fdecec;
 
   /* Solo Admin GLL */
-  --gll-admin:          #1b3a6b;
-  --gll-admin-soft:     #eef2f8;
 
   /* Forma / sombra */
   --gll-radius:         12px;
@@ -114,14 +112,6 @@ body {
 .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
   background: var(--gll-cyan-text-hover) !important;
   box-shadow: 0 2px 6px rgba(10,10,10,0.12) !important;
-}
-
-/* Admin GLL usa su navy en lugar del cian. */
-[data-espacio="admin"] .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
-  background: var(--gll-admin) !important;
-}
-[data-espacio="admin"] .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
-  background: #142d54 !important;
 }
 
 /* Inputs */
