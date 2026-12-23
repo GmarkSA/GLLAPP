@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Alert, Button, Input, Modal, Select, Space, Table, Tag, Typography, Upload } from 'antd'
+import { Alert, Button, DatePicker, Input, Modal, Select, Space, Table, Tag, Typography, Upload } from 'antd'
+import type { Dayjs } from 'dayjs'
 import { InboxOutlined } from '@ant-design/icons'
 import { opsEosApi, type PersonaEos, type ResultadoImportacion } from '../../../api/opsEos'
 import { getApiError, getApiErrorBody } from '../../../api/axios'
 import {
-  conteoPorTipo, emparejar, filasParaCargar, leerPlan, nombrePersona, nombresDelPlan, origenDeArchivo, type FilaLeida,
+  conteoPorTipo, emparejar, filasParaCargar, leerPlan, nombrePersona, nombresDelPlan, origenDeArchivo, sinFecha, type FilaLeida,
 } from './planImport'
 
 const { Text, Paragraph } = Typography
@@ -35,14 +36,16 @@ export default function ImportarPlanModal({ open, personas, onClose, onCargado }
   const [vistaPrevia, setVistaPrevia] = useState<ResultadoImportacion | null>(null)
   const [resultado, setResultado] = useState<ResultadoImportacion | null>(null)
   const [trabajando, setTrabajando] = useState(false)
+  const [fechaVacios, setFechaVacios] = useState<Dayjs | null>(null)
 
   const nombres = useMemo(() => nombresDelPlan(filas), [filas])
   const sinPersona = nombres.filter(n => !mapa[n])
+  const faltanFecha = useMemo(() => sinFecha(filas).length, [filas])
   const equipo = personas.filter(p => p.enEquipo)
 
   const reiniciar = () => {
     setFilas([]); setArchivo(null); setOrigen(''); setMapa({}); setErrorArchivo(null)
-    setErrores([]); setVistaPrevia(null); setResultado(null)
+    setErrores([]); setVistaPrevia(null); setResultado(null); setFechaVacios(null)
   }
 
   const cerrar = () => { reiniciar(); onClose() }
@@ -65,7 +68,7 @@ export default function ImportarPlanModal({ open, personas, onClose, onCargado }
     setTrabajando(true)
     setErrores([])
     try {
-      const r = await opsEosApi.importar(origen, filasParaCargar(filas, mapa), simular)
+      const r = await opsEosApi.importar(origen, filasParaCargar(filas, mapa, fechaVacios?.format('YYYY-MM-DD')), simular)
       if (simular) setVistaPrevia(r)
       else { setResultado(r); onCargado() }
     } catch (e) {
@@ -78,6 +81,7 @@ export default function ImportarPlanModal({ open, personas, onClose, onCargado }
 
   const porTipo = conteoPorTipo(filas)
   const listoParaRevisar = filas.length > 0 && sinPersona.length === 0 && /^[a-z0-9][a-z0-9-]{1,59}$/.test(origen)
+    && (faltanFecha === 0 || !!fechaVacios)
 
   const pie = resultado
     ? [<Button key="ok" type="primary" onClick={cerrar}>Listo</Button>]
@@ -155,6 +159,22 @@ export default function ImportarPlanModal({ open, personas, onClose, onCargado }
                   ]}
                 />
               </div>
+
+              {faltanFecha > 0 && (
+                <div>
+                  <Text strong>Fecha para lo que viene sin fecha</Text>
+                  <Paragraph type="secondary" style={{ marginBottom: 8 }}>
+                    {faltanFecha} {faltanFecha === 1 ? 'issue o to-do viene' : 'issues y to-dos vienen'} sin fecha, y siempre
+                    llevan una. Elige cuál les pongo; después cada quien la ajusta.
+                  </Paragraph>
+                  <DatePicker
+                    value={fechaVacios}
+                    onChange={v => { setFechaVacios(v); setVistaPrevia(null) }}
+                    format="DD/MM/YYYY"
+                    status={fechaVacios ? undefined : 'warning'}
+                  />
+                </div>
+              )}
 
               <div>
                 <Text strong>Nombre de la carga</Text>
