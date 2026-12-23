@@ -18,7 +18,7 @@ import TablaDatos, { type ColumnaDatos } from '../../TablaDatos/TablaDatos'
 import TarjetaPanel from './TarjetaPanel'
 import { C } from './colores'
 import {
-  ETIQUETA_PRESET, GRUPOS_PRESETS, diasDelRango, fechaCorta, fechaLarga, rangoComparacion, rangoDePreset,
+  PRESET_INICIAL, etiquetaPreset, gruposPresets, diasDelRango, fechaCorta, fechaLarga, rangoComparacion, rangoDePreset,
   tramos, unidadLinea, type Comparar, type Preset,
 } from './fechas'
 import { METAS, Serie, cajaMinima, diasDeCobro, gastosCrecenMasQueVentas, metaDelPeriodo, variacion } from './metricas'
@@ -38,7 +38,7 @@ const GRAFICAS: Array<[string, string, Tamano]> = [
 const SPAN: Record<Tamano, number> = { S: 4, M: 6, L: 12 }
 
 const base = (): PrefsGraficas => ({
-  preset: 'anio', desde: '', hasta: '', comparar: 'anterior',
+  preset: PRESET_INICIAL, desde: '', hasta: '', comparar: 'anterior',
   ordenKpi: KPIS.map(k => k[0]), ordenGraficas: GRAFICAS.map(g => g[0]),
   tamano: Object.fromEntries([...KPIS.map(k => [k[0], 'M']), ...GRAFICAS.map(g => [g[0], g[2]])]) as Record<string, Tamano>,
   ocultas: {},
@@ -141,7 +141,7 @@ export default function GraficasDashboard() {
   const panelFechas = (
     <div style={{ background: '#fff', borderRadius: 14, boxShadow: '0 10px 30px rgba(0,0,0,.12)', padding: 10, width: 'min(620px, calc(100vw - 32px))' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 4 }}>
-        {GRUPOS_PRESETS.map(g => (
+        {gruposPresets(hoy).map(g => (
           <div key={g.titulo} style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ fontSize: 13, color: C.muted, padding: '6px 10px 4px' }}>{g.titulo}</div>
             {g.presets.map(p => (
@@ -341,7 +341,7 @@ export default function GraficasDashboard() {
         <Dropdown open={abierto} onOpenChange={setAbierto} trigger={['click']} popupRender={() => panelFechas}>
           <button type="button" style={estilos.control} aria-haspopup="true">
             <span style={{ color: C.muted }}>Fechas</span>
-            <b style={{ fontWeight: 500 }}>{ETIQUETA_PRESET[prefs.preset]} · {fechaCorta(rango.desde)} al {fechaLarga(rango.hasta)}</b>
+            <b style={{ fontWeight: 500 }}>{etiquetaPreset(prefs.preset, hoy)} · {fechaCorta(rango.desde)} al {fechaLarga(rango.hasta)}</b>
           </button>
         </Dropdown>
         <label style={estilos.control}>
@@ -379,7 +379,7 @@ export default function GraficasDashboard() {
       ) : (
         <Spin spinning={cargando}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: 12, marginBottom: 12 }}>
-            {periodo('hoy', 'Hoy')}{periodo('ayer', 'Ayer')}{periodo('mes', 'Mes a la fecha')}{periodo('mesPasado', 'Mes pasado')}
+            {periodo('hoy', 'Hoy')}{periodo('ayer', 'Ayer')}{periodo('mes', 'Este mes')}{periodo('mesPasado', 'Mes pasado')}
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: 12, marginBottom: 12 }}>
