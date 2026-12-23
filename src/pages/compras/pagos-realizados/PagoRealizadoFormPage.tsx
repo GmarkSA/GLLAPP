@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Card, Form, Button, Select, DatePicker, InputNumber, Input,
-  Table, Checkbox, Typography, Space, Tag, Alert, Divider,
+  Table, Checkbox, Typography, Space, Alert, Divider,
   message, Radio, Segmented, Badge,
 } from 'antd'
 import { BankOutlined, FileTextOutlined, ThunderboltOutlined } from '@ant-design/icons'
@@ -17,6 +17,8 @@ import { getVendors } from '../../../api/compras'
 import { getBankAccounts } from '../../../api/bancos'
 import { getExchangeRateForDate } from '../../../api/monedas'
 import { esLocal, monedaDeLosDocumentos } from '../../../utils/moneda'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -111,8 +113,8 @@ export default function PagoRealizadoFormPage() {
       setAdvances(advs)
       setSelectedIds([]); setAmounts({})
       setSelectedAdv(null); setAdvAmounts({})
-    } catch {
-      message.error('No se pudieron cargar los datos del proveedor')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los datos del proveedor'))
     } finally {
       setLoadingInvs(false)
     }
@@ -166,9 +168,9 @@ export default function PagoRealizadoFormPage() {
       title: 'Factura', dataIndex: 'invoiceNumber', width: 200,
       render: (v, r) => (
         <span>
-          <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>
+          <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>
           {r.isExpenseReimbursement && (
-            <Tag color="#6b7280" style={{ marginLeft: 6, fontSize: 10, padding: '0 4px' }}>Reembolso</Tag>
+            <Etiqueta color={colors.muted} style={{ marginLeft: 6, fontSize: 10, padding: '0 4px' }}>Reembolso</Etiqueta>
           )}
           {r.vendorName && (
             <Text type="secondary" style={{ display: 'block', fontSize: 11 }}>{r.vendorName}</Text>
@@ -181,14 +183,14 @@ export default function PagoRealizadoFormPage() {
       render: (v) => {
         if (!v) return <Text type="secondary">—</Text>
         const days = dayjs(v).diff(dayjs(), 'day')
-        const color = days < 0 ? '#e5484d' : days <= 7 ? '#ff7f00' : '#2ea172'
-        return <Tag color={color}>{dayjs(v).format('DD/MM/YYYY')}</Tag>
+        const color = days < 0 ? colors.danger : days <= 7 ? colors.accent : colors.success
+        return <Etiqueta color={color}>{dayjs(v).format('DD/MM/YYYY')}</Etiqueta>
       },
     },
     { title: 'Total', dataIndex: 'total', width: 120, align: 'right' as const,
       render: (v, r) => <Text style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v, r.currency)}</Text> },
     { title: 'Saldo', dataIndex: 'balance', width: 120, align: 'right' as const,
-      render: (v, r) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(v, r.currency)}</Text> },
+      render: (v, r) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(v, r.currency)}</Text> },
     {
       title: 'Monto a pagar', key: 'toPay', width: 150, align: 'right' as const,
       render: (_, r) => selectedIds.includes(r.id) ? (
@@ -224,15 +226,15 @@ export default function PagoRealizadoFormPage() {
       ),
     },
     { title: 'Factura', dataIndex: 'invoiceNumber', width: 140,
-      render: (v) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text> },
+      render: (v) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text> },
     { title: 'Vencimiento', dataIndex: 'dueDate', width: 110,
       render: (v) => {
         if (!v) return <Text type="secondary">—</Text>
         const days = dayjs(v).diff(dayjs(), 'day')
-        return <Tag color={days < 0 ? '#e5484d' : days <= 7 ? '#ff7f00' : '#2ea172'}>{dayjs(v).format('DD/MM/YYYY')}</Tag>
+        return <Etiqueta color={days < 0 ? colors.danger : days <= 7 ? colors.accent : colors.success}>{dayjs(v).format('DD/MM/YYYY')}</Etiqueta>
       } },
     { title: 'Saldo factura', dataIndex: 'balance', width: 130, align: 'right' as const,
-      render: (v, r) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(v, r.currency)}</Text> },
+      render: (v, r) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(v, r.currency)}</Text> },
     {
       title: 'Monto anticipo', key: 'advAmt', width: 150, align: 'right' as const,
       render: (_, r) => selectedIds.includes(r.id) ? (
@@ -443,7 +445,7 @@ export default function PagoRealizadoFormPage() {
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Nuevo Pago a Proveedor</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Nuevo Pago a Proveedor</Title>
       </div>
 
       {/* Selector de modo */}
@@ -460,7 +462,7 @@ export default function PagoRealizadoFormPage() {
             { label: <Space><BankOutlined />    Anticipo sin factura</Space>,   value: 'advance' },
           ]}
           size="middle"
-          style={{ background: '#fafbfc' }}
+          style={{ background: colors.neutralSoft }}
         />
       </div>
 
@@ -479,7 +481,7 @@ export default function PagoRealizadoFormPage() {
             title={
               <Space>
                 <span>Facturas pendientes de pago</span>
-                {selectedIds.length > 1 && <Tag color="#1faec2">{selectedIds.length} seleccionadas</Tag>}
+                {selectedIds.length > 1 && <Etiqueta color={colors.action}>{selectedIds.length} seleccionadas</Etiqueta>}
               </Space>
             }
             bordered={false}
@@ -509,17 +511,17 @@ export default function PagoRealizadoFormPage() {
                 onRow={(r) => ({ onClick: () => toggleInvoice(r.id, r.balance), style: { cursor: 'pointer' } })}
                 locale={{ emptyText: 'Sin facturas pendientes de pago' }}
                 summary={() => selectedIds.length > 0 ? (
-                  <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                  <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                     <Table.Summary.Cell index={0} colSpan={4}>
                       <Text strong>Total a pagar ({selectedIds.length} factura{selectedIds.length > 1 ? 's' : ''})</Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={4} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 14 }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 14 }}>
                         {fmtQ(totalSelected, monedaDelPago)}
                       </Text>
                       {pagoEnDivisa && (
                         <div>
-                          <Text style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
+                          <Text style={{ fontSize: 11, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>
                             {fmtQ(totalSelected * tasaDelPago)} · T/C{' '}
                             {cargandoTasa ? '...' : tasaDelPago.toFixed(6)}
                             {tasaMeta ? ` (${tasaMeta.source})` : ''}
@@ -561,7 +563,7 @@ export default function PagoRealizadoFormPage() {
             <Button
               type="primary" htmlType="submit" loading={submitting}
               disabled={selectedIds.length === 0}
-              style={{ background: '#1faec2' }}
+             
             >
               Registrar pago {selectedIds.length > 1 ? 'masivo' : ''}{selectedIds.length > 0 ? ` — ${fmtQ(totalSelected)}` : ''}
             </Button>
@@ -626,7 +628,7 @@ export default function PagoRealizadoFormPage() {
                       render: (v, r: VendorAdvance) => (
                         <Badge
                           count={fmtQ(Number(v))}
-                          style={{ backgroundColor: Number(v) > 0 ? '#2ea172' : 'rgba(10,10,10,0.08)', fontSize: 11 }}
+                          style={{ backgroundColor: Number(v) > 0 ? colors.success : 'rgba(10,10,10,0.08)', fontSize: 11 }}
                         />
                       ) },
                   ]}
@@ -666,13 +668,13 @@ export default function PagoRealizadoFormPage() {
                       pagination={false}
                       locale={{ emptyText: 'Sin facturas pendientes' }}
                       summary={() => selectedIds.length > 0 ? (
-                        <Table.Summary.Row style={{ background: '#e8f5ef' }}>
+                        <Table.Summary.Row style={{ background: colors.successSoft }}>
                           <Table.Summary.Cell index={0} colSpan={3}>
                             <Text strong>Total a aplicar ({selectedIds.length} factura{selectedIds.length > 1 ? 's' : ''})</Text>
                           </Table.Summary.Cell>
                           <Table.Summary.Cell index={3} />
                           <Table.Summary.Cell index={4} align="right">
-                            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172', fontSize: 14 }}>
+                            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success, fontSize: 14 }}>
                               {fmtQ(totalAdvApplied)}
                             </Text>
                           </Table.Summary.Cell>
@@ -685,7 +687,7 @@ export default function PagoRealizadoFormPage() {
                         onClick={onApplyAdvance}
                         loading={submitting}
                         disabled={selectedIds.length === 0 || totalAdvApplied <= 0}
-                        style={{ background: '#2ea172', borderColor: '#2ea172' }}
+                       
                       >
                         Aplicar anticipo — {fmtQ(totalAdvApplied)}
                       </Button>
@@ -704,7 +706,7 @@ export default function PagoRealizadoFormPage() {
             <Button onClick={() => navigate('/bancos/pagos-realizados')}>Cancelar</Button>
             <Button
               type="primary" htmlType="submit" loading={submitting}
-              style={{ background: '#1faec2' }}
+             
             >
               Registrar anticipo
             </Button>

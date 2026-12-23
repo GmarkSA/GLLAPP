@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Button, Form, Input, Select, DatePicker, InputNumber, Switch,
-  Typography, Divider, Spin, message, Radio, Space, Tag, Checkbox, Card,
+  Typography, Divider, Spin, message, Radio, Space, Checkbox, Card,
 } from 'antd'
 import { ArrowLeftOutlined, SaveOutlined, SafetyCertificateOutlined, GlobalOutlined } from '@ant-design/icons'
 import dayjs, { Dayjs } from 'dayjs'
@@ -21,6 +21,8 @@ import { useAuthStore } from '../../../store/authStore'
 import { useCompanyStore } from '../../../store/companyStore'
 import { companyIntegrationsApi, type ElectronicInvoicingProfile } from '../../../api/companyIntegrations'
 import { fmtMoneda, fmtQ as fmtQuetzales, enQuetzales, esLocal } from '../../../utils/moneda'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -273,7 +275,7 @@ export default function FacturaRecurrenteFormPage() {
     <div style={{ padding: '24px 28px', maxWidth: 1400 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/ventas/facturas-recurrentes')} />
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>
           {isEdit ? 'Editar plantilla recurrente' : 'Nueva plantilla recurrente'}
         </Title>
       </div>
@@ -282,8 +284,8 @@ export default function FacturaRecurrenteFormPage() {
         initialValues={{ frecuencia: 'mensual', tipoVigencia: 'indefinida', fechaInicio: dayjs(), moneda: 'GTQ', generarFEL: true, felTipoDocumento: 'FACT' }}>
 
         {/* ── Información general ─────────────────────────────────────── */}
-        <div style={{ background: '#fff', borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Información general</Text>
+        <div style={{ background: colors.surface, borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
+          <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Información general</Text>
           <Divider style={{ margin: '10px 0 16px' }} />
 
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -320,8 +322,8 @@ export default function FacturaRecurrenteFormPage() {
         </div>
 
         {/* ── Programación ─────────────────────────────────────────────── */}
-        <div style={{ background: '#fff', borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Programación</Text>
+        <div style={{ background: colors.surface, borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
+          <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Programación</Text>
           <Divider style={{ margin: '10px 0 16px' }} />
 
           <div style={{ display: 'grid', gridTemplateColumns: tipoVigencia === 'por_fecha_fin' ? '1fr 1fr 1fr 160px' : '1fr 1fr 1fr', gap: '0 16px' }}>
@@ -351,15 +353,15 @@ export default function FacturaRecurrenteFormPage() {
 
           <div style={{ marginTop: 8 }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Próx. generación: <strong style={{ color: '#1faec2' }}>{proximaFecha.format('DD/MM/YYYY')}</strong>
-              <Tag color="#1faec2" style={{ marginLeft: 6, fontSize: 11 }}>{FRECUENCIA_LABELS[frecuencia]}</Tag>
+              Próx. generación: <strong style={{ color: colors.action }}>{proximaFecha.format('DD/MM/YYYY')}</strong>
+              <Etiqueta color={colors.action} style={{ marginLeft: 6, fontSize: 11 }}>{FRECUENCIA_LABELS[frecuencia]}</Etiqueta>
             </Text>
           </div>
         </div>
 
         {/* ── Detalle de la factura ────────────────────────────────────── */}
-        <div style={{ background: '#fff', borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
-          <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Detalle de la factura</Text>
+        <div style={{ background: colors.surface, borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
+          <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Detalle de la factura</Text>
           <Divider style={{ margin: '10px 0 16px' }} />
 
           <LineItemsEditor
@@ -371,19 +373,19 @@ export default function FacturaRecurrenteFormPage() {
           />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-            <div style={{ minWidth: 260, background: '#f8f9fb', borderRadius: 8, padding: '12px 16px' }}>
+            <div style={{ minWidth: 260, background: colors.neutralSoft, borderRadius: 8, padding: '12px 16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>Subtotal (base)</Text>
                 <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{fmtMoneda(totales.subtotal, moneda)}</Text>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>IVA (impuesto)</Text>
-                <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtMoneda(totales.taxAmount, moneda)}</Text>
+                <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtMoneda(totales.taxAmount, moneda)}</Text>
               </div>
               <Divider style={{ margin: '8px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Text strong style={{ fontSize: 14 }}>Total factura</Text>
-                <Text strong style={{ fontSize: 16, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{fmtMoneda(totales.total, moneda)}</Text>
+                <Text strong style={{ fontSize: 16, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>{fmtMoneda(totales.total, moneda)}</Text>
               </div>
               {/*
                 * El equivalente es de REFERENCIA, con la tasa que se dejó en la
@@ -405,15 +407,15 @@ export default function FacturaRecurrenteFormPage() {
         {/* ── FEL — Factura Electrónica ───────────────────────────────── */}
         <Card
           size="small"
-          style={{ borderColor: '#d6e4ff', marginBottom: 16 }}
-          styles={{ header: { background: '#fafbfc', borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
+          style={{ borderColor: colors.borderStrong, marginBottom: 16 }}
+          styles={{ header: { background: colors.neutralSoft, borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
           title={
             <Space>
-              <SafetyCertificateOutlined style={{ color: '#1faec2', fontSize: 13 }} />
-              <span style={{ color: '#1faec2', fontWeight: 600, fontSize: 13 }}>
+              <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 13 }} />
+              <span style={{ color: colors.action, fontWeight: 600, fontSize: 13 }}>
                 Datos FEL — Factura Electrónica SAT Guatemala
               </span>
-              <Tag color="#1faec2" style={{ fontSize: 10 }}>SAT</Tag>
+              <Etiqueta color={colors.action} style={{ fontSize: 10 }}>SAT</Etiqueta>
             </Space>
           }
         >
@@ -466,21 +468,21 @@ export default function FacturaRecurrenteFormPage() {
             {FEL_TIPOS_FRASE.map((f) => {
               const active = felFrases.some(x => x.tipoFrase === f.tipoFrase && x.codigoEscenario === f.codigoEscenario)
               return (
-                <Tag
+                <Etiqueta
                   key={`${f.tipoFrase}-${f.codigoEscenario}`}
-                  color={active ? '#1faec2' : 'default'}
+                  color={active ? colors.action : 'default'}
                   style={{ cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}
                   onClick={() => toggleFrase(f.tipoFrase, f.codigoEscenario)}
                 >
                   {active ? '✓ ' : ''}{f.label}
-                </Tag>
+                </Etiqueta>
               )
             })}
           </div>
 
           {/* Exportación / Consignación */}
           <div style={{ borderTop: '1px dashed rgba(10,10,10,0.08)', paddingTop: 8, marginTop: 2 }}>
-            <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 6, fontWeight: 500, letterSpacing: '.02em' }}>
+            <div style={{ fontSize: 11, color: colors.muted, marginBottom: 6, fontWeight: 500, letterSpacing: '.02em' }}>
               EXPORTACIÓN / CONSIGNACIÓN
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 2fr', gap: '0 12px' }}>
@@ -494,14 +496,14 @@ export default function FacturaRecurrenteFormPage() {
                 <Input placeholder="Nombre del consignatario" />
               </Form.Item>
               <Form.Item name="direccionConsignatario" label="Dirección Consignatario" style={{ marginBottom: 8 }}>
-                <Input placeholder="Dirección destino" prefix={<GlobalOutlined style={{ color: '#6b7280' }} />} />
+                <Input placeholder="Dirección destino" prefix={<GlobalOutlined style={{ color: colors.muted }} />} />
               </Form.Item>
             </div>
           </div>
         </Card>
 
         {/* ── Observaciones ────────────────────────────────────────────── */}
-        <div style={{ background: '#fff', borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
+        <div style={{ background: colors.surface, borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
           <Form.Item name="observaciones" label="Observaciones" style={{ marginBottom: 0 }}>
             <Input.TextArea rows={2} placeholder="Notas internas de la plantilla..." />
           </Form.Item>
@@ -510,7 +512,7 @@ export default function FacturaRecurrenteFormPage() {
         {/* ── Acciones ─────────────────────────────────────────────────── */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
           <Button onClick={() => navigate('/ventas/facturas-recurrentes')}>Cancelar</Button>
-          <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={saving} style={{ background: '#1faec2' }}>
+          <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={saving}>
             {isEdit ? 'Guardar cambios' : 'Crear plantilla'}
           </Button>
         </div>

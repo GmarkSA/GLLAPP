@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Card, Table, Button, Space, Typography, Tag, Input,
+  Card, Table, Button, Space, Typography, Input,
   DatePicker, Tooltip, Popconfirm, message, Row, Col, Statistic, Popover, Modal, Descriptions,
   Drawer, InputNumber, Divider, Badge, Select,
 } from 'antd'
@@ -25,14 +25,16 @@ import MobileCard from '../../../components/responsive/MobileCard'
 import MontoDual from '../../../components/Moneda/MontoDual'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
 import { useCan } from '../../../auth/can'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
 const { RangePicker } = DatePicker
 
 
 const INVOICE_STATUS_COLOR: Record<string, string> = {
-  sent: '#1faec2', partial: '#1faec2', paid: '#2ea172', voided: '#e5484d', draft: 'default',
-  pending: 'gold', overdue: '#ff7f00',
+  sent: colors.action, partial: colors.action, paid: colors.success, voided: colors.danger, draft: 'default',
+  pending: 'gold', overdue: colors.accent,
 }
 const INVOICE_STATUS_LABEL: Record<string, string> = {
   sent: 'Enviada', partial: 'Parcial', paid: 'Pagada', voided: 'Anulada',
@@ -79,9 +81,9 @@ function buildColDef(key: string): ColumnsType<PagoRecibido>[number] | null {
         sorter: (a: PagoRecibido, b: PagoRecibido) => String(a.paymentNumber ?? '').localeCompare(String(b.paymentNumber ?? '')),
         render: (v: string, r: PagoRecibido) => (
           <Space direction="vertical" size={2}>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 12 }}>{v}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 12 }}>{v}</Text>
             {r.isAdvance && (
-              <Tag icon={<BankOutlined />} color="gold" style={{ fontSize: 10, lineHeight: '16px', margin: 0 }}>Anticipo</Tag>
+              <Etiqueta icon={<BankOutlined />} color="gold" style={{ fontSize: 10, lineHeight: '16px', margin: 0 }}>Anticipo</Etiqueta>
             )}
           </Space>
         ) }
@@ -106,15 +108,15 @@ function buildColDef(key: string): ColumnsType<PagoRecibido>[number] | null {
       return { ...base, title: 'Documento', dataIndex: 'invoiceNumber', width: 165,
         render: (v: string, r: PagoRecibido) => v ? (
           <Space direction="vertical" size={2}>
-            <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: r.isAdvance ? '#d48806' : undefined, fontWeight: r.isAdvance ? 600 : undefined }}>
+            <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: r.isAdvance ? colors.accent : undefined, fontWeight: r.isAdvance ? 600 : undefined }}>
               {v}
             </Text>
             {r.isAdvance
-              ? <Tag color="gold" style={{ fontSize: 10, lineHeight: '16px' }}>Anticipo disponible</Tag>
+              ? <Etiqueta color="gold" style={{ fontSize: 10, lineHeight: '16px' }}>Anticipo disponible</Etiqueta>
               : r.invoiceStatus && (
-                  <Tag color={INVOICE_STATUS_COLOR[r.invoiceStatus] ?? 'default'} style={{ fontSize: 10, lineHeight: '16px' }}>
+                  <Etiqueta color={INVOICE_STATUS_COLOR[r.invoiceStatus] ?? 'default'} style={{ fontSize: 10, lineHeight: '16px' }}>
                     {INVOICE_STATUS_LABEL[r.invoiceStatus] ?? r.invoiceStatus}
-                  </Tag>
+                  </Etiqueta>
                 )
             }
           </Space>
@@ -127,11 +129,11 @@ function buildColDef(key: string): ColumnsType<PagoRecibido>[number] | null {
           : <Text type="secondary">—</Text> }
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{v || 'GTQ'}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{v || 'GTQ'}</Etiqueta> }
     case 'mode':
       return { ...base, title: 'Forma de pago', dataIndex: 'mode', width: 160,
         render: (v: string) => v
-          ? <Tag>{PAYMENT_MODE_LABELS[v as keyof typeof PAYMENT_MODE_LABELS] ?? v}</Tag>
+          ? <Etiqueta>{PAYMENT_MODE_LABELS[v as keyof typeof PAYMENT_MODE_LABELS] ?? v}</Etiqueta>
           : <Text type="secondary">—</Text> }
     case 'reference':
       return { ...base, title: 'Referencia', dataIndex: 'reference', width: 140, ellipsis: true,
@@ -142,12 +144,12 @@ function buildColDef(key: string): ColumnsType<PagoRecibido>[number] | null {
       return { ...base, title: 'Monto', dataIndex: 'amount', width: 130, align: 'right' as const,
         sorter: (a: PagoRecibido, b: PagoRecibido) => Number(a.amount ?? 0) - Number(b.amount ?? 0),
         render: (v: number, r: PagoRecibido) => (
-          <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} fuerte color="#1faec2" />
+          <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} fuerte color={colors.action} />
         ) }
     case 'isAdvance':
       return { ...base, title: 'Anticipo', dataIndex: 'isAdvance', width: 90, align: 'center' as const,
         render: (v: boolean) => v
-          ? <Tag color="gold" style={{ fontSize: 11 }}>Sí</Tag>
+          ? <Etiqueta color="gold" style={{ fontSize: 11 }}>Sí</Etiqueta>
           : <Text type="secondary" style={{ fontSize: 12 }}>No</Text> }
     case 'notes':
       return { ...base, title: 'Notas', dataIndex: 'notes', width: 150, ellipsis: true,
@@ -227,7 +229,7 @@ export default function PagosRecibidosPage() {
 
   const handleDelete = async (id: string) => {
     try { await deletePagoRecibido(id); message.success('Pago eliminado y saldo revertido'); load() }
-    catch (e: any) { message.error(getApiError(e, 'Error al eliminar')) }
+    catch (e: any) { message.error(getApiError(e, 'No se pudo eliminar')) }
   }
 
   const handleVerPoliza = async (journalEntryId: string) => {
@@ -235,7 +237,7 @@ export default function PagosRecibidosPage() {
     try {
       const entry = await getAsiento(journalEntryId)
       setPolizaData(entry)
-    } catch { message.error('No se pudo cargar la póliza') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la póliza')) }
     finally { setPolizaLoading(false) }
   }
 
@@ -292,13 +294,13 @@ export default function PagosRecibidosPage() {
           {r.journalEntryId
             ? (
               <Tooltip title="Ver póliza contable">
-                <Button size="small" type="text" icon={<BookOutlined style={{ color: '#1faec2' }} />}
+                <Button size="small" type="text" icon={<BookOutlined style={{ color: colors.action }} />}
                   loading={polizaLoading}
                   onClick={() => handleVerPoliza(r.journalEntryId!)} />
               </Tooltip>
             ) : can('ventas:pagos:create') ? (
               <Tooltip title="Generar póliza contable">
-                <Button size="small" type="text" icon={<SyncOutlined style={{ color: '#ff7f00' }} />}
+                <Button size="small" type="text" icon={<SyncOutlined style={{ color: colors.accent }} />}
                   loading={reprocessing === r.id}
                   onClick={() => handleGenerarPoliza(r.id)} />
               </Tooltip>
@@ -324,21 +326,21 @@ export default function PagosRecibidosPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <DollarOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Pagos Recibidos</Title>
-            <Text type="secondary">Registro de cobros aplicados a facturas</Text>
-          </div>
-        </div>
-        {can('ventas:pagos:create') && (
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }}
-            onClick={() => navigate('/ventas/pagos-recibidos/nuevo')}>
-            Registrar Pago
-          </Button>
+      <PageHeader
+        icon={<DollarOutlined />}
+        title="Pagos Recibidos"
+        subtitle="Registro de cobros aplicados a facturas"
+        actions={(
+          <>
+          {can('ventas:pagos:create') && (
+            <Button type="primary" icon={<PlusOutlined />}
+              onClick={() => navigate('/ventas/pagos-recibidos/nuevo')}>
+              Registrar Pago
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filtros */}
       <Card bordered={false} style={{ borderRadius: 10, marginBottom: 12, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }} bodyStyle={{ padding: '12px 16px' }}>
@@ -387,14 +389,14 @@ export default function PagosRecibidosPage() {
           >
             <Tooltip title="Configurar columnas">
               <Button size="small" icon={<SettingOutlined />}
-                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? '#1faec2' : undefined }}>
+                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}>
                 Columnas
               </Button>
             </Tooltip>
           </Popover>
-          <Badge count={pActiveCount} size="small" color="#1faec2" offset={[-4, 4]}>
+          <Badge count={pActiveCount} size="small" color={colors.action} offset={[-4, 4]}>
             <Button size="small" icon={<FilterOutlined />} onClick={openPFilters}
-              style={pActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}>
+              style={pActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}>
               Filtros
             </Button>
           </Badge>
@@ -404,10 +406,10 @@ export default function PagosRecibidosPage() {
       {/* KPIs */}
       <Row gutter={12} style={{ marginBottom: 12 }}>
         {[
-          { title: 'Total operaciones',   value: total,         fmt: (v: number) => String(v), color: '#1faec2' },
-          { title: 'Monto cobrado',       value: totalMonto,    fmt: fmtQ,                       color: '#1faec2' },
-          { title: 'Anticipos recibidos', value: totalAnticipos,fmt: fmtQ,                       color: '#d48806' },
-          { title: 'Pagos hoy',           value: pagosHoy,      fmt: (v: number) => String(v), color: '#1faec2' },
+          { title: 'Total operaciones',   value: total,         fmt: (v: number) => String(v), color: colors.action },
+          { title: 'Monto cobrado',       value: totalMonto,    fmt: fmtQ,                       color: colors.action },
+          { title: 'Anticipos recibidos', value: totalAnticipos,fmt: fmtQ,                       color: colors.accent },
+          { title: 'Pagos hoy',           value: pagosHoy,      fmt: (v: number) => String(v), color: colors.action },
         ].map(s => (
           <Col xs={12} md={6} key={s.title}>
             <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
@@ -443,9 +445,9 @@ export default function PagosRecibidosPage() {
               amountSub={esLocal(r.currency) ? undefined : fmtQ(enQuetzales(r.amount, r))}
               status={
                 r.isAdvance
-                  ? <Tag color="gold" style={{ margin: 0 }}>Anticipo</Tag>
+                  ? <Etiqueta color="gold" style={{ margin: 0 }}>Anticipo</Etiqueta>
                   : r.invoiceStatus
-                    ? <Tag color={INVOICE_STATUS_COLOR[r.invoiceStatus] ?? 'default'} style={{ margin: 0 }}>{INVOICE_STATUS_LABEL[r.invoiceStatus] ?? r.invoiceStatus}</Tag>
+                    ? <Etiqueta color={INVOICE_STATUS_COLOR[r.invoiceStatus] ?? 'default'} style={{ margin: 0 }}>{INVOICE_STATUS_LABEL[r.invoiceStatus] ?? r.invoiceStatus}</Etiqueta>
                     : undefined
               }
               onClick={() => navigate(`/ventas/pagos-recibidos/${r.id}`)}
@@ -468,9 +470,9 @@ export default function PagosRecibidosPage() {
               <Descriptions.Item label="Descripción" span={2}>{polizaData.description}</Descriptions.Item>
               <Descriptions.Item label="Referencia">{polizaData.reference || '—'}</Descriptions.Item>
               <Descriptions.Item label="Estado">
-                <Tag color={polizaData.status === 'posted' ? '#2ea172' : '#ff7f00'}>
+                <Etiqueta color={polizaData.status === 'posted' ? colors.success : colors.accent}>
                   {polizaData.status === 'posted' ? 'Publicada' : polizaData.status}
-                </Tag>
+                </Etiqueta>
               </Descriptions.Item>
               <Descriptions.Item label="Total Débito">
                 <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(polizaData.totalDebit)}</Text>
@@ -497,14 +499,14 @@ export default function PagosRecibidosPage() {
 
       {/* Drawer filtros avanzados */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados</span></Space>}
         open={pFilterOpen}
         onClose={() => setPFilterOpen(false)}
         width={480}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearPFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyPFilters}>
+            <Button type="primary" onClick={applyPFilters}>
               Aplicar{pActiveCount > 0 ? ` (${pActiveCount})` : ''}
             </Button>
           </div>

@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  Card, Table, Button, Space, Typography, Tag,
-  Select, message, Popconfirm, Tooltip, Modal, Descriptions, Divider, Alert, DatePicker,
+  Card, Table, Button, Space, Typography, Select, message, Popconfirm, Tooltip, Modal, Descriptions, Divider, Alert, DatePicker,
 } from 'antd'
 import {
   ReloadOutlined, StopOutlined, BookOutlined, WalletOutlined, BankOutlined,
@@ -23,14 +22,16 @@ import MontoDual from '../../../components/Moneda/MontoDual'
 import { esLocal, fmtMoneda as fmtQ, fmtQ as fmtQuetzales, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
 
 const STATUS_COLOR: Record<string, string> = {
   open:    'blue',
-  partial: '#ff7f00',
-  applied: '#2ea172',
+  partial: colors.accent,
+  applied: colors.success,
   voided:  'red',
 }
 
@@ -216,7 +217,7 @@ export default function AnticiposProveedorPage() {
   const columns: ColumnsType<VendorAdvance> = [
     {
       title: 'Número', dataIndex: 'advanceNumber', width: 160,
-      render: (v) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>,
+      render: (v) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>,
     },
     {
       title: 'Proveedor', dataIndex: 'vendorName', ellipsis: true,
@@ -234,12 +235,12 @@ export default function AnticiposProveedorPage() {
       title: 'Saldo', dataIndex: 'balance', width: 140, align: 'right',
       render: (v, r) => (
         <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate}
-                   fuerte color={Number(v) > 0 ? '#ff7f00' : '#2ea172'} />
+                   fuerte color={Number(v) > 0 ? colors.accent : colors.success} />
       ),
     },
     {
       title: 'Estado', dataIndex: 'status', width: 110,
-      render: (v) => <Tag color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Tag>,
+      render: (v) => <Etiqueta color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Etiqueta>,
     },
     {
       key: 'actions', width: 120, align: 'center',
@@ -253,7 +254,7 @@ export default function AnticiposProveedorPage() {
               <Button
                 size="small"
                 icon={<CheckCircleOutlined />}
-                style={{ color: '#1faec2', borderColor: '#1faec2' }}
+                style={{ color: colors.action, borderColor: colors.action }}
                 onClick={() => openApply(r)}
               />
             </Tooltip>
@@ -264,13 +265,13 @@ export default function AnticiposProveedorPage() {
               description="Se revertirán todas las aplicaciones a facturas y sus pólizas."
               okText="Desaplicar"
               cancelText="Cancelar"
-              okButtonProps={{ style: { background: '#d97706' } }}
+              okButtonProps={{ style: { background: colors.accent } }}
               onConfirm={() => handleDesaplicar(r.id, r.advanceNumber)}
             >
               <Tooltip title="Desaplicar (revertir aplicaciones)">
                 <Button size="small" icon={<RollbackOutlined />}
                   loading={desaplicando === r.id}
-                  style={{ color: '#d97706', borderColor: '#d97706' }}
+                  style={{ color: colors.accent, borderColor: colors.accent }}
                 />
               </Tooltip>
             </Popconfirm>
@@ -325,29 +326,29 @@ export default function AnticiposProveedorPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <WalletOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Anticipos a Proveedores</Title>
-            <Text type="secondary">Prepagos y anticipos registrados a proveedores</Text>
-          </div>
-        </div>
-        <Space>
-          {/*
-            * Los anticipos nacen de un movimiento de banco —este desde Pagos
-            * Realizados—, así que no había dónde cargar uno que ya existía
-            * antes de Lucía: pedir un banco obligaba a inventar un movimiento
-            * que nunca ocurrió.
-            */}
-          <Button onClick={() => setAperturaAbierta(true)}>
-            Anticipo de saldo inicial
-          </Button>
-          <Button icon={<ReloadOutlined />} onClick={() => load()} loading={loading}>
-              Actualizar
-          </Button>
-        </Space>
-      </div>
+      <PageHeader
+        icon={<WalletOutlined />}
+        title="Anticipos a Proveedores"
+        subtitle="Prepagos y anticipos registrados a proveedores"
+        actions={(
+          <>
+          <Space>
+            {/*
+              * Los anticipos nacen de un movimiento de banco —este desde Pagos
+              * Realizados—, así que no había dónde cargar uno que ya existía
+              * antes de Lucía: pedir un banco obligaba a inventar un movimiento
+              * que nunca ocurrió.
+              */}
+            <Button onClick={() => setAperturaAbierta(true)}>
+              Anticipo de saldo inicial
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={() => load()} loading={loading}>
+                Actualizar
+            </Button>
+          </Space>
+          </>
+        )}
+      />
 
       <Card
         bordered={false}
@@ -396,7 +397,7 @@ export default function AnticiposProveedorPage() {
                 esLocal(r.currency) ? null : fmtQuetzales(enQuetzales(r.amount, r)),
                 `Saldo ${fmtQ(r.balance, r.currency)}`,
               ].filter(Boolean).join(' · ')}
-              status={<Tag color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Tag>}
+              status={<Etiqueta color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Etiqueta>}
               onClick={() => verPolizas(r)}
             />
           )}
@@ -425,7 +426,7 @@ export default function AnticiposProveedorPage() {
               <Descriptions.Item label="Proveedor" span={2}>{detail.vendorName ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="Fecha">{dayjs(detail.advanceDate).format('DD/MM/YYYY')}</Descriptions.Item>
               <Descriptions.Item label="Estado">
-                <Tag color={STATUS_COLOR[detail.status]}>{STATUS_LABEL[detail.status]}</Tag>
+                <Etiqueta color={STATUS_COLOR[detail.status]}>{STATUS_LABEL[detail.status]}</Etiqueta>
               </Descriptions.Item>
               <Descriptions.Item label="Monto">{fmtQ(detail.amount, detail.currency)}</Descriptions.Item>
               <Descriptions.Item label="Saldo">{fmtQ(detail.balance, detail.currency)}</Descriptions.Item>
@@ -447,7 +448,7 @@ export default function AnticiposProveedorPage() {
               )}
               {detail.reference && (
                 <Descriptions.Item label="Ref. bancaria" span={2}>
-                  <BankOutlined style={{ marginRight: 6, color: '#1faec2' }} />
+                  <BankOutlined style={{ marginRight: 6, color: colors.action }} />
                   <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{detail.reference}</Text>
                 </Descriptions.Item>
               )}
@@ -484,7 +485,7 @@ export default function AnticiposProveedorPage() {
             {polizas.map(poliza => (
             <div key={poliza.id} style={{ marginTop: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-              <Text strong style={{ fontSize: 12, color: '#1B3A6B' }}>{poliza.titulo}</Text>
+              <Text strong style={{ fontSize: 12, color: colors.ink }}>{poliza.titulo}</Text>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 {poliza.entryNumber} · {String(poliza.entryDate ?? '').slice(0, 10)}
               </Text>
@@ -503,20 +504,20 @@ export default function AnticiposProveedorPage() {
                     <div>
                       <Text code style={{ fontSize: 11 }}>{row.accountCode}</Text>
                       <span style={{ marginLeft: 6, fontSize: 12 }}>{row.accountName}</span>
-                      {row.description && <div style={{ fontSize: 11, color: '#9aa1ab', marginTop: 1 }}>{row.description}</div>}
+                      {row.description && <div style={{ fontSize: 11, color: colors.muted2, marginTop: 1 }}>{row.description}</div>}
                     </div>
                   ),
                 },
                 {
                   title: 'Débito', dataIndex: 'debit', align: 'right' as const, width: 120,
                   render: (v: number) => v > 0
-                    ? <Text style={{ color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                    ? <Text style={{ color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                     : <Text type="secondary">—</Text>,
                 },
                 {
                   title: 'Crédito', dataIndex: 'credit', align: 'right' as const, width: 120,
                   render: (v: number) => v > 0
-                    ? <Text style={{ color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                    ? <Text style={{ color: colors.success, fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                     : <Text type="secondary">—</Text>,
                 },
               ]}
@@ -527,10 +528,10 @@ export default function AnticiposProveedorPage() {
                   <Table.Summary.Row>
                     <Table.Summary.Cell index={0} />
                     <Table.Summary.Cell index={1} align="right">
-                      <Text strong style={{ color: '#e5484d' }}>Q {totalD.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                      <Text strong style={{ color: colors.danger }}>Q {totalD.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={2} align="right">
-                      <Text strong style={{ color: '#2ea172' }}>Q {totalC.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                      <Text strong style={{ color: colors.success }}>Q {totalC.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                     </Table.Summary.Cell>
                   </Table.Summary.Row>
                 )
@@ -568,18 +569,18 @@ export default function AnticiposProveedorPage() {
         onOk={handleApply}
         okText="Aplicar anticipo"
         confirmLoading={applyLoading}
-        okButtonProps={{ disabled: !selectedBill, style: { background: '#1faec2' } }}
+        okButtonProps={{ disabled: !selectedBill, style: { background: colors.action } }}
         width={520}
       >
         <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>Fecha contable</span>
+          <span style={{ fontSize: 12, color: colors.muted, whiteSpace: 'nowrap' }}>Fecha contable</span>
           <DatePicker size="small" format="DD/MM/YYYY" style={{ flex: 1 }}
             value={dayjs(applyDate)}
             onChange={d => setApplyDate(d ? d.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD'))}
           />
         </div>
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: colors.muted, marginBottom: 6 }}>
             Selecciona la factura de compra a la que se aplicará el anticipo
           </div>
           {loadingBills ? (

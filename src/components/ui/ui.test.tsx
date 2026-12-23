@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaLista, EstadoError, mensajeDeError } from '.'
+import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaLista, EstadoError, mensajeDeError, tonoDeColor, Etiqueta } from '.'
 import { colors, colorDeTono } from '../../styles/theme'
 
 /**
@@ -26,6 +26,20 @@ describe('mensajeDeError', () => {
     expect(mensajeDeError(new Error('Network Error'), 'No se pudo guardar la factura')).toBe('No se pudo guardar la factura')
     expect(mensajeDeError(conCuerpo({ message: 'Bad Request' }), 'No se pudo guardar')).toBe('No se pudo guardar')
     expect(mensajeDeError(undefined, 'No se pudo cargar')).toBe('No se pudo cargar')
+  })
+})
+
+describe('tonoDeColor (paso de <Tag color> al estilo neutra)', () => {
+  it('verde, naranja y rojo pasan a punto; lo demás queda gris', () => {
+    expect(tonoDeColor('success')).toBe('bien')
+    expect(tonoDeColor(colors.success)).toBe('bien')
+    expect(tonoDeColor('gold')).toBe('atencion')
+    expect(tonoDeColor(colors.accent)).toBe('atencion')
+    expect(tonoDeColor('volcano')).toBe('alerta')
+    expect(tonoDeColor(colors.danger)).toBe('alerta')
+    expect(tonoDeColor('blue')).toBeNull()
+    expect(tonoDeColor(colors.action)).toBeNull()
+    expect(tonoDeColor(undefined)).toBeNull()
   })
 })
 
@@ -79,6 +93,13 @@ describe('componentes', () => {
   it('la tabla sin filas dice qué falta', () => {
     dibujar(<TablaLista rowKey="id" dataSource={[]} columns={[{ title: 'Nombre', dataIndex: 'nombre' }]} vacio={{ titulo: 'Todavía no hay clientes' }} />)
     expect(cont.textContent).toContain('Todavía no hay clientes')
+  })
+
+  it('la etiqueta con estado conserva su ícono junto al punto', () => {
+    dibujar(<Etiqueta color="processing" icon={<span data-testid="giro" />}>Procesando</Etiqueta>)
+    expect(cont.querySelector('[data-tono="atencion"]')).not.toBeNull()
+    expect(cont.querySelector('[data-testid="giro"]')).not.toBeNull()
+    expect(cont.textContent).toContain('Procesando')
   })
 
   it('el error de carga ofrece reintentar', () => {

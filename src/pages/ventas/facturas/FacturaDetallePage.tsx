@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Button, Tag, Table, Space, Modal, Form,
+  Button, Table, Space, Modal, Form,
   InputNumber, DatePicker, Select, Input, Divider,
   message, Spin, Typography, Alert, Tooltip, Popconfirm, Drawer, Upload, Timeline, Radio, Popover,
 } from 'antd'
@@ -41,6 +41,8 @@ import { getEmailTemplates, getDefaultEmailTemplate, replaceVars, type EmailTemp
 import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const isPdfFile   = (ct?: string, name?: string) => !!ct?.includes('pdf') || /\.pdf$/i.test(name ?? '')
 const isImageFile = (ct?: string, name?: string) => !!ct?.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name ?? '')
@@ -163,7 +165,7 @@ export default function FacturaDetallePage() {
       setInvoice(inv)
       setAccounts(Array.isArray(accts) ? accts : [])
       setCompany(org)
-    } catch { message.error('Error al cargar la factura') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la factura')) }
     finally { setLoading(false) }
   }
 
@@ -235,7 +237,7 @@ export default function FacturaDetallePage() {
       payForm.resetFields()
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al registrar pago')
+      message.error(mensajeDeError(e, 'No se pudo registrar pago'))
     } finally { setSaving(false) }
   }
 
@@ -305,7 +307,7 @@ export default function FacturaDetallePage() {
       setSendModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al enviar')
+      message.error(mensajeDeError(e, 'No se pudo enviar'))
     } finally { setSaving(false) }
   }
 
@@ -329,11 +331,11 @@ export default function FacturaDetallePage() {
   const handleDelete = () => {
     Modal.confirm({
       title: `Eliminar factura ${invoice.invoiceNumber}`,
-      icon: <ExclamationCircleOutlined style={{ color: '#e5484d' }} />,
+      icon: <ExclamationCircleOutlined style={{ color: colors.danger }} />,
       content: (
         <div>
           <p>Esta acción eliminará <strong>permanentemente</strong> la factura y revertirá pagos, pólizas, movimientos bancarios e inventario.</p>
-          <p style={{ color: '#e5484d', fontWeight: 500 }}>Esta acción no se puede deshacer.</p>
+          <p style={{ color: colors.danger, fontWeight: 500 }}>Esta acción no se puede deshacer.</p>
         </div>
       ),
       okText: 'Sí, eliminar todo', okButtonProps: { danger: true }, cancelText: 'Cancelar',
@@ -343,7 +345,7 @@ export default function FacturaDetallePage() {
           message.success('Factura eliminada')
           navigate('/ventas/facturas')
         } catch (e: any) {
-          message.error(e?.response?.data?.message || 'Error al eliminar')
+          message.error(mensajeDeError(e, 'No se pudo eliminar'))
         }
       },
     })
@@ -356,7 +358,7 @@ export default function FacturaDetallePage() {
       setInvoice(updated)
       message.success('Partida contable recalculada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al recalcular')
+      message.error(mensajeDeError(e, 'No se pudo recalcular'))
     } finally { setSaving(false) }
   }
 
@@ -406,7 +408,7 @@ export default function FacturaDetallePage() {
       message.success(`Factura duplicada → ${copy.invoiceNumber}`)
       navigate(`/ventas/facturas/${copy.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al duplicar')
+      message.error(mensajeDeError(e, 'No se pudo duplicar'))
     } finally { setSaving(false) }
   }
 
@@ -417,7 +419,7 @@ export default function FacturaDetallePage() {
       await addInvoiceComment(invoice.id, newComment.trim())
       setNewComment('')
       load()
-    } catch { message.error('Error al guardar el comentario') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo guardar el comentario')) }
     finally { setSavingComment(false) }
   }
 
@@ -429,7 +431,7 @@ export default function FacturaDetallePage() {
       await attachInvoiceFile(invoice.id, file, invoice)
       message.success(`Archivo "${file.name}" adjuntado`)
       load()
-    } catch { message.error('Error al adjuntar el archivo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo adjuntar el archivo')) }
     finally { setUploadingFile(false); if (fileInputRef.current) fileInputRef.current.value = '' }
   }
 
@@ -442,7 +444,7 @@ export default function FacturaDetallePage() {
     try {
       const { downloadUrl } = await requestDownloadUrl(att.key)
       setPreviewUrl(downloadUrl)
-    } catch { message.error('No se pudo cargar la vista previa') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la vista previa')) }
     finally { setPreviewLoading(false) }
   }
 
@@ -451,7 +453,7 @@ export default function FacturaDetallePage() {
     try {
       const { downloadUrl } = await requestDownloadUrl(att.key)
       window.open(downloadUrl, '_blank', 'noopener,noreferrer')
-    } catch { message.error('No se pudo abrir el archivo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo abrir el archivo')) }
   }
 
   const closePreview = () => { setPreviewFile(null); setPreviewUrl(null) }
@@ -465,7 +467,7 @@ export default function FacturaDetallePage() {
       message.success('Archivo eliminado')
       if (previewFile?.key === att.key) closePreview()
       load()
-    } catch { message.error('No se pudo eliminar el archivo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo eliminar el archivo')) }
   }
 
   const openAnticipoModal = async () => {
@@ -476,7 +478,7 @@ export default function FacturaDetallePage() {
     try {
       const res = await getAnticipos({ customerId: invoice!.customerId })
       setAnticipos(res.data ?? [])
-    } catch { message.error('No se pudieron cargar los anticipos') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los anticipos')) }
     finally { setLoadingAnt(false) }
   }
 
@@ -489,7 +491,7 @@ export default function FacturaDetallePage() {
       setAnticipoModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al aplicar el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo aplicar el anticipo'))
     } finally { setSaving(false) }
   }
 
@@ -499,7 +501,7 @@ export default function FacturaDetallePage() {
       message.success(res.message ?? 'Póliza del pago reprocesada correctamente')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al reprocesar la póliza del pago')
+      message.error(mensajeDeError(e, 'No se pudo reprocesar la póliza del pago'))
     }
   }
 
@@ -509,7 +511,7 @@ export default function FacturaDetallePage() {
       message.success('Pago eliminado y saldo de factura revertido')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al eliminar el pago')
+      message.error(mensajeDeError(e, 'No se pudo eliminar el pago'))
     }
   }
 
@@ -529,7 +531,7 @@ export default function FacturaDetallePage() {
     { title: 'Precio', dataIndex: 'unitPrice', width: 120, align: 'right' as const, render: (v: number) => <Text style={{ fontSize: 12 }}>{m(v)}</Text> },
     {
       title: 'Total', dataIndex: 'lineTotal', width: 120, align: 'right' as const,
-      render: (v: number) => <Text strong style={{ color: '#1faec2', fontSize: 13 }}>{m(v)}</Text>,
+      render: (v: number) => <Text strong style={{ color: colors.action, fontSize: 13 }}>{m(v)}</Text>,
     },
   ]
 
@@ -538,13 +540,13 @@ export default function FacturaDetallePage() {
     { title: 'Fecha', dataIndex: 'paymentDate', width: 110, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
     { title: 'Forma', dataIndex: 'mode', width: 130, render: (v: string) => PAYMENT_MODES.find(m => m.value === v)?.label ?? v },
     { title: 'Referencia', dataIndex: 'reference' },
-    { title: 'Monto', dataIndex: 'amount', align: 'right' as const, render: (v: number) => <Text strong style={{ color: '#2ea172' }}>{m(v)}</Text> },
+    { title: 'Monto', dataIndex: 'amount', align: 'right' as const, render: (v: number) => <Text strong style={{ color: colors.success }}>{m(v)}</Text> },
     {
       title: 'Póliza', dataIndex: 'journalEntryId', width: 70, align: 'center' as const,
       render: (jeId: string | undefined, row: any) => jeId
-        ? <Tooltip title="Póliza contable generada"><CheckCircleOutlined style={{ color: '#2ea172' }} /></Tooltip>
+        ? <Tooltip title="Póliza contable generada"><CheckCircleOutlined style={{ color: colors.success }} /></Tooltip>
         : can('ventas:pagos:create') ? <Tooltip title="Sin póliza — click para reprocesar">
-            <Button size="small" icon={<SyncOutlined />} style={{ borderColor: '#ff7f00', color: '#ff7f00', padding: '0 6px' }} onClick={() => handleReprocessPayment(row.id)} />
+            <Button size="small" icon={<SyncOutlined />} style={{ borderColor: colors.accent, color: colors.accent, padding: '0 6px' }} onClick={() => handleReprocessPayment(row.id)} />
           </Tooltip> : null,
     },
     {
@@ -572,13 +574,13 @@ export default function FacturaDetallePage() {
     },
     {
       title: 'CRÉDITO', dataIndex: 'haber', width: 130, align: 'right' as const,
-      render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#2ea172' : undefined }}>{v > 0 ? Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 }) : '0.00'}</Text>,
+      render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.success : undefined }}>{v > 0 ? Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 }) : '0.00'}</Text>,
     },
   ]
 
   // ── Ribbon de estado ────────────────────────────────────────────────────────
-  const ribbonColors: Record<string, string> = { voided: '#e5484d', draft: '#6b7280', paid: '#2ea172', sent: '#1faec2', partial: '#1faec2', overdue: '#e5484d' }
-  const ribbonColor = ribbonColors[invoice.status] ?? '#1faec2'
+  const ribbonColors: Record<string, string> = { voided: colors.danger, draft: colors.muted, paid: colors.success, sent: colors.action, partial: colors.action, overdue: colors.danger }
+  const ribbonColor = ribbonColors[invoice.status] ?? colors.action
 
   return (
     <div data-ficha style={{ maxWidth: 960, margin: '0 auto' }}>
@@ -593,9 +595,9 @@ export default function FacturaDetallePage() {
           Facturas
         </Button>
         <Divider type="vertical" />
-        <Tag color={cfg.color} style={{ margin: 0, fontSize: 12 }}>{cfg.label}</Tag>
-        {isFelCertified && <Tag color="#2ea172" icon={<SafetyCertificateOutlined />} style={{ margin: 0 }}>FEL</Tag>}
-        {invoice.felTipoDocumento && <Tag style={{ margin: 0, fontSize: 11 }}>{invoice.felTipoDocumento}</Tag>}
+        <Etiqueta color={cfg.color} style={{ margin: 0, fontSize: 12 }}>{cfg.label}</Etiqueta>
+        {isFelCertified && <Etiqueta color={colors.success} icon={<SafetyCertificateOutlined />} style={{ margin: 0 }}>FEL</Etiqueta>}
+        {invoice.felTipoDocumento && <Etiqueta style={{ margin: 0, fontSize: 11 }}>{invoice.felTipoDocumento}</Etiqueta>}
         <Divider type="vertical" />
         {can('ventas:facturas:update') && (
           <Button
@@ -618,7 +620,7 @@ export default function FacturaDetallePage() {
           <Button
             type="primary"
             icon={<DollarOutlined />}
-            style={{ background: '#2ea172', borderColor: '#2ea172' }}
+           
             onClick={() => { payForm.resetFields(); payForm.setFieldValue('amount', Number(invoice.balance)); setPayIsrEnabled(false); setPayIsrAmount(0); setPayModal(true) }}
           >
             Registrar pago
@@ -627,7 +629,7 @@ export default function FacturaDetallePage() {
         {!isVoided && !isWritten && !isFelCertified && can('fel:certify') && (
           <Button size="small"
             icon={<SafetyCertificateOutlined />}
-            style={{ borderColor: '#1faec2', color: '#1faec2' }}
+            style={{ borderColor: colors.action, color: colors.action }}
             onClick={() => setEmitirFelModal(true)}
           >
             Emitir FEL
@@ -655,7 +657,7 @@ export default function FacturaDetallePage() {
         */}
         {!isVoided && can('ventas:facturas:update') && (
           <Button size="small" icon={<TagOutlined />} onClick={abrirClasificacion}
-            style={{ color: '#1faec2', borderColor: '#1faec2' }}>
+            style={{ color: colors.action, borderColor: colors.action }}>
             Clasificación SAT
           </Button>
         )}
@@ -667,7 +669,7 @@ export default function FacturaDetallePage() {
         {canPay && can('ventas:pagos:create') && (
           <Button size="small"
             icon={<ThunderboltOutlined />}
-            style={{ borderColor: '#6b7280', color: '#6b7280' }}
+            style={{ borderColor: colors.muted, color: colors.muted }}
             onClick={openAnticipoModal}
           >
             Aplicar anticipo
@@ -688,7 +690,7 @@ export default function FacturaDetallePage() {
               <div style={{ minWidth: 260, maxWidth: 360 }}>
                 {attachments.map((a, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
-                    <FileOutlined style={{ color: '#6b7280' }} />
+                    <FileOutlined style={{ color: colors.muted }} />
                     <Text ellipsis style={{ flex: 1, fontSize: 12 }} title={a.name}>{a.name}</Text>
                     {a.key ? (
                       <>
@@ -714,16 +716,16 @@ export default function FacturaDetallePage() {
           >
             <Button size="small" icon={<EyeOutlined />}>
               Ver archivos
-              <Tag color="#1faec2" style={{ marginLeft: 4, fontSize: 10, padding: '0 4px' }}>{attachments.length}</Tag>
+              <Etiqueta color={colors.action} style={{ marginLeft: 4, fontSize: 10, padding: '0 4px' }}>{attachments.length}</Etiqueta>
             </Button>
           </Popover>
         )}
         <Button size="small" icon={<CommentOutlined />} onClick={() => setComentariosDrawer(true)}>
           Comentarios
           {(invoice.history?.length ?? 0) > 0 && (
-            <Tag color="#6b7280" style={{ marginLeft: 4, fontSize: 10, padding: '0 4px' }}>
+            <Etiqueta color={colors.muted} style={{ marginLeft: 4, fontSize: 10, padding: '0 4px' }}>
               {invoice.history!.length}
-            </Tag>
+            </Etiqueta>
           )}
         </Button>
       </div>
@@ -781,12 +783,12 @@ export default function FacturaDetallePage() {
       )}
 
       {/* ── Documento de factura ─────────────────────────────────────────── */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ background: colors.surface, borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
 
         {/* Ribbon de estado */}
         <div style={{
           position: 'absolute', top: 18, left: -28, width: 120, textAlign: 'center',
-          background: ribbonColor, color: '#fff', fontSize: 11, fontWeight: 700,
+          background: ribbonColor, color: colors.surface, fontSize: 11, fontWeight: 700,
           padding: '3px 0', transform: 'rotate(-45deg)', letterSpacing: 1,
           boxShadow: '0 2px 4px rgba(0,0,0,0.2)', zIndex: 1,
           textTransform: 'uppercase',
@@ -801,7 +803,7 @@ export default function FacturaDetallePage() {
             {company.logoUrl && (
               <img src={company.logoUrl} alt="logo" style={{ maxHeight: 56, maxWidth: 160, objectFit: 'contain', marginBottom: 12 }} />
             )}
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{company.name}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{company.name}</Title>
             {company.address && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{company.address}</Text>}
             {(company.city || company.country) && (
               <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
@@ -814,7 +816,7 @@ export default function FacturaDetallePage() {
 
           {/* Derecha: tipo documento + saldo adeudado */}
           <div style={{ textAlign: 'right', minWidth: 240 }}>
-            <Title level={3} style={{ margin: '0 0 4px', color: '#0a0a0a' }}>
+            <Title level={3} style={{ margin: '0 0 4px', color: colors.ink }}>
               {invoice.felTipoDocumento ?? 'Factura'}
             </Title>
             {invoice.facturaExenta && (
@@ -828,7 +830,7 @@ export default function FacturaDetallePage() {
               </Text>
               <Text style={{
                 fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums',
-                color: isPaid ? '#2ea172' : Number(invoice.balance) > 0 ? '#1faec2' : '#2ea172',
+                color: isPaid ? colors.success : Number(invoice.balance) > 0 ? colors.action : colors.success,
               }}>
                 {m(invoice.balance)}
               </Text>
@@ -849,7 +851,7 @@ export default function FacturaDetallePage() {
             <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
               Facturar a
             </Text>
-            <Link to={`/ventas/clientes/${invoice.customerId}`} style={{ fontSize: 15, fontWeight: 600, color: '#1faec2', display: 'block' }}>
+            <Link to={`/ventas/clientes/${invoice.customerId}`} style={{ fontSize: 15, fontWeight: 600, color: colors.action, display: 'block' }}>
               {invoice.customerName}
             </Link>
             {invoice.customerTaxId && (
@@ -860,14 +862,14 @@ export default function FacturaDetallePage() {
             <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6, width: '50%' }}>Fecha de la factura</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6, width: '50%' }}>Fecha de la factura</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong>{dayjs(invoice.invoiceDate).format('DD MMM YYYY')}</Text></td>
                 </tr>
                 {invoice.dueDate && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Fecha de vencimiento</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Fecha de vencimiento</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                      <Text strong style={{ color: !isPaid && dayjs(invoice.dueDate).isBefore(dayjs()) ? '#e5484d' : undefined }}>
+                      <Text strong style={{ color: !isPaid && dayjs(invoice.dueDate).isBefore(dayjs()) ? colors.danger : undefined }}>
                         {dayjs(invoice.dueDate).format('DD MMM YYYY')}
                       </Text>
                     </td>
@@ -875,25 +877,25 @@ export default function FacturaDetallePage() {
                 )}
                 {invoice.purchaseOrderRef && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>N.° de orden de compra</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>N.° de orden de compra</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong>OC: {invoice.purchaseOrderRef}</Text></td>
                   </tr>
                 )}
                 {invoice.felSerie && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Serie</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Serie</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{invoice.felSerie}</Text></td>
                   </tr>
                 )}
                 {invoice.felNumero && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Número</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Número</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{invoice.felNumero}</Text></td>
                   </tr>
                 )}
                 {invoice.felAutorizacion && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Autorización</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Autorización</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
                       <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', wordBreak: 'break-all' }}>{invoice.felAutorizacion}</Text>
                     </td>
@@ -922,7 +924,7 @@ export default function FacturaDetallePage() {
               {Number(invoice.discountAmount) > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 13 }}>
                   <Text type="secondary">Descuento</Text>
-                  <Text style={{ color: '#e5484d' }}>− {m(invoice.discountAmount)}</Text>
+                  <Text style={{ color: colors.danger }}>− {m(invoice.discountAmount)}</Text>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 13 }}>
@@ -932,17 +934,17 @@ export default function FacturaDetallePage() {
               <Divider style={{ margin: '8px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                 <Text strong style={{ fontSize: 14 }}>Total</Text>
-                <Text strong style={{ fontSize: 14, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{m(invoice.total)}</Text>
+                <Text strong style={{ fontSize: 14, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>{m(invoice.total)}</Text>
               </div>
               {Number(invoice.isrRetentionAmount) > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 13 }}>
-                  <Text style={{ color: '#7c3aed' }}>ISR Retención (retenida por cliente)</Text>
-                  <Text style={{ color: '#7c3aed', fontVariantNumeric: 'tabular-nums' }}>− {m(invoice.isrRetentionAmount)}</Text>
+                  <Text style={{ color: colors.ink }}>ISR Retención (retenida por cliente)</Text>
+                  <Text style={{ color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>− {m(invoice.isrRetentionAmount)}</Text>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                 <Text strong style={{ fontSize: 14 }}>Saldo adeudado</Text>
-                <Text strong style={{ fontSize: 14, color: isPaid ? '#2ea172' : '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{m(invoice.balance)}</Text>
+                <Text strong style={{ fontSize: 14, color: isPaid ? colors.success : colors.action, fontVariantNumeric: 'tabular-nums' }}>{m(invoice.balance)}</Text>
               </div>
               {enMoneda && (
                 <>
@@ -976,13 +978,13 @@ export default function FacturaDetallePage() {
 
         {/* ── Más información ──────────────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '20px 40px', background: '#fafbfc' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+        <div style={{ padding: '20px 40px', background: colors.neutralSoft }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Más información
           </Text>
           <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '10px 0', fontSize: 13 }}>
             <Text type="secondary">Factura N°</Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{invoice.invoiceNumber}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{invoice.invoiceNumber}</Text>
             {company.name && <><Text type="secondary">Empresa</Text><Text>{company.name}</Text></>}
             {invoice.currency && <><Text type="secondary">Moneda</Text><Text>{invoice.currency}</Text></>}
             {invoice.lugarExpedicion && <><Text type="secondary">Lugar de expedición</Text><Text>{invoice.lugarExpedicion}</Text></>}
@@ -992,7 +994,7 @@ export default function FacturaDetallePage() {
           {isFelCertified && (
             <>
               <Divider style={{ margin: '16px 0 14px' }} />
-              <Text style={{ fontSize: 11, fontWeight: 700, color: '#1faec2', textTransform: 'uppercase', letterSpacing: 0.8, display: 'block', marginBottom: 12 }}>
+              <Text style={{ fontSize: 11, fontWeight: 700, color: colors.action, textTransform: 'uppercase', letterSpacing: 0.8, display: 'block', marginBottom: 12 }}>
                 Campos FEL / SAT
               </Text>
               <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '10px 0', fontSize: 13 }}>
@@ -1019,7 +1021,7 @@ export default function FacturaDetallePage() {
                   <Text type="secondary" style={{ fontSize: 12 }}>Frases: </Text>
                   <Space wrap style={{ marginLeft: 8 }}>
                     {invoice.felFrases.map((f, i) => (
-                      <Tag key={i} color="#6b7280" style={{ fontSize: 11 }}>Tipo {f.tipoFrase} Esc. {f.codigoEscenario}</Tag>
+                      <Etiqueta key={i} color={colors.muted} style={{ fontSize: 11 }}>Tipo {f.tipoFrase} Esc. {f.codigoEscenario}</Etiqueta>
                     ))}
                   </Space>
                 </div>
@@ -1032,13 +1034,13 @@ export default function FacturaDetallePage() {
         <Divider style={{ margin: 0 }} />
         <div style={{ padding: '20px 40px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
               Diario
             </Text>
             <Space>
-              <Tag color="default" style={{ fontSize: 11, cursor: 'default' }}>
+              <Etiqueta color="default" style={{ fontSize: 11, cursor: 'default' }}>
                 {invoice.currency ?? 'GTQ'}
-              </Tag>
+              </Etiqueta>
               {invoice.journalEntryId && (
                 <Text type="secondary" style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>
                   {(invoice as any).journalEntryNumber ?? invoice.journalEntryId?.slice(0, 8)}
@@ -1049,9 +1051,9 @@ export default function FacturaDetallePage() {
           {journalEntries.length > 0 ? (
             <>
               <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 10 }}>
-                El importe se muestra en su moneda base <Tag style={{ fontSize: 10 }}>{invoice.currency ?? 'GTQ'}</Tag>
+                El importe se muestra en su moneda base <Etiqueta style={{ fontSize: 10 }}>{invoice.currency ?? 'GTQ'}</Etiqueta>
               </Text>
-              <div style={{ fontWeight: 600, fontSize: 12, color: '#555', marginBottom: 6 }}>Factura</div>
+              <div style={{ fontWeight: 600, fontSize: 12, color: colors.inkSoft, marginBottom: 6 }}>Factura</div>
               <ResponsiveTable
                 dataSource={journalEntries}
                 columns={journalCols}
@@ -1061,7 +1063,7 @@ export default function FacturaDetallePage() {
                 style={{ border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, overflow: 'hidden' }}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                    <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                       <Table.Summary.Cell index={0} colSpan={2}>
                         <Text strong style={{ fontSize: 12 }}>Total</Text>
                       </Table.Summary.Cell>
@@ -1071,7 +1073,7 @@ export default function FacturaDetallePage() {
                         </Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>
+                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: colors.success }}>
                           {Number(journalTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                         </Text>
                       </Table.Summary.Cell>
@@ -1091,11 +1093,11 @@ export default function FacturaDetallePage() {
             <Divider style={{ margin: 0 }} />
             <div style={{ padding: '20px 40px 28px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                   Historial de pagos
                 </Text>
                 {canPay && can('ventas:pagos:create') && (
-                  <Button size="small" type="primary" icon={<DollarOutlined />} style={{ background: '#2ea172', borderColor: '#2ea172' }}
+                  <Button size="small" type="primary" icon={<DollarOutlined />}
                     onClick={() => { payForm.resetFields(); payForm.setFieldValue('amount', Number(invoice.balance)); setPayIsrEnabled(false); setPayIsrAmount(0); setPayModal(true) }}>
                     + Pago
                   </Button>
@@ -1121,7 +1123,7 @@ export default function FacturaDetallePage() {
         title={<><DollarOutlined /> Registrar pago — {invoice.invoiceNumber}</>}
         open={payModal} onOk={handlePayment} onCancel={() => setPayModal(false)}
         okText="Registrar pago"
-        okButtonProps={{ loading: saving, style: { background: '#2ea172', borderColor: '#2ea172' } }}
+        okButtonProps={{ loading: saving, style: { background: colors.success, borderColor: colors.success } }}
         width={520}
       >
         <Form
@@ -1176,7 +1178,7 @@ export default function FacturaDetallePage() {
             </Radio.Group>
           </Form.Item>
           {payIsrEnabled && (
-            <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
+            <div style={{ background: colors.neutralSoft, border: '1px solid #ddd6fe', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
               <Form.Item label="ISR retenido por el cliente" style={{ marginBottom: 8 }}>
                 <InputNumber
                   style={{ width: '100%' }} prefix={simbolo} min={0.01} step={0.01} precision={2}
@@ -1190,7 +1192,7 @@ export default function FacturaDetallePage() {
                 const efectivo = Number(payForm.getFieldValue('amount') ?? 0)
                 const totalAbonado = efectivo + payIsrAmount
                 return (
-                  <div style={{ fontSize: 12, color: '#6b21a8', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <div style={{ fontSize: 12, color: colors.ink, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {efectivo > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>Efectivo recibido en banco:</span>
                       <span>{m(efectivo)}</span>
@@ -1216,8 +1218,8 @@ export default function FacturaDetallePage() {
             * registrar el total y descuadrar el banco.
             */}
           {payModoEsTarjeta && (
-            <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: '#9a3412', marginBottom: 10 }}>
+            <div style={{ background: colors.accentSoft, border: '1px solid #fed7aa', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, color: colors.ink, marginBottom: 10 }}>
                 Escribe arriba <strong>lo que de verdad entró al banco</strong>: la diferencia
                 contra el saldo se calcula sola como comisión y la factura queda cancelada
                 completa. Corrígela solo si el procesador cobró otra cosa.
@@ -1243,7 +1245,7 @@ export default function FacturaDetallePage() {
                 </div>
               </div>
               {payComision > 0 && (
-                <div style={{ fontSize: 12, color: '#9a3412', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div style={{ fontSize: 12, color: colors.ink, marginTop: 10, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Entra al banco:</span><span>{m(Number(payForm.getFieldValue('amount') ?? 0))}</span>
                   </div>
@@ -1309,17 +1311,17 @@ export default function FacturaDetallePage() {
               label: `${t.code ? `${t.code} · ` : ''}${t.name} — ${Number(t.rate)}%`,
             }))}
         />
-        <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 6 }}>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
           Tiene que ser de la misma tasa que el documento. Si no coincide, el
           sistema lo rechaza: reclasificar no puede cambiar los importes.
         </div>
       </Modal>
 
       <Modal
-        title={<><ThunderboltOutlined style={{ color: '#6b7280' }} /> Aplicar anticipo — {invoice.invoiceNumber}</>}
+        title={<><ThunderboltOutlined style={{ color: colors.muted }} /> Aplicar anticipo — {invoice.invoiceNumber}</>}
         open={anticipoModal} onCancel={() => setAnticipoModal(false)} onOk={handleApplyAnticipo}
         okText="Aplicar anticipo"
-        okButtonProps={{ loading: saving, style: { background: '#6b7280', borderColor: '#6b7280' }, disabled: !selectedAntId || anticipoAmount <= 0 }}
+        okButtonProps={{ loading: saving, style: { background: colors.muted, borderColor: colors.muted }, disabled: !selectedAntId || anticipoAmount <= 0 }}
         cancelText="Cancelar" width={520}
       >
         {loadingAnt ? <div style={{ textAlign: 'center', padding: 32 }}><Spin /></div> : anticipos.length === 0 ? (
@@ -1370,12 +1372,12 @@ export default function FacturaDetallePage() {
       </Modal>
 
       <Modal
-        title={<><SafetyCertificateOutlined style={{ color: '#1faec2' }} /> Emitir Factura Electrónica (FEL)</>}
+        title={<><SafetyCertificateOutlined style={{ color: colors.action }} /> Emitir Factura Electrónica (FEL)</>}
         open={emitirFelModal} onCancel={() => setEmitirFelModal(false)}
         footer={[
           <Button key="cancel" onClick={() => setEmitirFelModal(false)}>Cancelar</Button>,
           <Button key="emit" type="primary" loading={emittingFel} icon={<SafetyCertificateOutlined />}
-            style={{ background: '#1faec2', borderColor: '#1faec2' }} onClick={handleEmitirFel}>
+            onClick={handleEmitirFel}>
             Certificar ante SAT
           </Button>,
         ]}
@@ -1384,13 +1386,13 @@ export default function FacturaDetallePage() {
         <Alert type="info" showIcon style={{ marginBottom: 16 }}
           message="Esta acción enviará la factura a FelPlex para su validación ante el SAT de Guatemala."
           description="Una vez certificada no podrá modificarse. Se generarán UUID, Serie, Número, Autorización y URL." />
-        <div style={{ background: '#fafbfc', border: '1px solid rgba(10,10,10,0.08)', borderRadius: 6, padding: 12 }}>
+        <div style={{ background: colors.neutralSoft, border: '1px solid rgba(10,10,10,0.08)', borderRadius: 6, padding: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13 }}>
             <div><Text type="secondary">Factura:</Text> <Text strong>{invoice.invoiceNumber}</Text></div>
-            <div><Text type="secondary">Tipo doc.:</Text> <Tag color="#1faec2">{invoice.felTipoDocumento || 'FACT'}</Tag></div>
+            <div><Text type="secondary">Tipo doc.:</Text> <Etiqueta color={colors.action}>{invoice.felTipoDocumento || 'FACT'}</Etiqueta></div>
             <div><Text type="secondary">Cliente:</Text> <Text>{invoice.customerName}</Text></div>
             <div><Text type="secondary">NIT:</Text> <Text>{invoice.customerTaxId || 'CF'}</Text></div>
-            <div><Text type="secondary">Total:</Text> <Text strong style={{ color: '#1faec2' }}>Q {Number(invoice.total).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text></div>
+            <div><Text type="secondary">Total:</Text> <Text strong style={{ color: colors.action }}>Q {Number(invoice.total).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text></div>
             <div><Text type="secondary">Exenta:</Text> <Text>{invoice.facturaExenta ? 'Sí' : 'No'}</Text></div>
             {invoice.lugarExpedicion && <div style={{ gridColumn: '1 / -1' }}><Text type="secondary">Lugar:</Text> <Text>{invoice.lugarExpedicion}</Text></div>}
           </div>
@@ -1400,7 +1402,7 @@ export default function FacturaDetallePage() {
       <Modal
         title={<><SendOutlined /> Enviar por correo electrónico — {invoice.invoiceNumber}</>}
         open={sendModal} onOk={handleSend} onCancel={() => setSendModal(false)}
-        okText="Enviar" okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+        okText="Enviar" okButtonProps={{ loading: saving, style: { background: colors.action } }}
         width={560}
       >
         <Form form={sendForm} layout="vertical" style={{ marginTop: 8 }}>
@@ -1423,7 +1425,7 @@ export default function FacturaDetallePage() {
             rules={[{ required: true, message: 'Requerido' }, { type: 'email', message: 'Correo inválido' }]}
           >
             <Input
-              prefix={loadingEmail ? <SyncOutlined spin style={{ color: '#bbb' }} /> : undefined}
+              prefix={loadingEmail ? <SyncOutlined spin style={{ color: colors.muted2 }} /> : undefined}
               placeholder={loadingEmail ? 'Cargando email del cliente…' : 'destinatario@empresa.com'}
             />
           </Form.Item>
@@ -1458,12 +1460,12 @@ export default function FacturaDetallePage() {
           const atts = ((invoice as any).customFields?.attachments ?? invoice.attachments ?? []) as NonNullable<Invoice['attachments']>
           return atts.length > 0 && (
           <div style={{ marginBottom: 20 }}>
-            <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+            <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
               Archivos adjuntos
             </Text>
             {atts.map((a, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0' }}>
-                <FileOutlined style={{ color: '#6b7280' }} />
+                <FileOutlined style={{ color: colors.muted }} />
                 <div style={{ flex: 1 }}>
                   {a.key
                     ? <DocumentLink documentKey={a.key} label={a.name} docType={a.contentType?.includes('pdf') ? 'fel-pdf' : undefined} />
@@ -1496,7 +1498,7 @@ export default function FacturaDetallePage() {
         })()}
 
         {/* Timeline historial */}
-        <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
+        <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>
           Historial de movimientos
         </Text>
         {(invoice.history?.length ?? 0) === 0 ? (
@@ -1505,7 +1507,7 @@ export default function FacturaDetallePage() {
           <Timeline
             items={[...invoice.history!].reverse().map((h, i) => ({
               key: i,
-              dot: h.action === 'comment' ? <CommentOutlined style={{ color: '#1faec2' }} /> : <UserOutlined style={{ color: '#6b7280' }} />,
+              dot: h.action === 'comment' ? <CommentOutlined style={{ color: colors.action }} /> : <UserOutlined style={{ color: colors.muted }} />,
               children: (
                 <div>
                   <Text style={{ fontSize: 12, fontWeight: 600 }}>
@@ -1515,7 +1517,7 @@ export default function FacturaDetallePage() {
                       : h.action === 'duplicated_from' ? 'Duplicada desde otra factura'
                       : h.action}
                   </Text>
-                  {h.note && <Text style={{ fontSize: 12, display: 'block', color: '#374151', marginTop: 2 }}>{h.note}</Text>}
+                  {h.note && <Text style={{ fontSize: 12, display: 'block', color: colors.inkSoft, marginTop: 2 }}>{h.note}</Text>}
                   <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 2 }}>
                     {/^[0-9a-f-]{36}$/i.test(h.by)
                       ? (currentUser?.id === h.by
@@ -1531,7 +1533,7 @@ export default function FacturaDetallePage() {
 
         {/* Agregar comentario */}
         <Divider style={{ margin: '16px 0 12px' }} />
-        <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+        <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
           Agregar comentario
         </Text>
         <Input.TextArea
@@ -1540,7 +1542,7 @@ export default function FacturaDetallePage() {
           style={{ marginBottom: 8 }}
         />
         <Button type="primary" block loading={savingComment} onClick={handleAddComment}
-          style={{ background: '#1faec2', borderColor: '#1faec2' }}
+         
           disabled={!newComment.trim()}
         >
           Guardar comentario

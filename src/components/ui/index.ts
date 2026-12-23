@@ -5,6 +5,7 @@
  */
 export { PageHeader, type PasoRuta } from './PageHeader'
 export { EstadoPunto, EtiquetaNeutra } from './EstadoPunto'
+export { Etiqueta, tonoDeColor } from './Etiqueta'
 export { TarjetaResumen, FilaResumen } from './TarjetaResumen'
 export { BarraFiltros, type FiltroActivo } from './BarraFiltros'
 export { TablaLista, alinearMonto } from './TablaLista'

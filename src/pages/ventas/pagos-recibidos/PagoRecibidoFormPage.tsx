@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Card, Form, Select, DatePicker, InputNumber, Input, Button, Typography,
-  Space, Breadcrumb, message, Tag, Row, Col, Spin, Radio, Table, Alert, Checkbox,
+  Space, Breadcrumb, message, Row, Col, Spin, Radio, Table, Alert, Checkbox,
 } from 'antd'
 import {
   DollarOutlined, SaveOutlined, ArrowLeftOutlined, ThunderboltOutlined,
@@ -18,6 +18,8 @@ import { getAccountDefaults } from '../../../api/compras'
 import { getAccounts } from '../../../api/catalogo'
 import { getExchangeRateForDate } from '../../../api/monedas'
 import { esLocal, fmtQ, fmtMoneda, monedaDeLosDocumentos } from '../../../utils/moneda'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -242,7 +244,7 @@ export default function PagoRecibidoFormPage() {
         message.success(`Anticipo ${pago.paymentNumber} registrado`)
         navigate(`/ventas/pagos-recibidos/${pago.id}`)
       } catch (e: any) {
-        const raw = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al registrar anticipo'
+        const raw = mensajeDeError(e, 'No se pudo registrar anticipo')
         message.error(Array.isArray(raw) ? raw.join(' | ') : raw, 8)
       } finally { setSaving(false) }
       return
@@ -343,7 +345,7 @@ export default function PagoRecibidoFormPage() {
         navigate('/ventas/pagos-recibidos')
       }
     } catch (e: any) {
-      const raw = e?.response?.data?.error?.message ?? e?.response?.data?.message ?? 'Error al registrar pago'
+      const raw = mensajeDeError(e, 'No se pudo registrar pago')
       message.error(Array.isArray(raw) ? raw.join(' | ') : raw, 8)
     } finally { setSaving(false) }
   }
@@ -360,7 +362,7 @@ export default function PagoRecibidoFormPage() {
         <div>
           <div style={{ fontSize: 12 }}>{dayjs(v).format('DD MMM YYYY')}</div>
           {r.dueDate && (
-            <div style={{ fontSize: 10, color: '#9ca3af' }}>
+            <div style={{ fontSize: 10, color: colors.muted2 }}>
               Fecha de vencimiento: {dayjs(r.dueDate).format('DD MMM YYYY')}
             </div>
           )}
@@ -373,9 +375,9 @@ export default function PagoRecibidoFormPage() {
       width: 150,
       render: (v: string, r: Invoice) => (
         <div>
-          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, fontWeight: 600, color: '#1faec2' }}>{v}</Text>
+          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, fontWeight: 600, color: colors.action }}>{v}</Text>
           {r.status === 'overdue' && (
-            <Tag color="error" style={{ fontSize: 10, marginLeft: 4 }}>Vencida</Tag>
+            <Etiqueta color="error" style={{ fontSize: 10, marginLeft: 4 }}>Vencida</Etiqueta>
           )}
         </div>
       ),
@@ -393,7 +395,7 @@ export default function PagoRecibidoFormPage() {
       width: 140,
       align: 'right' as const,
       render: (v: number) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 600, color: Number(v) > 0 ? '#fa541c' : '#2ea172' }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 600, color: Number(v) > 0 ? colors.accent : colors.success }}>
           {m(v)}
         </Text>
       ),
@@ -403,7 +405,7 @@ export default function PagoRecibidoFormPage() {
       width: 140,
       align: 'center' as const,
       render: () => (
-        <Text style={{ fontSize: 12, color: '#6b7280' }}>
+        <Text style={{ fontSize: 12, color: colors.muted }}>
           {paymentDate ? paymentDate.format('DD MMM YYYY') : '—'}
         </Text>
       ),
@@ -434,7 +436,7 @@ export default function PagoRecibidoFormPage() {
               <Button
                 type="link"
                 size="small"
-                style={{ fontSize: 11, padding: 0, color: '#1faec2' }}
+                style={{ fontSize: 11, padding: 0, color: colors.action }}
                 onClick={() => setAllocations(prev => ({ ...prev, [r.id]: r2(Number(r.balance)) }))}
               >
                 Pagar el total
@@ -458,25 +460,23 @@ export default function PagoRecibidoFormPage() {
       />
 
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <DollarOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0 }}>Registrar Pago Recibido</Title>
-            <Text type="secondary">
-              {isAdvance ? 'Anticipo de cliente — sin factura asociada' : 'El importe se distribuye automáticamente en las facturas más antiguas'}
-            </Text>
-          </div>
-        </div>
-        <Space>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/ventas/pagos-recibidos')}>
-            Volver
-          </Button>
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={handleSave} style={{ background: '#1faec2' }}>
-            Registrar pago
-          </Button>
-        </Space>
-      </div>
+      <PageHeader
+        icon={<DollarOutlined />}
+        title="Registrar Pago Recibido"
+        subtitle={isAdvance ? 'Anticipo de cliente — sin factura asociada' : 'El importe se distribuye automáticamente en las facturas más antiguas'}
+        actions={(
+          <>
+          <Space>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/ventas/pagos-recibidos')}>
+              Volver
+            </Button>
+            <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={handleSave}>
+              Registrar pago
+            </Button>
+          </Space>
+          </>
+        )}
+      />
 
       {/* Form card */}
       <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }}>
@@ -530,7 +530,7 @@ export default function PagoRecibidoFormPage() {
                       <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                         <div style={{ fontWeight: 600, fontSize: 13 }}>{displayName}</div>
                         {(commercial || c?.taxId) && (
-                          <div style={{ fontSize: 11, color: '#6b7280' }}>
+                          <div style={{ fontSize: 11, color: colors.muted }}>
                             {commercial}{commercial && c?.taxId ? ' — ' : ''}{c?.taxId}
                           </div>
                         )}
@@ -651,8 +651,8 @@ export default function PagoRecibidoFormPage() {
             * cliente ya pagó, y aplicar el total descuadra el banco.
             */}
           {!isAdvance && esTarjeta && (
-            <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
-              <div style={{ fontSize: 12, color: '#9a3412', marginBottom: 10 }}>
+            <div style={{ background: colors.accentSoft, border: '1px solid #fed7aa', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+              <div style={{ fontSize: 12, color: colors.ink, marginBottom: 10 }}>
                 Escribe arriba <strong>lo que de verdad entró al banco</strong>: la factura se
                 aplica completa y la diferencia se calcula sola como comisión. Corrígela solo si
                 el procesador cobró otra cosa.
@@ -723,7 +723,7 @@ export default function PagoRecibidoFormPage() {
           }
         >
           {!selectedCust ? (
-            <div style={{ textAlign: 'center', padding: '32px 0', color: '#bbb' }}>
+            <div style={{ textAlign: 'center', padding: '32px 0', color: colors.muted2 }}>
               <InfoCircleOutlined style={{ fontSize: 28, marginBottom: 8, display: 'block' }} />
               <Text type="secondary">Selecciona un cliente para ver sus facturas pendientes</Text>
             </div>
@@ -753,10 +753,10 @@ export default function PagoRecibidoFormPage() {
               {cobroEnDivisa && (
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 10, marginTop: 16,
-                  padding: '6px 12px', background: '#f0f9ff',
+                  padding: '6px 12px', background: colors.actionSoft,
                   borderRadius: 6, border: '1px solid #bae6fd',
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {monedaDelCobro} =
                   </span>
                   {editandoTasa ? (
@@ -768,7 +768,7 @@ export default function PagoRecibidoFormPage() {
                       onPressEnter={() => setEditandoTasa(false)}
                     />
                   ) : (
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: colors.inkSoft, fontVariantNumeric: 'tabular-nums' }}>
                       {cargandoTasa ? '...' : tasaDelCobro.toFixed(6)} GTQ
                     </span>
                   )}
@@ -776,16 +776,16 @@ export default function PagoRecibidoFormPage() {
                     size="small" type="text" icon={<EditOutlined />}
                     onClick={() => setEditandoTasa(!editandoTasa)}
                     title="Editar tipo de cambio manualmente"
-                    style={{ color: '#374151' }} disabled={cargandoTasa}
+                    style={{ color: colors.inkSoft }} disabled={cargandoTasa}
                   />
-                  <span style={{ fontSize: 11, color: '#9aa1ab', marginLeft: 4 }}>
+                  <span style={{ fontSize: 11, color: colors.muted2, marginLeft: 4 }}>
                     {cargandoTasa
                       ? 'Consultando Banguat...'
                       : tasaMeta
                         ? `Tasa del ${dayjs(tasaMeta.effectiveDate).format('DD/MM/YYYY')} (${tasaMeta.source})`
                         : 'Escríbela si Banguat no la tiene'}
                   </span>
-                  <span style={{ fontSize: 12, color: '#374151', marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: 12, color: colors.inkSoft, marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>
                     {fmtQ(totalApplied * tasaDelCobro)}
                   </span>
                 </div>
@@ -794,19 +794,19 @@ export default function PagoRecibidoFormPage() {
               {/* Totales */}
               <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
                 <div style={{ width: 320, border: '1px solid rgba(0,0,0,0.08)', borderRadius: 8, overflow: 'hidden' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '8px 14px', background: '#fafbfc', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '8px 14px', background: colors.neutralSoft, borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
                     <Text style={{ fontSize: 12 }}>Importe recibido</Text>
                     <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{m(totalReceived)}</Text>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '8px 14px', background: '#fafbfc', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '8px 14px', background: colors.neutralSoft, borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
                     <Text style={{ fontSize: 12 }}>Total aplicado a facturas</Text>
-                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2', fontWeight: 600 }}>{m(totalApplied)}</Text>
+                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action, fontWeight: 600 }}>{m(totalApplied)}</Text>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '10px 14px', background: difference < -0.009 ? '#fff5f5' : difference > 0.009 ? '#fffbeb' : '#f0fdf4' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', padding: '10px 14px', background: difference < -0.009 ? colors.dangerSoft : difference > 0.009 ? colors.accentSoft : colors.successSoft }}>
                     <Text style={{ fontSize: 13, fontWeight: 700 }}>Diferencia</Text>
                     <Text style={{
                       fontVariantNumeric: 'tabular-nums', fontSize: 13, fontWeight: 700,
-                      color: Math.abs(difference) < 0.01 ? '#2ea172' : difference > 0 ? '#d97706' : '#dc2626',
+                      color: Math.abs(difference) < 0.01 ? colors.success : difference > 0 ? colors.accent : colors.danger,
                     }}>
                       {m(Math.abs(difference))} {difference > 0.009 ? '(excedente)' : difference < -0.009 ? '(excede importe)' : '✓'}
                     </Text>
@@ -816,7 +816,7 @@ export default function PagoRecibidoFormPage() {
 
               {/* Opción anticipo automático cuando hay excedente */}
               {difference > 0.009 && (
-                <div style={{ marginTop: 10, padding: '10px 14px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8 }}>
+                <div style={{ marginTop: 10, padding: '10px 14px', background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 8 }}>
                   <Checkbox
                     checked={autoAnticipo}
                     onChange={e => setAutoAnticipo(e.target.checked)}
@@ -826,7 +826,7 @@ export default function PagoRecibidoFormPage() {
                     </Text>
                   </Checkbox>
                   {autoAnticipo && !form.getFieldValue('bankAccountId') && (
-                    <div style={{ marginTop: 4, fontSize: 12, color: '#d97706' }}>
+                    <div style={{ marginTop: 4, fontSize: 12, color: colors.accent }}>
                       ⚠ Selecciona una cuenta bancaria para que el anticipo se vincule correctamente al banco
                     </div>
                   )}

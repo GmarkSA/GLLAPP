@@ -4,7 +4,7 @@ import { useCompanyStore } from '../../../store/companyStore'
 import { markSetupStepDone, SETUP_ROUTES } from '../../../hooks/setupProgress'
 import {
   Form, Input, Select, Button, Tabs, Row, Col, Switch,
-  Typography, Space, Card, Divider, Tag, Alert, message,
+  Typography, Space, Card, Divider, Alert, message,
   InputNumber, Radio, Spin,
 } from 'antd'
 import SaldoInicialContacto from '../../../components/SaldoInicial/SaldoInicialContacto'
@@ -21,6 +21,8 @@ import { getTaxes, type Tax } from '../../../api/impuestos'
 import AccountSelect from '../../../components/AccountSelect'
 import PaymentTermsSelect from '../../../components/PaymentTermsSelect'
 import VendorBankAccountsSection from '../../../components/VendorBankAccountsSection'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -117,13 +119,13 @@ function ContactPersonRow({
     <Card
       size="small"
       bordered={false}
-      style={{ background: '#e6fafd', borderRadius: 8, marginBottom: 12 }}
+      style={{ background: colors.actionSoft, borderRadius: 8, marginBottom: 12 }}
       extra={
         !isOnly && (
           <Button type="text" danger size="small" icon={<DeleteOutlined />} onClick={onRemove} />
         )
       }
-      title={<Text style={{ fontSize: 13, color: '#1faec2' }}>Contacto {index + 1}</Text>}
+      title={<Text style={{ fontSize: 13, color: colors.action }}>Contacto {index + 1}</Text>}
     >
       <Row gutter={12}>
         <Col xs={24} md={4}>
@@ -326,12 +328,12 @@ export default function ProveedorFormPage() {
           style={{
             width: 16, height: 16, borderRadius: '50%', flex: 'none',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            border: `1.5px solid ${isComplete ? '#52c41a' : isCurrent ? '#1B3A6B' : '#d9d9d9'}`,
-            background: isComplete ? '#52c41a' : 'transparent',
+            border: `1.5px solid ${isComplete ? colors.success : isCurrent ? colors.ink : colors.borderStrong}`,
+            background: isComplete ? colors.success : 'transparent',
             transition: 'all .2s',
           }}
         >
-          {isComplete && <CheckOutlined style={{ fontSize: 9, color: '#fff' }} />}
+          {isComplete && <CheckOutlined style={{ fontSize: 9, color: colors.surface }} />}
         </span>
         {text}
       </span>
@@ -349,9 +351,9 @@ export default function ProveedorFormPage() {
             onClick={() => navigate(fromSetup ? SETUP_ROUTES.guide : '/compras/proveedores')}
           />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>
               {isNew ? 'Nuevo proveedor' : 'Editar proveedor'}
-              {fromSetup && <Tag color="#1faec2" style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 8 de 9 — Registra tu primer proveedor</Tag>}
+              {fromSetup && <Etiqueta color={colors.action} style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 8 de 9 — Registra tu primer proveedor</Etiqueta>}
             </Title>
             <Text type="secondary">
               {isNew
@@ -362,7 +364,7 @@ export default function ProveedorFormPage() {
           <Button
             type="primary" icon={<SaveOutlined />}
             onClick={handleSave} loading={saving}
-            style={{ marginLeft: 'auto', background: '#1faec2', minWidth: 140 }}
+            style={{ marginLeft: 'auto', background: colors.action, minWidth: 140 }}
           >
             {isNew ? 'Crear proveedor' : 'Guardar cambios'}
           </Button>
@@ -371,7 +373,7 @@ export default function ProveedorFormPage() {
         <Form form={form} layout="vertical" size="small">
           <div
             style={{
-              background: '#fff', border: '1px solid #f0f0f0', borderRadius: 10,
+              background: colors.surface, border: '1px solid #f0f0f0', borderRadius: 10,
               overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,.04)',
             }}
           >
@@ -381,10 +383,10 @@ export default function ProveedorFormPage() {
             renderTabBar={(props, DefaultTabBar) => (
               <div>
                 <DefaultTabBar {...props} style={{ marginBottom: 0, padding: '0 16px' }} />
-                <div style={{ height: 3, background: '#f0f0f0' }}>
+                <div style={{ height: 3, background: colors.neutralSoft }}>
                   <div
                     style={{
-                      height: '100%', background: '#52c41a', transition: 'width .3s ease',
+                      height: '100%', background: colors.success, transition: 'width .3s ease',
                       width: `${(completedTabs.size / TAB_ORDER.length) * 100}%`,
                     }}
                   />
@@ -483,9 +485,9 @@ export default function ProveedorFormPage() {
                     {vendorType === 'employee' && (
                       <Card
                         size="small"
-                        style={{ background: '#fff2e5', border: '1px solid rgba(255,127,0,0.25)', borderRadius: 8, marginBottom: 16 }}
+                        style={{ background: colors.accentSoft, border: '1px solid rgba(255,127,0,0.25)', borderRadius: 8, marginBottom: 16 }}
                       >
-                        <div style={{ fontWeight: 600, color: '#b35900', marginBottom: 12, fontSize: 13 }}>
+                        <div style={{ fontWeight: 600, color: colors.ink, marginBottom: 12, fontSize: 13 }}>
                           <IdcardOutlined style={{ marginRight: 6 }} />
                           Datos del empleado
                         </div>
@@ -583,9 +585,9 @@ export default function ProveedorFormPage() {
                           <Col xs={24} md={12}>
                             <Card
                               size="small" bordered={false}
-                              style={{ background: '#fff2e5', border: '1px solid rgba(255,127,0,0.25)', borderRadius: 8, marginBottom: 16 }}
+                              style={{ background: colors.accentSoft, border: '1px solid rgba(255,127,0,0.25)', borderRadius: 8, marginBottom: 16 }}
                             >
-                              <div style={{ fontWeight: 600, color: '#b35900', marginBottom: 8 }}>
+                              <div style={{ fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
                                 Cuenta puente (transitoria para reembolsos)
                               </div>
                               <Form.Item
@@ -606,9 +608,9 @@ export default function ProveedorFormPage() {
                           <Col xs={24} md={12}>
                             <Card
                               size="small" bordered={false}
-                              style={{ background: '#fafbfc', border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, marginBottom: 16 }}
+                              style={{ background: colors.neutralSoft, border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, marginBottom: 16 }}
                             >
-                              <div style={{ fontWeight: 600, color: '#0a0a0a', marginBottom: 8 }}>
+                              <div style={{ fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
                                 Cuenta transitoria
                               </div>
                               <Form.Item
@@ -628,9 +630,9 @@ export default function ProveedorFormPage() {
                           <Col xs={24} md={12}>
                             <Card
                               size="small" bordered={false}
-                              style={{ background: '#fafbfc', border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, marginBottom: 16 }}
+                              style={{ background: colors.neutralSoft, border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, marginBottom: 16 }}
                             >
-                              <div style={{ fontWeight: 600, color: '#0a0a0a', marginBottom: 8 }}>
+                              <div style={{ fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
                                 ISR — Retención sobre pagos al empleado
                               </div>
                               <Form.Item name="tdsEnabled" label="¿Aplica retención ISR en pagos a este empleado?" valuePropName="checked">
@@ -644,7 +646,7 @@ export default function ProveedorFormPage() {
                                   {isrTaxes.length > 0
                                     ? isrTaxes.map(t => (
                                       <Option key={t.code} value={t.code}>
-                                        <Space><Tag color="#6b7280">{t.code}</Tag>{t.name}</Space>
+                                        <Space><Etiqueta color={colors.muted}>{t.code}</Etiqueta>{t.name}</Space>
                                       </Option>
                                     ))
                                     : <Option disabled value="">Sin ISR configurado</Option>
@@ -671,9 +673,9 @@ export default function ProveedorFormPage() {
                             <Col xs={24} md={12}>
                               <Card
                                 size="small" bordered={false}
-                                style={{ background: '#fff7e6', borderRadius: 8, marginBottom: 16 }}
+                                style={{ background: colors.accentSoft, borderRadius: 8, marginBottom: 16 }}
                               >
-                                <div style={{ fontWeight: 600, color: '#ff7f00', marginBottom: 8 }}>
+                                <div style={{ fontWeight: 600, color: colors.accent, marginBottom: 8 }}>
                                   Retención de IVA (proveedor retenedor)
                                 </div>
                                 <Form.Item name="ivaRetentionCode" label="Porcentaje de retención IVA" style={{ marginBottom: 0 }}>
@@ -682,7 +684,7 @@ export default function ProveedorFormPage() {
                                       ? ivaRetentionTaxes.map(t => (
                                         <Option key={t.code} value={t.code}>
                                           <Space>
-                                            <Tag color="#e84817" style={{ fontSize: 10 }}>{t.code}</Tag>
+                                            <Etiqueta color={colors.danger} style={{ fontSize: 10 }}>{t.code}</Etiqueta>
                                             {t.name}
                                           </Space>
                                         </Option>
@@ -699,9 +701,9 @@ export default function ProveedorFormPage() {
                           <Col xs={24} md={12}>
                             <Card
                               size="small" bordered={false}
-                              style={{ background: '#fafbfc', borderRadius: 8, marginBottom: 16 }}
+                              style={{ background: colors.neutralSoft, borderRadius: 8, marginBottom: 16 }}
                             >
-                              <div style={{ fontWeight: 600, color: '#0a0a0a', marginBottom: 8 }}>
+                              <div style={{ fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
                                 ISR — Impuesto Sobre la Renta (retención en origen)
                               </div>
                               <Form.Item name="tdsEnabled" label="¿Debemos retener ISR al pagar a este proveedor?" valuePropName="checked">
@@ -715,7 +717,7 @@ export default function ProveedorFormPage() {
                                   {isrTaxes.length > 0
                                     ? isrTaxes.map(t => (
                                       <Option key={t.code} value={t.code}>
-                                        <Space><Tag color="#6b7280">{t.code}</Tag>{t.name}</Space>
+                                        <Space><Etiqueta color={colors.muted}>{t.code}</Etiqueta>{t.name}</Space>
                                       </Option>
                                     ))
                                     : <Option disabled value="">Sin ISR configurado — ve a Configuración → Impuestos</Option>
@@ -779,7 +781,7 @@ export default function ProveedorFormPage() {
                 key: 'address', label: renderTabLabel('address', 'Dirección'),
                 children: (
                   <div style={{ padding: '16px 0' }}>
-                    <Title level={5} style={{ color: '#0a0a0a', marginBottom: 16 }}>
+                    <Title level={5} style={{ color: colors.ink, marginBottom: 16 }}>
                       Dirección de facturación
                     </Title>
                     <AddressForm prefix="billingAddress" />
@@ -848,7 +850,7 @@ export default function ProveedorFormPage() {
           <div
             style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              padding: '14px 24px', borderTop: '1px solid #f0f0f0', background: '#fafafa',
+              padding: '14px 24px', borderTop: '1px solid #f0f0f0', background: colors.neutralSoft,
             }}
           >
             <Button onClick={handleBack} disabled={tabIndex === 0}>
@@ -858,7 +860,6 @@ export default function ProveedorFormPage() {
               type="primary"
               loading={saving}
               onClick={handleContinue}
-              style={{ background: '#1B3A6B' }}
             >
               {isLastTab ? 'Guardar y finalizar ✓' : 'Continuar →'}
             </Button>

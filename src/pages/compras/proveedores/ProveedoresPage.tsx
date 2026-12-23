@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   Avatar, Badge, Popconfirm, message,
   Tooltip, Popover, Drawer, InputNumber, Divider, Select,
 } from 'antd'
@@ -23,6 +23,8 @@ import MobileCard from '../../../components/responsive/MobileCard'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
 import ExportarContactos from '../../../components/contactos/ExportarContactos'
 import ActualizarContactosEnLote from '../../../components/contactos/ActualizarContactosEnLote'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -32,10 +34,10 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 }
 
 const TAX_TREATMENT_CONFIG: Record<string, { label: string; color: string }> = {
-  taxable:                { label: 'Contribuyente',  color: '#1faec2'    },
+  taxable:                { label: 'Contribuyente',  color: colors.action    },
   exempt:                 { label: 'Exento',         color: 'default' },
-  contribuyente_especial: { label: 'C. Especial',    color: '#ff7f00'  },
-  gobierno:               { label: 'Gobierno',       color: '#6b7280'  },
+  contribuyente_especial: { label: 'C. Especial',    color: colors.accent  },
+  gobierno:               { label: 'Gobierno',       color: colors.muted  },
   exportador:             { label: 'Exportador',     color: 'cyan'    },
 }
 
@@ -141,7 +143,7 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
           <Space>
             <Avatar
               style={{
-                background: r.type === 'employee' ? '#ff7f00' : r.type === 'individual' ? '#ff7f00' : '#1faec2',
+                background: r.type === 'employee' ? colors.accent : r.type === 'individual' ? colors.accent : colors.action,
                 flexShrink: 0,
               }}
               size={36}
@@ -150,11 +152,11 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
               {!r.name ? 'P' : r.name[0]}
             </Avatar>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate(`/compras/proveedores/${r.id}`)}>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#1faec2', lineHeight: 1.3 }}>{r.name}</div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: colors.action, lineHeight: 1.3 }}>{r.name}</div>
               {r.legalName && r.legalName !== r.name && (
                 <Text type="secondary" style={{ fontSize: 11 }}>{r.legalName}</Text>
               )}
-              <div style={{ fontSize: 11, color: '#6b7280' }}>
+              <div style={{ fontSize: 11, color: colors.muted }}>
                 {r.vendorNumber}{r.taxId && ` · NIT: ${r.taxId}`}
               </div>
             </div>
@@ -167,7 +169,7 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
     case 'type':
       return { ...base, title: 'Tipo', dataIndex: 'type', width: 130,
         sorter: (a: Vendor, b: Vendor) => (a.type ?? '').localeCompare(b.type ?? ''),
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{TYPE_LABELS[v] ?? v}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{TYPE_LABELS[v] ?? v}</Etiqueta> }
     case 'legalName':
       return { ...base, title: 'Razón Social SAT', dataIndex: 'legalName', width: 200, ellipsis: true,
         sorter: (a: Vendor, b: Vendor) => (a.legalName ?? '').localeCompare(b.legalName ?? ''),
@@ -180,8 +182,8 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
       return { ...base, title: 'Contacto', width: 200,
         render: (_: any, r: Vendor) => (
           <div style={{ fontSize: 12 }}>
-            {r.email && <div><MailOutlined style={{ color: '#6b7280', marginRight: 4 }} />{r.email}</div>}
-            {r.phone && <div style={{ marginTop: 2 }}><PhoneOutlined style={{ color: '#6b7280', marginRight: 4 }} />{r.phone}</div>}
+            {r.email && <div><MailOutlined style={{ color: colors.muted, marginRight: 4 }} />{r.email}</div>}
+            {r.phone && <div style={{ marginTop: 2 }}><PhoneOutlined style={{ color: colors.muted, marginRight: 4 }} />{r.phone}</div>}
           </div>
         ) }
     case 'email':
@@ -199,7 +201,7 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
         sorter: (a: Vendor, b: Vendor) => (a.currency ?? '').localeCompare(b.currency ?? ''),
-        render: (v: string) => v ? <Tag style={{ fontSize: 11 }}>{v}</Tag> : <Text type="secondary">—</Text> }
+        render: (v: string) => v ? <Etiqueta style={{ fontSize: 11 }}>{v}</Etiqueta> : <Text type="secondary">—</Text> }
     case 'paymentTerms':
       return { ...base, title: 'Términos pago', dataIndex: 'paymentTerms', width: 140,
         sorter: (a: Vendor, b: Vendor) => (a.paymentTerms ?? '').localeCompare(b.paymentTerms ?? ''),
@@ -209,14 +211,14 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
         sorter: (a: Vendor, b: Vendor) => (a.taxTreatment ?? '').localeCompare(b.taxTreatment ?? ''),
         render: (v: string) => {
           const c = TAX_TREATMENT_CONFIG[v]
-          return c ? <Tag color={c.color}>{c.label}</Tag> : <Tag>{v}</Tag>
+          return c ? <Etiqueta color={c.color}>{c.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'impuesto':
       return { ...base, title: 'Impuesto', width: 120,
         render: (_: any, r: Vendor) => (
           <Space size={4} direction="vertical" style={{ gap: 2 }}>
-            {r.tdsEnabled && r.tdsTaxCode && <Tag color="#6b7280" style={{ fontSize: 11 }}>ISR: {r.tdsTaxCode}</Tag>}
-            {r.ivaRetentionCode && <Tag color="#ff7f00" style={{ fontSize: 11 }}>{r.ivaRetentionCode}</Tag>}
+            {r.tdsEnabled && r.tdsTaxCode && <Etiqueta color={colors.muted} style={{ fontSize: 11 }}>ISR: {r.tdsTaxCode}</Etiqueta>}
+            {r.ivaRetentionCode && <Etiqueta color={colors.accent} style={{ fontSize: 11 }}>{r.ivaRetentionCode}</Etiqueta>}
           </Space>
         ) }
     case 'balance':
@@ -230,10 +232,10 @@ function buildColDef(key: string, navigate: (p: string) => void): ColumnsType<Ve
       return { ...base, title: 'Saldo (Q)', dataIndex: 'balance', width: 110, align: 'right' as const,
         sorter: (a: Vendor, b: Vendor) => Number(a.balance ?? 0) - Number(b.balance ?? 0),
         render: (v: number, r: Vendor) => (
-          <Text strong style={{ color: Number(v) > 0 ? '#1faec2' : '#6b7280' }}>
+          <Text strong style={{ color: Number(v) > 0 ? colors.action : colors.muted }}>
             {Number(v) > 0 ? fmtQ(v) : '—'}
             {Number(v) > 0 && !esLocal(r.currency) && (
-              <Tag style={{ fontSize: 10, marginLeft: 4 }}>{String(r.currency).toUpperCase()}</Tag>
+              <Etiqueta style={{ fontSize: 10, marginLeft: 4 }}>{String(r.currency).toUpperCase()}</Etiqueta>
             )}
           </Text>
         ) }
@@ -305,7 +307,7 @@ export default function ProveedoresPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteVendor(id); message.success('Proveedor eliminado'); fetchVendors() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   /**
@@ -378,32 +380,32 @@ export default function ProveedoresPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <UserOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Proveedores</Title>
-            <Text type="secondary">Datos maestros de proveedores vinculados a impuestos y contabilidad</Text>
-          </div>
-        </div>
-        {can('compras:proveedores:create') && (
-          <Space>
-            {/* La plantilla baja los proveedores actuales: sirve para crear y
-                también para corregir en masa lo que ya está cargado. */}
-            <CargaMasivaContactos tipo="proveedores" onImportado={fetchVendors} />
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/compras/proveedores/nuevo')} style={{ background: '#1faec2' }}>
-              <span data-tour="compras-proveedor-nuevo">Nuevo proveedor</span>
-            </Button>
-          </Space>
+      <PageHeader
+        icon={<UserOutlined />}
+        title="Proveedores"
+        subtitle="Datos maestros de proveedores vinculados a impuestos y contabilidad"
+        actions={(
+          <>
+          {can('compras:proveedores:create') && (
+            <Space>
+              {/* La plantilla baja los proveedores actuales: sirve para crear y
+                  también para corregir en masa lo que ya está cargado. */}
+              <CargaMasivaContactos tipo="proveedores" onImportado={fetchVendors} />
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/compras/proveedores/nuevo')}>
+                <span data-tour="compras-proveedor-nuevo">Nuevo proveedor</span>
+              </Button>
+            </Space>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filtros */}
       <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }} bodyStyle={{ padding: '12px 16px' }}>
         <Space wrap>
           <Input
             placeholder="Buscar por nombre, NIT, correo..."
-            prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+            prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
             style={{ width: 280 }}
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -413,7 +415,7 @@ export default function ProveedoresPage() {
             <Button
               icon={<FilterOutlined />}
               onClick={openFilters}
-              style={activeCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+              style={activeCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
             >
               Filtros
             </Button>
@@ -438,7 +440,7 @@ export default function ProveedoresPage() {
               <Button
                 size="small"
                 icon={<SettingOutlined />}
-                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? '#1faec2' : undefined }}
+                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}
               >
                 Columnas
               </Button>
@@ -487,7 +489,7 @@ export default function ProveedoresPage() {
               subtitle={[r.vendorNumber, r.taxId ? `NIT ${r.taxId}` : null].filter(Boolean).join(' · ')}
               amount={Number(r.balance ?? 0) > 0 ? fmtQ(r.balance) : undefined}
               amountSub={Number(r.balance ?? 0) > 0 ? 'Por pagar' : undefined}
-              status={r.isActive === false ? <Tag>Inactivo</Tag> : undefined}
+              status={r.isActive === false ? <Etiqueta>Inactivo</Etiqueta> : undefined}
               onClick={() => navigate(`/compras/proveedores/${r.id}`)}
             />
           )}
@@ -513,12 +515,12 @@ export default function ProveedoresPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyFilters}>Aplicar</Button>
+            <Button type="primary" onClick={applyFilters}>Aplicar</Button>
           </Space>
         }
       >
         {/* Identificación */}
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="Nombre" size="small" value={vDraft.filterName ?? ''} onChange={e => setVDraft(d => ({ ...d, filterName: e.target.value || undefined }))} allowClear />
           <Input placeholder="N° Proveedor" size="small" value={vDraft.filterVendorNumber ?? ''} onChange={e => setVDraft(d => ({ ...d, filterVendorNumber: e.target.value || undefined }))} allowClear />
@@ -529,7 +531,7 @@ export default function ProveedoresPage() {
         <Divider style={{ margin: '0 0 16px' }} />
 
         {/* Contacto */}
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Contacto</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Contacto</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="Email" size="small" value={vDraft.filterEmail ?? ''} onChange={e => setVDraft(d => ({ ...d, filterEmail: e.target.value || undefined }))} allowClear />
           <Input placeholder="Teléfono" size="small" value={vDraft.filterPhone ?? ''} onChange={e => setVDraft(d => ({ ...d, filterPhone: e.target.value || undefined }))} allowClear />
@@ -539,7 +541,7 @@ export default function ProveedoresPage() {
         <Divider style={{ margin: '0 0 16px' }} />
 
         {/* Clasificación */}
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Select
             mode="multiple" size="small" placeholder="Tipo"
@@ -581,7 +583,7 @@ export default function ProveedoresPage() {
         <Divider style={{ margin: '0 0 16px' }} />
 
         {/* Saldo */}
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Saldo</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Saldo</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber
             placeholder="Mín" size="small" style={{ width: '100%' }}

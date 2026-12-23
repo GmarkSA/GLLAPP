@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   Modal, message, Tabs, Popover, Tooltip,
 } from 'antd'
 import {
@@ -23,6 +23,8 @@ import MontoDual from '../../../components/Moneda/MontoDual'
 import { esLocal, fmtMoneda, fmtQ, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -67,7 +69,7 @@ function buildColDef(key: string): ColumnsType<Estimate>[number] | null {
   switch (key) {
     case 'estimateNumber':
       return { ...base, title: '# Cotización', dataIndex: 'estimateNumber', width: 140, fixed: 'left' as const,
-        render: (v: string) => <Text strong style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
+        render: (v: string) => <Text strong style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
     case 'customer':
       return { ...base, title: 'Cliente',
         render: (_: any, r: Estimate) => (
@@ -87,13 +89,13 @@ function buildColDef(key: string): ColumnsType<Estimate>[number] | null {
         render: (v: string, r: Estimate) => {
           if (!v) return <Text type="secondary">—</Text>
           const isExpired = r.status === 'expired'
-          return <span style={{ fontSize: 12, color: isExpired ? '#e5484d' : undefined }}>
+          return <span style={{ fontSize: 12, color: isExpired ? colors.danger : undefined }}>
             {dayjs(v).format('DD/MM/YYYY')}
           </span>
         } }
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{v || 'GTQ'}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{v || 'GTQ'}</Etiqueta> }
     case 'exchangeRate':
       return { ...base, title: 'T/C', dataIndex: 'exchangeRate', width: 90, align: 'right' as const,
         render: (v: number, r: Estimate) =>
@@ -106,7 +108,7 @@ function buildColDef(key: string): ColumnsType<Estimate>[number] | null {
     case 'discountAmount':
       return { ...base, title: 'Descuento', dataIndex: 'discountAmount', width: 100, align: 'right' as const,
         render: (v: number, r: Estimate) => Number(v) > 0
-          ? <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} tamano={12} color="#059669" />
+          ? <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} tamano={12} color={colors.success} />
           : <Text type="secondary">—</Text> }
     case 'taxAmount':
       return { ...base, title: 'IVA', dataIndex: 'taxAmount', width: 100, align: 'right' as const,
@@ -116,12 +118,12 @@ function buildColDef(key: string): ColumnsType<Estimate>[number] | null {
         render: (v: number, r: Estimate) => <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} fuerte /> }
     case 'itemsCount':
       return { ...base, title: '# Líneas', width: 80, align: 'center' as const,
-        render: (_: any, r: Estimate) => <Tag style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Tag> }
+        render: (_: any, r: Estimate) => <Etiqueta style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Etiqueta> }
     case 'status':
       return { ...base, title: 'Estado', dataIndex: 'status', width: 120,
         render: (v: EstimateStatus) => {
           const cfg = ESTIMATE_STATUS_CONFIG[v]
-          return cfg ? <Tag color={cfg.color}>{cfg.label}</Tag> : <Tag>{v}</Tag>
+          return cfg ? <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'notes':
       return { ...base, title: 'Notas', dataIndex: 'notes', width: 160, ellipsis: true,
@@ -181,8 +183,8 @@ export default function EstimacionesPage() {
       const res = await getEstimates(params)
       setEstimates(res.data ?? [])
       setTotal(res.total ?? 0)
-    } catch {
-      message.error('Error cargando cotizaciones')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las cotizaciones'))
       setEstimates([]); setTotal(0)
     } finally { setLoading(false) }
   }, [page, debouncedSearch, statusTab])
@@ -191,7 +193,7 @@ export default function EstimacionesPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteEstimate(id); message.success('Cotización eliminada'); fetchEstimates() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const openConvert = (est: Estimate) => { setConvertTarget(est); setConvertModal(true) }
@@ -205,7 +207,7 @@ export default function EstimacionesPage() {
       setConvertModal(false); setConvertTarget(null)
       navigate(`/ventas/facturas/${invoice.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo convertir')
+      message.error(mensajeDeError(e, 'No se pudo convertir'))
     } finally { setConvertLoading(false) }
   }
 
@@ -248,7 +250,7 @@ export default function EstimacionesPage() {
             {canConvert && can('ventas:facturas:create') && (
               <Tooltip title="Convertir a Factura">
                 <Button size="small" icon={<FileAddOutlined />}
-                  style={{ color: '#1faec2', borderColor: '#1faec2' }}
+                  style={{ color: colors.action, borderColor: colors.action }}
                   onClick={() => openConvert(r)} />
               </Tooltip>
             )}
@@ -267,24 +269,24 @@ export default function EstimacionesPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FileOutlined style={{ fontSize: 24, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Cotizaciones</Title>
-            <Text type="secondary">Propuestas y estimaciones enviadas a clientes</Text>
-          </div>
-        </div>
-        {can('ventas:estimaciones:create') && (
-          <Button
-            type="primary" icon={<PlusOutlined />}
-            onClick={() => navigate('/ventas/estimaciones/nueva')}
-            style={{ background: '#1faec2' }}
-          >
-            <span data-tour="ventas-cotizacion-nueva">Nueva cotización</span>
-          </Button>
+      <PageHeader
+        icon={<FileOutlined />}
+        title="Cotizaciones"
+        subtitle="Propuestas y estimaciones enviadas a clientes"
+        actions={(
+          <>
+          {can('ventas:estimaciones:create') && (
+            <Button
+              type="primary" icon={<PlusOutlined />}
+              onClick={() => navigate('/ventas/estimaciones/nueva')}
+             
+            >
+              <span data-tour="ventas-cotizacion-nueva">Nueva cotización</span>
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filters + Tabs */}
       {/* Tabs sticky: quedan visibles bajo el header al hacer scroll (marco estilo Zoho) */}
@@ -298,7 +300,7 @@ export default function EstimacionesPage() {
             <Space style={{ paddingBottom: 8 }}>
               <Input
                 placeholder="Buscar cotización, cliente..."
-                prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+                prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
                 style={{ width: 260 }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -327,7 +329,7 @@ export default function EstimacionesPage() {
                     icon={<SettingOutlined />}
                     style={{
                       border: colPopover ? '1px solid #1faec2' : undefined,
-                      color:  colPopover ? '#1faec2' : undefined,
+                      color:  colPopover ? colors.action : undefined,
                     }}
                   >
                     Columnas
@@ -362,7 +364,7 @@ export default function EstimacionesPage() {
                 }
                 amount={fmtMoneda(r.total, r.currency)}
                 amountSub={esLocal(r.currency) ? undefined : fmtQ(enQuetzales(r.total, r))}
-                status={cfg ? <Tag color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Tag> : undefined}
+                status={cfg ? <Etiqueta color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Etiqueta> : undefined}
                 onClick={() => navigate(`/ventas/estimaciones/${r.id}`)}
               />
             )
@@ -386,11 +388,11 @@ export default function EstimacionesPage() {
         onCancel={() => { setConvertModal(false); setConvertTarget(null) }}
         onOk={handleConvert}
         okText="Convertir"
-        okButtonProps={{ loading: convertLoading, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: convertLoading, style: { background: colors.action } }}
         cancelText="Cancelar"
       >
         <p>¿Convertir la cotización <strong>{convertTarget?.estimateNumber}</strong> a factura de venta?</p>
-        <p style={{ color: '#6b7280', fontSize: 13 }}>
+        <p style={{ color: colors.muted, fontSize: 13 }}>
           Se creará una nueva factura con los mismos ítems y montos. La cotización quedará marcada como <em>Facturada</em>.
         </p>
       </Modal>

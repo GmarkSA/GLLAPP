@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import ReactECharts from 'echarts-for-react'
 import {
-  Button, Typography, Tag, Table, Divider, Spin, Space, Badge, Avatar,
+  Button, Typography, Table, Divider, Spin, Space, Badge, Avatar,
   Tabs, Statistic, Select, Empty, Tooltip, Popconfirm, message, Modal, Input, DatePicker,
 } from 'antd'
 import {
@@ -24,6 +24,8 @@ import { getComments, addComment, type ActivityComment } from '../../../api/comm
 import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales, numeros } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { TextArea } = Input
@@ -98,7 +100,7 @@ export default function ProveedorDetallePage() {
       setPayments(paysRes.data ?? [])
       setCreditNotes(ncRes.data ?? [])
       setComments(Array.isArray(cmtRes) ? cmtRes : [])
-    } catch { message.error('No se pudo cargar el proveedor') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el proveedor')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -111,7 +113,7 @@ export default function ProveedorDetallePage() {
       await deleteVendor(vendor.id)
       message.success('Proveedor eliminado')
       navigate('/compras/proveedores')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleSendEmail = async () => {
@@ -122,7 +124,7 @@ export default function ProveedorDetallePage() {
       message.success(`Estado de cuenta enviado a ${emailTo}`)
       setEmailModal(false)
       setEmailTo('')
-    } catch { message.error('No se pudo enviar el correo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo enviar el correo')) }
     finally { setSendingEmail(false) }
   }
 
@@ -133,7 +135,7 @@ export default function ProveedorDetallePage() {
       const c = await addComment('vendor', id, commentText.trim())
       setComments(prev => [...prev, c])
       setCommentText('')
-    } catch { message.error('No se pudo guardar el comentario') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo guardar el comentario')) }
     finally { setAddingComment(false) }
   }
 
@@ -183,12 +185,12 @@ export default function ProveedorDetallePage() {
       formatter: (params: any[]) => `${params[0].name}<br/>Q ${Number(params[0].value).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     },
     grid: { left: 16, right: 16, top: 12, bottom: 28, containLabel: true },
-    xAxis: { type: 'category', data: chartData.months, axisLabel: { fontSize: 10, color: '#6b7280' }, axisLine: { lineStyle: { color: 'rgba(10,10,10,0.08)' } } },
-    yAxis: { type: 'value', axisLabel: { fontSize: 10, color: '#6b7280', formatter: (v: number) => `Q${(v/1000).toFixed(0)}k` } },
+    xAxis: { type: 'category', data: chartData.months, axisLabel: { fontSize: 10, color: colors.muted }, axisLine: { lineStyle: { color: 'rgba(10,10,10,0.08)' } } },
+    yAxis: { type: 'value', axisLabel: { fontSize: 10, color: colors.muted, formatter: (v: number) => `Q${(v/1000).toFixed(0)}k` } },
     series: [{
       type: 'bar', data: chartData.data, barMaxWidth: 32,
-      itemStyle: { color: '#ff7f00', borderRadius: [4, 4, 0, 0] },
-      emphasis: { itemStyle: { color: '#e06f00' } },
+      itemStyle: { color: colors.accent, borderRadius: [4, 4, 0, 0] },
+      emphasis: { itemStyle: { color: colors.accentHover } },
     }],
   }), [chartData])
 
@@ -257,15 +259,15 @@ export default function ProveedorDetallePage() {
     { title: 'Fecha', dataIndex: 'invoiceDate', width: 110, render: (v: string) => <Text style={{ fontSize: 12 }}>{dayjs(v).format('DD/MM/YYYY')}</Text> },
     {
       title: 'Número', dataIndex: 'invoiceNumber', width: 140,
-      render: (v: string, r: PurchaseInvoice) => <Link to={`/compras/facturas/${r.id}`} state={{ fromVendorId: vendor?.id }} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{v}</Link>,
+      render: (v: string, r: PurchaseInvoice) => <Link to={`/compras/facturas/${r.id}`} state={{ fromVendorId: vendor?.id }} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{v}</Link>,
     },
     {
       title: 'Tipo', dataIndex: 'invoiceType', width: 110,
-      render: (v: string) => { const c = BILL_TYPE_CONFIG[v as keyof typeof BILL_TYPE_CONFIG]; return <Tag style={{ fontSize: 11 }}>{c?.label ?? v}</Tag> },
+      render: (v: string) => { const c = BILL_TYPE_CONFIG[v as keyof typeof BILL_TYPE_CONFIG]; return <Etiqueta style={{ fontSize: 11 }}>{c?.label ?? v}</Etiqueta> },
     },
     {
       title: 'Estado', dataIndex: 'status', width: 110,
-      render: (v: string) => { const c = BILL_STATUS_CONFIG[v as keyof typeof BILL_STATUS_CONFIG]; return <Tag color={c?.color} style={{ fontSize: 11 }}>{c?.label ?? v}</Tag> },
+      render: (v: string) => { const c = BILL_STATUS_CONFIG[v as keyof typeof BILL_STATUS_CONFIG]; return <Etiqueta color={c?.color} style={{ fontSize: 11 }}>{c?.label ?? v}</Etiqueta> },
     },
     { title: 'Total', dataIndex: 'total', align: 'right' as const, width: 150,
       render: (v: number, b: PurchaseInvoice) => (
@@ -281,7 +283,7 @@ export default function ProveedorDetallePage() {
     { title: 'Saldo', dataIndex: 'balance', align: 'right' as const, width: 150,
       render: (v: number, b: PurchaseInvoice) => (
         <div style={{ lineHeight: 1.3 }}>
-          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: Number(v) > 0 ? '#ff7f00' : '#6b7280' }}>
+          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: Number(v) > 0 ? colors.accent : colors.muted }}>
             {fmtMoneda(Number(v), b.currency)}
           </Text>
           {!esLocal(b.currency) && (
@@ -298,37 +300,37 @@ export default function ProveedorDetallePage() {
     { title: 'Número', dataIndex: 'paymentNumber', width: 140, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> },
     { title: 'Concepto', dataIndex: 'concept', render: (v: string) => <Text style={{ fontSize: 12 }}>{v || '—'}</Text> },
     { title: 'Referencia', dataIndex: 'reference', width: 120, render: (v: string) => <Text style={{ fontSize: 12 }}>{v || '—'}</Text> },
-    { title: 'Monto', dataIndex: 'amount', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{fmtQ(v)}</Text> },
+    { title: 'Monto', dataIndex: 'amount', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text> },
   ]
 
   const ncCols = [
     { title: 'Fecha', dataIndex: 'invoiceDate', width: 110, render: (v: string) => <Text style={{ fontSize: 12 }}>{dayjs(v).format('DD/MM/YYYY')}</Text> },
     {
       title: 'Número', dataIndex: 'invoiceNumber', width: 140,
-      render: (v: string, r: PurchaseInvoice) => <Link to={`/compras/notas-credito-proveedor/${r.id}`} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{v}</Link>,
+      render: (v: string, r: PurchaseInvoice) => <Link to={`/compras/notas-credito-proveedor/${r.id}`} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{v}</Link>,
     },
     {
       title: 'Estado', dataIndex: 'status', width: 110,
-      render: (v: string) => { const c = BILL_STATUS_CONFIG[v as keyof typeof BILL_STATUS_CONFIG]; return <Tag color={c?.color} style={{ fontSize: 11 }}>{c?.label ?? v}</Tag> },
+      render: (v: string) => { const c = BILL_STATUS_CONFIG[v as keyof typeof BILL_STATUS_CONFIG]; return <Etiqueta color={c?.color} style={{ fontSize: 11 }}>{c?.label ?? v}</Etiqueta> },
     },
-    { title: 'Total NC', dataIndex: 'total', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{fmtQ(v)}</Text> },
-    { title: 'Saldo NC', dataIndex: 'balance', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{fmtQ(Number(v ?? 0))}</Text> },
+    { title: 'Total NC', dataIndex: 'total', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text> },
+    { title: 'Saldo NC', dataIndex: 'balance', align: 'right' as const, width: 120, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{fmtQ(Number(v ?? 0))}</Text> },
   ]
 
   const stmtCols = [
     { title: 'Fecha', dataIndex: 'date', width: 100, render: (v: string) => <Text style={{ fontSize: 12 }}>{dayjs(v).format('DD/MM/YYYY')}</Text> },
-    { title: 'Tipo', dataIndex: 'type', width: 110, render: (v: string) => <Tag color={v === 'Factura' ? '#1faec2' : v === 'Pago' ? '#2ea172' : '#6b7280'} style={{ fontSize: 11 }}>{v}</Tag> },
+    { title: 'Tipo', dataIndex: 'type', width: 110, render: (v: string) => <Etiqueta color={v === 'Factura' ? colors.action : v === 'Pago' ? colors.success : colors.muted} style={{ fontSize: 11 }}>{v}</Etiqueta> },
     {
       title: 'Referencia', dataIndex: 'ref',
       render: (v: string, r: any) => r.route
-        ? <Link to={r.route} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{v}</Link>
+        ? <Link to={r.route} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{v}</Link>
         : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text>,
     },
-    { title: 'Cargo', dataIndex: 'debit', align: 'right' as const, width: 120, render: (v: number) => v > 0 ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#ff7f00' }}>{fmtQ(v)}</Text> : <Text type="secondary">—</Text> },
-    { title: 'Abono', dataIndex: 'credit', align: 'right' as const, width: 120, render: (v: number) => v > 0 ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{fmtQ(v)}</Text> : <Text type="secondary">—</Text> },
+    { title: 'Cargo', dataIndex: 'debit', align: 'right' as const, width: 120, render: (v: number) => v > 0 ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.accent }}>{fmtQ(v)}</Text> : <Text type="secondary">—</Text> },
+    { title: 'Abono', dataIndex: 'credit', align: 'right' as const, width: 120, render: (v: number) => v > 0 ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text> : <Text type="secondary">—</Text> },
     {
       title: 'Saldo', dataIndex: 'balance', align: 'right' as const, width: 130,
-      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? '#ff7f00' : '#2ea172' }}>{fmtQ(Math.abs(v))}{v < 0 ? ' CR' : ''}</Text>,
+      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? colors.accent : colors.success }}>{fmtQ(Math.abs(v))}{v < 0 ? ' CR' : ''}</Text>,
     },
   ]
 
@@ -352,10 +354,10 @@ export default function ProveedorDetallePage() {
           Proveedores
         </Button>
         <Divider type="vertical" />
-        <Avatar size={40} style={{ background: isCompany ? '#ff7f00' : '#ff7f00', flexShrink: 0 }}
+        <Avatar size={40} style={{ background: isCompany ? colors.accent : colors.accent, flexShrink: 0 }}
           icon={isCompany ? <BankOutlined /> : <UserOutlined />} />
         <div>
-          <Title level={5} style={{ margin: 0, color: '#0a0a0a' }}>{vendor.name || vendor.legalName}</Title>
+          <Title level={5} style={{ margin: 0, color: colors.ink }}>{vendor.name || vendor.legalName}</Title>
           {vendor.taxId && <Text type="secondary" style={{ fontSize: 12 }}>NIT: {vendor.taxId}</Text>}
         </div>
         <Badge status={statusCfg.color} text={statusCfg.label} style={{ marginLeft: 4 }} />
@@ -369,7 +371,7 @@ export default function ProveedorDetallePage() {
           <Button
             type="primary" icon={<PlusOutlined />}
             onClick={() => navigate('/compras/facturas/nueva', { state: { vendorId: vendor.id, vendorName: vendor.name } })}
-            style={{ background: '#ff7f00', borderColor: '#ff7f00' }}
+            style={{ background: colors.accent, borderColor: colors.accent }}
           >
             Nueva factura
           </Button>
@@ -393,12 +395,12 @@ export default function ProveedorDetallePage() {
       {/* ── Stats row ─────────────────────────────────────────────────────── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
         {[
-          { label: 'Cuentas por pagar', value: fmtQ(saldoPendiente), color: saldoPendiente > 0 ? '#ff7f00' : '#2ea172', sub: 'Saldo pendiente de pago' },
-          { label: 'Total comprado', value: fmtQ(totalComprado), color: '#1faec2', sub: `${bills.filter(b => b.status !== 'voided').length} facturas` },
-          { label: 'Total pagado', value: fmtQ(totalPagado), color: '#2ea172', sub: `${payments.length} pagos realizados` },
-          { label: 'Facturas vencidas', value: String(facturasVencidas), color: facturasVencidas > 0 ? '#e5484d' : '#2ea172', sub: facturasVencidas > 0 ? 'Requieren pago urgente' : 'Todo al día' },
+          { label: 'Cuentas por pagar', value: fmtQ(saldoPendiente), color: saldoPendiente > 0 ? colors.accent : colors.success, sub: 'Saldo pendiente de pago' },
+          { label: 'Total comprado', value: fmtQ(totalComprado), color: colors.action, sub: `${bills.filter(b => b.status !== 'voided').length} facturas` },
+          { label: 'Total pagado', value: fmtQ(totalPagado), color: colors.success, sub: `${payments.length} pagos realizados` },
+          { label: 'Facturas vencidas', value: String(facturasVencidas), color: facturasVencidas > 0 ? colors.danger : colors.success, sub: facturasVencidas > 0 ? 'Requieren pago urgente' : 'Todo al día' },
         ].map(s => (
-          <div key={s.label} style={{ background: '#fff', borderRadius: 10, padding: '14px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', borderLeft: `4px solid ${s.color}` }}>
+          <div key={s.label} style={{ background: colors.surface, borderRadius: 10, padding: '14px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', borderLeft: `4px solid ${s.color}` }}>
             <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 4 }}>{s.label}</Text>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{s.value}</div>
             <Text type="secondary" style={{ fontSize: 11 }}>{s.sub}</Text>
@@ -418,8 +420,8 @@ export default function ProveedorDetallePage() {
 
               {/* Columna izquierda */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                  <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>Contacto</Text>
+                <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 12 }}>Contacto</Text>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {vendor.legalName && vendor.legalName !== vendor.name && (
                       <div>
@@ -429,25 +431,25 @@ export default function ProveedorDetallePage() {
                     )}
                     {vendor.email && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <MailOutlined style={{ color: '#ff7f00', fontSize: 14 }} />
+                        <MailOutlined style={{ color: colors.accent, fontSize: 14 }} />
                         <a href={`mailto:${vendor.email}`} style={{ fontSize: 13 }}>{vendor.email}</a>
                       </div>
                     )}
                     {vendor.phone && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <PhoneOutlined style={{ color: '#ff7f00', fontSize: 14 }} />
+                        <PhoneOutlined style={{ color: colors.accent, fontSize: 14 }} />
                         <Text style={{ fontSize: 13 }}>{vendor.phone}</Text>
                       </div>
                     )}
                     {vendor.mobile && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <MobileOutlined style={{ color: '#ff7f00', fontSize: 14 }} />
+                        <MobileOutlined style={{ color: colors.accent, fontSize: 14 }} />
                         <Text style={{ fontSize: 13 }}>{vendor.mobile}</Text>
                       </div>
                     )}
                     {vendor.website && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <GlobalOutlined style={{ color: '#ff7f00', fontSize: 14 }} />
+                        <GlobalOutlined style={{ color: colors.accent, fontSize: 14 }} />
                         <a href={vendor.website} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>{vendor.website}</a>
                       </div>
                     )}
@@ -458,10 +460,10 @@ export default function ProveedorDetallePage() {
                 </div>
 
                 {billingAddr?.address && (
-                  <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Dirección</Text>
+                  <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Dirección</Text>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <EnvironmentOutlined style={{ color: '#ff7f00', fontSize: 14, marginTop: 2 }} />
+                      <EnvironmentOutlined style={{ color: colors.accent, fontSize: 14, marginTop: 2 }} />
                       <div style={{ fontSize: 13, lineHeight: 1.6 }}>
                         {billingAddr.address && <div>{billingAddr.address}</div>}
                         {billingAddr.street2 && <div>{billingAddr.street2}</div>}
@@ -472,8 +474,8 @@ export default function ProveedorDetallePage() {
                   </div>
                 )}
 
-                <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                  <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Otros detalles</Text>
+                <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Otros detalles</Text>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 0', fontSize: 13 }}>
                     <Text type="secondary">N° Proveedor</Text>
                     <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{vendor.vendorNumber || '—'}</Text>
@@ -483,14 +485,14 @@ export default function ProveedorDetallePage() {
                     <Text>{vendor.paymentTerms || '—'}</Text>
                     <Text type="secondary">Tipo fiscal</Text>
                     <Text style={{ fontSize: 12 }}>{TAX_TREATMENT_LABELS[vendor.taxTreatment ?? ''] ?? vendor.taxTreatment ?? '—'}</Text>
-                    {vendor.tdsEnabled && vendor.tdsTaxCode && <><Text type="secondary">ISR</Text><Tag color="#6b7280" style={{ fontSize: 11 }}>{vendor.tdsTaxCode}</Tag></>}
+                    {vendor.tdsEnabled && vendor.tdsTaxCode && <><Text type="secondary">ISR</Text><Etiqueta color={colors.muted} style={{ fontSize: 11 }}>{vendor.tdsTaxCode}</Etiqueta></>}
                   </div>
                 </div>
 
                 {/* Cuenta bancaria del proveedor */}
                 {vendor.bankAccount?.accountNumber && (
-                  <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Cuenta bancaria</Text>
+                  <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Cuenta bancaria</Text>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 0', fontSize: 13 }}>
                       {vendor.bankAccount.bankName && <><Text type="secondary">Banco</Text><Text>{vendor.bankAccount.bankName}</Text></>}
                       <Text type="secondary">N° de cuenta</Text>
@@ -502,18 +504,18 @@ export default function ProveedorDetallePage() {
                 )}
 
                 {vendor.contacts && vendor.contacts.length > 0 && (
-                  <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Personas de contacto</Text>
+                  <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>Personas de contacto</Text>
                     {vendor.contacts.slice(0, 3).map((c, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
-                        <Avatar size={32} style={{ background: '#ff7f00', flexShrink: 0 }}>
+                        <Avatar size={32} style={{ background: colors.accent, flexShrink: 0 }}>
                           {((c.firstName?.[0] ?? '') + (c.lastName?.[0] ?? '')).toUpperCase() || '?'}
                         </Avatar>
                         <div>
                           <Text strong style={{ fontSize: 13 }}>{[c.salutation, c.firstName, c.lastName].filter(Boolean).join(' ')}</Text>
                           {c.designation && <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{c.designation}</Text>}
-                          {c.email && <div style={{ fontSize: 12 }}><MailOutlined style={{ marginRight: 4, color: '#6b7280' }} />{c.email}</div>}
-                          {c.phone && <div style={{ fontSize: 12 }}><PhoneOutlined style={{ marginRight: 4, color: '#6b7280' }} />{c.phone}</div>}
+                          {c.email && <div style={{ fontSize: 12 }}><MailOutlined style={{ marginRight: 4, color: colors.muted }} />{c.email}</div>}
+                          {c.phone && <div style={{ fontSize: 12 }}><PhoneOutlined style={{ marginRight: 4, color: colors.muted }} />{c.phone}</div>}
                         </div>
                       </div>
                     ))}
@@ -521,8 +523,8 @@ export default function ProveedorDetallePage() {
                 )}
 
                 {vendor.notes && (
-                  <div style={{ background: '#fff2e5', borderRadius: 10, padding: '14px 16px', border: '1px solid rgba(255,127,0,0.25)' }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#b35900', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>Notas internas</Text>
+                  <div style={{ background: colors.accentSoft, borderRadius: 10, padding: '14px 16px', border: '1px solid rgba(255,127,0,0.25)' }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.ink, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>Notas internas</Text>
                     <Text style={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>{vendor.notes}</Text>
                   </div>
                 )}
@@ -530,30 +532,30 @@ export default function ProveedorDetallePage() {
 
               {/* Columna derecha */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ background: '#fff', borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                  <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>Cuentas por pagar</Text>
+                <div style={{ background: colors.surface, borderRadius: 10, padding: '20px 24px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>Cuentas por pagar</Text>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                     <Statistic
-                      title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Saldo pendiente</Text>}
+                      title={<Text style={{ fontSize: 11, color: colors.muted }}>Saldo pendiente</Text>}
                       value={saldoPendiente} precision={2} prefix="Q"
-                      valueStyle={{ color: saldoPendiente > 0 ? '#ff7f00' : '#2ea172', fontSize: 20, fontVariantNumeric: 'tabular-nums' }}
+                      valueStyle={{ color: saldoPendiente > 0 ? colors.accent : colors.success, fontSize: 20, fontVariantNumeric: 'tabular-nums' }}
                       formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     />
                     <Statistic
-                      title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Total comprado</Text>}
+                      title={<Text style={{ fontSize: 11, color: colors.muted }}>Total comprado</Text>}
                       value={totalComprado} precision={2} prefix="Q"
-                      valueStyle={{ color: '#0a0a0a', fontSize: 20, fontVariantNumeric: 'tabular-nums' }}
+                      valueStyle={{ color: colors.ink, fontSize: 20, fontVariantNumeric: 'tabular-nums' }}
                       formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     />
                   </div>
                 </div>
 
-                <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       Compras ({chartData.startLabel} – {chartData.endLabel})
                     </Text>
-                    <Text style={{ fontSize: 18, fontWeight: 800, color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>
+                    <Text style={{ fontSize: 18, fontWeight: 800, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>
                       {fmtQ(chartData.periodTotal)}
                     </Text>
                   </div>
@@ -569,21 +571,21 @@ export default function ProveedorDetallePage() {
                   }
                 </div>
 
-                <div style={{ background: '#fff', borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                <div style={{ background: colors.surface, borderRadius: 10, padding: '16px 18px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                    <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>Últimas facturas</Text>
+                    <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Últimas facturas</Text>
                   </div>
                   {bills.slice(0, 5).map(b => {
                     const sCfg = BILL_STATUS_CONFIG[b.status as keyof typeof BILL_STATUS_CONFIG]
                     return (
                       <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #fafbfc' }}>
                         <div>
-                          <Link to={`/compras/facturas/${b.id}`} state={{ fromVendorId: vendor?.id }} style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{b.invoiceNumber}</Link>
+                          <Link to={`/compras/facturas/${b.id}`} state={{ fromVendorId: vendor?.id }} style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: colors.action }}>{b.invoiceNumber}</Link>
                           <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{dayjs(b.invoiceDate).format('DD/MM/YYYY')}</Text>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           <div style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{fmtQ(Number(b.total))}</div>
-                          <Tag color={sCfg?.color} style={{ fontSize: 10, margin: 0 }}>{sCfg?.label ?? b.status}</Tag>
+                          <Etiqueta color={sCfg?.color} style={{ fontSize: 10, margin: 0 }}>{sCfg?.label ?? b.status}</Etiqueta>
                         </div>
                       </div>
                     )
@@ -610,7 +612,7 @@ export default function ProveedorDetallePage() {
                       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
                         {can('compras:facturas:create') && (
                           <Button size="small" type="primary" icon={<PlusOutlined />}
-                            style={{ background: '#ff7f00', borderColor: '#ff7f00' }}
+                            style={{ background: colors.accent, borderColor: colors.accent }}
                             onClick={() => navigate('/compras/facturas/nueva', { state: { vendorId: vendor.id, vendorName: vendor.name } })}>
                             Nueva factura
                           </Button>
@@ -619,7 +621,7 @@ export default function ProveedorDetallePage() {
                       <ResponsiveTable columns={billCols} dataSource={bills} rowKey="id" size="small"
                         pagination={{ pageSize: 10, showTotal: t => `${t} facturas` }}
                         locale={{ emptyText: 'Sin facturas de este proveedor' }}
-                        style={{ background: '#fff', borderRadius: 8 }} />
+                        style={{ background: colors.surface, borderRadius: 8 }} />
                     </div>
                   ),
                 },
@@ -630,7 +632,7 @@ export default function ProveedorDetallePage() {
                     <ResponsiveTable columns={payCols} dataSource={payments} rowKey="id" size="small"
                       pagination={{ pageSize: 10, showTotal: t => `${t} pagos` }}
                       locale={{ emptyText: 'Sin pagos registrados' }}
-                      style={{ background: '#fff', borderRadius: 8 }} />
+                      style={{ background: colors.surface, borderRadius: 8 }} />
                   ),
                 },
                 {
@@ -640,7 +642,7 @@ export default function ProveedorDetallePage() {
                     <ResponsiveTable columns={ncCols} dataSource={creditNotes} rowKey="id" size="small"
                       pagination={{ pageSize: 10, showTotal: t => `${t} notas` }}
                       locale={{ emptyText: 'Sin notas de crédito del proveedor' }}
-                      style={{ background: '#fff', borderRadius: 8 }} />
+                      style={{ background: colors.surface, borderRadius: 8 }} />
                   ),
                 },
               ]} />
@@ -671,21 +673,21 @@ export default function ProveedorDetallePage() {
                 </Tooltip>
                 <div style={{ marginLeft: 'auto' }}>
                   <Text type="secondary" style={{ fontSize: 12 }}>Saldo del período: </Text>
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: stmtTotal > 0 ? '#ff7f00' : '#2ea172', fontSize: 14 }}>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: stmtTotal > 0 ? colors.accent : colors.success, fontSize: 14 }}>
                     {fmtQ(Math.abs(stmtTotal))}{stmtTotal < 0 ? ' CR' : ''}
                   </Text>
                 </div>
               </div>
 
-              <div style={{ background: '#ff7f00', borderRadius: '10px 10px 0 0', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div style={{ background: colors.accent, borderRadius: '10px 10px 0 0', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block' }}>Estado de cuenta — Proveedor</Text>
-                  <Text style={{ color: '#fff', fontSize: 18, fontWeight: 700 }}>{vendor.name || vendor.legalName}</Text>
+                  <Text style={{ color: colors.surface, fontSize: 18, fontWeight: 700 }}>{vendor.name || vendor.legalName}</Text>
                   {vendor.taxId && <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, display: 'block' }}>NIT: {vendor.taxId}</Text>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11, display: 'block' }}>Período</Text>
-                  <Text style={{ color: '#fff', fontSize: 13 }}>
+                  <Text style={{ color: colors.surface, fontSize: 13 }}>
                     {stmtRange[0].format('DD/MM/YYYY')} — {stmtRange[1].format('DD/MM/YYYY')}
                   </Text>
                   {company.name && <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, display: 'block', marginTop: 4 }}>{company.name}</Text>}
@@ -699,25 +701,25 @@ export default function ProveedorDetallePage() {
                 size="small"
                 pagination={false}
                 locale={{ emptyText: 'Sin movimientos en el período seleccionado' }}
-                style={{ background: '#fff', borderRadius: '0 0 10px 10px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
+                style={{ background: colors.surface, borderRadius: '0 0 10px 10px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fff2e5' }}>
+                    <Table.Summary.Row style={{ background: colors.accentSoft }}>
                       <Table.Summary.Cell index={0} colSpan={3}>
                         <Text strong style={{ fontSize: 12 }}>Total del período</Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#ff7f00' }}>
+                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.accent }}>
                           {fmtQ(statementRows.reduce((s, r) => s + r.debit, 0))}
                         </Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={4} align="right">
-                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>
+                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>
                           {fmtQ(statementRows.reduce((s, r) => s + r.credit, 0))}
                         </Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={5} align="right">
-                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: stmtTotal > 0 ? '#ff7f00' : '#2ea172' }}>
+                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: stmtTotal > 0 ? colors.accent : colors.success }}>
                           {fmtQ(Math.abs(stmtTotal))}{stmtTotal < 0 ? ' CR' : ''}
                         </Text>
                       </Table.Summary.Cell>
@@ -748,8 +750,8 @@ export default function ProveedorDetallePage() {
                 {comments.length === 0
                   ? <Empty description="Sin comentarios aún" image={Empty.PRESENTED_IMAGE_SIMPLE} />
                   : comments.map(c => (
-                      <div key={c.id} style={{ display: 'flex', gap: 12, background: '#fff', borderRadius: 10, padding: '12px 16px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
-                        <Avatar size={36} style={{ background: c.type === 'activity' ? '#2ea172' : '#ff7f00', flexShrink: 0 }}>
+                      <div key={c.id} style={{ display: 'flex', gap: 12, background: colors.surface, borderRadius: 10, padding: '12px 16px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+                        <Avatar size={36} style={{ background: c.type === 'activity' ? colors.success : colors.accent, flexShrink: 0 }}>
                           {c.type === 'activity' ? '⚙' : (c.userName?.[0]?.toUpperCase() ?? <MessageOutlined />)}
                         </Avatar>
                         <div style={{ flex: 1 }}>
@@ -757,8 +759,8 @@ export default function ProveedorDetallePage() {
                             <Text strong style={{ fontSize: 13 }}>{c.userName ?? 'Usuario'}</Text>
                             <Text type="secondary" style={{ fontSize: 11 }}>{dayjs(c.createdAt).format('DD/MM/YYYY HH:mm')}</Text>
                           </div>
-                          {c.action && <Tag color="#ff7f00" style={{ fontSize: 10, marginBottom: 4 }}>{c.action}</Tag>}
-                          <Text style={{ fontSize: 13, whiteSpace: 'pre-wrap', color: '#333' }}>{c.text}</Text>
+                          {c.action && <Etiqueta color={colors.accent} style={{ fontSize: 10, marginBottom: 4 }}>{c.action}</Etiqueta>}
+                          <Text style={{ fontSize: 13, whiteSpace: 'pre-wrap', color: colors.ink }}>{c.text}</Text>
                         </div>
                       </div>
                     ))
@@ -766,8 +768,8 @@ export default function ProveedorDetallePage() {
                 <div ref={commentsEndRef} />
               </div>
 
-              <div style={{ background: '#fff', borderRadius: 10, padding: '16px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-                <Text style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>
+              <div style={{ background: colors.surface, borderRadius: 10, padding: '16px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+                <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>
                   Agregar comentario
                 </Text>
                 <TextArea
@@ -781,7 +783,7 @@ export default function ProveedorDetallePage() {
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                   <Button type="primary" icon={<SendOutlined />} loading={addingComment}
                     disabled={!commentText.trim()} onClick={handleAddComment}
-                    style={{ background: '#ff7f00', borderColor: '#ff7f00' }}>
+                   >
                     Guardar comentario
                   </Button>
                 </div>
@@ -799,7 +801,7 @@ export default function ProveedorDetallePage() {
         footer={[
           <Button key="cancel" onClick={() => setEmailModal(false)}>Cancelar</Button>,
           <Button key="send" type="primary" icon={<SendOutlined />} loading={sendingEmail}
-            onClick={handleSendEmail} style={{ background: '#ff7f00', borderColor: '#ff7f00' }}>
+            onClick={handleSendEmail}>
             Enviar
           </Button>,
         ]}
@@ -812,7 +814,7 @@ export default function ProveedorDetallePage() {
           <div>
             <Text style={{ fontSize: 13, display: 'block', marginBottom: 6 }}>Correo destinatario</Text>
             <Input
-              prefix={<MailOutlined style={{ color: '#999' }} />}
+              prefix={<MailOutlined style={{ color: colors.muted2 }} />}
               placeholder="correo@ejemplo.com"
               value={emailTo}
               onChange={e => setEmailTo(e.target.value)}
