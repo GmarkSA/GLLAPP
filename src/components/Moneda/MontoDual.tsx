@@ -1,6 +1,7 @@
 import { Typography } from 'antd'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales, fmtTasa, numeros } from '../../utils/moneda'
 import type { DocumentoConMoneda } from '../../utils/moneda'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -44,11 +45,11 @@ export function MontoDual({
   const doc = { currency, exchangeRate }
   return (
     <div style={{ textAlign: 'right' }}>
-      <Text style={{ fontSize: tamano, color: color ?? '#374151', fontWeight: fuerte ? 700 : 600, ...numeros }}>
+      <Text style={{ fontSize: tamano, color: color ?? colors.inkSoft, fontWeight: fuerte ? 700 : 600, ...numeros }}>
         {fmtMoneda(monto, currency)}
       </Text>
       <br />
-      <Text style={{ fontSize: tamano - 2, color: '#6b7280', ...numeros }}>
+      <Text style={{ fontSize: tamano - 2, color: colors.muted, ...numeros }}>
         {fmtQ(enQuetzales(monto, doc))}
         {conTasa && <span style={{ marginLeft: 4 }}>· T/C {fmtTasa(doc)}</span>}
       </Text>

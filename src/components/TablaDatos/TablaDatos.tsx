@@ -9,6 +9,7 @@
  */
 import { useMemo, useRef } from 'react'
 import { Button, Checkbox, Dropdown, Empty } from 'antd'
+import { colors } from '../../styles/theme'
 
 export interface ColumnaDatos<T> {
   key: string
@@ -36,7 +37,7 @@ interface Props<T> {
   vacio?: string
 }
 
-const ROJO = '#e5484d'
+const ROJO = colors.danger
 const ANCHO_MIN = 70
 
 let lienzo: CanvasRenderingContext2D | null = null
@@ -103,8 +104,8 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
   }
 
   const menuColumnas = (
-    <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 10px 30px rgba(0,0,0,.12)', padding: 8, minWidth: 220 }}>
-      <div style={{ fontSize: 13, color: '#6b7280', padding: '4px 8px' }}>Mostrar columnas</div>
+    <div style={{ background: colors.surface, borderRadius: 12, boxShadow: '0 10px 30px rgba(0,0,0,.12)', padding: 8, minWidth: 220 }}>
+      <div style={{ fontSize: 13, color: colors.muted, padding: '4px 8px' }}>Mostrar columnas</div>
       {columnas.map(c => (
         <div key={c.key} style={{ padding: '6px 8px' }}>
           <Checkbox
@@ -128,7 +129,7 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
         <Dropdown trigger={['click']} popupRender={() => menuColumnas}>
           <Button>Columnas</Button>
         </Dropdown>
-        <span style={{ fontSize: 13, color: '#6b7280' }}>
+        <span style={{ fontSize: 13, color: colors.muted }}>
           Toca un título para ordenar. Arrastra el borde para cambiar el ancho; doble clic en el borde lo ajusta.
         </span>
       </div>
@@ -153,13 +154,13 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
                       onClick={() => ordenarPor(c.key, numerica)}
                       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenarPor(c.key, numerica) } }}
                       style={{
-                        position: 'relative', textAlign: c.alinear ?? 'left', fontWeight: 500, color: '#6b7280',
+                        position: 'relative', textAlign: c.alinear ?? 'left', fontWeight: 500, color: colors.muted,
                         padding: '10px 12px', borderBottom: '1px solid #eceef0', whiteSpace: 'nowrap',
-                        overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', userSelect: 'none', background: '#fff',
+                        overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', userSelect: 'none', background: colors.surface,
                       }}
                     >
                       {c.titulo}
-                      {activa && <span style={{ color: '#0a0a0a', fontSize: 12, marginLeft: 4 }}>{dir === 1 ? '▲' : '▼'}</span>}
+                      {activa && <span style={{ color: colors.ink, fontSize: 12, marginLeft: 4 }}>{dir === 1 ? '▲' : '▼'}</span>}
                       <span
                         role="separator"
                         aria-label={`Ancho de ${c.titulo}`}
@@ -184,7 +185,7 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
                       key={c.key}
                       style={{
                         textAlign: c.alinear ?? 'left', padding: '11px 12px', borderBottom: '1px solid #eceef0',
-                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: '#0a0a0a',
+                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: colors.ink,
                         fontVariantNumeric: c.alinear === 'right' ? 'tabular-nums' : undefined,
                       }}
                     >

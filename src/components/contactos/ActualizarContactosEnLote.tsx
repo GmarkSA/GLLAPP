@@ -7,6 +7,7 @@ import {
   actualizarClientesEnLote, actualizarProveedoresEnLote,
   type CambiosEnLote,
 } from '../../api/contactos'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -129,7 +130,7 @@ export default function ActualizarContactosEnLote({
     <div style={{ marginBottom: 14 }}>
       <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>{titulo}</div>
       {control}
-      <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 3 }}>{ayuda}</div>
+      <div style={{ fontSize: 11, color: colors.muted, marginTop: 3 }}>{ayuda}</div>
     </div>
   )
 

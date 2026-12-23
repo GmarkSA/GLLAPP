@@ -6,8 +6,10 @@
  * Valor libre:     cualquier texto, ej. "Neto 45 días hábiles"
  */
 import { useState, useEffect } from 'react'
-import { Select, Space, Tag, Typography, Input, Button, Tooltip } from 'antd'
+import { Select, Space, Typography, Input, Button, Tooltip } from 'antd'
 import { PlusOutlined, ClockCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from './ui'
 
 const { Text } = Typography
 
@@ -166,7 +168,7 @@ export default function PaymentTermsSelect({
       onChange={onChange}
       placeholder={
         <Space size={4}>
-          <ClockCircleOutlined style={{ color: '#bbb' }} />
+          <ClockCircleOutlined style={{ color: colors.muted2 }} />
           {placeholder}
         </Space>
       }
@@ -187,11 +189,11 @@ export default function PaymentTermsSelect({
           <Space style={{ width: '100%', justifyContent: 'space-between' }}>
             <Space size={6}>
               {item?.days !== null && item?.days !== undefined ? (
-                <Tag color="#1faec2" style={{ fontSize: 10, fontVariantNumeric: 'tabular-nums', minWidth: 28, textAlign: 'center' }}>
+                <EtiquetaNeutra>
                   {item.days === 0 ? '0d' : `${item.days}d`}
-                </Tag>
+                </EtiquetaNeutra>
               ) : (
-                <Tag color="#6b7280" style={{ fontSize: 10 }}>custom</Tag>
+                <EtiquetaNeutra>custom</EtiquetaNeutra>
               )}
               <Text style={{ fontSize: 13 }}>{opt.label?.toString()}</Text>
             </Space>
@@ -212,7 +214,7 @@ export default function PaymentTermsSelect({
         if (!item && opt.value) return <span style={{ fontSize: 13 }}>{String(opt.value)}</span>
         return (
           <Space size={6}>
-            <ClockCircleOutlined style={{ color: '#1faec2', fontSize: 12 }} />
+            <ClockCircleOutlined style={{ color: colors.action, fontSize: 12 }} />
             <span style={{ fontSize: 13 }}>{item?.label || String(opt.value || '')}</span>
             {item?.days != null && (
               <Text type="secondary" style={{ fontSize: 11 }}>({item.days} días)</Text>

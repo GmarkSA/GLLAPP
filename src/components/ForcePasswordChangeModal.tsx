@@ -4,6 +4,7 @@ import { LockOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { changeMyPassword } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
+import { colors } from '../styles/theme'
 
 const { Text } = Typography
 
@@ -37,7 +38,7 @@ export default function ForcePasswordChangeModal() {
   return (
     <Modal open closable={false} maskClosable={false} keyboard={false} centered width={440} footer={null}>
       <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <div style={{ width: 48, height: 48, borderRadius: 12, margin: '0 auto 10px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+        <div style={{ width: 48, height: 48, borderRadius: 12, margin: '0 auto 10px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: colors.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
           <LockOutlined />
         </div>
         <Typography.Title level={5} style={{ margin: 0 }}>Define tu contraseña</Typography.Title>
@@ -58,9 +59,9 @@ export default function ForcePasswordChangeModal() {
         </Form.Item>
       </Form>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-        <Button type="text" style={{ color: '#9aa1ab' }} onClick={() => { logout(); navigate('/login') }}>Cerrar sesión</Button>
+        <Button type="text" style={{ color: colors.muted2 }} onClick={() => { logout(); navigate('/login') }}>Cerrar sesión</Button>
         <Space>
-          <Button type="primary" loading={saving} style={{ background: '#1faec2' }} onClick={guardar}>Guardar contraseña →</Button>
+          <Button type="primary" loading={saving} style={{ background: colors.action }} onClick={guardar}>Guardar contraseña →</Button>
         </Space>
       </div>
     </Modal>

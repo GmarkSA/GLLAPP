@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Table, Button, Space, Tag, Switch, Tooltip, Popconfirm,
+  Table, Button, Space, Switch, Tooltip, Popconfirm,
   Modal, Form, Input, Select, InputNumber, Divider, message,
   Typography,
 } from 'antd'
@@ -14,6 +14,8 @@ import {
   type VendorBankAccount,
 } from '../api/contactos'
 import { GUATE_ACH_BANKS, ACCOUNT_TYPES } from '../constants/guateAchBanks'
+import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from './ui'
 
 const { Text } = Typography
 const { Option } = Select
@@ -136,8 +138,8 @@ export default function VendorBankAccountsSection({ vendorId }: Props) {
       key: 'codes',
       render: (_: any, r: VendorBankAccount) => (
         <Space direction="vertical" size={0}>
-          {r.bankCodeGTQ && <Tag color="#1faec2">GTQ: {r.bankCodeGTQ}</Tag>}
-          {r.bankCodeUSD && <Tag color="#2ea172">USD: {r.bankCodeUSD}</Tag>}
+          {r.bankCodeGTQ && <EtiquetaNeutra>GTQ: {r.bankCodeGTQ}</EtiquetaNeutra>}
+          {r.bankCodeUSD && <EtiquetaNeutra>USD: {r.bankCodeUSD}</EtiquetaNeutra>}
         </Space>
       ),
     },
@@ -146,14 +148,14 @@ export default function VendorBankAccountsSection({ vendorId }: Props) {
       dataIndex: 'isAchEnabled',
       width: 60,
       render: (v: boolean) => v
-        ? <CheckCircleOutlined style={{ color: '#2ea172' }} />
+        ? <CheckCircleOutlined style={{ color: colors.success }} />
         : <Text type="secondary">—</Text>,
     },
     {
       title: 'Default',
       dataIndex: 'isDefault',
       width: 70,
-      render: (v: boolean) => v ? <Tag color="gold">Principal</Tag> : null,
+      render: (v: boolean) => v ? <EtiquetaNeutra>Principal</EtiquetaNeutra> : null,
     },
     {
       title: '',

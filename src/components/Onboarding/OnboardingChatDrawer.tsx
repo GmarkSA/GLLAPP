@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Drawer, Input, Button, Typography, Space, Empty, Spin } from 'antd'
 import { SendOutlined, RobotOutlined, ArrowRightOutlined } from '@ant-design/icons'
 import { useOnboardingStore } from '../../store/onboardingStore'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -22,7 +23,7 @@ export default function OnboardingChatDrawer() {
     <Drawer
       open={chatOpen}
       onClose={() => setChatOpen(false)}
-      title={<Space><RobotOutlined style={{ color: '#1faec2' }} /> Asistente de configuración</Space>}
+      title={<Space><RobotOutlined style={{ color: colors.action }} /> Asistente de configuración</Space>}
       width={380}
     >
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -42,8 +43,8 @@ export default function OnboardingChatDrawer() {
                   alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                   maxWidth: '88%',
                   marginLeft: m.role === 'user' ? 'auto' : 0,
-                  background: m.role === 'user' ? '#1faec2' : '#f0f2f7',
-                  color: m.role === 'user' ? '#fff' : '#1a1a2e',
+                  background: m.role === 'user' ? colors.action : colors.neutralSoft,
+                  color: m.role === 'user' ? colors.surface : colors.ink,
                   borderRadius: 10,
                   padding: '8px 12px',
                 }}
@@ -54,7 +55,7 @@ export default function OnboardingChatDrawer() {
                     type="link"
                     size="small"
                     icon={<ArrowRightOutlined />}
-                    style={{ padding: '4px 0', height: 'auto', color: '#1faec2' }}
+                    style={{ padding: '4px 0', height: 'auto', color: colors.action }}
                     onClick={() => { navigate(m.suggestedAction!.route); setChatOpen(false) }}
                   >
                     {m.suggestedAction.label}
@@ -74,7 +75,7 @@ export default function OnboardingChatDrawer() {
             onPressEnter={submit}
             disabled={isSending}
           />
-          <Button type="primary" icon={<SendOutlined />} onClick={submit} loading={isSending} style={{ background: '#1faec2' }} />
+          <Button type="primary" icon={<SendOutlined />} onClick={submit} loading={isSending} style={{ background: colors.action }} />
         </Space.Compact>
       </div>
     </Drawer>

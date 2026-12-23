@@ -2,6 +2,7 @@ import { Breadcrumb } from 'antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useCompanyStore } from '../../store/companyStore'
 import { useAuthStore } from '../../store/authStore'
+import { colors } from '../../styles/theme'
 
 const ROUTE_LABELS: Record<string, string> = {
   dashboard:          'Dashboard',
@@ -50,14 +51,14 @@ export default function EnterpriseBreadcrumb() {
   // Grupo empresarial como raíz (solo cuando existe)
   if (tenantGroupName) {
     items.push({
-      title: <span style={{ fontSize: 11, color: '#aaa' }}>{tenantGroupName}</span>,
+      title: <span style={{ fontSize: 11, color: colors.muted2 }}>{tenantGroupName}</span>,
     })
   }
 
   // Empresa activa como segundo nivel contextual
   if (activeCompany) {
     items.push({
-      title: <span style={{ fontSize: 11, color: '#1faec2', fontWeight: 600 }}>{activeCompany.legalName}</span>,
+      title: <span style={{ fontSize: 11, color: colors.action, fontWeight: 600 }}>{activeCompany.legalName}</span>,
     })
   }
 
@@ -77,8 +78,8 @@ export default function EnterpriseBreadcrumb() {
 
     items.push({
       title: isLast
-        ? <span style={{ fontSize: 11, color: '#555' }}>{label}</span>
-        : <span style={{ fontSize: 11, color: '#1faec2', cursor: 'pointer' }} onClick={() => navigate(currentPath)}>{label}</span>,
+        ? <span style={{ fontSize: 11, color: colors.inkSoft }}>{label}</span>
+        : <span style={{ fontSize: 11, color: colors.action, cursor: 'pointer' }} onClick={() => navigate(currentPath)}>{label}</span>,
     })
   }
 

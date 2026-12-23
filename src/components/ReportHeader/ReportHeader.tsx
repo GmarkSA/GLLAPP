@@ -1,4 +1,5 @@
 import type { EmpresaInfo } from '../../api/reportes'
+import { colors } from '../../styles/theme'
 
 interface Props {
   empresa:     EmpresaInfo | null
@@ -21,24 +22,24 @@ export default function ReportHeader({ empresa, reportName, period, folioInicio,
     }}>
       {/* Datos empresa */}
       <div>
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#1faec2', lineHeight: 1.3 }}>{tradeName}</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: colors.action, lineHeight: 1.3 }}>{tradeName}</div>
         {legalName && legalName !== tradeName && (
-          <div style={{ fontSize: 12, color: '#374151', marginTop: 1 }}>{legalName}</div>
+          <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 1 }}>{legalName}</div>
         )}
         {nit && (
-          <div style={{ fontSize: 12, color: '#4b5563', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 2 }}>
             <span style={{ fontWeight: 600 }}>N.I.T.:</span> {nit}
           </div>
         )}
-        <div style={{ fontSize: 12, color: '#4b5563', marginTop: 4, fontWeight: 500 }}>{reportName}</div>
-        <div style={{ fontSize: 11, color: '#6b7280', marginTop: 1 }}>{period}</div>
+        <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 4, fontWeight: 500 }}>{reportName}</div>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 1 }}>{period}</div>
       </div>
 
       {/* Moneda + Folio */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
         <div style={{
-          background: '#f3f4f6', borderRadius: 6, padding: '3px 10px',
-          fontSize: 11, color: '#6b7280', fontWeight: 500,
+          background: colors.neutralSoft, borderRadius: 6, padding: '3px 10px',
+          fontSize: 11, color: colors.muted, fontWeight: 500,
         }}>
           Moneda: <strong>{currency}</strong>
         </div>
@@ -46,8 +47,8 @@ export default function ReportHeader({ empresa, reportName, period, folioInicio,
           border: '1.5px solid #1faec2', borderRadius: 6, padding: '4px 14px',
           textAlign: 'center', minWidth: 70,
         }}>
-          <div style={{ fontSize: 9, color: '#9aa1ab', letterSpacing: 1, textTransform: 'uppercase', lineHeight: 1 }}>Folio</div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: '#1faec2', lineHeight: 1.3, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 9, color: colors.muted2, letterSpacing: 1, textTransform: 'uppercase', lineHeight: 1 }}>Folio</div>
+          <div style={{ fontSize: 17, fontWeight: 800, color: colors.action, lineHeight: 1.3, fontVariantNumeric: 'tabular-nums' }}>
             {folioInicio === folioFin ? folioInicio : `${folioInicio}–${folioFin}`}
           </div>
         </div>

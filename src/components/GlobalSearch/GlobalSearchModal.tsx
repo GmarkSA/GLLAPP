@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { Modal, Input, Tag, Typography, Spin } from 'antd'
+import { Modal, Input, Typography, Spin } from 'antd'
 import {
   SearchOutlined, FileTextOutlined, UserOutlined,
   ShopOutlined, ThunderboltOutlined, DollarOutlined,
@@ -8,6 +8,8 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { getInvoices, INVOICE_STATUS_CONFIG } from '../../api/facturas'
 import { getCustomers, getVendors } from '../../api/contactos'
+import { colors } from '../../styles/theme'
+import { EtiquetaNeutra } from '../ui'
 
 const { Text } = Typography
 
@@ -28,11 +30,11 @@ interface ResultItem {
 
 // ── Acciones rápidas (estado vacío) ───────────────────────────────────────────
 const QUICK_ACTIONS: ResultItem[] = [
-  { id: 'qa-inv',  type: 'action', icon: <FileAddOutlined />,  iconColor: '#1faec2', primary: 'Nueva factura',    href: '/ventas/facturas/nueva'          },
-  { id: 'qa-cli',  type: 'action', icon: <PlusOutlined />,     iconColor: '#7c5cfc', primary: 'Nuevo cliente',    href: '/ventas/clientes/nuevo'          },
-  { id: 'qa-pro',  type: 'action', icon: <PlusOutlined />,     iconColor: '#059669', primary: 'Nuevo proveedor',  href: '/compras/proveedores/nuevo'      },
-  { id: 'qa-pago', type: 'action', icon: <DollarOutlined />,   iconColor: '#ff7f00', primary: 'Registrar pago',   href: '/ventas/pagos-recibidos/nuevo'   },
-  { id: 'qa-cot',  type: 'action', icon: <FileTextOutlined />, iconColor: '#1B3A6B', primary: 'Nueva cotización', href: '/ventas/estimaciones/nueva'      },
+  { id: 'qa-inv',  type: 'action', icon: <FileAddOutlined />,  iconColor: colors.muted, primary: 'Nueva factura',    href: '/ventas/facturas/nueva'          },
+  { id: 'qa-cli',  type: 'action', icon: <PlusOutlined />,     iconColor: colors.muted, primary: 'Nuevo cliente',    href: '/ventas/clientes/nuevo'          },
+  { id: 'qa-pro',  type: 'action', icon: <PlusOutlined />,     iconColor: colors.muted, primary: 'Nuevo proveedor',  href: '/compras/proveedores/nuevo'      },
+  { id: 'qa-pago', type: 'action', icon: <DollarOutlined />,   iconColor: colors.muted, primary: 'Registrar pago',   href: '/ventas/pagos-recibidos/nuevo'   },
+  { id: 'qa-cot',  type: 'action', icon: <FileTextOutlined />, iconColor: colors.muted, primary: 'Nueva cotización', href: '/ventas/estimaciones/nueva'      },
 ]
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -49,8 +51,8 @@ interface Props { open: boolean; onClose: () => void }
 function SectionLabel({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <div style={{ padding: '10px 16px 4px', display: 'flex', alignItems: 'center', gap: 6 }}>
-      <span style={{ color: '#9ca3af', fontSize: 12 }}>{icon}</span>
-      <Text style={{ fontSize: 11, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+      <span style={{ color: colors.muted2, fontSize: 12 }}>{icon}</span>
+      <Text style={{ fontSize: 11, fontWeight: 700, color: colors.muted2, textTransform: 'uppercase', letterSpacing: 0.6 }}>
         {label}
       </Text>
     </div>
@@ -107,7 +109,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
       const cfg = INVOICE_STATUS_CONFIG[inv.status as keyof typeof INVOICE_STATUS_CONFIG]
       return {
         id: inv.id, type: 'invoice',
-        icon: <FileTextOutlined />, iconColor: '#1faec2',
+        icon: <FileTextOutlined />, iconColor: colors.muted,
         primary: inv.invoiceNumber, secondary: inv.customerName,
         tag: cfg?.label, tagColor: cfg?.color,
         href: `/ventas/facturas/${inv.id}`,
@@ -115,13 +117,13 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
     })
     const cusItems: ResultItem[] = customers.map(c => ({
       id: c.id, type: 'customer',
-      icon: <UserOutlined />, iconColor: '#7c5cfc',
+      icon: <UserOutlined />, iconColor: colors.muted,
       primary: c.name, secondary: c.taxId ? `NIT: ${c.taxId}` : undefined,
       href: `/ventas/clientes/${c.id}`,
     }))
     const venItems: ResultItem[] = vendors.map(v => ({
       id: v.id, type: 'vendor',
-      icon: <ShopOutlined />, iconColor: '#059669',
+      icon: <ShopOutlined />, iconColor: colors.muted,
       primary: v.name, secondary: v.taxId ? `NIT: ${v.taxId}` : undefined,
       href: `/compras/proveedores/${v.id}`,
     }))
@@ -168,17 +170,17 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         {item.icon}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: colors.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {item.primary}
         </div>
         {item.secondary && (
-          <div style={{ fontSize: 12, color: '#9ca3af', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 12, color: colors.muted2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {item.secondary}
           </div>
         )}
       </div>
       {item.tag && (
-        <Tag color={item.tagColor} style={{ fontSize: 11, margin: 0, flexShrink: 0 }}>{item.tag}</Tag>
+        <span style={{ flexShrink: 0 }}><EtiquetaNeutra>{item.tag}</EtiquetaNeutra></span>
       )}
     </div>
   )
@@ -214,7 +216,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
       }}>
         {loading
           ? <Spin size="small" style={{ flexShrink: 0 }} />
-          : <SearchOutlined style={{ fontSize: 18, color: '#9ca3af', flexShrink: 0 }} />
+          : <SearchOutlined style={{ fontSize: 18, color: colors.muted2, flexShrink: 0 }} />
         }
         <Input
           ref={inputRef}
@@ -229,8 +231,8 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         <kbd
           onClick={onClose}
           style={{
-            fontSize: 11, color: '#9ca3af',
-            background: '#f3f4f6', border: '1px solid #e5e7eb',
+            fontSize: 11, color: colors.muted2,
+            background: colors.neutralSoft, border: '1px solid #e5e7eb',
             borderRadius: 4, padding: '2px 6px', cursor: 'pointer', flexShrink: 0,
           }}
         >
@@ -251,7 +253,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
 
         {/* Sin resultados */}
         {isSearching && !loading && !hasResults && (
-          <div style={{ padding: '36px 16px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
+          <div style={{ padding: '36px 16px', textAlign: 'center', color: colors.muted2, fontSize: 13 }}>
             Sin resultados para «{query}»
           </div>
         )}
@@ -292,9 +294,9 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
           { key: '↵',   label: 'abrir'   },
           { key: 'Esc', label: 'cerrar'  },
         ].map(h => (
-          <span key={h.key} style={{ fontSize: 11, color: '#9ca3af', display: 'flex', gap: 4, alignItems: 'center' }}>
+          <span key={h.key} style={{ fontSize: 11, color: colors.muted2, display: 'flex', gap: 4, alignItems: 'center' }}>
             <kbd style={{
-              background: '#f3f4f6', border: '1px solid #e5e7eb',
+              background: colors.neutralSoft, border: '1px solid #e5e7eb',
               borderRadius: 3, padding: '1px 5px', fontSize: 11, fontFamily: 'inherit',
             }}>
               {h.key}
@@ -303,7 +305,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
           </span>
         ))}
         <div style={{ flex: 1 }} />
-        <Text style={{ fontSize: 11, color: '#d1d5db' }}>Cmd+K</Text>
+        <Text style={{ fontSize: 11, color: colors.borderStrong }}>Cmd+K</Text>
       </div>
     </Modal>
   )

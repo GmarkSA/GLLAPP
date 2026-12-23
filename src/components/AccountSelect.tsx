@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Select, Tag, Space } from 'antd'
 import { BookOutlined } from '@ant-design/icons'
 import { getAccounts, type Account } from '../api/catalogo'
+import { colors } from '../styles/theme'
 
 export interface AccountFilter {
   groupCode?:             string
@@ -98,7 +99,7 @@ export default function AccountSelect({
       }}
       placeholder={
         <Space>
-          <BookOutlined style={{ color: '#bbb' }} />
+          <BookOutlined style={{ color: colors.muted2 }} />
           {placeholder}
         </Space>
       }
@@ -129,8 +130,8 @@ export default function AccountSelect({
         if (!acct) return <span>{opt.label}</span>
         return (
           <Space size={6}>
-            <BookOutlined style={{ color: '#1faec2', fontSize: 12 }} />
-            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{acct.code}</span>
+            <BookOutlined style={{ color: colors.action, fontSize: 12 }} />
+            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{acct.code}</span>
             <span style={{ fontSize: 13 }}>{acct.name}</span>
           </Space>
         )

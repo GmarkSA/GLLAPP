@@ -435,13 +435,13 @@ export default function MainLayout() {
       {isImpersonating && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-          background: colors.admin, color: '#fff', // banner del soporte de GLL: color de Admin, no del cliente
+          background: colors.admin, color: colors.surface, // banner del soporte de GLL: color de Admin, no del cliente
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16,
           padding: '6px 24px', fontSize: 13, fontWeight: 500,
         }}>
           <span style={{ opacity: 0.7 }}>👁</span>
           <span>
-            Soporte de GLL en: <strong style={{ color: '#93c5fd' }}>{impersonationTenantName}</strong>
+            Soporte de GLL en: <strong style={{ color: colors.adminAccent }}>{impersonationTenantName}</strong>
             {' '}— Cada cambio queda en el historial del cliente
           </span>
           <Button
@@ -449,7 +449,7 @@ export default function MainLayout() {
             onClick={handleExitImpersonation}
             style={{
               background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)',
-              color: '#fff', fontWeight: 600, fontSize: 12,
+              color: colors.surface, fontWeight: 600, fontSize: 12,
             }}
           >
             Salir ✕
@@ -478,7 +478,7 @@ export default function MainLayout() {
         collapsed={isMobile ? false : collapsed}
         width={248}
         style={{
-          background: '#ffffff',
+          background: colors.surface,
           position: 'fixed',
           height: isImpersonating ? 'calc(100vh - 34px)' : '100vh',
           left: 0,
@@ -564,7 +564,7 @@ export default function MainLayout() {
                     : (collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />)
                 }
                 onClick={() => (isMobile ? setMobileOpen(o => !o) : setCollapsed(!collapsed))}
-                style={{ color: '#6b7280', borderRadius: 8 }}
+                style={{ color: colors.muted, borderRadius: 8 }}
               />
             </Tooltip>
             {/* Organización (cliente): solo aparece si el usuario tiene más de una */}
@@ -648,7 +648,7 @@ export default function MainLayout() {
               <Button
                 type="text"
                 shape="circle"
-                icon={<SearchOutlined style={{ color: '#6b7280' }} />}
+                icon={<SearchOutlined style={{ color: colors.muted }} />}
                 onClick={() => setSearchOpen(true)}
                 style={{ borderRadius: 10 }}
               />
@@ -659,7 +659,7 @@ export default function MainLayout() {
                 <Button
                   type="text"
                   shape="circle"
-                  icon={<BellOutlined style={{ fontSize: 17, color: notifOpen ? '#1faec2' : '#6b7280' }} />}
+                  icon={<BellOutlined style={{ fontSize: 17, color: notifOpen ? colors.action : colors.muted }} />}
                   style={{ borderRadius: 10, background: notifOpen ? 'rgba(31,174,194,0.1)' : undefined }}
                   onClick={() => setNotifOpen(true)}
                 />
@@ -670,7 +670,7 @@ export default function MainLayout() {
               <Button
                 type="text"
                 shape="circle"
-                icon={<SettingOutlined style={{ fontSize: 17, color: location.pathname.startsWith('/configuracion') ? '#1faec2' : '#6b7280' }} />}
+                icon={<SettingOutlined style={{ fontSize: 17, color: location.pathname.startsWith('/configuracion') ? colors.action : colors.muted }} />}
                 onClick={() => navigate('/configuracion')}
                 style={{
                   borderRadius: 10,
@@ -701,12 +701,12 @@ export default function MainLayout() {
                   {initials}
                 </Avatar>
                 <div style={{ lineHeight: 1.25 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#1a1a2e' }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: colors.ink }}>
                     {user
                       ? (user.fullName || `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email)
                       : 'Usuario'}
                   </div>
-                  <div style={{ fontSize: 10, color: '#9aa1ab' }}>
+                  <div style={{ fontSize: 10, color: colors.muted2 }}>
                     {roleDisplayName}
                   </div>
                 </div>
@@ -727,7 +727,7 @@ export default function MainLayout() {
             message="Tu cuenta está en modo solo lectura"
             description="Tu período de prueba finalizó o la suscripción está suspendida. Podés consultar toda tu información, pero no registrar operaciones hasta activar un plan."
             action={
-              <Button size="small" type="primary" onClick={() => navigate('/configuracion/suscripcion')} style={{ background: '#1faec2' }}>
+              <Button size="small" type="primary" onClick={() => navigate('/configuracion/suscripcion')} style={{ background: colors.action }}>
                 Activar mi plan
               </Button>
             }
@@ -761,7 +761,7 @@ export default function MainLayout() {
           background: 'rgba(240,242,247,0.92)',
           backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
           borderTop: '1px solid rgba(0,0,0,0.06)',
-          fontSize: 11, color: '#6b7280',
+          fontSize: 11, color: colors.muted,
           transition: 'left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
         }}>
           <span><strong style={{ color: colors.ink }}>Lucía</strong> ERP · © {new Date().getFullYear()} GLL Consulting</span>
