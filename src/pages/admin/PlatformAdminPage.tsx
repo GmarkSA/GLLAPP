@@ -881,7 +881,7 @@ function TemplatesTab() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12, marginBottom: 28 }}>
             {templates.map(tpl => (
               <Card key={tpl.id} size="small"
-                style={{ border: `1.5px solid ${colors.admin}`, borderRadius: 10 }}
+                style={{ border: `1px solid ${colors.border}`, borderRadius: 10 }}
                 extra={
                   <Space size={4}>
                     <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(tpl)} />
@@ -1550,7 +1550,7 @@ export default function PlatformAdminPage() {
       title: 'Usuarios', dataIndex: 'usersCount', width: 80, align: 'center' as const,
       render: (v: number | undefined, r) => (
         <Tooltip title="Ver / bloquear / habilitar usuarios">
-          <a style={{ color: colors.admin, fontWeight: 500 }} onClick={() => openDetail(r.id)}>{v ?? 0}</a>
+          <a style={{ color: colors.actionText, fontWeight: 500 }} onClick={() => openDetail(r.id)}>{v ?? 0}</a>
         </Tooltip>
       ),
     },

@@ -95,7 +95,7 @@ El interceptor de axios agrega automáticamente:
 
 - **Formularios**: `<Form layout="vertical" size="small">` siempre
 - **Grids**: CSS Grid (`display: grid; grid-template-columns: ...`) — no usar `Row/Col` de Antd
-- **Colores**: solo los tokens de `src/styles/theme.ts` y las piezas de `src/components/ui` (ver «Estándar de diseño» en CLAUDE.md). Botón principal y enlaces en cian oscuro `#0b7f8e`; el navy `#1B3A6B` es solo de Admin GLL
+- **Colores**: solo los tokens de `src/styles/theme.ts` y las piezas de `src/components/ui` (ver «Estándar de diseño» en CLAUDE.md). Botón principal y enlaces en cian oscuro `#0b7f8e`; Admin GLL usa el mismo estilo que los clientes, sin navy
 - **Moneda guatemalteca**: `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 - **Fechas**: Day.js con `format('DD/MM/YYYY')`
 - **Tablas con scroll**: `scroll={{ x: 'max-content', y: 'calc(100vh - 280px)' }}` para headers fijos

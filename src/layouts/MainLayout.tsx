@@ -435,13 +435,13 @@ export default function MainLayout() {
       {isImpersonating && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-          background: colors.admin, color: colors.surface, // banner del soporte de GLL: color de Admin, no del cliente
+          background: colors.ink, color: colors.surface, // banner del soporte de GLL: oscuro para que no se confunda con la pantalla del cliente
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16,
           padding: '6px 24px', fontSize: 13, fontWeight: 500,
         }}>
           <span style={{ opacity: 0.7 }}>👁</span>
           <span>
-            Soporte de GLL en: <strong style={{ color: colors.adminAccent }}>{impersonationTenantName}</strong>
+            Soporte de GLL en: <strong style={{ color: colors.action }}>{impersonationTenantName}</strong>
             {' '}— Cada cambio queda en el historial del cliente
           </span>
           <Button

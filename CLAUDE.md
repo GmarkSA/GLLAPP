@@ -130,7 +130,7 @@ Ubicado en `src/components/DocumentForm/LineItemsEditor.tsx`. Usado en Facturas,
 ### Convenciones de formularios
 - Todos los formularios usan `Form` de Ant Design con `layout="vertical"` y `size="small"`
 - Grids con CSS Grid (`display: grid; grid-template-columns: ...`) — no usar `Row/Col` de Antd en formularios internos
-- Colores: solo los tokens de `src/styles/theme.ts` (ver «Estándar de diseño» abajo). El navy `#1B3A6B` es solo de Admin GLL
+- Colores: solo los tokens de `src/styles/theme.ts` (ver «Estándar de diseño» abajo). Admin GLL usa el mismo estilo que los clientes, sin navy
 - Formatos de moneda guatemalteca: `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 - Fechas: Day.js con `format('DD/MM/YYYY')`
 
@@ -151,7 +151,7 @@ Modelo vivo: Bancos › Cuentas bancarias y el área Admin GLL.
 
 - **Colores:** ningún color escrito a mano en pantallas (ESLint avisa). Botón principal y enlaces en cian
   oscuro `actionText` (#0b7f8e); cian `action` (#1faec2) solo para selección de menú, pestaña activa y foco;
-  naranja nunca en botones. Navy `admin` solo dentro de Admin GLL.
+  naranja nunca en botones. Admin GLL lleva el mismo estilo que los clientes; lo distingue la etiqueta ADMIN.
 - **Encabezado:** `<PageHeader icon title subtitle actions ruta? extra?>` — ícono gris sin fondo, un solo
   botón principal.
 - **Estados:** `<EstadoPunto tono="bien|atencion|alerta|neutro">` (texto negro + punto). Tipos y categorías:

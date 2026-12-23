@@ -106,7 +106,7 @@ const ordenTrimestre = (t: string) => {
 
 function Seccion({ titulo, ayuda, vacio, children }: { titulo: string; ayuda: string; vacio: boolean; children: ReactNode }) {
   return (
-    <Card size="small" title={titulo} style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}>
+    <Card size="small" title={titulo} style={{ marginBottom: 12, borderTop: `3px solid ${colors.border}` }}>
       {vacio
         ? <Text type="secondary" style={{ fontSize: 13 }}>{ayuda}</Text>
         : children}
@@ -157,7 +157,7 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
   return (
     <div style={DOS_COLUMNAS}>
       <div>
-        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.admin }}>VISIÓN · hacia dónde vamos</Text>
+        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.ink }}>VISIÓN · hacia dónde vamos</Text>
         <Seccion titulo="Valores centrales" vacio={!v.valores.length}
           ayuda="De 3 a 7 frases que describen cómo somos y cómo trabajamos. Sirven para contratar, reconocer y decidir.">
           {v.valores.map((x, i) => (
@@ -191,12 +191,12 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
         </Seccion>
       </div>
       <div>
-        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.admin }}>TRACCIÓN · cómo llegamos</Text>
+        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.ink }}>TRACCIÓN · cómo llegamos</Text>
         <Seccion titulo="Plan a 1 año" vacio={imagenVacia(uno, uno.metas)}
           ayuda="Lo que logramos este año: ingresos, ganancia, medibles y de 3 a 7 metas.">
           <Imagen v={uno} comoSeVe={{ titulo: 'Metas del año', items: uno.metas }} />
         </Seccion>
-        <Card size="small" title="Rocks abiertos" style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}
+        <Card size="small" title="Rocks abiertos" style={{ marginBottom: 12, borderTop: `3px solid ${colors.border}` }}
           extra={<Link to="/admin/ops/rocks">Ver Rocks</Link>}>
           {rocks === null && <Text type="warning">No se pudieron cargar los rocks. Ábrelos en Rocks.</Text>}
           {rocks && (rocks.length
@@ -209,7 +209,7 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
             ))
             : <Text type="secondary">No hay rocks abiertos.</Text>)}
         </Card>
-        <Card size="small" title="Issues de largo plazo" style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}
+        <Card size="small" title="Issues de largo plazo" style={{ marginBottom: 12, borderTop: `3px solid ${colors.border}` }}
           extra={<Link to="/admin/ops/issues">Ver Issues</Link>}>
           {issues === null && <Text type="warning">No se pudieron cargar los issues. Ábrelos en Issues.</Text>}
           {issues && (issues.length
