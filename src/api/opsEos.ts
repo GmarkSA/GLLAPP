@@ -70,6 +70,8 @@ export interface ResumenEos {
   issuesPrioridadAlta: number
   todosAbiertos:       number
   todosVencidos:       number
+  /** Todo lo guardado, abierto o cerrado. */
+  elementos:           number
 }
 
 export interface FilaPlan {

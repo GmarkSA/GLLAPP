@@ -23,7 +23,7 @@ vi.mock('../../../api/opsEos', () => ({
   opsEosApi: {
     resumen: vi.fn(async () => ({
       trimestre: 'Q1-2027', hoy: '2027-01-10', rocksTotal: 9, rocksEnCamino: 7, rocksFueraDeCamino: 1, rocksHechas: 1,
-      rocksTrimestre: 8, issuesAbiertos: 14, issuesPrioridadAlta: 2, todosAbiertos: 24, todosVencidos: 3,
+      rocksTrimestre: 8, issuesAbiertos: 14, issuesPrioridadAlta: 2, todosAbiertos: 24, todosVencidos: 3, elementos: 47,
     })),
     personas: vi.fn(async () => PERSONAS),
     importar: vi.fn(),
@@ -77,6 +77,7 @@ describe('pantallas del EOS', () => {
     expect(t).toContain('Rocks de Q1-2027')
     expect(t).toContain('7 en camino')
     expect(t).toContain('3 con la fecha pasada')
+    expect(t).not.toContain('Todavía no hay nada cargado')
   })
 
   it('un rock de dos personas muestra a las dos, y su estado cambia con un clic', async () => {

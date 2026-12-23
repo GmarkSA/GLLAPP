@@ -49,7 +49,8 @@ export default function OpsResumenPage() {
 
   useEffect(() => { void cargar() }, [cargar])
 
-  const vacio = resumen && resumen.rocksTotal + resumen.issuesAbiertos + resumen.todosAbiertos === 0
+  // Vacío de verdad: ni abierto ni cerrado. Lo resuelto o hecho también cuenta.
+  const vacio = resumen?.elementos === 0
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 1100 }}>
