@@ -7,6 +7,9 @@ import { CAP_LABEL, type CapAdmin } from '../../auth/accesoAdmin'
 
 const { Text } = Typography
 
+/** Lo que se marca por persona; 'admin.acceso' va implícito al ser staff. */
+export const CAPS_EDITABLES: CapAdmin[] = ['admin.operaciones', 'admin.soporte']
+
 /**
  * Equipo interno de GLL: Super Admins y staff. Solo lo ve el Super Admin.
  * Aquí se marca a alguien como staff (por correo) y se elige qué partes de
@@ -18,6 +21,7 @@ export default function EquipoGllPanel() {
   const [error, setError]     = useState<string | null>(null)
   const [email, setEmail]     = useState('')
   const [conOps, setConOps]   = useState(false)
+  const [conSoporte, setConSoporte] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
   const cargar = useCallback(async () => {
@@ -52,8 +56,11 @@ export default function EquipoGllPanel() {
   const agregar = async () => {
     const correo = email.trim().toLowerCase()
     if (!correo) return
-    const ok = await guardar(correo, true, conOps ? ['admin.acceso', 'admin.operaciones'] : ['admin.acceso'])
-    if (ok) { setEmail(''); setConOps(false) }
+    const caps: CapAdmin[] = ['admin.acceso']
+    if (conOps) caps.push('admin.operaciones')
+    if (conSoporte) caps.push('admin.soporte')
+    const ok = await guardar(correo, true, caps)
+    if (ok) { setEmail(''); setConOps(false); setConSoporte(false) }
   }
 
   const columnas: ColumnsType<MiembroStaff> = [
@@ -82,7 +89,7 @@ export default function EquipoGllPanel() {
         ? <Text type="secondary">Todo Admin</Text>
         : (
           <Space direction="vertical" size={2}>
-            {(['admin.operaciones'] as CapAdmin[]).map(cap => (
+            {CAPS_EDITABLES.map(cap => (
               <Checkbox
                 key={cap}
                 checked={m.capsAdmin.includes(cap)}
@@ -135,6 +142,7 @@ export default function EquipoGllPanel() {
           style={{ width: 280 }}
         />
         <Checkbox checked={conOps} onChange={e => setConOps(e.target.checked)}>{CAP_LABEL['admin.operaciones']}</Checkbox>
+        <Checkbox checked={conSoporte} onChange={e => setConSoporte(e.target.checked)}>{CAP_LABEL['admin.soporte']}</Checkbox>
         <Button type="primary" icon={<UserAddOutlined />} loading={guardando} onClick={agregar} disabled={!email.trim()}>
           Agregar al staff
         </Button>
