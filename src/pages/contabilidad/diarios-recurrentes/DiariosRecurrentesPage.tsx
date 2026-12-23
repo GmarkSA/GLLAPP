@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Table, Tag, Space, Popconfirm, message, Switch,
+  Button, Table, Space, Popconfirm, message, Switch,
   Typography, Tooltip, Modal,
 } from 'antd'
 import {
@@ -17,6 +17,8 @@ import {
   deleteAsientoRecurrente,
   type AsientoRecurrente, type HistorialAsientoRecurrente,
 } from '../../../api/asientos-recurrentes'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -61,7 +63,7 @@ export default function DiariosRecurrentesPage() {
       message.success(r.activo ? 'Plantilla desactivada' : 'Plantilla activada')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setActing(null) }
   }
 
@@ -72,7 +74,7 @@ export default function DiariosRecurrentesPage() {
       message.success(`Borrador generado en Diarios Manuales`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al generar')
+      message.error(mensajeDeError(e, 'No se pudo generar'))
     } finally { setActing(null) }
   }
 
@@ -82,7 +84,7 @@ export default function DiariosRecurrentesPage() {
     setHistLoading(true)
     try {
       setHistorial(await getHistorialAsientoRecurrente(r.id))
-    } catch { message.error('Error al cargar historial') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el historial')) }
     finally { setHistLoading(false) }
   }
 
@@ -93,7 +95,7 @@ export default function DiariosRecurrentesPage() {
       message.success('Plantilla desactivada')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setActing(null) }
   }
 
@@ -103,8 +105,8 @@ export default function DiariosRecurrentesPage() {
       render: (_: any, r: AsientoRecurrente) => (
         <div>
           <div style={{ fontWeight: 500 }}>{r.nombre}</div>
-          {r.descripcion && <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>{r.descripcion}</div>}
-          {r.autoPublicar && <div style={{ fontSize: 10, color: '#1faec2', marginTop: 2 }}>⚡ Auto-publica</div>}
+          {r.descripcion && <div style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>{r.descripcion}</div>}
+          {r.autoPublicar && <div style={{ fontSize: 10, color: colors.action, marginTop: 2 }}>⚡ Auto-publica</div>}
         </div>
       ),
     },
@@ -124,7 +126,7 @@ export default function DiariosRecurrentesPage() {
       title: 'Vence', width: 130,
       render: (_: any, r: AsientoRecurrente) =>
         r.nuncaVence
-          ? <Tag color="default">Nunca vence</Tag>
+          ? <Etiqueta color="default">Nunca vence</Etiqueta>
           : r.fechaFin ? dayjs(r.fechaFin).format('DD/MM/YYYY') : '—',
     },
     {
@@ -153,7 +155,6 @@ export default function DiariosRecurrentesPage() {
               okText="Generar"
               onConfirm={() => handleGenerar(r)}>
               <Button size="small" type="primary" icon={<PlayCircleOutlined />}
-                style={{ background: '#1faec2' }}
                 loading={acting === r.id}
                 disabled={!r.activo} />
             </Popconfirm>
@@ -183,9 +184,9 @@ export default function DiariosRecurrentesPage() {
     {
       title: 'Generación', dataIndex: 'estado', width: 110,
       render: (v: string) => (
-        <Tag color={v === 'generado' ? 'success' : 'error'}>
+        <Etiqueta color={v === 'generado' ? 'success' : 'error'}>
           {v === 'generado' ? 'OK' : 'Error'}
-        </Tag>
+        </Etiqueta>
       ),
     },
     {
@@ -211,7 +212,7 @@ export default function DiariosRecurrentesPage() {
           void:   { color: 'error',   label: 'Anulado' },
         }
         const s = m[v] ?? { color: 'default', label: v }
-        return <Tag color={s.color}>{s.label}</Tag>
+        return <Etiqueta color={s.color}>{s.label}</Etiqueta>
       },
     },
     {
@@ -227,7 +228,7 @@ export default function DiariosRecurrentesPage() {
     {
       title: 'Error', dataIndex: 'errorMsg',
       render: (v: string | null) => v
-        ? <Tooltip title={v}><span style={{ color: '#e5484d', fontSize: 11 }}>⚠ {v.slice(0, 50)}{v.length > 50 ? '…' : ''}</span></Tooltip>
+        ? <Tooltip title={v}><span style={{ color: colors.danger, fontSize: 11 }}>⚠ {v.slice(0, 50)}{v.length > 50 ? '…' : ''}</span></Tooltip>
         : '—',
     },
   ]
@@ -235,11 +236,10 @@ export default function DiariosRecurrentesPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Diarios recurrentes</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Diarios recurrentes</Title>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={load} />
           <Button type="primary" icon={<PlusOutlined />}
-            style={{ background: '#1faec2' }}
             onClick={() => navigate('/contabilidad/diarios-recurrentes/nueva')}>
             Nueva plantilla
           </Button>
@@ -271,7 +271,7 @@ export default function DiariosRecurrentesPage() {
                 {r.autoPublicar ? <><br />⚡ Auto-publica</> : null}
               </span>
             }
-            status={<Tag color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activa' : 'Inactiva'}</Tag>}
+            status={<Etiqueta color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activa' : 'Inactiva'}</Etiqueta>}
             extra={
               /**
                * En el teléfono la botonera de la fila no cabe, así que las
@@ -284,8 +284,7 @@ export default function DiariosRecurrentesPage() {
                     onClick={() => navigate(`/contabilidad/diarios-recurrentes/${r.id}`)} />
                   <Popconfirm title={`Generar borrador de "${r.nombre}" para el mes actual?`} okText="Generar"
                     onConfirm={() => handleGenerar(r)}>
-                    <Button size="small" type="primary" icon={<PlayCircleOutlined />}
-                      style={{ background: '#1faec2' }} loading={acting === r.id} disabled={!r.activo} />
+                    <Button size="small" type="primary" icon={<PlayCircleOutlined />} loading={acting === r.id} disabled={!r.activo} />
                   </Popconfirm>
                   <Button size="small" icon={<HistoryOutlined />} onClick={() => handleHistorial(r)} />
                   <Popconfirm title="¿Desactivar esta plantilla?" okText="Desactivar"

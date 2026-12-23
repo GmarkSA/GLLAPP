@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import {
   Card, Button, Select, DatePicker, Checkbox, InputNumber, Input,
-  Typography, Space, Tag, Alert, Collapse, Table, message,
+  Typography, Space, Alert, Collapse, Table, message,
   Divider, Form, Radio, Tooltip,
 } from 'antd'
 import { PrinterOutlined, ThunderboltOutlined, BankOutlined, SortAscendingOutlined, RocketOutlined } from '@ant-design/icons'
@@ -13,6 +13,8 @@ import {
   type PendingInvoice, type PendingInvoicesByVendor,
 } from '../../api/pagosRealizados'
 import { getBankAccounts } from '../../api/bancos'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Panel } = Collapse
@@ -183,17 +185,17 @@ export default function EmisionLoteChequesPage() {
       ),
     },
     { title: 'Factura', dataIndex: 'invoiceNumber', width: 140,
-      render: (val) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{val}</Text> },
+      render: (val) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{val}</Text> },
     { title: 'Emisión', dataIndex: 'invoiceDate', width: 100,
       render: (d: string) => <Text style={{ fontSize: 12 }}>{d ? dayjs(String(d).slice(0, 10)).format('DD/MM/YYYY') : '—'}</Text> },
     { title: 'Vencimiento', dataIndex: 'dueDate', width: 110,
       render: (d) => {
         if (!d) return <Text type="secondary">—</Text>
         const days = dayjs(d).diff(dayjs(), 'day')
-        return <Tag color={days < 0 ? '#e5484d' : days <= 7 ? '#ff7f00' : '#2ea172'}>{dayjs(d).format('DD/MM/YYYY')}</Tag>
+        return <Etiqueta color={days < 0 ? colors.danger : days <= 7 ? colors.accent : colors.success}>{dayjs(d).format('DD/MM/YYYY')}</Etiqueta>
       } },
     { title: 'Saldo', dataIndex: 'balance', width: 130, align: 'right' as const,
-      render: (val) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(Number(val))}</Text> },
+      render: (val) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(Number(val))}</Text> },
     {
       title: 'Monto a pagar', key: 'amt', width: 150, align: 'right' as const,
       render: (_, r) => {
@@ -230,13 +232,13 @@ export default function EmisionLoteChequesPage() {
       render: (d) => {
         if (!d) return <Text type="secondary">Sin fecha</Text>
         const days = dayjs(d).diff(dayjs(), 'day')
-        return <Tag color={days < 0 ? '#e5484d' : days <= 7 ? '#ff7f00' : '#2ea172'}>{dayjs(d).format('DD/MM/YYYY')}</Tag>
+        return <Etiqueta color={days < 0 ? colors.danger : days <= 7 ? colors.accent : colors.success}>{dayjs(d).format('DD/MM/YYYY')}</Etiqueta>
       } },
     { title: 'Proveedor', dataIndex: 'vendorName', ellipsis: true },
     { title: 'Factura', dataIndex: 'invoiceNumber', width: 140,
-      render: (val) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{val}</Text> },
+      render: (val) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{val}</Text> },
     { title: 'Saldo', dataIndex: 'balance', width: 130, align: 'right' as const,
-      render: (val) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(Number(val))}</Text> },
+      render: (val) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(Number(val))}</Text> },
     {
       title: 'Monto a pagar', key: 'amt', width: 150, align: 'right' as const,
       render: (_, r) => {
@@ -303,13 +305,13 @@ export default function EmisionLoteChequesPage() {
     <div style={{ maxWidth: 1100, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <Space>
-          <PrinterOutlined style={{ fontSize: 20, color: '#1faec2' }} />
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Emisión de cheques en lote</Title>
+          <PrinterOutlined style={{ fontSize: 20, color: colors.action }} />
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Emisión de cheques en lote</Title>
         </Space>
         {totalChecks > 0 && (
-          <Tag color="#1faec2" style={{ fontSize: 13, padding: '4px 12px' }}>
+          <Etiqueta color={colors.action} style={{ fontSize: 13, padding: '4px 12px' }}>
             {totalChecks} proveedor{totalChecks > 1 ? 'es' : ''} seleccionado{totalChecks > 1 ? 's' : ''} — {fmtQ(grandTotal)}
-          </Tag>
+          </Etiqueta>
         )}
       </div>
 
@@ -377,7 +379,7 @@ export default function EmisionLoteChequesPage() {
                 disabled={totalChecks === 0}
                 icon={<PrinterOutlined />}
                 style={totalChecks > 0
-                  ? { background: '#1B3A6B', borderColor: '#1B3A6B', color: '#fff', whiteSpace: 'nowrap' }
+                  ? { color: colors.surface, whiteSpace: 'nowrap' }
                   : { whiteSpace: 'nowrap' } /* deshabilitado: estilo estándar legible */}
                 size="middle"
               >
@@ -392,7 +394,7 @@ export default function EmisionLoteChequesPage() {
         {/* Distribución automática por monto */}
         <Card
           bordered={false}
-          style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16, background: '#f8fcff' }}
+          style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16, background: colors.surface }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
             <div>
@@ -431,9 +433,9 @@ export default function EmisionLoteChequesPage() {
                     style={{ width: 250 }}
                   />
                   {rango && (
-                    <Tag color={invoicesEnRango.length ? '#1faec2' : 'default'} style={{ margin: 0 }}>
+                    <Etiqueta color={invoicesEnRango.length ? colors.action : 'default'} style={{ margin: 0 }}>
                       {invoicesEnRango.length} factura(s) · {fmtQ(totalEnRango)} pendiente
-                    </Tag>
+                    </Etiqueta>
                   )}
                 </Space>
               </div>
@@ -442,17 +444,17 @@ export default function EmisionLoteChequesPage() {
               <Button
                 icon={<RocketOutlined />}
                 onClick={autoApply}
-                style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                style={{ borderColor: colors.action, color: colors.action }}
               >
                 Distribuir automáticamente
               </Button>
             </Tooltip>
             {totalBudget && grandTotal > 0 && (
-              <Tag color={grandTotal > totalBudget ? '#e5484d' : '#2ea172'} style={{ alignSelf: 'center' }}>
+              <Etiqueta color={grandTotal > totalBudget ? colors.danger : colors.success} style={{ alignSelf: 'center' }}>
                 {grandTotal > totalBudget
                   ? `Excede en ${fmtQ(grandTotal - totalBudget)}`
                   : `Disponible: ${fmtQ(totalBudget - grandTotal)}`}
-              </Tag>
+              </Etiqueta>
             )}
           </div>
         </Card>
@@ -512,13 +514,13 @@ export default function EmisionLoteChequesPage() {
                       <Space>
                         <BankOutlined />
                         <Text strong>{v.vendorName}</Text>
-                        <Tag>{v.invoices.length} factura{v.invoices.length > 1 ? 's' : ''}</Tag>
+                        <Etiqueta>{v.invoices.length} factura{v.invoices.length > 1 ? 's' : ''}</Etiqueta>
                       </Space>
                       <Space>
                         {selCount > 0 && (
-                          <Tag color="#1faec2">
+                          <Etiqueta color={colors.action}>
                             <ThunderboltOutlined /> {selCount} selec. — {fmtQ(selTotal)}
-                          </Tag>
+                          </Etiqueta>
                         )}
                         <Button
                           size="small"
@@ -541,13 +543,13 @@ export default function EmisionLoteChequesPage() {
                     pagination={false}
                     onRow={(r) => ({ onClick: () => toggleInvoice(v.vendorId, v.vendorName, r), style: { cursor: 'pointer' } })}
                     summary={() => selCount > 0 ? (
-                      <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                      <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                         <Table.Summary.Cell index={0} colSpan={3}>
                           <Text strong>{selCount} factura{selCount > 1 ? 's' : ''} seleccionada{selCount > 1 ? 's' : ''}</Text>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3} />
                         <Table.Summary.Cell index={4} align="right">
-                          <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(selTotal)}</Text>
+                          <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(selTotal)}</Text>
                         </Table.Summary.Cell>
                       </Table.Summary.Row>
                     ) : null}
@@ -561,7 +563,7 @@ export default function EmisionLoteChequesPage() {
         {/* Resumen del lote y botón */}
         {totalChecks > 0 && (
           <Card
-            style={{ marginTop: 16, borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', background: '#fafbfc' }}
+            style={{ marginTop: 16, borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', background: colors.neutralSoft }}
             bordered={false}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -582,7 +584,6 @@ export default function EmisionLoteChequesPage() {
                   htmlType="submit"
                   loading={submitting}
                   icon={<PrinterOutlined />}
-                  style={{ background: '#1faec2' }}
                   size="middle"
                 >
                   Generar {totalChecks} {mode === 'check' ? `cheque${totalChecks > 1 ? 's' : ''}` : `pago${totalChecks > 1 ? 's' : ''}`} — {fmtQ(grandTotal)}

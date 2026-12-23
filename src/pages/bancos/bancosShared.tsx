@@ -6,8 +6,10 @@ import {
   WalletOutlined,
 } from '@ant-design/icons'
 import type { BankAccountType } from '../../api/bancos'
+import { colors } from '../../styles/theme'
 
-export const NAVY = '#1faec2'
+/** Color de acento de Bancos: el cian oscuro de las acciones (los botones principales ya lo toman del tema). */
+export const NAVY = colors.actionText
 
 export const formGrid = {
   display: 'grid',
@@ -51,7 +53,7 @@ export const moneyFmt = (n: number, currency = 'GTQ') =>
     maximumFractionDigits: 2,
   })}`
 
-export const accountTypeIcon = (type: BankAccountType, color = NAVY) => {
+export const accountTypeIcon = (type: BankAccountType, color: string = colors.muted) => {
   if (type === 'credit_card') return <CreditCardOutlined style={{ color }} />
   if (type === 'petty_cash') return <WalletOutlined style={{ color }} />
   if (type === 'investment') return <LineChartOutlined style={{ color }} />

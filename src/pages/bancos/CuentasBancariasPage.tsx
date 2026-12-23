@@ -8,7 +8,6 @@ import {
   Select,
   Space,
   Table,
-  Tag,
   Tooltip,
   Typography,
   message,
@@ -44,6 +43,7 @@ import {
 } from '../../api/bancos'
 import { accountTypeIcon, moneyFmt, pageHeaderStyle, panelStyle } from './bancosShared'
 import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -128,9 +128,9 @@ export default function CuentasBancariasPage() {
         status: status || undefined,
       })
       setAccounts(Array.isArray(data) ? data : [])
-    } catch {
+    } catch (e) {
       setAccounts([])
-      message.error('No se pudieron cargar las cuentas bancarias')
+      message.error(mensajeDeError(e, 'No se pudieron cargar las cuentas bancarias'))
     } finally {
       setLoading(false)
     }
@@ -153,8 +153,8 @@ export default function CuentasBancariasPage() {
       const res = await refreshBankBalance(account.id)
       message.success(`Saldo actualizado: ${moneyFmt(res.balance, account.currency)}`)
       load()
-    } catch {
-      message.error('No se pudo actualizar el saldo')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar el saldo'))
     }
   }
 
@@ -168,8 +168,8 @@ export default function CuentasBancariasPage() {
         message.success('Cuenta activada')
       }
       load()
-    } catch {
-      message.error('No se pudo actualizar el estado')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar el estado'))
     }
   }
 
@@ -217,7 +217,7 @@ export default function CuentasBancariasPage() {
       width: 160,
       sorter: (a, b) => (a.type ?? '').localeCompare(b.type ?? ''),
       render: (v: BankAccountType) => {
-        return <Tag style={etiquetaNeutra}>{ACCOUNT_TYPE_CONFIG[v]?.label ?? v}</Tag>
+        return <Etiqueta style={etiquetaNeutra}>{ACCOUNT_TYPE_CONFIG[v]?.label ?? v}</Etiqueta>
       },
     },
     {
@@ -264,7 +264,7 @@ export default function CuentasBancariasPage() {
       dataIndex: 'glAccountCode',
       width: 130,
       render: (_, row) => row.glAccountCode
-        ? <Tooltip title={row.glAccountName}><Tag style={etiquetaNeutra}>{row.glAccountCode}</Tag></Tooltip>
+        ? <Tooltip title={row.glAccountName}><Etiqueta style={etiquetaNeutra}>{row.glAccountCode}</Etiqueta></Tooltip>
         : <Punto color={colors.accent}>Sin vincular</Punto>,
     },
     {
@@ -428,7 +428,7 @@ export default function CuentasBancariasPage() {
                   ? 'Saldo banco pendiente'
                   : `Banco ${moneyFmt(Number(row.bankBalance), row.currency)}`
               }
-              status={row.status !== 'active' ? <Tag color="default">Inactiva</Tag> : null}
+              status={row.status !== 'active' ? <Etiqueta color="default">Inactiva</Etiqueta> : null}
             />
           )}
         />

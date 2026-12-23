@@ -84,6 +84,8 @@ import {
 import { getApiError } from '../../api/axios'
 import { getExchangeRateForDate, tipoDeCambioOficial } from '../../api/monedas'
 import { simboloDeMoneda, accountTypeIcon, formGrid, moneyFmt, NAVY, pageHeaderStyle, panelStyle } from './bancosShared'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 /** Marca para abrir el modal de un movimiento que no trae enlace a su póliza. */
 const SIN_POLIZA = 'sin-poliza'
@@ -118,8 +120,8 @@ function TransactionModal({ open, account, onClose, onSaved }: {
       form.resetFields()
       onSaved()
       onClose()
-    } catch {
-      message.error('No se pudo registrar la transaccion')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo registrar la transacción'))
     } finally {
       setSaving(false)
     }
@@ -132,7 +134,7 @@ function TransactionModal({ open, account, onClose, onSaved }: {
       onCancel={() => { form.resetFields(); onClose() }}
       onOk={handleSave}
       okText="Registrar"
-      okButtonProps={{ loading: saving, style: { background: NAVY } }}
+      okButtonProps={{ loading: saving }}
       destroyOnClose
     >
       <Form form={form} layout="vertical" size="small" initialValues={{ transactionDate: dayjs(), type: 'debit', exchangeRate: 1 }}>
@@ -440,8 +442,8 @@ function ImportModal({ open, account, onClose, onSaved }: {
       setRawMatrix(null)
       onSaved()
       onClose()
-    } catch {
-      message.error('No se pudo importar el estado de cuenta')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo importar el estado de cuenta'))
     } finally {
       setSaving(false)
     }
@@ -455,24 +457,24 @@ function ImportModal({ open, account, onClose, onSaved }: {
       onCancel={() => { setRows([]); setRawMatrix(null); setIsPdf(false); onClose() }}
       footer={[
         <Button key="cancel" onClick={() => { setRows([]); setRawMatrix(null); setIsPdf(false); onClose() }}>Cancelar</Button>,
-        <Button key="import" type="primary" disabled={!rows.length} loading={saving} onClick={handleImport} style={{ background: NAVY }}>
+        <Button key="import" type="primary" disabled={!rows.length} loading={saving} onClick={handleImport}>
           Importar {rows.length || ''} movimientos
         </Button>,
       ]}
       destroyOnClose
     >
       {/* Selector de período siempre visible — necesario para PDF BI que muestra solo el día */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '6px 10px', background: '#f8f9fc', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 12 }}>
-        <span style={{ color: '#6b7280' }}>Período del estado:</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '6px 10px', background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, fontSize: 12 }}>
+        <span style={{ color: colors.muted }}>Período del estado:</span>
         <Select size="small" value={periodMonth} onChange={handleMonthChange} style={{ width: 120 }}
           options={[{v:1,l:'Enero'},{v:2,l:'Febrero'},{v:3,l:'Marzo'},{v:4,l:'Abril'},{v:5,l:'Mayo'},{v:6,l:'Junio'},{v:7,l:'Julio'},{v:8,l:'Agosto'},{v:9,l:'Septiembre'},{v:10,l:'Octubre'},{v:11,l:'Noviembre'},{v:12,l:'Diciembre'}].map(x=>({value:x.v,label:x.l}))} />
         <Select size="small" value={periodYear} onChange={handleYearChange} style={{ width: 82 }}
           options={Array.from({length:4},(_,i)=>({value:dayjs().year()-i,label:String(dayjs().year()-i)}))} />
-        <span style={{ color: '#9aa1ab', fontSize: 11 }}>Requerido para PDF Banco Industrial (muestra solo el día)</span>
+        <span style={{ color: colors.muted2, fontSize: 11 }}>Requerido para PDF Banco Industrial (muestra solo el día)</span>
       </div>
       <Upload.Dragger beforeUpload={beforeUpload} showUploadList={false} accept=".xlsx,.xls,.csv,.pdf">
         <p className="ant-upload-drag-icon">
-          {isPdf ? <FilePdfOutlined style={{ color: '#e5484d' }} /> : <FileExcelOutlined style={{ color: NAVY }} />}
+          {isPdf ? <FilePdfOutlined style={{ color: colors.danger }} /> : <FileExcelOutlined style={{ color: colors.muted }} />}
         </p>
         <p className="ant-upload-text">Arrastra o selecciona un archivo Excel, CSV o PDF</p>
         <p className="ant-upload-hint">Estado de cuenta Banco Industrial y otros bancos guatemaltecos.</p>
@@ -491,13 +493,13 @@ function ImportModal({ open, account, onClose, onSaved }: {
             { title: 'Descripcion', dataIndex: 'description', ellipsis: true, minWidth: 220 },
             { title: 'Ref.',        dataIndex: 'reference',        width: 100 },
             { title: 'Tipo',        dataIndex: 'type',             width: 100,
-              render: (v: string) => <Tag color={v === 'credit' ? '#2ea172' : '#e5484d'}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Tag> },
+              render: (v: string) => <Etiqueta color={v === 'credit' ? colors.success : colors.danger}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Etiqueta> },
             { title: 'Monto',       dataIndex: 'amount',           width: 140, align: 'right',
               render: (v: number) => <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>{moneyFmt(Number(v), account?.currency)}</span> },
             { title: 'Saldo',       dataIndex: 'runningBalance',   width: 140, align: 'right',
               render: (v: number | undefined) => v != null && v > 0
-                ? <span style={{ fontVariantNumeric: 'tabular-nums', color: '#6b7280', fontSize: 12 }}>{moneyFmt(v, account?.currency)}</span>
-                : <span style={{ color: '#d1d5db' }}>—</span> },
+                ? <span style={{ fontVariantNumeric: 'tabular-nums', color: colors.muted, fontSize: 12 }}>{moneyFmt(v, account?.currency)}</span>
+                : <span style={{ color: colors.borderStrong }}>—</span> },
           ]}
         />
       )}
@@ -696,8 +698,8 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
       const updated = await postAsiento(jeId)
       setJe(updated)
       message.success('Póliza publicada — ya impacta en reportes financieros')
-    } catch {
-      message.error('No se pudo publicar la póliza')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo publicar la póliza'))
     } finally {
       setSaving(false)
     }
@@ -720,11 +722,11 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
       {!loading && fallo && (
         <div style={{ padding: '8px 0 4px' }}>
           <div style={{
-            background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8,
+            background: colors.dangerSoft, border: `1px solid ${colors.dangerSoft}`, borderRadius: 8,
             padding: '12px 14px', marginBottom: 14,
           }}>
             <Text strong style={{ fontSize: 13 }}>No se pudo consultar la póliza</Text>
-            <div style={{ fontSize: 12, color: '#9b3a3a', marginTop: 4 }}>{fallo}</div>
+            <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 4 }}>{fallo}</div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Button onClick={onClose}>Cerrar</Button>
@@ -738,11 +740,11 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
       {!loading && !fallo && !je && transaction && (
         <div style={{ padding: '8px 0 4px' }}>
           <div style={{
-            background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8,
+            background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 8,
             padding: '12px 14px', marginBottom: 14,
           }}>
             <Text strong style={{ fontSize: 13 }}>Este movimiento está categorizado pero no tiene póliza contable.</Text>
-            <div style={{ fontSize: 12, color: '#9a6b3f', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 4 }}>
               Se contabiliza {moneyFmt(Number(transaction.amount), currency)} del {String(transaction.transactionDate || '').split('T')[0].split('-').reverse().join('/')}
               {' '}contra <Text strong style={{ fontSize: 12 }}>{transaction.accountCode ? `${transaction.accountCode} — ${transaction.accountName}` : 'la cuenta con la que se categorizó'}</Text>
               {isForeign && tcBanguat != null && <> al tipo de cambio de Banguat de ese día ({tcBanguat}), es decir {fmtQ(correcto ?? 0)}</>}.
@@ -751,11 +753,11 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
 
           {motivo && (
             <div style={{
-              background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8,
+              background: colors.dangerSoft, border: `1px solid ${colors.dangerSoft}`, borderRadius: 8,
               padding: '12px 14px', marginBottom: 14,
             }}>
               <Text strong style={{ fontSize: 13 }}>No se pudo generar la póliza</Text>
-              <div style={{ fontSize: 12, color: '#9b3a3a', marginTop: 4 }}>{motivo}</div>
+              <div style={{ fontSize: 12, color: colors.inkSoft, marginTop: 4 }}>{motivo}</div>
               {!transaction.accountId && (
                 <Button
                   size="small" type="link" style={{ paddingLeft: 0, marginTop: 4 }}
@@ -768,7 +770,7 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
           )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" loading={saving} style={{ background: NAVY }} onClick={generar}>
+            <Button type="primary" loading={saving} onClick={generar}>
               Generar la póliza
             </Button>
             <Button onClick={onClose}>Cerrar</Button>
@@ -779,7 +781,7 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
         <>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
             <div><Text type="secondary" style={{ fontSize: 11 }}>FECHA</Text><div><Text strong>{String(je.entryDate).split('T')[0].split('-').reverse().join('/')}</Text></div></div>
-            <div><Text type="secondary" style={{ fontSize: 11 }}>ESTADO</Text><div><Tag color={je.status === 'posted' ? '#2ea172' : '#ff7f00'}>{je.status}</Tag></div></div>
+            <div><Text type="secondary" style={{ fontSize: 11 }}>ESTADO</Text><div><Etiqueta color={je.status === 'posted' ? colors.success : colors.accent}>{je.status}</Etiqueta></div></div>
             {/*
               * Un 1 en una póliza en moneda extranjera NO es un tipo de
               * cambio: es el valor por omisión de la columna, y significa que
@@ -802,21 +804,21 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
                  corregir—: se muestra la que corresponde y se aplica de un clic. */
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-                background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8,
+                background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 8,
                 padding: '10px 12px', marginBottom: 12, fontVariantNumeric: 'tabular-nums',
               }}>
                 <div>
                   <Text style={{ fontSize: 13 }}>
                     {moneyFmt(Number(transaction.amount), currency)} × {tcBanguat} = <Text strong>{fmtQ(correcto!)}</Text>
                   </Text>
-                  <div style={{ fontSize: 11, color: '#9a6b3f', marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: colors.inkSoft, marginTop: 2 }}>
                     Tipo de cambio de Banguat del {String(transaction.transactionDate || '').split('T')[0].split('-').reverse().join('/')}.
                     La póliza quedó contabilizada en {fmtQ(Number(je.totalDebit))}.
                   </div>
                 </div>
                 <Button
                   size="small" type="primary" loading={saving}
-                  style={{ background: NAVY, marginLeft: 'auto' }}
+                  style={{ marginLeft: 'auto' }}
                   onClick={() => corregirABanguat()}
                 >
                   Corregir la póliza
@@ -825,7 +827,7 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
             ) : (
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-                background: '#f8fafc', border: '1px solid #e8eef5', borderRadius: 8,
+                background: colors.neutralSoft, border: `1px solid ${colors.border}`, borderRadius: 8,
                 padding: '8px 12px', marginBottom: 12, fontVariantNumeric: 'tabular-nums',
               }}>
                 <Text style={{ fontSize: 13 }}>
@@ -836,7 +838,7 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
           )}
 
           {editing && (
-            <div style={{ background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+            <div style={{ background: colors.neutralSoft, border: `1px dashed ${colors.borderStrong}`, borderRadius: 8, padding: 12, marginBottom: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: isForeign ? '1fr 1fr' : '1fr', gap: 8, marginBottom: 8 }}>
                 <div>
                   <Text style={{ fontSize: 12 }}>Fecha del asiento</Text>
@@ -858,7 +860,7 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
                 Al guardar se reexpresan las líneas de la póliza con este tipo de cambio.
               </Text>
               <Space>
-                <Button size="small" type="primary" loading={saving} style={{ background: NAVY }} onClick={handleSave}>Guardar</Button>
+                <Button size="small" type="primary" loading={saving} onClick={handleSave}>Guardar</Button>
                 <Button size="small" onClick={() => setEditing(false)}>Cancelar</Button>
               </Space>
             </div>
@@ -872,9 +874,9 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
             columns={[
               { title: 'Cuenta', ellipsis: true, render: (_: any, l: any) => <Text style={{ fontSize: 12 }}>{l.accountCode} — {l.accountName}</Text> },
               { title: `Debe (${simboloDeLaVista})`,  dataIndex: 'debit',  width: 130, align: 'right' as const,
-                render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? '#1faec2' : '#ccc' }}>{fmtVista(v)}</Text> },
+                render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? colors.action : colors.muted2 }}>{fmtVista(v)}</Text> },
               { title: `Haber (${simboloDeLaVista})`, dataIndex: 'credit', width: 130, align: 'right' as const,
-                render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? '#2ea172' : '#ccc' }}>{fmtVista(v)}</Text> },
+                render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v > 0 ? colors.success : colors.muted2 }}>{fmtVista(v)}</Text> },
             ]}
             style={{ marginBottom: 12 }}
           />
@@ -894,7 +896,6 @@ function PolizaModal({ jeId, transaction, accountId, currency, isForeign, onSave
                   type="primary"
                   icon={<CheckCircleOutlined />}
                   loading={saving}
-                  style={{ background: '#2ea172', borderColor: '#2ea172' }}
                   onClick={handlePublish}
                 >
                   Publicar póliza
@@ -1162,8 +1163,8 @@ export default function TransaccionesPage() {
         ? `${res.matched} coincidencia${res.matched !== 1 ? 's' : ''} detectada${res.matched !== 1 ? 's' : ''} — filtra "Con coincidencia" para verlas`
         : 'No se encontraron nuevas coincidencias exactas')
       loadTransactions()
-    } catch {
-      message.error('No se pudieron buscar coincidencias')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron buscar coincidencias'))
     } finally {
       setMatching(false)
     }
@@ -1210,7 +1211,7 @@ export default function TransaccionesPage() {
     const gtq  = Number(row.baseAmount) || Number(row.amount) * tasa
     if (!gtq) return null
     return (
-      <div style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 11, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>
         {moneyFmt(gtq, 'GTQ')}{tasa > 0 && <span style={{ marginLeft: 4 }}>· TC {tasa}</span>}
       </div>
     )
@@ -1239,11 +1240,11 @@ export default function TransaccionesPage() {
       render: (v, row) => (
         <div>
           <Text strong>{v}</Text>
-          {row.reference && <div style={{ fontSize: 12, color: '#6b7280' }}>Ref. {row.reference}</div>}
+          {row.reference && <div style={{ fontSize: 12, color: colors.muted }}>Ref. {row.reference}</div>}
           {row.status === 'matched' && (
-            <Tag color="geekblue" icon={<BulbOutlined />} style={{ fontSize: 10, marginTop: 2, padding: '0 5px' }}>
+            <Etiqueta color="geekblue" icon={<BulbOutlined />} style={{ fontSize: 10, marginTop: 2, padding: '0 5px' }}>
               {row.rawData?.matchLabel ?? 'Coincidencia detectada'}
-            </Tag>
+            </Etiqueta>
           )}
         </div>
       ),
@@ -1257,7 +1258,7 @@ export default function TransaccionesPage() {
       render: (_, row) => row.type === 'credit'
         ? (
           <div>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>+ {moneyFmt(Number(row.amount), account?.currency)}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success }}>+ {moneyFmt(Number(row.amount), account?.currency)}</Text>
             {enQuetzales(row)}
           </div>
         )
@@ -1272,7 +1273,7 @@ export default function TransaccionesPage() {
       render: (_, row) => row.type === 'debit'
         ? (
           <div>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d' }}>- {moneyFmt(Number(row.amount), account?.currency)}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger }}>- {moneyFmt(Number(row.amount), account?.currency)}</Text>
             {enQuetzales(row)}
           </div>
         )
@@ -1285,7 +1286,7 @@ export default function TransaccionesPage() {
       sorter: (a, b) => (a.status ?? '').localeCompare(b.status ?? ''),
       render: v => {
       const cfg = TRANSACTION_STATUS_CONFIG[v as TransactionStatus] || TRANSACTION_STATUS_CONFIG.pending
-      return <Tag color={cfg.color}>{cfg.label}</Tag>
+      return <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta>
     } },
     {
       title: '',
@@ -1302,7 +1303,7 @@ export default function TransaccionesPage() {
             <Tooltip title={row.matchedJournalEntryId ? 'Ver póliza contable' : 'Revisar la contabilización'}>
               <Button
                 size="small" type="text"
-                icon={<FileTextOutlined style={{ color: row.matchedJournalEntryId ? NAVY : '#d08a3c' }} />}
+                icon={<FileTextOutlined style={{ color: row.matchedJournalEntryId ? colors.muted : colors.accent }} />}
                 onClick={() => {
                   setPolizaTx(row)
                   setPolizaJeId(row.matchedJournalEntryId || SIN_POLIZA)
@@ -1314,19 +1315,18 @@ export default function TransaccionesPage() {
             <>
               <Tooltip title="Marcar conciliada">
                 <Button
-                  size="small" type="text" icon={<CheckCircleOutlined style={{ color: '#2ea172' }} />}
+                  size="small" type="text" icon={<CheckCircleOutlined style={{ color: colors.success }} />}
                   onClick={() => Modal.confirm({
                     title: 'Marcar como conciliada',
                     content: 'Esta accion deja preparada la transaccion para conciliacion formal.',
                     okText: 'Confirmar',
-                    okButtonProps: { style: { background: NAVY } },
                     onOk: async () => { await updateTransaction(id!, row.id, { status: 'reconciled' }); loadTransactions() },
                   })}
                 />
               </Tooltip>
               <Tooltip title="Marcar pendiente">
                 <Button
-                  size="small" type="text" icon={<RollbackOutlined style={{ color: '#ff7f00' }} />}
+                  size="small" type="text" icon={<RollbackOutlined style={{ color: colors.accent }} />}
                   onClick={() => Modal.confirm({
                     title: 'Marcar como pendiente',
                     content: row.matchedJournalEntryId
@@ -1357,7 +1357,7 @@ export default function TransaccionesPage() {
               {row.status === 'matched' && (
                 <Tooltip title="Quitar coincidencia">
                   <Button
-                    size="small" type="text" icon={<CloseOutlined style={{ color: '#e5484d' }} />}
+                    size="small" type="text" icon={<CloseOutlined style={{ color: colors.danger }} />}
                     onClick={() => Modal.confirm({
                       title: 'Quitar coincidencia',
                       content: 'La transacción volverá a Pendiente para que puedas asignarle una categoría manualmente.',
@@ -1383,7 +1383,7 @@ export default function TransaccionesPage() {
               )}
               <Tooltip title="Categorizar">
                 <Button
-                  size="small" type="text" icon={<TagsOutlined style={{ color: NAVY }} />}
+                  size="small" type="text" icon={<TagsOutlined style={{ color: colors.muted }} />}
                   onClick={() => setCategorizarTx(row)}
                 />
               </Tooltip>
@@ -1423,7 +1423,7 @@ export default function TransaccionesPage() {
             {accountTypeIcon(account.type, cfg.color)}
           </div>
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{account.name}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{account.name}</Title>
             <Text type="secondary">{account.bankName} - {account.currency}</Text>
           </div>
         </div>
@@ -1432,14 +1432,14 @@ export default function TransaccionesPage() {
             <Button.Group>
               <Button
                 icon={<SyncOutlined spin />}
-                style={{ background: '#ff7f00', borderColor: '#ff7f00', color: '#fff' }}
+                style={{ background: colors.accent, borderColor: colors.accent, color: colors.surface }}
                 onClick={() => navigate(`/bancos/${account.id}/conciliacion?month=${activeSession.month}&year=${activeSession.year}&refSaldo=${activeSession.saldo}`)}
               >
                 Conciliacion en proceso ({mesesTx[activeSession.month - 1]})
               </Button>
               <Button
                 icon={<CloseOutlined />}
-                style={{ borderColor: '#ff7f00', color: '#ff7f00' }}
+                style={{ borderColor: colors.accent, color: colors.accent }}
                 title="Terminar sesión de conciliación"
                 onClick={() => { localStorage.removeItem(`conciliacion_${account.id}`); setActiveSession(null) }}
               />
@@ -1493,15 +1493,15 @@ export default function TransaccionesPage() {
           )}
           <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>Importar estado</Button>
           <Button icon={<ControlOutlined />} onClick={() => navigate('/bancos/reglas')}>Reglas bancarias</Button>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }} onClick={() => setTransactionOpen(true)}>Agregar transaccion</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setTransactionOpen(true)}>Agregar transaccion</Button>
         </Space>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 12 }}>
-        <Card size="small" style={panelStyle}><Statistic title="Saldo sistema" value={account.currentBalance} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: NAVY, fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Ingresos filtrados" value={summary.incoming} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: '#2ea172', fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Egresos filtrados" value={summary.outgoing} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: '#e5484d', fontSize: 18 }} /></Card>
-        <Card size="small" style={panelStyle}><Statistic title="Pendientes" value={summary.pending} valueStyle={{ color: summary.pending ? '#ff7f00' : '#2ea172', fontSize: 18 }} /></Card>
+        <Card size="small" style={panelStyle}><Statistic title="Saldo sistema" value={account.currentBalance} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: colors.ink, fontSize: 18 }} /></Card>
+        <Card size="small" style={panelStyle}><Statistic title="Ingresos filtrados" value={summary.incoming} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: colors.success, fontSize: 18 }} /></Card>
+        <Card size="small" style={panelStyle}><Statistic title="Egresos filtrados" value={summary.outgoing} formatter={v => moneyFmt(Number(v), account.currency)} valueStyle={{ color: colors.danger, fontSize: 18 }} /></Card>
+        <Card size="small" style={panelStyle}><Statistic title="Pendientes" value={summary.pending} valueStyle={{ color: summary.pending ? colors.accent : colors.success, fontSize: 18 }} /></Card>
         <Card
           size="small"
           style={{ ...panelStyle, cursor: 'pointer', border: status === 'matched' ? `2px solid ${NAVY}` : undefined }}
@@ -1510,12 +1510,12 @@ export default function TransaccionesPage() {
           <Statistic
             title={
               <Space size={4}>
-                <BulbOutlined style={{ color: summary.matched ? '#4d7cfe' : '#9ca3af' }} />
-                <span>Con coincidencia{status === 'matched' && <Tag color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Tag>}</span>
+                <BulbOutlined style={{ color: summary.matched ? colors.actionText : colors.muted2 }} />
+                <span>Con coincidencia{status === 'matched' && <Etiqueta color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Etiqueta>}</span>
               </Space>
             }
             value={summary.matched}
-            valueStyle={{ color: summary.matched ? '#4d7cfe' : '#9ca3af', fontSize: 18 }}
+            valueStyle={{ color: summary.matched ? colors.actionText : colors.muted2, fontSize: 18 }}
           />
         </Card>
       </div>
@@ -1538,16 +1538,16 @@ export default function TransaccionesPage() {
               style={{
                 cursor: 'pointer', margin: 0, borderRadius: 12, padding: '1px 10px',
                 fontSize: 12, userSelect: 'none',
-                border: `1px solid ${status === undefined ? NAVY : '#e5e7eb'}`,
-                background: status === undefined ? NAVY : '#fff',
-                color: status === undefined ? '#fff' : '#6b7280',
+                border: `1px solid ${status === undefined ? NAVY : colors.borderStrong}`,
+                background: status === undefined ? NAVY : colors.surface,
+                color: status === undefined ? colors.surface : colors.muted,
               }}
             >
               Todo
             </Tag>
             {Object.entries(TRANSACTION_STATUS_CONFIG).map(([value, cfg]) => {
               const active = status === value
-              const color  = cfg.color === 'default' ? '#8c8c8c' : cfg.color
+              const color  = cfg.color === 'default' ? colors.muted : cfg.color
               return (
                 <Tag
                   key={value}
@@ -1555,9 +1555,9 @@ export default function TransaccionesPage() {
                   style={{
                     cursor: 'pointer', margin: 0, borderRadius: 12, padding: '1px 10px',
                     fontSize: 12, userSelect: 'none',
-                    border: `1px solid ${active ? color : '#e5e7eb'}`,
-                    background: active ? color : '#fff',
-                    color: active ? '#fff' : '#6b7280',
+                    border: `1px solid ${active ? color : colors.borderStrong}`,
+                    background: active ? color : colors.surface,
+                    color: active ? colors.surface : colors.muted,
                   }}
                 >
                   {cfg.label}
@@ -1566,7 +1566,7 @@ export default function TransaccionesPage() {
             })}
           </Space>
           <Button size="small" icon={<RobotOutlined />} loading={matching} onClick={handleAutoMatch}
-            style={{ borderColor: '#4d7cfe', color: '#4d7cfe' }}>
+            style={{ borderColor: colors.actionText, color: colors.actionText }}>
             Buscar coincidencias
           </Button>
           {summary.matched > 0 && (
@@ -1576,10 +1576,9 @@ export default function TransaccionesPage() {
               onConfirm={handleBulkApply}
               okText="Categorizar todas"
               cancelText="Cancelar"
-              okButtonProps={{ style: { background: NAVY } }}
+              
             >
-              <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={bulkApplying}
-                style={{ background: '#2ea172', borderColor: '#2ea172' }}>
+              <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={bulkApplying}>
                 Categorizar {summary.matched} coincidencia{summary.matched !== 1 ? 's' : ''}
               </Button>
             </Popconfirm>
@@ -1628,11 +1627,11 @@ export default function TransaccionesPage() {
                   </span>
                 }
                 amount={
-                  <span style={{ color: esIngreso ? '#2ea172' : '#e5484d' }}>
+                  <span style={{ color: esIngreso ? colors.success : colors.danger }}>
                     {esIngreso ? '+ ' : '- '}{moneyFmt(Number(row.amount), account?.currency)}
                   </span>
                 }
-                status={<Tag color={cfgEstado.color}>{cfgEstado.label}</Tag>}
+                status={<Etiqueta color={cfgEstado.color}>{cfgEstado.label}</Etiqueta>}
                 amountSub={row.runningBalance == null
                   ? undefined
                   : `Saldo ${moneyFmt(Number(row.runningBalance), account?.currency)}`}
@@ -1667,7 +1666,7 @@ export default function TransaccionesPage() {
         open={conciliarOpen}
         onCancel={() => setConciliarOpen(false)}
         okText="Iniciar conciliacion"
-        okButtonProps={{ style: { background: NAVY }, disabled: conciliarSaldo == null }}
+        okButtonProps={{ disabled: conciliarSaldo == null }}
         onOk={() => {
           if (conciliarSaldo == null) { message.warning('Ingresa el saldo al cierre del estado de cuenta'); return }
           const session = { month: conciliarMes, year: conciliarAnio, saldo: conciliarSaldo }
@@ -1679,7 +1678,7 @@ export default function TransaccionesPage() {
       >
         <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
           <div>
-            <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Mes y año a conciliar</div>
+            <div style={{ fontSize: 12, color: colors.muted, marginBottom: 6 }}>Mes y año a conciliar</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <Select
                 size="small"
@@ -1696,7 +1695,7 @@ export default function TransaccionesPage() {
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Saldo al cierre del estado de cuenta bancario</div>
+            <div style={{ fontSize: 12, color: colors.muted, marginBottom: 6 }}>Saldo al cierre del estado de cuenta bancario</div>
             <InputNumber
               size="small"
               style={{ width: '100%' }}
@@ -1707,7 +1706,7 @@ export default function TransaccionesPage() {
               value={conciliarSaldo}
               onChange={v => setConciliarSaldo(v)}
             />
-            <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: colors.muted2, marginTop: 4 }}>
               Ingresa el saldo final que aparece en tu estado de cuenta del banco para este mes.
             </div>
           </div>
@@ -1734,15 +1733,15 @@ export default function TransaccionesPage() {
               { title: 'Período', render: (_, r) => `${mesesTx[r.month - 1]} ${r.year}`, width: 120 },
               { title: 'Saldo banco', dataIndex: 'saldoBanco', align: 'right', width: 130, render: v => moneyFmt(Number(v), account?.currency) },
               { title: 'Sin conciliar', dataIndex: 'diferencia', align: 'right', width: 120, render: v => (
-                <span style={{ color: Number(v) < 0.01 ? '#2ea172' : '#e5484d' }}>{moneyFmt(Number(v), account?.currency)}</span>
+                <span style={{ color: Number(v) < 0.01 ? colors.success : colors.danger }}>{moneyFmt(Number(v), account?.currency)}</span>
               )},
               { title: 'Estado', dataIndex: 'status', width: 95, render: v => (
-                <Tag color={v === 'approved' ? '#2ea172' : v === 'closed' ? NAVY : '#ff7f00'}>
+                <Etiqueta color={v === 'approved' ? colors.success : v === 'closed' ? NAVY : colors.accent}>
                   {v === 'approved' ? 'Aprobado' : v === 'closed' ? 'Cerrado' : 'Borrador'}
-                </Tag>
+                </Etiqueta>
               )},
               { title: 'Usuario', width: 140, render: (_, r) => (
-                <span style={{ fontSize: 12, color: '#6b7280' }}>
+                <span style={{ fontSize: 12, color: colors.muted }}>
                   {r.approvedByName || r.closedByName || '—'}
                 </span>
               )},
@@ -1765,7 +1764,7 @@ export default function TransaccionesPage() {
                         <Button
                           size="small"
                           type="primary"
-                          style={{ background: '#2ea172', borderColor: '#2ea172', fontSize: 11 }}
+                          style={{ fontSize: 11 }}
                           onClick={async () => {
                             try {
                               const updated = await approveReconciliationPeriod(id!, r.id)
@@ -1783,7 +1782,7 @@ export default function TransaccionesPage() {
                         <Button
                           size="small"
                           type="primary"
-                          style={{ background: NAVY, borderColor: NAVY, fontSize: 11 }}
+                          style={{ fontSize: 11 }}
                           onClick={() => {
                             const session = { month: r.month, year: r.year, saldo: Number(r.saldoBanco) }
                             localStorage.setItem(`conciliacion_${account!.id}`, JSON.stringify(session))
@@ -1828,7 +1827,7 @@ export default function TransaccionesPage() {
         open={showCerrarTx}
         onCancel={() => setShowCerrarTx(false)}
         okText="Cerrar período"
-        okButtonProps={{ style: { background: NAVY }, loading: savingPeriodTx, disabled: cerrarSaldo == null }}
+        okButtonProps={{ loading: savingPeriodTx, disabled: cerrarSaldo == null }}
         onOk={handleCerrarPeriodTx}
         width={420}
       >
@@ -1861,7 +1860,7 @@ export default function TransaccionesPage() {
         open={showEmailTx}
         onCancel={() => setShowEmailTx(false)}
         okText="Enviar correo"
-        okButtonProps={{ style: { background: NAVY }, loading: sendingEmailTx, disabled: !emailToTx }}
+        okButtonProps={{ loading: sendingEmailTx, disabled: !emailToTx }}
         onOk={handleSendEmailTx}
         width={440}
       >
@@ -1884,7 +1883,7 @@ export default function TransaccionesPage() {
             </div>
           </div>
           <div>
-            <Typography.Text style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Para (correo destino) <span style={{ color: '#e5484d' }}>*</span></Typography.Text>
+            <Typography.Text style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Para (correo destino) <span style={{ color: colors.danger }}>*</span></Typography.Text>
             <Input
               size="small"
               placeholder="correo@empresa.com"

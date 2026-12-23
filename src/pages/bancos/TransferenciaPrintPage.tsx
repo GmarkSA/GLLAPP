@@ -9,6 +9,7 @@ import dayjs from 'dayjs'
 import { getPagoRealizado, type VendorPayment } from '../../api/pagosRealizados'
 import { getEmisor } from '../../api/emisor'
 import type { OrganizationProfile } from '../../api/configuracion'
+import { colors } from '../../styles/theme'
 
 const MODE_LABELS: Record<string, string> = {
   cash:          'Efectivo',
@@ -45,7 +46,7 @@ export default function TransferenciaPrintPage() {
   }, [payment, loading])
 
   if (loading) return <div style={{ padding: 40 }}>Cargando...</div>
-  if (error || !payment) return <div style={{ padding: 40, color: '#e5484d' }}>{error ?? 'Error'}</div>
+  if (error || !payment) return <div style={{ padding: 40, color: colors.danger }}>{error ?? 'Error'}</div>
 
   const today    = dayjs(payment.paymentDate).format('DD/MM/YYYY')
   const invoices = payment.appliedInvoices ?? []
@@ -161,8 +162,8 @@ export default function TransferenciaPrintPage() {
             </div>
           </div>
           <div style={{ textAlign: 'right', minWidth: 140 }}>
-            <div style={{ fontWeight: 700, fontSize: '10pt', color: '#1faec2' }}>{payment.paymentNumber}</div>
-            <div style={{ fontSize: '9pt', color: '#555' }}>{today}</div>
+            <div style={{ fontWeight: 700, fontSize: '10pt', color: colors.action }}>{payment.paymentNumber}</div>
+            <div style={{ fontSize: '9pt', color: colors.inkSoft }}>{today}</div>
           </div>
         </div>
 

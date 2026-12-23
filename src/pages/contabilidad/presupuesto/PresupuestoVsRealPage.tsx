@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Button, Typography, Spin, message, Tag, Space, Tooltip,
+  Button, Typography, Spin, message, Space, Tooltip,
   Card, Statistic, Dropdown, Switch,
 } from 'antd'
 import type { MenuProps } from 'antd'
@@ -20,6 +20,8 @@ import {
 } from '../../../api/presupuesto'
 import { getCentrosCosto, type CentroCosto } from '../../../api/centros-costo'
 import { getCentrosBeneficio, type CentroBeneficio } from '../../../api/centros-beneficio'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -28,15 +30,15 @@ function fmtQ(n: number) {
 }
 
 function pctColor(pct: number | null, isExpense: boolean): string {
-  if (pct === null) return '#6b7280'
+  if (pct === null) return colors.muted
   if (isExpense) {
-    if (pct > 110) return '#e5484d'
-    if (pct > 90)  return '#d4640a'
-    return '#2ea172'
+    if (pct > 110) return colors.danger
+    if (pct > 90)  return colors.accent
+    return colors.success
   }
-  if (pct >= 90) return '#2ea172'
-  if (pct >= 50) return '#d4640a'
-  return '#e5484d'
+  if (pct >= 90) return colors.success
+  if (pct >= 50) return colors.accent
+  return colors.danger
 }
 
 
@@ -54,7 +56,7 @@ function KpiStat({ title, value, suffix, color, icon, sub, onClick, active }: {
         paddingLeft: 10, paddingRight: onClick ? 10 : 0,
         paddingTop: 2, paddingBottom: 2,
         cursor: onClick ? 'pointer' : 'default',
-        background: active ? '#f5f0ff' : undefined,
+        background: active ? colors.actionSoft : undefined,
         borderRadius: onClick ? '0 4px 4px 0' : undefined,
         boxShadow: active ? '0 0 0 2px #6b5b9540' : undefined,
         transition: 'all 0.2s',
@@ -63,12 +65,12 @@ function KpiStat({ title, value, suffix, color, icon, sub, onClick, active }: {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 1 }}>
         <span style={{ color, fontSize: 13 }}>{icon}</span>
-        <span style={{ fontSize: 10, color: '#6b7280', fontWeight: 600, letterSpacing: 0.3 }}>{title}</span>
+        <span style={{ fontSize: 10, color: colors.muted, fontWeight: 600, letterSpacing: 0.3 }}>{title}</span>
       </div>
       {value !== null
         ? <Statistic value={value} suffix={suffix} precision={suffix === '%' ? 1 : 0} valueStyle={{ fontSize: 18, color, lineHeight: '22px' }} />
-        : <div style={{ fontSize: 16, color: '#9aa1ab', lineHeight: '22px' }}>—</div>}
-      {sub && <div style={{ fontSize: 10, color: '#6b7280', marginTop: 1 }}>{sub}</div>}
+        : <div style={{ fontSize: 16, color: colors.muted2, lineHeight: '22px' }}>—</div>}
+      {sub && <div style={{ fontSize: 10, color: colors.muted, marginTop: 1 }}>{sub}</div>}
     </div>
   )
 }
@@ -93,13 +95,13 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         marginBottom: 10, fontSize: 11,
       }}>
-        <span style={{ color: '#e5484d', fontWeight: 600 }}>
+        <span style={{ color: colors.danger, fontWeight: 600 }}>
           ← Desfavorable ({negItems})
         </span>
-        <span style={{ color: '#6b7280', fontSize: 10, letterSpacing: 0.5 }}>
+        <span style={{ color: colors.muted, fontSize: 10, letterSpacing: 0.5 }}>
           VARIACIÓN TOTAL POR CUENTA (ordenado por magnitud absoluta)
         </span>
-        <span style={{ color: '#2ea172', fontWeight: 600 }}>
+        <span style={{ color: colors.success, fontWeight: 600 }}>
           Favorable ({posItems}) →
         </span>
       </div>
@@ -115,13 +117,13 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
             <div key={r.accountId} style={{
               display: 'flex', alignItems: 'center', gap: 8,
               padding: '5px 0',
-              borderBottom: i < items.length - 1 ? '1px solid #fafbfc' : undefined,
+              borderBottom: i < items.length - 1 ? `1px solid ${colors.border}` : undefined,
             }}>
               {/* Rank + cuenta */}
               <div style={{ width: 200, minWidth: 200, display: 'flex', gap: 6, alignItems: 'center' }}>
                 <span style={{
-                  fontSize: 10, fontWeight: 700, color: '#fff',
-                  background: i === 0 ? 'var(--rank-gold)' : i === 1 ? 'var(--rank-silver)' : i === 2 ? 'var(--rank-bronze)' : '#9aa1ab',
+                  fontSize: 10, fontWeight: 700, color: colors.surface,
+                  background: i === 0 ? 'var(--rank-gold)' : i === 1 ? 'var(--rank-silver)' : i === 2 ? 'var(--rank-bronze)' : colors.muted2,
                   borderRadius: 10, minWidth: 22, height: 18,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}>
@@ -134,7 +136,7 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
                   }} title={r.accountName}>
                     {r.accountName}
                   </div>
-                  <div style={{ fontSize: 10, color: '#9aa1ab' }}>{r.accountCode}</div>
+                  <div style={{ fontSize: 10, color: colors.muted2 }}>{r.accountCode}</div>
                 </div>
               </div>
 
@@ -184,11 +186,11 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
               <div style={{ width: 140, minWidth: 140, textAlign: 'right' }}>
                 <div style={{
                   fontSize: 12, fontWeight: 700,
-                  color: isPos ? '#2ea172' : '#e5484d',
+                  color: isPos ? colors.success : colors.danger,
                 }}>
                   {r.varianza >= 0 ? '+' : ''}{fmtQ(r.varianza)}
                 </div>
-                <div style={{ fontSize: 10, color: '#6b7280' }}>
+                <div style={{ fontSize: 10, color: colors.muted }}>
                   {r.porcentaje !== null
                     ? `${r.porcentaje >= 0 ? '+' : ''}${r.porcentaje.toFixed(1)}% vs pres.`
                     : 'Sin pres. base'}
@@ -199,7 +201,7 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
         })}
       </div>
 
-      <div style={{ textAlign: 'center', marginTop: 8, fontSize: 10, color: '#9aa1ab' }}>
+      <div style={{ textAlign: 'center', marginTop: 8, fontSize: 10, color: colors.muted2 }}>
         {items.length} cuenta{items.length !== 1 ? 's' : ''} · La barra más larga = mayor desvío absoluto
       </div>
     </Card>
@@ -223,7 +225,7 @@ export default function PresupuestoVsRealPage() {
     if (!id) return
     setLoading(true)
     try { setData(await getPresupuestoVsReal(id)) }
-    catch { message.error('Error al cargar el reporte') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el reporte')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -321,23 +323,23 @@ export default function PresupuestoVsRealPage() {
   const exportMenuItems: MenuProps['items'] = [
     {
       key: 'excel',
-      icon: <FileExcelOutlined style={{ color: '#217346' }} />,
+      icon: <FileExcelOutlined style={{ color: colors.muted }} />,
       label: 'Exportar Excel (.xlsx)',
       onClick: exportExcel,
     },
     {
       key: 'pdf',
-      icon: <FilePdfOutlined style={{ color: '#e53935' }} />,
+      icon: <FilePdfOutlined style={{ color: colors.muted }} />,
       label: 'Exportar PDF / Imprimir',
       onClick: handlePrint,
     },
     { type: 'divider' },
     {
       key: 'zoho',
-      icon: <CloudUploadOutlined style={{ color: '#cc6600' }} />,
+      icon: <CloudUploadOutlined style={{ color: colors.muted }} />,
       label: (
         <Tooltip title="Requiere configuración de API Zoho — próximamente">
-          <span style={{ color: '#9aa1ab' }}>Exportar a Zoho Sheet</span>
+          <span style={{ color: colors.muted2 }}>Exportar a Zoho Sheet</span>
         </Tooltip>
       ),
       disabled: true,
@@ -361,13 +363,13 @@ export default function PresupuestoVsRealPage() {
 
   // ── Estilos base ─────────────────────────────────────────────────────────────
   const thBase: React.CSSProperties = {
-    padding: '6px 4px', fontSize: 10, fontWeight: 700, color: '#6b7280',
+    padding: '6px 4px', fontSize: 10, fontWeight: 700, color: colors.muted,
     textAlign: 'center', whiteSpace: 'nowrap', borderBottom: '2px solid rgba(10,10,10,0.08)',
-    background: '#fafbfc',
+    background: colors.neutralSoft,
   }
   const tdNum: React.CSSProperties = { padding: '3px 5px', textAlign: 'right', fontSize: 11 }
-  const stickyLeft0: React.CSSProperties   = { position: 'sticky', left: 0,         zIndex: 1, background: '#fff' }
-  const stickyLeftSub: React.CSSProperties = { position: 'sticky', left: W.cuenta,  zIndex: 1, background: '#fff' }
+  const stickyLeft0: React.CSSProperties   = { position: 'sticky', left: 0,         zIndex: 1, background: colors.surface }
+  const stickyLeftSub: React.CSSProperties = { position: 'sticky', left: W.cuenta,  zIndex: 1, background: colors.surface }
 
   const incomeRows  = rows.filter(r => r.accountType?.toLowerCase() === 'income')
   const expenseRows = rows.filter(r => ['expense', 'contra'].includes(r.accountType?.toLowerCase() ?? ''))
@@ -397,21 +399,21 @@ export default function PresupuestoVsRealPage() {
       }
     })
 
-    const green = '#2ea172', red = '#e5484d', gray = '#6b7280'
+    const green = colors.success, red = colors.danger, gray = colors.muted
     const minTableW = W.cuenta + W.sub + labels.length * W_MIN_PERIODO + W.ytd + W.forecast + W.total
 
     return (
       <div style={{ marginBottom: 32 }}>
         {/* Cabecera de sección */}
         <div style={{
-          padding: '7px 14px', background: accentColor, color: '#fff',
+          padding: '7px 14px', background: accentColor, color: colors.surface,
           borderRadius: '4px 4px 0 0', fontWeight: 700, fontSize: 13,
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6,
         }}>
           <span>{title}</span>
           <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.9 }}>
             Pres: {fmtQ(totPres)} &nbsp;·&nbsp; Real: {fmtQ(totReal)} &nbsp;·&nbsp;
-            <span style={{ color: favSection ? '#d9f7be' : '#ffccc7' }}>
+            <span style={{ color: favSection ? colors.surface : colors.surface }}>
               Var: {totVar >= 0 ? '+' : ''}{fmtQ(totVar)}
             </span>
             {execPct && <> &nbsp;·&nbsp; {execPct}% ejec.</>}
@@ -438,11 +440,11 @@ export default function PresupuestoVsRealPage() {
                   <th key={i} style={{ ...thBase }}>
                     {label}
                     {(i + 1) === currentPeriod && (
-                      <span style={{ display: 'block', fontSize: 8, color: '#1faec2', fontWeight: 800 }}>● HOY</span>
+                      <span style={{ display: 'block', fontSize: 8, color: colors.action, fontWeight: 800 }}>● HOY</span>
                     )}
                   </th>
                 ))}
-                <th style={{ ...thBase, background: '#fafbfc', position: 'sticky', right: stickyR.ytd, zIndex: 3 }}>
+                <th style={{ ...thBase, background: colors.neutralSoft, position: 'sticky', right: stickyR.ytd, zIndex: 3 }}>
                   YTD<br /><span style={{ fontSize: 9, fontWeight: 400 }}>acumulado</span>
                 </th>
                 <th style={{ ...thBase, position: 'sticky', right: stickyR.forecast, zIndex: 3 }}>
@@ -457,7 +459,7 @@ export default function PresupuestoVsRealPage() {
               {sectionRows.map((row, ri) => {
                 const fav    = isExp ? row.totalVarianza <= 0 : row.totalVarianza >= 0
                 const ytdFav = isExp ? row.ytdVarianza  <= 0 : row.ytdVarianza  >= 0
-                const rowBg  = row.alertaGlobal === 'OVER_BUDGET' ? '#fdecec' : row.alertaGlobal === 'WARNING' ? '#fff2e5' : '#fff'
+                const rowBg  = row.alertaGlobal === 'OVER_BUDGET' ? colors.dangerSoft : row.alertaGlobal === 'WARNING' ? colors.accentSoft : colors.surface
                 const colR   = (c: string) => ({ color: c })
 
                 return (
@@ -474,11 +476,11 @@ export default function PresupuestoVsRealPage() {
                           title={row.accountName}>{row.accountName}</div>
                         <div style={{ fontSize: 10, color: gray }}>{row.accountCode}</div>
                         {row.alertaGlobal && (
-                          <Tag
-                            color={row.alertaGlobal === 'OVER_BUDGET' ? '#e5484d' : '#ff7f00'}
+                          <Etiqueta
+                            color={row.alertaGlobal === 'OVER_BUDGET' ? colors.danger : colors.accent}
                             style={{ fontSize: 9, padding: '0 4px', marginTop: 3, lineHeight: '16px' }}>
                             {row.alertaGlobal === 'OVER_BUDGET' ? 'EXCEDIDO' : 'ADVERTENCIA'}
-                          </Tag>
+                          </Etiqueta>
                         )}
                       </td>
                       <td style={{ ...stickyLeftSub, textAlign: 'center', color: gray, fontWeight: 600,
@@ -486,11 +488,11 @@ export default function PresupuestoVsRealPage() {
                         Pres.
                       </td>
                       {row.periodos.map(p => (
-                        <td key={p.periodo} style={{ ...tdNum, ...colR(gray), background: (p.periodo === currentPeriod) ? '#fafcff' : rowBg }}>
-                          {p.presupuestado !== 0 ? fmtQ(p.presupuestado) : <span style={{ color: '#e0e0e0' }}>—</span>}
+                        <td key={p.periodo} style={{ ...tdNum, ...colR(gray), background: (p.periodo === currentPeriod) ? colors.neutralSoft : rowBg }}>
+                          {p.presupuestado !== 0 ? fmtQ(p.presupuestado) : <span style={{ color: colors.muted2 }}>—</span>}
                         </td>
                       ))}
-                      <td style={{ ...tdNum, background: '#fafbfc', position: 'sticky', right: stickyR.ytd, ...colR(gray) }}>
+                      <td style={{ ...tdNum, background: colors.neutralSoft, position: 'sticky', right: stickyR.ytd, ...colR(gray) }}>
                         {fmtQ(row.ytdPresupuestado)}
                       </td>
                       <td style={{ ...tdNum, position: 'sticky', right: stickyR.forecast, background: rowBg }} />
@@ -501,23 +503,23 @@ export default function PresupuestoVsRealPage() {
 
                     {/* ── Fila Real ── */}
                     <tr key={`${row.accountId}-r`}>
-                      <td style={{ ...stickyLeftSub, textAlign: 'center', color: '#333', fontWeight: 700,
+                      <td style={{ ...stickyLeftSub, textAlign: 'center', color: colors.ink, fontWeight: 700,
                         fontSize: 9, padding: '3px 2px', background: rowBg, borderRight: '1px solid rgba(10,10,10,0.08)' }}>
                         Real
                       </td>
                       {row.periodos.map(p => (
                         <td key={p.periodo} style={{ ...tdNum, fontWeight: p.real !== 0 ? 600 : 400,
-                          background: (p.periodo === currentPeriod) ? '#fafcff' : rowBg }}>
-                          {p.real !== 0 ? fmtQ(p.real) : <span style={{ color: '#e0e0e0' }}>—</span>}
+                          background: (p.periodo === currentPeriod) ? colors.neutralSoft : rowBg }}>
+                          {p.real !== 0 ? fmtQ(p.real) : <span style={{ color: colors.muted2 }}>—</span>}
                         </td>
                       ))}
-                      <td style={{ ...tdNum, fontWeight: 600, background: '#fafbfc', position: 'sticky', right: stickyR.ytd }}>
+                      <td style={{ ...tdNum, fontWeight: 600, background: colors.neutralSoft, position: 'sticky', right: stickyR.ytd }}>
                         {fmtQ(row.ytdReal)}
                       </td>
                       <td style={{ ...tdNum, position: 'sticky', right: stickyR.forecast, background: rowBg }}>
                         {row.forecast !== null
-                          ? <span style={{ color: '#6b7280', fontWeight: 700 }}>{fmtQ(row.forecast)}</span>
-                          : <span style={{ color: '#9aa1ab' }}>—</span>}
+                          ? <span style={{ color: colors.muted, fontWeight: 700 }}>{fmtQ(row.forecast)}</span>
+                          : <span style={{ color: colors.muted2 }}>—</span>}
                       </td>
                       <td style={{ ...tdNum, fontWeight: 700, position: 'sticky', right: stickyR.total, background: rowBg, borderLeft: '1px solid rgba(10,10,10,0.08)' }}>
                         {fmtQ(row.totalReal)}
@@ -539,8 +541,8 @@ export default function PresupuestoVsRealPage() {
                           <td key={p.periodo} style={{ ...tdNum, fontWeight: 600,
                             color: p.varianza === 0 ? 'rgba(10,10,10,0.08)' : pfav ? green : red,
                             background: hasAlert
-                              ? (p.alerta === 'OVER_BUDGET' ? '#fff0f0' : '#fffbe0')
-                              : (p.periodo === currentPeriod) ? '#fafcff' : rowBg }}>
+                              ? (p.alerta === 'OVER_BUDGET' ? colors.dangerSoft : colors.accentSoft)
+                              : (p.periodo === currentPeriod) ? colors.neutralSoft : rowBg }}>
                             {p.varianza !== 0
                               ? `${p.varianza > 0 ? '+' : ''}${fmtQ(p.varianza)}`
                               : <span style={{ color: 'rgba(10,10,10,0.08)' }}>—</span>}
@@ -549,7 +551,7 @@ export default function PresupuestoVsRealPage() {
                       })}
                       <td style={{ ...tdNum, fontWeight: 700,
                         color: ytdFav ? green : red,
-                        background: '#fafbfc', position: 'sticky', right: stickyR.ytd }}>
+                        background: colors.neutralSoft, position: 'sticky', right: stickyR.ytd }}>
                         {row.ytdVarianza !== 0 ? `${row.ytdVarianza > 0 ? '+' : ''}${fmtQ(row.ytdVarianza)}` : '—'}
                         {row.ytdPorcentaje !== null && row.ytdPresupuestado > 0 && (
                           <div style={{ fontSize: 9, opacity: 0.8 }}>{row.ytdPorcentaje.toFixed(0)}% ejec.</div>
@@ -585,19 +587,19 @@ export default function PresupuestoVsRealPage() {
               {(['pres', 'real', 'var'] as const).map(sub => {
                 const isVar  = sub === 'var'
                 const isReal = sub === 'real'
-                const bg     = '#f0f2f5'
+                const bg     = colors.neutralSoft
                 const favTotal = isExp ? totVar <= 0 : totVar >= 0
                 return (
                   <tr key={sub} style={{ borderTop: sub === 'pres' ? '2px solid rgba(10,10,10,0.08)' : undefined }}>
                     {sub === 'pres' && (
                       <td rowSpan={3} style={{ ...stickyLeft0, padding: '6px 12px', fontWeight: 800,
-                        fontSize: 11, background: bg, color: '#1faec2', borderRight: '1px solid rgba(10,10,10,0.08)',
+                        fontSize: 11, background: bg, color: colors.action, borderRight: '1px solid rgba(10,10,10,0.08)',
                         verticalAlign: 'middle' }}>
                         TOTAL {title.toUpperCase()}
                       </td>
                     )}
                     <td style={{ ...stickyLeftSub, textAlign: 'center', fontSize: 9, fontWeight: 700,
-                      color: isVar ? (favTotal ? green : red) : isReal ? '#333' : gray,
+                      color: isVar ? (favTotal ? green : red) : isReal ? colors.ink : gray,
                       background: bg, borderRight: '1px solid #e0e0e0', padding: '3px 2px' }}>
                       {sub === 'pres' ? 'Pres.' : sub === 'real' ? 'Real' : 'Var.'}
                     </td>
@@ -607,15 +609,15 @@ export default function PresupuestoVsRealPage() {
                       return (
                         <td key={i} style={{ ...tdNum, background: bg,
                           fontWeight: isVar ? 700 : isReal ? 600 : 400,
-                          color: isVar ? (pfav ? green : red) : isReal ? '#222' : gray }}>
+                          color: isVar ? (pfav ? green : red) : isReal ? colors.ink : gray }}>
                           {val !== 0
                             ? `${isVar && val > 0 ? '+' : ''}${fmtQ(val)}`
-                            : <span style={{ color: '#d0d0d0' }}>—</span>}
+                            : <span style={{ color: colors.muted2 }}>—</span>}
                         </td>
                       )
                     })}
-                    <td style={{ ...tdNum, background: '#e8eeff', fontWeight: isVar ? 700 : isReal ? 600 : 400,
-                      color: isVar ? (isExp ? totYtdVar <= 0 : totYtdVar >= 0) ? green : red : isReal ? '#222' : gray,
+                    <td style={{ ...tdNum, background: colors.neutralSoft, fontWeight: isVar ? 700 : isReal ? 600 : 400,
+                      color: isVar ? (isExp ? totYtdVar <= 0 : totYtdVar >= 0) ? green : red : isReal ? colors.ink : gray,
                       position: 'sticky', right: stickyR.ytd }}>
                       {sub === 'pres' ? fmtQ(totYtdPres)
                         : sub === 'real' ? fmtQ(totYtdReal)
@@ -623,7 +625,7 @@ export default function PresupuestoVsRealPage() {
                     </td>
                     <td style={{ ...tdNum, background: bg, position: 'sticky', right: stickyR.forecast }} />
                     <td style={{ ...tdNum, background: bg, fontWeight: isVar ? 700 : isReal ? 600 : 400,
-                      color: isVar ? (favTotal ? green : red) : isReal ? '#222' : gray,
+                      color: isVar ? (favTotal ? green : red) : isReal ? colors.ink : gray,
                       position: 'sticky', right: stickyR.total, borderLeft: '1px solid rgba(10,10,10,0.08)' }}>
                       {sub === 'pres' ? fmtQ(totPres)
                         : sub === 'real' ? fmtQ(totReal)
@@ -640,11 +642,11 @@ export default function PresupuestoVsRealPage() {
   }
 
   const ejecGlobalColor = kpis.ejecucionGlobal !== null
-    ? kpis.ejecucionGlobal >= 90 ? '#2ea172' : kpis.ejecucionGlobal >= 50 ? '#d4640a' : '#e5484d'
-    : '#6b7280'
-  const ytdColor   = kpis.ytdEjecucion !== null  ? (kpis.ytdEjecucion  >= 90 ? '#2ea172' : '#d4640a') : '#6b7280'
-  const margenColor = kpis.margenBruto !== null  ? (kpis.margenBruto   >= 0  ? '#1faec2' : '#e5484d') : '#6b7280'
-  const alertColor  = alertCount > 0 ? '#e5484d' : '#2ea172'
+    ? kpis.ejecucionGlobal >= 90 ? colors.success : kpis.ejecucionGlobal >= 50 ? colors.accent : colors.danger
+    : colors.muted
+  const ytdColor   = kpis.ytdEjecucion !== null  ? (kpis.ytdEjecucion  >= 90 ? colors.success : colors.accent) : colors.muted
+  const margenColor = kpis.margenBruto !== null  ? (kpis.margenBruto   >= 0  ? colors.action : colors.danger) : colors.muted
+  const alertColor  = alertCount > 0 ? colors.danger : colors.success
 
   const monthlyStats = labels.map((label, i) => {
     const p    = i + 1
@@ -683,24 +685,24 @@ export default function PresupuestoVsRealPage() {
         </Button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>
               {budget.nombre} — Presupuesto vs Real
             </Title>
-            <Tag color={STATUS_COLOR[budget.status]}>{STATUS_LABEL[budget.status]}</Tag>
+            <Etiqueta color={STATUS_COLOR[budget.status]}>{STATUS_LABEL[budget.status]}</Etiqueta>
           </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 4, flexWrap: 'wrap' }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
               {dayjs(budget.fechaInicio).format('DD MMM YYYY')} – {dayjs(budget.fechaFin).format('DD MMM YYYY')}
             </Text>
-            {centroCosto     && <Tag color="#1faec2"  style={{ fontSize: 11 }}>{centroCosto}</Tag>}
-            {centroBeneficio && <Tag color="#2ea172" style={{ fontSize: 11 }}>{centroBeneficio}</Tag>}
+            {centroCosto     && <Etiqueta color={colors.action}  style={{ fontSize: 11 }}>{centroCosto}</Etiqueta>}
+            {centroBeneficio && <Etiqueta color={colors.success} style={{ fontSize: 11 }}>{centroBeneficio}</Etiqueta>}
           </div>
         </div>
         <Space className="no-print">
           <Button size="small" icon={<ReloadOutlined />} onClick={load}>Actualizar</Button>
           <Button size="small" icon={<PrinterOutlined />} onClick={handlePrint}>Imprimir</Button>
           <Dropdown menu={{ items: exportMenuItems }} placement="bottomRight" trigger={['click']}>
-            <Button type="primary" size="small" style={{ background: '#1faec2' }} icon={<DownloadOutlined />}>
+            <Button type="primary" size="small" icon={<DownloadOutlined />}>
               Exportar ▾
             </Button>
           </Dropdown>
@@ -740,7 +742,7 @@ export default function PresupuestoVsRealPage() {
               />
               <KpiStat
                 title="TOP VARIACIONES" value={topVariaciones.length}
-                color="#6b5b95" icon={<BarChartOutlined />}
+                color={colors.inkSoft} icon={<BarChartOutlined />}
                 sub={showTop5 ? '▲ Ocultar detalle' : '▼ Ver cuentas más desviadas'}
                 onClick={() => setShowTop5(v => !v)} active={showTop5}
               />
@@ -758,22 +760,22 @@ export default function PresupuestoVsRealPage() {
                 const ejecPct   = ms.ejecucion ?? 0
                 const isFuture  = ms.p > currentPeriod
                 const isCurrent = ms.p === currentPeriod
-                const mc = isFuture ? '#d0d0d0'
-                  : ejecPct >= 90 ? '#2ea172'
-                  : ejecPct >= 50 ? '#d4640a'
-                  : '#e5484d'
+                const mc = isFuture ? colors.muted2
+                  : ejecPct >= 90 ? colors.success
+                  : ejecPct >= 50 ? colors.accent
+                  : colors.danger
                 return (
                   <div key={i} style={{
                     minWidth: 82, padding: '2px 6px', textAlign: 'center',
                     borderRight: i < monthlyStats.length - 1 ? '1px solid rgba(10,10,10,0.07)' : undefined,
-                    background: isCurrent ? '#fafcff' : undefined,
+                    background: isCurrent ? colors.neutralSoft : undefined,
                   }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: isCurrent ? '#1faec2' : '#6b7280', marginBottom: 3 }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: isCurrent ? colors.action : colors.muted, marginBottom: 3 }}>
                       {ms.label}{isCurrent ? ' ●' : ''}
                     </div>
                     {!isFuture ? (
                       <>
-                        <div style={{ height: 4, background: '#f0f0f0', borderRadius: 2, marginBottom: 3, overflow: 'hidden' }}>
+                        <div style={{ height: 4, background: colors.neutralSoft, borderRadius: 2, marginBottom: 3, overflow: 'hidden' }}>
                           <div style={{
                             width: `${Math.min(Math.max(ejecPct, 0), 100)}%`,
                             height: '100%', background: mc, borderRadius: 2, transition: 'width 0.4s ease',
@@ -783,12 +785,12 @@ export default function PresupuestoVsRealPage() {
                           {ms.ejecucion !== null ? `${ms.ejecucion.toFixed(0)}%` : '—'}
                         </div>
                         <div style={{ fontSize: 9, marginTop: 1,
-                          color: ms.varianza > 0 ? '#2ea172' : ms.varianza < 0 ? '#e5484d' : '#6b7280' }}>
+                          color: ms.varianza > 0 ? colors.success : ms.varianza < 0 ? colors.danger : colors.muted }}>
                           {ms.varianza !== 0 ? `${ms.varianza > 0 ? '+' : ''}${fmtQ(ms.varianza)}` : '—'}
                         </div>
                       </>
                     ) : (
-                      <div style={{ fontSize: 11, color: '#d0d0d0', paddingTop: 6 }}>—</div>
+                      <div style={{ fontSize: 11, color: colors.muted2, paddingTop: 6 }}>—</div>
                     )}
                   </div>
                 )
@@ -811,13 +813,13 @@ export default function PresupuestoVsRealPage() {
       {/* ── Filtro ───────────────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
         <Switch size="small" checked={soloConMovimiento} onChange={setSoloConMovimiento} />
-        <Text style={{ fontSize: 11, color: '#6b7280' }}>Solo con movimiento</Text>
+        <Text style={{ fontSize: 11, color: colors.muted }}>Solo con movimiento</Text>
       </div>
 
       {/* ── Tablas por sección ────────────────────────────────────────────────── */}
-      {renderSection('Ingresos',  incomeRows,  '#1faec2', false)}
-      {renderSection('Gastos',    expenseRows, '#5c5c8a', true)}
-      {otherRows.length > 0 && renderSection('Activo, Pasivo y Capital', otherRows, '#6b7280', false)}
+      {renderSection('Ingresos',  incomeRows,  colors.action, false)}
+      {renderSection('Gastos',    expenseRows, colors.inkSoft, true)}
+      {otherRows.length > 0 && renderSection('Activo, Pasivo y Capital', otherRows, colors.muted, false)}
     </div>
   )
 }

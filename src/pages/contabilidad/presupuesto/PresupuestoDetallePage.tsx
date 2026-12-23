@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Button, Typography, Divider, InputNumber, Spin, message, Modal, Form,
-  Select, Tabs, Tag, Space, Tooltip, Input, Tree, Radio, Alert, Table,
+  Select, Tabs, Space, Tooltip, Input, Tree, Radio, Alert, Table,
 } from 'antd'
 import {
   ArrowLeftOutlined, SaveOutlined, CopyOutlined,
@@ -21,6 +21,8 @@ import { getAccounts, type Account } from '../../../api/catalogo'
 import { getCentrosCosto, type CentroCosto } from '../../../api/centros-costo'
 import { getCentrosBeneficio, type CentroBeneficio } from '../../../api/centros-beneficio'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -183,7 +185,7 @@ export default function PresupuestoDetallePage() {
     if (!id) return
     setLoading(true)
     try { setBudget(await getPresupuesto(id)) }
-    catch { message.error('Error al cargar el presupuesto') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el presupuesto')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -315,7 +317,7 @@ export default function PresupuestoDetallePage() {
       message.success(`${lines.length} valores guardados`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -329,7 +331,7 @@ export default function PresupuestoDetallePage() {
       message.success(`Presupuesto ${vals.targetYear} creado`)
       navigate(`/contabilidad/presupuesto/${copy.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al copiar')
+      message.error(mensajeDeError(e, 'No se pudo copiar'))
     } finally { setSaving(false) }
   }
 
@@ -359,7 +361,7 @@ export default function PresupuestoDetallePage() {
       setModalCuentas(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setActingCuentas(false) }
   }
 
@@ -383,7 +385,7 @@ export default function PresupuestoDetallePage() {
       return !incomeTypes.includes(t) && !expenseTypes.includes(t)
     })
 
-    if (!rows.length) return <div style={{ padding: 24, color: '#6b7280', textAlign: 'center' }}>Sin cuentas en esta sección. Agrega cuentas con el botón "Agregar O Quitar Cuentas".</div>
+    if (!rows.length) return <div style={{ padding: 24, color: colors.muted, textAlign: 'center' }}>Sin cuentas en esta sección. Agrega cuentas con el botón "Agregar O Quitar Cuentas".</div>
 
     const totalByPeriodo = Array.from({ length: periodoCount }, (_, i) =>
       rows.reduce((s, [aid]) => {
@@ -397,7 +399,7 @@ export default function PresupuestoDetallePage() {
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'collapse', fontSize: 12, width: '100%' }}>
           <thead>
-            <tr style={{ background: '#fafbfc', borderBottom: '2px solid rgba(10,10,10,0.08)' }}>
+            <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid rgba(10,10,10,0.08)' }}>
               <th style={thStyle}>CUENTA</th>
               {labels.map(l => <th key={l} style={{ ...thStyle, minWidth: 100, textAlign: 'right' }}>{l} {budget.anioFiscal}</th>)}
               <th style={{ ...thStyle, minWidth: 110, textAlign: 'right', fontWeight: 700 }}>TOTAL</th>
@@ -416,7 +418,7 @@ export default function PresupuestoDetallePage() {
                     </div>
                     {!isReadonly && (
                       <a
-                        style={{ fontSize: 10, color: '#1faec2', opacity: 0.7, display: 'block', lineHeight: '14px' }}
+                        style={{ fontSize: 10, color: colors.action, opacity: 0.7, display: 'block', lineHeight: '14px' }}
                         onClick={() => { setAutoModal({ accountId, name: info.name }); setAutoTipo('FIJO'); setAutoValor(0) }}
                       >
                         Autocompletar ›
@@ -431,7 +433,7 @@ export default function PresupuestoDetallePage() {
                     return (
                       <td key={p} style={{ padding: '2px 4px', textAlign: 'right' }}>
                         <div style={{ position: 'relative' }}>
-                          {isEdited && <div style={{ position: 'absolute', top: 2, left: 2, width: 6, height: 6, borderRadius: '50%', background: '#1faec2', zIndex: 1 }} />}
+                          {isEdited && <div style={{ position: 'absolute', top: 2, left: 2, width: 6, height: 6, borderRadius: '50%', background: colors.action, zIndex: 1 }} />}
                           <BudgetCell
                             value={displayVal}
                             disabled={isReadonly}
@@ -441,7 +443,7 @@ export default function PresupuestoDetallePage() {
                       </td>
                     )
                   })}
-                  <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#1faec2' }}>
+                  <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: colors.action }}>
                     {rowTotal.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                   </td>
                 </tr>
@@ -449,14 +451,14 @@ export default function PresupuestoDetallePage() {
             })}
           </tbody>
           <tfoot>
-            <tr style={{ background: '#f6f6f6', fontWeight: 700, borderTop: '2px solid rgba(10,10,10,0.08)' }}>
+            <tr style={{ background: colors.neutralSoft, fontWeight: 700, borderTop: '2px solid rgba(10,10,10,0.08)' }}>
               <td style={{ padding: '6px 12px' }}>Total</td>
               {totalByPeriodo.map((t, i) => (
                 <td key={i} style={{ padding: '6px 8px', textAlign: 'right' }}>
                   {t.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                 </td>
               ))}
-              <td style={{ padding: '6px 8px', textAlign: 'right', color: '#1faec2' }}>
+              <td style={{ padding: '6px 8px', textAlign: 'right', color: colors.action }}>
                 {grandTotal.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </td>
             </tr>
@@ -472,11 +474,11 @@ export default function PresupuestoDetallePage() {
       label: 'Cuentas de ingresos y gastos',
       children: (
         <>
-          <div style={{ fontWeight: 700, color: '#1faec2', padding: '8px 12px 4px', background: '#fafbfc', borderRadius: 4, marginBottom: 8 }}>
+          <div style={{ fontWeight: 700, color: colors.action, padding: '8px 12px 4px', background: colors.neutralSoft, borderRadius: 4, marginBottom: 8 }}>
             Ingresos
           </div>
           {renderTable('income')}
-          <div style={{ fontWeight: 700, color: '#0a0a0a', padding: '8px 12px 4px', background: '#fff2e5', borderRadius: 4, margin: '16px 0 8px' }}>
+          <div style={{ fontWeight: 700, color: colors.ink, padding: '8px 12px 4px', background: colors.accentSoft, borderRadius: 4, margin: '16px 0 8px' }}>
             Gastos
           </div>
           {renderTable('expense')}
@@ -497,8 +499,8 @@ export default function PresupuestoDetallePage() {
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/contabilidad/presupuesto')}>Volver</Button>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{budget.nombre}</Title>
-            <Tag color={STATUS_COLOR[budget.status]}>{STATUS_LABEL[budget.status]}</Tag>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{budget.nombre}</Title>
+            <Etiqueta color={STATUS_COLOR[budget.status]}>{STATUS_LABEL[budget.status]}</Etiqueta>
           </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 4, flexWrap: 'wrap', alignItems: 'center' }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
@@ -506,11 +508,11 @@ export default function PresupuestoDetallePage() {
             </Text>
             {budget.centroCostoId && (() => {
               const cc = centrosCosto.find(c => c.id === budget.centroCostoId)
-              return <Tag color="#1faec2" style={{ fontSize: 11 }}>CC: {cc ? `${cc.codigo} — ${cc.nombre}` : budget.centroCostoId}</Tag>
+              return <Etiqueta color={colors.action} style={{ fontSize: 11 }}>CC: {cc ? `${cc.codigo} — ${cc.nombre}` : budget.centroCostoId}</Etiqueta>
             })()}
             {budget.centroBeneficioId && (() => {
               const cb = centrosBeneficio.find(c => c.id === budget.centroBeneficioId)
-              return <Tag color="#2ea172" style={{ fontSize: 11 }}>CB: {cb ? `${cb.codigo} — ${cb.nombre}` : budget.centroBeneficioId}</Tag>
+              return <Etiqueta color={colors.success} style={{ fontSize: 11 }}>CB: {cb ? `${cb.codigo} — ${cb.nombre}` : budget.centroBeneficioId}</Etiqueta>
             })()}
             {budget.notas             && <Text type="secondary" style={{ fontSize: 11, fontStyle: 'italic' }}>{budget.notas}</Text>}
           </div>
@@ -550,7 +552,7 @@ export default function PresupuestoDetallePage() {
           <Space>
             <Text type="secondary" style={{ fontSize: 12 }}>{edited.size} cambios sin guardar</Text>
             <Button danger size="small" onClick={() => setEdited(new Map())}>Descartar</Button>
-            <Button type="primary" size="small" style={{ background: '#1faec2' }}
+            <Button type="primary" size="small"
               icon={<SaveOutlined />} loading={saving} onClick={handleSave}>
               Guardar cambios
             </Button>
@@ -570,14 +572,14 @@ export default function PresupuestoDetallePage() {
         onOk={handleCopy}
         okText="Copiar"
         confirmLoading={saving}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
       >
         <Form form={copyForm} layout="vertical" size="small"
           initialValues={{ targetYear: budget.anioFiscal + 1 }}>
           <Form.Item name="targetYear" label="Copiar para el año" rules={[{ required: true }]}>
             <Select options={YEAR_OPTIONS.filter(o => o.value > budget.anioFiscal)} />
           </Form.Item>
-          <p style={{ color: '#6b7280', fontSize: 13 }}>
+          <p style={{ color: colors.muted, fontSize: 13 }}>
             Se creará un nuevo presupuesto en estado <b>Borrador</b> con las mismas cuentas y montos como punto de partida.
           </p>
         </Form>
@@ -591,7 +593,7 @@ export default function PresupuestoDetallePage() {
         width={600}
         footer={
           <Space>
-            <Button type="primary" style={{ background: modoCuentas === 'add' ? '#1faec2' : '#e5484d' }}
+            <Button type="primary" danger={modoCuentas !== 'add'}
               loading={actingCuentas} disabled={!cuentasChecked.length}
               onClick={handleCuentas}>
               {modoCuentas === 'add' ? `Agregar ${cuentasChecked.length || ''}` : `Quitar ${cuentasChecked.length || ''}`}
@@ -625,11 +627,11 @@ export default function PresupuestoDetallePage() {
         onCancel={() => setAutoModal(null)}
         onOk={handleApplyAutocompletar}
         okText="Aplicar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={560}
       >
         <div style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 6 }}>TIPO DE DISTRIBUCIÓN</div>
+          <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 6 }}>TIPO DE DISTRIBUCIÓN</div>
           <Select
             style={{ width: '100%' }}
             value={autoTipo}
@@ -647,7 +649,7 @@ export default function PresupuestoDetallePage() {
         {/* Campos según tipo */}
         {(autoTipo === 'FIJO' || autoTipo === 'AJUSTE_MONTO') && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>MONTO (Q)</div>
+            <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 4 }}>MONTO (Q)</div>
             <InputNumber controls={false} style={{ width: '100%' }} precision={2}
               value={autoValor} onChange={v => setAutoValor(v ?? 0)} />
           </div>
@@ -655,7 +657,7 @@ export default function PresupuestoDetallePage() {
 
         {autoTipo === 'AJUSTE_PORCENTAJE' && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>PORCENTAJE (%)</div>
+            <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 4 }}>PORCENTAJE (%)</div>
             <InputNumber controls={false} style={{ width: '100%' }} precision={2} addonAfter="%"
               value={autoValor} onChange={v => setAutoValor(v ?? 0)} />
           </div>
@@ -663,7 +665,7 @@ export default function PresupuestoDetallePage() {
 
         {autoTipo === 'PORCENTAJE_INGRESOS' && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>% DE INGRESOS</div>
+            <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 4 }}>% DE INGRESOS</div>
             <InputNumber controls={false} style={{ width: '100%' }} precision={2} addonAfter="%" min={0} max={100}
               value={autoValor} onChange={v => setAutoValor(v ?? 0)} />
             <Alert type="info" showIcon style={{ marginTop: 8, fontSize: 11 }}
@@ -674,21 +676,21 @@ export default function PresupuestoDetallePage() {
         {autoTipo === 'TOTAL_ANUAL' && (
           <>
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 4 }}>TOTAL ANUAL (Q)</div>
+              <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 4 }}>TOTAL ANUAL (Q)</div>
               <InputNumber controls={false} style={{ width: '100%' }} precision={2} min={0}
                 value={autoTotalAnual} onChange={v => setAutoTotalAnual(v ?? 0)} />
             </div>
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 6 }}>PATRÓN DE ESTACIONALIDAD</div>
+              <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 6 }}>PATRÓN DE ESTACIONALIDAD</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                 {Object.entries(PATRON_LABELS).filter(([k]) => k !== 'personalizado').map(([k, label]) => (
                   <div key={k}
                     onClick={() => setAutoPatron(k)}
                     style={{
                       padding: '6px 10px', borderRadius: 6, cursor: 'pointer', fontSize: 11,
-                      border: `1.5px solid ${autoPatron === k ? '#1faec2' : 'rgba(10,10,10,0.12)'}`,
-                      background: autoPatron === k ? '#e8f9fb' : 'transparent',
-                      color: autoPatron === k ? '#1faec2' : undefined,
+                      border: `1.5px solid ${autoPatron === k ? colors.action : 'rgba(10,10,10,0.12)'}`,
+                      background: autoPatron === k ? colors.actionSoft : 'transparent',
+                      color: autoPatron === k ? colors.action : undefined,
                       fontWeight: autoPatron === k ? 600 : 400,
                     }}>
                     {label}
@@ -702,14 +704,14 @@ export default function PresupuestoDetallePage() {
         {/* Vista previa */}
         {autoModal && (
           <>
-            <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, marginBottom: 6 }}>VISTA PREVIA</div>
+            <div style={{ fontSize: 11, color: colors.muted, fontWeight: 600, marginBottom: 6 }}>VISTA PREVIA</div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ borderCollapse: 'collapse', fontSize: 11, width: '100%' }}>
                 <thead>
-                  <tr style={{ background: '#fafbfc' }}>
-                    <th style={{ padding: '4px 8px', textAlign: 'left', color: '#6b7280' }}>Período</th>
-                    <th style={{ padding: '4px 8px', textAlign: 'right', color: '#6b7280' }}>Actual</th>
-                    <th style={{ padding: '4px 8px', textAlign: 'right', color: '#1faec2', fontWeight: 700 }}>Nuevo</th>
+                  <tr style={{ background: colors.neutralSoft }}>
+                    <th style={{ padding: '4px 8px', textAlign: 'left', color: colors.muted }}>Período</th>
+                    <th style={{ padding: '4px 8px', textAlign: 'right', color: colors.muted }}>Actual</th>
+                    <th style={{ padding: '4px 8px', textAlign: 'right', color: colors.action, fontWeight: 700 }}>Nuevo</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -720,10 +722,10 @@ export default function PresupuestoDetallePage() {
                     return (
                       <tr key={p} style={{ borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
                         <td style={{ padding: '3px 8px' }}>{label}</td>
-                        <td style={{ padding: '3px 8px', textAlign: 'right', color: '#6b7280' }}>
+                        <td style={{ padding: '3px 8px', textAlign: 'right', color: colors.muted }}>
                           {current.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                         </td>
-                        <td style={{ padding: '3px 8px', textAlign: 'right', fontWeight: 600, color: '#1faec2' }}>
+                        <td style={{ padding: '3px 8px', textAlign: 'right', fontWeight: 600, color: colors.action }}>
                           {next.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                         </td>
                       </tr>
@@ -731,7 +733,7 @@ export default function PresupuestoDetallePage() {
                   })}
                   {periodoCount > 6 && (
                     <tr>
-                      <td colSpan={3} style={{ padding: '3px 8px', color: '#6b7280', textAlign: 'center' }}>
+                      <td colSpan={3} style={{ padding: '3px 8px', color: colors.muted, textAlign: 'center' }}>
                         … y {periodoCount - 6} período(s) más
                       </td>
                     </tr>
@@ -750,7 +752,7 @@ export default function PresupuestoDetallePage() {
         onCancel={() => { setModalExcel(false); setExcelText('') }}
         onOk={handleApplyExcel}
         okText="Aplicar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={520}
       >
         <Alert type="info" showIcon style={{ marginBottom: 12, fontSize: 11 }}
@@ -769,7 +771,7 @@ export default function PresupuestoDetallePage() {
           onChange={e => setExcelText(e.target.value)}
           style={{ fontFamily: 'monospace', fontSize: 11 }}
         />
-        <div style={{ marginTop: 8, fontSize: 11, color: '#6b7280' }}>
+        <div style={{ marginTop: 8, fontSize: 11, color: colors.muted }}>
           {excelText.trim()
             ? `${excelText.trim().split('\n').length} fila(s) detectada(s)`
             : 'Pega el contenido copiado de Excel arriba'}
@@ -783,7 +785,7 @@ export default function PresupuestoDetallePage() {
         onCancel={() => { setModalVolumen(false); setProductos([]) }}
         onOk={handleApplyVolumen}
         okText="Aplicar al presupuesto"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={700}
       >
         <Alert type="info" showIcon style={{ marginBottom: 12, fontSize: 11 }}
@@ -851,7 +853,7 @@ export default function PresupuestoDetallePage() {
           )}
         />
         {productos.some(r => r.accountId && r.precio > 0 && r.unidadesBase > 0) && (
-          <div style={{ marginTop: 12, fontSize: 11, color: '#6b7280' }}>
+          <div style={{ marginTop: 12, fontSize: 11, color: colors.muted }}>
             <strong>Resumen por cuenta:</strong>
             {[...new Set(productos.filter(r => r.accountId).map(r => r.accountId))].map(aid => {
               const av = accountMap.get(aid)
@@ -873,6 +875,6 @@ export default function PresupuestoDetallePage() {
 
 const thStyle: React.CSSProperties = {
   padding: '8px 12px', textAlign: 'left', fontSize: 11,
-  fontWeight: 700, color: '#6b7280', letterSpacing: '0.5px',
-  position: 'sticky', top: 0, background: '#fafbfc', zIndex: 2,
+  fontWeight: 700, color: colors.muted, letterSpacing: '0.5px',
+  position: 'sticky', top: 0, background: colors.neutralSoft, zIndex: 2,
 }

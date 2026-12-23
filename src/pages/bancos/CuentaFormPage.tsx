@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { markSetupStepDone, SETUP_ROUTES } from '../../hooks/setupProgress'
-import { Button, Card, DatePicker, Form, Input, InputNumber, Select, Switch, Typography, message, Spin, Tag,
-} from 'antd'
+import { Button, Card, DatePicker, Form, Input, InputNumber, Select, Switch, Typography, message, Spin, } from 'antd'
 import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import AccountSelect from '../../components/AccountSelect'
@@ -16,6 +15,8 @@ import {
   type BankAccount,
 } from '../../api/bancos'
 import { formGrid, NAVY, pageHeaderStyle, panelStyle, wideFormGrid } from './bancosShared'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { TextArea } = Input
@@ -109,7 +110,7 @@ export default function CuentaFormPage() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(fromSetup ? SETUP_ROUTES.guide : '/bancos')} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{isEdit ? 'Editar cuenta bancaria' : 'Nueva cuenta bancaria'}{fromSetup && <Tag color="#1faec2" style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 9 de 9 — Registra tu cuenta bancaria</Tag>}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{isEdit ? 'Editar cuenta bancaria' : 'Nueva cuenta bancaria'}{fromSetup && <Etiqueta color={colors.action} style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 9 de 9 — Registra tu cuenta bancaria</Etiqueta>}</Title>
             <Text type="secondary">Datos bancarios, moneda y vinculacion contable por empresa</Text>
           </div>
         </div>
@@ -207,7 +208,7 @@ export default function CuentaFormPage() {
               <Form.Item label="Saldo inicial en quetzales">
                 <div style={{
                   paddingTop: 4, fontVariantNumeric: 'tabular-nums',
-                  fontWeight: 600, color: '#1B3A6B',
+                  fontWeight: 600, color: colors.ink,
                 }}>
                   Q {(Number(saldoInicial ?? 0) * Number(tasaInicial ?? 0))
                     .toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -282,7 +283,7 @@ export default function CuentaFormPage() {
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => navigate(fromSetup ? SETUP_ROUTES.guide : '/bancos')}>Cancelar</Button>
-          <Button htmlType="submit" type="primary" icon={<SaveOutlined />} loading={saving} style={{ background: NAVY }}>
+          <Button htmlType="submit" type="primary" icon={<SaveOutlined />} loading={saving}>
             {isEdit ? 'Guardar cambios' : 'Crear cuenta'}
           </Button>
         </div>

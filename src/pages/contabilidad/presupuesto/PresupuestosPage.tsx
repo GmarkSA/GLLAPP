@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Table, Tag, Space, Popconfirm, message, Typography, Empty, Card,
+  Button, Table, Space, Popconfirm, message, Typography, Empty, Card,
 } from 'antd'
 import {
   PlusOutlined, EyeOutlined, DeleteOutlined, FundProjectionScreenOutlined,
@@ -14,6 +14,8 @@ import {
   getPresupuestos, deletePresupuesto, updatePresupuesto, type Budget, type BudgetStatus,
   STATUS_COLOR, STATUS_LABEL,
 } from '../../../api/presupuesto'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -33,12 +35,12 @@ export default function PresupuestosPage() {
 
   const handleDelete = async (id: string) => {
     try { await deletePresupuesto(id); message.success('Presupuesto eliminado'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error al eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleStatus = async (id: string, status: BudgetStatus) => {
     try { await updatePresupuesto(id, { status }); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error al cambiar estado') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo cambiar el estado')) }
   }
 
 
@@ -52,11 +54,11 @@ export default function PresupuestosPage() {
     { title: 'Año Fiscal', dataIndex: 'anioFiscal', width: 100, align: 'center' as const },
     {
       title: 'Período', dataIndex: 'periodo', width: 120,
-      render: (v: string) => <Tag>{v}</Tag>,
+      render: (v: string) => <Etiqueta>{v}</Etiqueta>,
     },
     {
       title: 'Estado', dataIndex: 'status', width: 110,
-      render: (v: BudgetStatus) => <Tag color={STATUS_COLOR[v]}>{STATUS_LABEL[v]}</Tag>,
+      render: (v: BudgetStatus) => <Etiqueta color={STATUS_COLOR[v]}>{STATUS_LABEL[v]}</Etiqueta>,
     },
     {
       title: 'Creado', dataIndex: 'createdAt', width: 120,
@@ -75,7 +77,7 @@ export default function PresupuestosPage() {
             Vs Real
           </Button>
           {r.status === 'BORRADOR' && (
-            <Button size="small" icon={<CheckCircleOutlined />} style={{ color: '#16a34a', borderColor: '#16a34a' }}
+            <Button size="small" icon={<CheckCircleOutlined />} style={{ color: colors.success, borderColor: colors.success }}
               onClick={() => handleStatus(r.id, 'ACTIVO')}>
               Activar
             </Button>
@@ -104,9 +106,8 @@ export default function PresupuestosPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Presupuestos</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Presupuestos</Title>
         <Button type="primary" icon={<PlusOutlined />}
-          style={{ background: '#1faec2' }}
           onClick={() => navigate('/contabilidad/presupuesto/nuevo')}>
           Nuevo
         </Button>
@@ -115,11 +116,11 @@ export default function PresupuestosPage() {
       {!loading && data.length === 0 ? (
         <Card style={{ textAlign: 'center', padding: '60px 0' }}>
           <Empty
-            image={<FundProjectionScreenOutlined style={{ fontSize: 64, color: '#9aa1ab' }} />}
+            image={<FundProjectionScreenOutlined style={{ fontSize: 64, color: colors.muted2 }} />}
             imageStyle={{ height: 80 }}
             description={
               <div>
-                <div style={{ fontSize: 16, fontWeight: 600, color: '#0a0a0a', marginBottom: 8 }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
                   Presupueste las finanzas de su negocio. Esté al tanto de sus gastos.
                 </div>
                 <Text type="secondary">
@@ -128,7 +129,7 @@ export default function PresupuestosPage() {
               </div>
             }
           >
-            <Button type="primary" size="large" style={{ background: '#1faec2', marginTop: 16 }}
+            <Button type="primary" size="large" style={{ marginTop: 16 }}
               onClick={() => navigate('/contabilidad/presupuesto/nuevo')}>
               CREAR PRESUPUESTO
             </Button>
@@ -152,7 +153,7 @@ export default function PresupuestosPage() {
                   Creado {dayjs(r.createdAt).format('DD/MM/YYYY')}
                 </span>
               }
-              status={<Tag color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Tag>}
+              status={<Etiqueta color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Etiqueta>}
               extra={
                 <Space size={4} wrap>
                   <Button size="small" icon={<EyeOutlined />}
@@ -160,7 +161,7 @@ export default function PresupuestosPage() {
                   <Button size="small" icon={<FundProjectionScreenOutlined />}
                     onClick={() => navigate(`/contabilidad/presupuesto/${r.id}/vs-real`)}>Vs Real</Button>
                   {r.status === 'BORRADOR' && (
-                    <Button size="small" icon={<CheckCircleOutlined />} style={{ color: '#16a34a', borderColor: '#16a34a' }}
+                    <Button size="small" icon={<CheckCircleOutlined />} style={{ color: colors.success, borderColor: colors.success }}
                       onClick={() => handleStatus(r.id, 'ACTIVO')}>Activar</Button>
                   )}
                   {r.status === 'ACTIVO' && (

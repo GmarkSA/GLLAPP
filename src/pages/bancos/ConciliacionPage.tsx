@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Alert, Button, Card, Empty, Input, InputNumber, Modal, Select, Space, Statistic, Table, Tag, Tooltip, Typography, message, Spin } from 'antd'
+import { Alert, Button, Card, Empty, Input, InputNumber, Modal, Select, Space, Statistic, Table, Tooltip, Typography, message, Spin } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
@@ -25,6 +25,8 @@ import {
   type TransactionStatus,
 } from '../../api/bancos'
 import { simboloDeMoneda, moneyFmt, NAVY, pageHeaderStyle, panelStyle } from './bancosShared'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -158,8 +160,8 @@ export default function ConciliacionPage() {
         setPeriodTxs(r.data || [])
       }
       listReconciliationPeriods(id).then(setPeriods).catch(() => null)
-    } catch {
-      message.error('No se pudo guardar los cambios')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron guardar los cambios'))
     } finally {
       setSavingReconcile(false)
     }
@@ -177,7 +179,7 @@ export default function ConciliacionPage() {
       onFilter: (value, record) => record.status === value,
       render: v => {
         const cfg = TRANSACTION_STATUS_CONFIG[v as TransactionStatus] || TRANSACTION_STATUS_CONFIG.pending
-        return <Tag color={cfg.color}>{cfg.label}</Tag>
+        return <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta>
       },
     },
     { title: 'Fecha', dataIndex: 'transactionDate', width: 100, render: v => dayjs(v).format('DD/MM/YYYY') },
@@ -185,16 +187,16 @@ export default function ConciliacionPage() {
       title: 'Descripcion', dataIndex: 'description', ellipsis: true,
       render: (v, row) => (
         <div>
-          <Text strong style={{ color: row.status === 'reconciled' ? '#9ca3af' : undefined }}>{v}</Text>
-          {row.reference && <div style={{ fontSize: 12, color: '#9ca3af' }}>Ref. {row.reference}</div>}
+          <Text strong style={{ color: row.status === 'reconciled' ? colors.muted2 : undefined }}>{v}</Text>
+          {row.reference && <div style={{ fontSize: 12, color: colors.muted2 }}>Ref. {row.reference}</div>}
         </div>
       ),
     },
-    { title: 'Tipo', dataIndex: 'type', width: 90, render: v => <Tag color={v === 'credit' ? '#2ea172' : '#e5484d'}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Tag> },
+    { title: 'Tipo', dataIndex: 'type', width: 90, render: v => <Etiqueta color={v === 'credit' ? colors.success : colors.danger}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Etiqueta> },
     {
       title: 'Monto', dataIndex: 'amount', width: 140, align: 'right',
       render: (v, row) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', color: row.status === 'reconciled' ? '#9ca3af' : row.type === 'credit' ? '#2ea172' : '#e5484d' }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', color: row.status === 'reconciled' ? colors.muted2 : row.type === 'credit' ? colors.success : colors.danger }}>
           {moneyFmt(Number(v), account?.currency)}
         </Text>
       ),
@@ -202,7 +204,7 @@ export default function ConciliacionPage() {
     {
       title: 'Cuenta contable', dataIndex: 'accountName', width: 200,
       render: (v, row) => row.accountName
-        ? <Text style={{ fontSize: 12, color: '#374151' }}>{row.accountName}</Text>
+        ? <Text style={{ fontSize: 12, color: colors.inkSoft }}>{row.accountName}</Text>
         : <Text type="secondary" style={{ fontSize: 12 }}>Sin categorizar</Text>,
     },
   ]
@@ -290,7 +292,7 @@ export default function ConciliacionPage() {
       setShowCloseModal(false)
       navigate(`/bancos/${id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar el período')
+      message.error(mensajeDeError(e, 'No se pudo guardar el período'))
     } finally {
       setSavingPeriod(false)
     }
@@ -329,7 +331,7 @@ export default function ConciliacionPage() {
       setPeriods(prev => prev.map(p => (p.month === month && p.year === year) ? saved : p))
       message.success(`Saldos de ${meses[month - 1]} ${year} recalculados`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo recalcular')
+      message.error(mensajeDeError(e, 'No se pudo recalcular'))
     }
   }
 
@@ -345,7 +347,7 @@ export default function ConciliacionPage() {
         message.warning('El servidor de correo no está configurado. Usa la opción de imprimir y enviar manualmente.')
       }
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo enviar el correo')
+      message.error(mensajeDeError(e, 'No se pudo enviar el correo'))
     } finally {
       setSendingEmail(false)
     }
@@ -358,8 +360,8 @@ export default function ConciliacionPage() {
       const res = await autoMatchReconciliation(id)
       message.success(res.message || `Coincidencias encontradas: ${res.matched}`)
       load()
-    } catch {
-      message.error('No se pudo ejecutar la conciliacion automatica')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo ejecutar la conciliación automática'))
     } finally {
       setMatching(false)
     }
@@ -370,7 +372,6 @@ export default function ConciliacionPage() {
       title: 'Confirmar conciliacion',
       content: 'La transaccion quedara vinculada como conciliada para esta cuenta.',
       okText: 'Conciliar',
-      okButtonProps: { style: { background: NAVY } },
       onOk: async () => {
         await reconcileTransaction({ transactionId: row.id, accountId: row.accountId })
         message.success('Transaccion conciliada')
@@ -393,7 +394,7 @@ export default function ConciliacionPage() {
           setStatusFilter(undefined)
           setPage(1)
         } catch (e: any) {
-          message.error(e?.response?.data?.message || 'No se pudo actualizar la transaccion')
+          message.error(mensajeDeError(e, 'No se pudo actualizar la transacción'))
           throw e
         }
       },
@@ -417,17 +418,17 @@ export default function ConciliacionPage() {
       render: (v, row) => (
         <div>
           <Text strong>{v}</Text>
-          {row.reference && <div style={{ fontSize: 12, color: '#6b7280' }}>Ref. {row.reference}</div>}
+          {row.reference && <div style={{ fontSize: 12, color: colors.muted }}>Ref. {row.reference}</div>}
         </div>
       ),
     },
-    { title: 'Tipo', dataIndex: 'type', width: 100, render: v => <Tag color={v === 'credit' ? '#2ea172' : '#e5484d'}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Tag> },
-    { title: 'Monto', dataIndex: 'amount', width: 150, align: 'right', render: (v, row) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: row.type === 'credit' ? '#2ea172' : '#e5484d' }}>{moneyFmt(Number(v), account?.currency)}</Text> },
+    { title: 'Tipo', dataIndex: 'type', width: 100, render: v => <Etiqueta color={v === 'credit' ? colors.success : colors.danger}>{v === 'credit' ? 'Ingreso' : 'Egreso'}</Etiqueta> },
+    { title: 'Monto', dataIndex: 'amount', width: 150, align: 'right', render: (v, row) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: row.type === 'credit' ? colors.success : colors.danger }}>{moneyFmt(Number(v), account?.currency)}</Text> },
     { title: 'Estado', dataIndex: 'status', width: 150, render: v => {
       const cfg = TRANSACTION_STATUS_CONFIG[v as TransactionStatus] || TRANSACTION_STATUS_CONFIG.pending
-      return <Tag color={cfg.color}>{cfg.label}</Tag>
+      return <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta>
     } },
-    { title: 'Sugerencia', key: 'match', width: 200, render: (_, row) => row.matchedPaymentId || row.matchedInvoiceId || row.matchedJournalEntryId ? <Tag color="#6b7280">Coincidencia detectada</Tag> : <Text type="secondary">Sin coincidencia</Text> },
+    { title: 'Sugerencia', key: 'match', width: 200, render: (_, row) => row.matchedPaymentId || row.matchedInvoiceId || row.matchedJournalEntryId ? <Etiqueta color={colors.muted}>Coincidencia detectada</Etiqueta> : <Text type="secondary">Sin coincidencia</Text> },
     {
       title: '',
       key: 'actions',
@@ -449,7 +450,7 @@ export default function ConciliacionPage() {
           )
         }
         return (
-          <Button size="small" type="primary" icon={<CheckCircleOutlined />} style={{ background: NAVY }} onClick={() => handleReconcile(row)}>
+          <Button size="small" type="primary" icon={<CheckCircleOutlined />} onClick={() => handleReconcile(row)}>
             Conciliar
           </Button>
         )
@@ -471,7 +472,7 @@ export default function ConciliacionPage() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(`/bancos/${account.id}`)} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>
               {isSessionMode ? `Conciliando ${meses[(urlMonth ?? 1) - 1]} ${urlYear}` : 'Conciliacion bancaria'}
             </Title>
             <Text type="secondary">{account.name} - {account.bankName}</Text>
@@ -493,7 +494,6 @@ export default function ConciliacionPage() {
                 icon={<CheckCircleOutlined />}
                 loading={savingReconcile}
                 disabled={!selectedTxIds.length}
-                style={{ background: '#2ea172', borderColor: '#2ea172' }}
                 onClick={handleBatchReconcile}
               >
                 Guardar cambios ({selectedTxIds.length})
@@ -544,7 +544,7 @@ export default function ConciliacionPage() {
               </Button>
             </>
           )}
-          <Button type="primary" icon={<RobotOutlined />} loading={matching} style={{ background: NAVY }} onClick={handleAutoMatch}>
+          <Button type="primary" icon={<RobotOutlined />} loading={matching} onClick={handleAutoMatch}>
             Buscar coincidencias
           </Button>
         </Space>
@@ -558,9 +558,9 @@ export default function ConciliacionPage() {
             onClick={() => handleFilterClick(undefined)}
           >
             <Statistic
-              title={<span>Pendientes{statusFilter === undefined && <Tag color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Tag>}</span>}
+              title={<span>Pendientes{statusFilter === undefined && <Etiqueta color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Etiqueta>}</span>}
               value={totals.nonReconciled}
-              valueStyle={{ color: '#ff7f00', fontSize: 18 }}
+              valueStyle={{ color: colors.accent, fontSize: 18 }}
             />
           </Card>
           <Card
@@ -569,9 +569,9 @@ export default function ConciliacionPage() {
             onClick={() => handleFilterClick('matched')}
           >
             <Statistic
-              title={<span>Con coincidencia{statusFilter === 'matched' && <Tag color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Tag>}</span>}
+              title={<span>Con coincidencia{statusFilter === 'matched' && <Etiqueta color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Etiqueta>}</span>}
               value={totals.matched}
-              valueStyle={{ color: '#6b7280', fontSize: 18 }}
+              valueStyle={{ color: colors.muted, fontSize: 18 }}
             />
           </Card>
           <Card
@@ -580,9 +580,9 @@ export default function ConciliacionPage() {
             onClick={() => handleFilterClick('reconciled')}
           >
             <Statistic
-              title={<span>Conciliadas{statusFilter === 'reconciled' && <Tag color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Tag>}</span>}
+              title={<span>Conciliadas{statusFilter === 'reconciled' && <Etiqueta color={NAVY} style={{ marginLeft: 6, fontSize: 10 }}>Activo</Etiqueta>}</span>}
               value={totals.reconciled}
-              valueStyle={{ color: '#2ea172', fontSize: 18 }}
+              valueStyle={{ color: colors.success, fontSize: 18 }}
             />
           </Card>
           <Card size="small" style={panelStyle}>
@@ -590,7 +590,7 @@ export default function ConciliacionPage() {
               title="Diferencia"
               value={totals.difference ?? 0}
               formatter={v => totals.difference == null ? 'Sin saldo banco' : moneyFmt(Number(v), account.currency)}
-              valueStyle={{ color: totals.difference != null && Math.abs(totals.difference) > 0.01 ? '#e5484d' : NAVY, fontSize: 18 }}
+              valueStyle={{ color: totals.difference != null && Math.abs(totals.difference) > 0.01 ? colors.danger : colors.ink, fontSize: 18 }}
             />
           </Card>
         </div>
@@ -604,26 +604,26 @@ export default function ConciliacionPage() {
         const cuadrado      = pendingAmt < 0.01 && periodTxs.length > 0
         const totalTxs      = periodTxs.filter(t => t.status !== 'excluded' && t.status !== 'voided').length
         return (
-          <Card size="small" style={{ ...panelStyle, marginBottom: 12, border: `2px solid ${cuadrado ? '#2ea172' : '#ff7f00'}` }}>
+          <Card size="small" style={{ ...panelStyle, marginBottom: 12, border: `2px solid ${cuadrado ? colors.success : colors.accent}` }}>
             <div style={{ textAlign: 'center', marginBottom: 8 }}>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 Conciliacion {meses[urlMonth - 1]} {urlYear}
-                {cuadrado && <Tag color="#2ea172" style={{ marginLeft: 8 }}>Cuadrado ✓</Tag>}
+                {cuadrado && <Etiqueta color={colors.success} style={{ marginLeft: 8 }}>Cuadrado ✓</Etiqueta>}
               </Text>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, textAlign: 'center' }}>
               <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>Saldo banco (estado de cuenta)</Text>
-                <div style={{ fontSize: 20, fontWeight: 700, color: NAVY, fontVariantNumeric: 'tabular-nums' }}>{moneyFmt(urlSaldo, account.currency)}</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>{moneyFmt(urlSaldo, account.currency)}</div>
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>Conciliado este mes</Text>
-                <div style={{ fontSize: 20, fontWeight: 700, color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>{moneyFmt(reconciledAmt, account.currency)}</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>{moneyFmt(reconciledAmt, account.currency)}</div>
                 <Text type="secondary" style={{ fontSize: 10 }}>{reconciledTxs.length} de {totalTxs} transacciones</Text>
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>Sin conciliar</Text>
-                <div style={{ fontSize: 20, fontWeight: 700, color: cuadrado ? '#2ea172' : '#e5484d', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: 20, fontWeight: 700, color: cuadrado ? colors.success : colors.danger, fontVariantNumeric: 'tabular-nums' }}>
                   {moneyFmt(pendingAmt, account.currency)}
                 </div>
                 <Text type="secondary" style={{ fontSize: 10 }}>{pendingTxs.length} transacciones pendientes</Text>
@@ -661,7 +661,7 @@ export default function ConciliacionPage() {
           <Space wrap style={{ justifyContent: 'space-between', width: '100%' }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
               {sessionRows.filter(t => t.status === 'reconciled').length} de {sessionRows.length} transacciones conciliadas
-              {selectedTxIds.length > 0 && <Tag color={NAVY} style={{ marginLeft: 8 }}>{selectedTxIds.length} seleccionadas</Tag>}
+              {selectedTxIds.length > 0 && <Etiqueta color={NAVY} style={{ marginLeft: 8 }}>{selectedTxIds.length} seleccionadas</Etiqueta>}
             </Text>
             <Input
               allowClear
@@ -726,16 +726,16 @@ export default function ConciliacionPage() {
                     </span>
                   }
                   amount={
-                    <span style={{ color: esIngreso ? '#2ea172' : '#e5484d' }}>
+                    <span style={{ color: esIngreso ? colors.success : colors.danger }}>
                       {moneyFmt(Number(row.amount), account?.currency)}
                     </span>
                   }
-                  status={<Tag color={cfgEstado.color}>{cfgEstado.label}</Tag>}
+                  status={<Etiqueta color={cfgEstado.color}>{cfgEstado.label}</Etiqueta>}
                   extra={row.status === 'reconciled'
                     ? <Button size="small" danger block icon={<RollbackOutlined />} onClick={() => handleUnreconcile(row)}>Desconciliar</Button>
                     : row.status === 'categorized'
                       ? <Button size="small" block icon={<RollbackOutlined />} onClick={() => handleUnreconcile(row)}>Marcar pendiente</Button>
-                      : <Button size="small" type="primary" block icon={<CheckCircleOutlined />} style={{ background: NAVY }} onClick={() => handleReconcile(row)}>Conciliar</Button>}
+                      : <Button size="small" type="primary" block icon={<CheckCircleOutlined />} onClick={() => handleReconcile(row)}>Conciliar</Button>}
                 />
               )
             }}
@@ -749,7 +749,7 @@ export default function ConciliacionPage() {
         open={showCloseModal}
         onCancel={() => setShowCloseModal(false)}
         okText="Guardar cierre"
-        okButtonProps={{ style: { background: NAVY }, loading: savingPeriod }}
+        okButtonProps={{ loading: savingPeriod }}
         onOk={handleSavePeriod}
         width={440}
       >
@@ -792,11 +792,11 @@ export default function ConciliacionPage() {
             Este es el saldo oficial del banco al {dayjs(`${closeAnio}-${String(closeMes).padStart(2,'0')}-01`).endOf('month').format('DD/MM/YYYY')}
           </Text>
         </div>
-        <div style={{ marginTop: 12, padding: '8px 12px', background: '#f8fafc', borderRadius: 6, border: '1px solid #e2e8f0' }}>
+        <div style={{ marginTop: 12, padding: '8px 12px', background: colors.neutralSoft, borderRadius: 6, border: `1px solid ${colors.borderStrong}` }}>
           <Text type="secondary" style={{ fontSize: 12 }}>Cuenta: </Text>
           <Text strong style={{ fontSize: 12 }}>{account.name}</Text>
           <Text type="secondary" style={{ fontSize: 12, marginLeft: 12 }}>Período: </Text>
-          <Text strong style={{ fontSize: 12, color: NAVY }}>{meses[closeMes - 1]} {closeAnio}</Text>
+          <Text strong style={{ fontSize: 12, color: colors.ink }}>{meses[closeMes - 1]} {closeAnio}</Text>
         </div>
       </Modal>
 
@@ -848,7 +848,7 @@ export default function ConciliacionPage() {
           </div>
 
           {/* Preview de lo que se enviará */}
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px', fontSize: 12 }}>
+          <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '10px 14px', fontSize: 12 }}>
             <div><Text type="secondary">Asunto: </Text><Text>Conciliación Bancaria — {account.name} — {meses[emailMes - 1]} {emailAnio}</Text></div>
             <div style={{ marginTop: 4 }}><Text type="secondary">Contenido: </Text><Text>Resumen de saldos + enlace al PDF</Text></div>
           </div>
@@ -858,7 +858,6 @@ export default function ConciliacionPage() {
             <Button
               type="primary"
               icon={<SendOutlined />}
-              style={{ background: NAVY, color: 'white' }}
               disabled={!emailTo}
               loading={sendingEmail}
               onClick={handleSendEmail}
@@ -901,9 +900,9 @@ export default function ConciliacionPage() {
                 dataIndex: 'status',
                 width: 100,
                 render: v => (
-                  <Tag color={v === 'approved' ? '#2ea172' : v === 'closed' ? NAVY : '#6b7280'}>
+                  <Etiqueta color={v === 'approved' ? colors.success : v === 'closed' ? NAVY : colors.muted}>
                     {v === 'approved' ? 'Aprobado' : v === 'closed' ? 'Cerrado' : 'Borrador'}
-                  </Tag>
+                  </Etiqueta>
                 ),
               },
               {
@@ -919,7 +918,7 @@ export default function ConciliacionPage() {
                 width: 110,
                 align: 'right',
                 render: v => (
-                  <Text style={{ fontVariantNumeric: 'tabular-nums', color: Math.abs(Number(v)) < 0.01 ? '#2ea172' : '#e5484d' }}>
+                  <Text style={{ fontVariantNumeric: 'tabular-nums', color: Math.abs(Number(v)) < 0.01 ? colors.success : colors.danger }}>
                     {moneyFmt(Number(v), account.currency)}
                   </Text>
                 ),
