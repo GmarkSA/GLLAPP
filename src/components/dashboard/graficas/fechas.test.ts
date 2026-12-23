@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { rangoDePreset, rangoComparacion, tramos, diasDelRango, lunesDe, unidadLinea, unidadBarras } from './fechas'
+import { rangoDePreset, rangoComparacion, tramos, diasDelRango, lunesDe, unidadLinea, unidadBarras, gruposPresets, etiquetaPreset, presetValido } from './fechas'
 
 /**
  * El filtro de fechas manda en toda la página: si un rango sale corrido un día,
@@ -26,6 +26,31 @@ describe('rangos del filtro de fechas', () => {
 
   it('el mes pasado de enero es diciembre del año anterior', () => {
     expect(rangoDePreset('mesPasado', '2027-01-10')).toEqual({ desde: '2026-12-01', hasta: '2026-12-31' })
+  })
+
+  it('los meses sueltos son meses completos, antes del mes pasado', () => {
+    expect(rangoDePreset('mes2', HOY)).toEqual({ desde: '2026-10-01', hasta: '2026-10-31' })
+    expect(rangoDePreset('mes3', HOY)).toEqual({ desde: '2026-09-01', hasta: '2026-09-30' })
+    expect(rangoDePreset('mes4', HOY)).toEqual({ desde: '2026-08-01', hasta: '2026-08-31' })
+    expect(rangoDePreset('mes3', '2027-03-31')).toEqual({ desde: '2026-12-01', hasta: '2026-12-31' })
+    expect(rangoDePreset('mes2', '2028-04-15')).toEqual({ desde: '2028-02-01', hasta: '2028-02-29' })
+  })
+
+  it('la columna Meses trae Este mes, Mes pasado y los tres meses anteriores por nombre', () => {
+    const meses = gruposPresets(HOY).find(g => g.titulo === 'Meses')!.presets.map(p => p.label)
+    expect(meses.slice(0, 5)).toEqual(['Este mes', 'Mes pasado', 'Octubre', 'Septiembre', 'Agosto'])
+    expect(meses).toContain('Año a la fecha')
+    expect(meses).not.toContain('Mes a la fecha')
+    // En otro año, el nombre del mes lleva el año.
+    expect(etiquetaPreset('mes2', '2027-01-10')).toBe('Noviembre 2026')
+    expect(etiquetaPreset('anio', HOY)).toBe('Año a la fecha')
+  })
+
+  it('una opción que ya no existe vuelve a Año a la fecha', () => {
+    expect(presetValido('mes3')).toBe('mes3')
+    expect(presetValido('personalizado')).toBe('personalizado')
+    expect(presetValido('trimestre')).toBe('anio')
+    expect(presetValido(undefined)).toBe('anio')
   })
 
   it('el rango personalizado se ordena y no pasa de hoy', () => {
