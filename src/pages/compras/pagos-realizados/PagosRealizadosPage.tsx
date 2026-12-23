@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import {
-  Card, Table, Button, Space, Typography, Tag, Input,
+  Card, Table, Button, Space, Typography, Input,
   Select, message, Popconfirm, Tooltip, Modal, Descriptions, Alert,
   Drawer, InputNumber, Divider, Badge,
 } from 'antd'
@@ -22,6 +22,8 @@ import MontoDual from '../../../components/Moneda/MontoDual'
 import { fmtMoneda as fmtQ } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -38,7 +40,7 @@ const MODE_LABELS: Record<string, string> = {
 const STATUS_COLOR: Record<string, string> = {
   draft:   'default',
   issued:  'blue',
-  cleared: '#2ea172',
+  cleared: colors.success,
   voided:  'red',
 }
 
@@ -173,7 +175,7 @@ export default function PagosRealizadosPage() {
     {
       title: 'Número', dataIndex: 'paymentNumber', width: 160,
       sorter: (a, b) => (a.paymentNumber ?? '').localeCompare(b.paymentNumber ?? ''),
-      render: (v) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>,
+      render: (v) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>,
     },
     {
       title: 'Proveedor', dataIndex: 'vendorName', ellipsis: true,
@@ -187,7 +189,7 @@ export default function PagosRealizadosPage() {
           return (
             <Space wrap size={2}>
               {r.appliedInvoices.map((a: AppliedInvoice) => (
-                <Tag key={a.purchaseInvoiceId} style={{ fontSize: 10 }}>{a.invoiceNumber}</Tag>
+                <Etiqueta key={a.purchaseInvoiceId} style={{ fontSize: 10 }}>{a.invoiceNumber}</Etiqueta>
               ))}
             </Space>
           )
@@ -212,7 +214,7 @@ export default function PagosRealizadosPage() {
       render: (v, r) => v ? (
         <Space size={4}>
           <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text>
-          {r.checkType && <Tag style={{ fontSize: 10 }}>{r.checkType === 'physical' ? 'Físico' : 'Elec.'}</Tag>}
+          {r.checkType && <Etiqueta style={{ fontSize: 10 }}>{r.checkType === 'physical' ? 'Físico' : 'Elec.'}</Etiqueta>}
         </Space>
       ) : <Text type="secondary">—</Text>,
     },
@@ -224,7 +226,7 @@ export default function PagosRealizadosPage() {
     {
       title: 'Estado', dataIndex: 'status', width: 105,
       sorter: (a, b) => (a.status ?? '').localeCompare(b.status ?? ''),
-      render: (v) => <Tag color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Tag>,
+      render: (v) => <Etiqueta color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Etiqueta>,
     },
     {
       key: 'actions', width: 160, align: 'center',
@@ -304,36 +306,36 @@ export default function PagosRealizadosPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <DollarOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Pagos a Proveedores</Title>
-            <Text type="secondary">Registro de cheques, transferencias y pagos masivos</Text>
-          </div>
-        </div>
-        <Space>
-          {selectedChecks.length > 0 && (
-            <Button
-              icon={<PrinterOutlined />}
-              onClick={handlePrintSelected}
-              style={{ borderColor: '#1faec2', color: '#1faec2' }}
-            >
-              Imprimir {selectedChecks.length} cheque{selectedChecks.length > 1 ? 's' : ''}
-            </Button>
-          )}
-          {can('compras:pagos:create') && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              style={{ background: '#1faec2' }}
-              onClick={() => navigate('/bancos/pagos-realizados/nuevo')}
-            >
-              Nuevo pago
-            </Button>
-          )}
-        </Space>
-      </div>
+      <PageHeader
+        icon={<DollarOutlined />}
+        title="Pagos a Proveedores"
+        subtitle="Registro de cheques, transferencias y pagos masivos"
+        actions={(
+          <>
+          <Space>
+            {selectedChecks.length > 0 && (
+              <Button
+                icon={<PrinterOutlined />}
+                onClick={handlePrintSelected}
+                style={{ borderColor: colors.action, color: colors.action }}
+              >
+                Imprimir {selectedChecks.length} cheque{selectedChecks.length > 1 ? 's' : ''}
+              </Button>
+            )}
+            {can('compras:pagos:create') && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+               
+                onClick={() => navigate('/bancos/pagos-realizados/nuevo')}
+              >
+                Nuevo pago
+              </Button>
+            )}
+          </Space>
+          </>
+        )}
+      />
 
       {/* Filtros */}
       <Card
@@ -379,7 +381,7 @@ export default function PagosRealizadosPage() {
             <Button
               icon={<FilterOutlined />}
               onClick={openPrFilters}
-              style={prActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+              style={prActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
             >
               Filtros
             </Button>
@@ -416,7 +418,7 @@ export default function PagosRealizadosPage() {
                 }
                 amount={fmtQ(r.amount, r.currency)}
                 amountSub={r.checkNumber ? `Cheque ${r.checkNumber}` : undefined}
-                status={<Tag color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Tag>}
+                status={<Etiqueta color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Etiqueta>}
                 chevron={false}
               />
             )}
@@ -457,7 +459,7 @@ export default function PagosRealizadosPage() {
               <Descriptions.Item label="Proveedor" span={2}>{detail.vendorName}</Descriptions.Item>
               <Descriptions.Item label="Fecha">{dayjs(detail.paymentDate).format('DD/MM/YYYY')}</Descriptions.Item>
               <Descriptions.Item label="Estado">
-                <Tag color={STATUS_COLOR[detail.status]}>{STATUS_LABEL[detail.status]}</Tag>
+                <Etiqueta color={STATUS_COLOR[detail.status]}>{STATUS_LABEL[detail.status]}</Etiqueta>
               </Descriptions.Item>
               <Descriptions.Item label="Modo">{MODE_LABELS[detail.mode]}</Descriptions.Item>
               <Descriptions.Item label="Monto">{fmtQ(detail.amount, detail.currency)}</Descriptions.Item>
@@ -481,7 +483,7 @@ export default function PagosRealizadosPage() {
                 <Descriptions.Item label="Facturas aplicadas" span={2}>
                   {detail.appliedInvoices.map((a: AppliedInvoice) => (
                     <div key={a.purchaseInvoiceId}>
-                      <Tag>{a.invoiceNumber}</Tag> {fmtQ(a.amount, detail.currency)}
+                      <Etiqueta>{a.invoiceNumber}</Etiqueta> {fmtQ(a.amount, detail.currency)}
                     </div>
                   ))}
                 </Descriptions.Item>
@@ -508,13 +510,13 @@ export default function PagosRealizadosPage() {
                         <div>
                           <Text code style={{ fontSize: 11 }}>{row.accountCode}</Text>
                           <span style={{ marginLeft: 6, fontSize: 12 }}>{row.accountName}</span>
-                          {row.description && <div style={{ fontSize: 11, color: '#9aa1ab', marginTop: 1 }}>{row.description}</div>}
+                          {row.description && <div style={{ fontSize: 11, color: colors.muted2, marginTop: 1 }}>{row.description}</div>}
                         </div>
                       ) },
                     { title: 'Débito', dataIndex: 'debit', align: 'right', width: 120,
-                      render: (v: number) => v > 0 ? <Text style={{ color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text> : <Text type="secondary">—</Text> },
+                      render: (v: number) => v > 0 ? <Text style={{ color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text> : <Text type="secondary">—</Text> },
                     { title: 'Crédito', dataIndex: 'credit', align: 'right', width: 120,
-                      render: (v: number) => v > 0 ? <Text style={{ color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text> : <Text type="secondary">—</Text> },
+                      render: (v: number) => v > 0 ? <Text style={{ color: colors.success, fontVariantNumeric: 'tabular-nums' }}>Q {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text> : <Text type="secondary">—</Text> },
                   ]}
                   summary={(rows) => {
                     const totalD = rows.reduce((s, r) => s + Number(r.debit  ?? 0), 0)
@@ -523,13 +525,13 @@ export default function PagosRealizadosPage() {
                     return (
                       <Table.Summary.Row>
                         <Table.Summary.Cell index={0}>
-                          {hasFx && <Tag color="#ff7f00">Incluye diferencial cambiario</Tag>}
+                          {hasFx && <Etiqueta color={colors.accent}>Incluye diferencial cambiario</Etiqueta>}
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1} align="right">
-                          <Text strong style={{ color: '#e5484d' }}>Q {totalD.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                          <Text strong style={{ color: colors.danger }}>Q {totalD.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2} align="right">
-                          <Text strong style={{ color: '#2ea172' }}>Q {totalC.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                          <Text strong style={{ color: colors.success }}>Q {totalC.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                         </Table.Summary.Cell>
                       </Table.Summary.Row>
                     )
@@ -576,7 +578,7 @@ export default function PagosRealizadosPage() {
               <Button
                 type="primary"
                 icon={<PrinterOutlined />}
-                style={{ background: '#1faec2' }}
+                style={{ background: colors.action }}
                 onClick={() => {
                   window.open(`/bancos/pagos-realizados/${previewId}/cheque`, '_blank')
                   setPreviewId(null)
@@ -599,18 +601,18 @@ export default function PagosRealizadosPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearPrFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyPrFiltersHandler}>Aplicar</Button>
+            <Button type="primary" onClick={applyPrFiltersHandler}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Pago</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Pago</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="N° pago" size="small" value={prDraft.filterPaymentNumber ?? ''} onChange={e => setPrDraft(d => ({ ...d, filterPaymentNumber: e.target.value || undefined }))} allowClear />
           <Input placeholder="Proveedor" size="small" value={prDraft.filterVendorName ?? ''} onChange={e => setPrDraft(d => ({ ...d, filterVendorName: e.target.value || undefined }))} allowClear />
           <Input placeholder="N° cheque" size="small" value={prDraft.filterCheckNumber ?? ''} onChange={e => setPrDraft(d => ({ ...d, filterCheckNumber: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Monto</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Monto</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={prDraft.filterAmountMin ?? null} onChange={v => setPrDraft(d => ({ ...d, filterAmountMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={prDraft.filterAmountMax ?? null} onChange={v => setPrDraft(d => ({ ...d, filterAmountMax: v ?? null }))} min={0} prefix="Q" />

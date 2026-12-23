@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   Modal, Form,
   message, Tabs, Popover, Tooltip, Drawer, InputNumber, Divider, Badge, Select,
 } from 'antd'
@@ -25,6 +25,8 @@ import ColumnConfigurator, {
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import { useCan } from '../../../auth/can'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -40,11 +42,11 @@ function FmtDual({ amount, currency, exchangeRate, bold }: {
   if (cur !== 'GTQ' && fx > 1) {
     return (
       <div style={{ textAlign: 'right' }}>
-        <Text style={{ fontSize: 13, color: '#374151', fontWeight: bold ? 700 : 600 }}>
+        <Text style={{ fontSize: 13, color: colors.inkSoft, fontWeight: bold ? 700 : 600 }}>
           {cur} {n.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
         </Text>
         <br />
-        <Text style={{ fontSize: 11, color: '#6b7280' }}>
+        <Text style={{ fontSize: 11, color: colors.muted }}>
           Q {(n * fx).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
         </Text>
       </div>
@@ -113,7 +115,7 @@ function buildColDef(
     case 'invoiceNumber':
       return { ...base, title: '# Factura', dataIndex: 'invoiceNumber', width: 140, fixed: 'left' as const,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.invoiceNumber ?? '').localeCompare(b.invoiceNumber ?? ''),
-        render: (v: string) => <Text strong style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
+        render: (v: string) => <Text strong style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
     case 'vendorInvoiceNumber':
       return { ...base, title: '# Fact. Proveedor', dataIndex: 'vendorInvoiceNumber', width: 140,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.vendorInvoiceNumber ?? '').localeCompare(b.vendorInvoiceNumber ?? ''),
@@ -136,7 +138,7 @@ function buildColDef(
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.invoiceType ?? '').localeCompare(b.invoiceType ?? ''),
         render: (v: string) => {
           const cfg = BILL_TYPE_CONFIG[v as keyof typeof BILL_TYPE_CONFIG]
-          return cfg ? <Tag style={{ fontSize: 11 }}>{cfg.label}</Tag> : <Tag>{v}</Tag>
+          return cfg ? <Etiqueta style={{ fontSize: 11 }}>{cfg.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'invoiceDate':
       return { ...base, title: 'Fecha Factura', dataIndex: 'invoiceDate', width: 105,
@@ -148,7 +150,7 @@ function buildColDef(
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.accountingDate ?? a.invoiceDate ?? '').localeCompare(b.accountingDate ?? b.invoiceDate ?? ''),
         render: (v: string, r: PurchaseInvoice) => {
           const diff = v && r.invoiceDate && new Date(v).toDateString() !== new Date(r.invoiceDate as any).toDateString()
-          return <span style={{ fontSize: 12, color: diff ? '#ff7f00' : undefined, fontWeight: diff ? 600 : undefined }}>
+          return <span style={{ fontSize: 12, color: diff ? colors.accent : undefined, fontWeight: diff ? 600 : undefined }}>
             {v ? dayjs(v).format('DD/MM/YYYY') : '—'}
           </span>
         } }
@@ -163,7 +165,7 @@ function buildColDef(
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 75,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.currency ?? '').localeCompare(b.currency ?? ''),
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{v || 'GTQ'}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{v || 'GTQ'}</Etiqueta> }
     case 'exchangeRate':
       return { ...base, title: 'T/C', dataIndex: 'exchangeRate', width: 90, align: 'right' as const,
         render: (v: number, r: PurchaseInvoice) =>
@@ -180,7 +182,7 @@ function buildColDef(
         render: (v: string, r: PurchaseInvoice) => {
           if (!v) return <Text type="secondary">—</Text>
           const isOver = r.status === 'overdue'
-          return <span style={{ fontSize: 12, color: isOver ? '#e5484d' : undefined, fontWeight: isOver ? 600 : undefined }}>
+          return <span style={{ fontSize: 12, color: isOver ? colors.danger : undefined, fontWeight: isOver ? 600 : undefined }}>
             {dayjs(v).format('DD/MM/YYYY')}
           </span>
         } }
@@ -195,15 +197,15 @@ function buildColDef(
     case 'idpAmount':
       return { ...base, title: 'IDP', dataIndex: 'idpAmount', width: 90, align: 'right' as const,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => Number(a.idpAmount) - Number(b.idpAmount),
-        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: '#ff7f00' }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
+        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: colors.accent }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
     case 'isrRetentionAmount':
       return { ...base, title: 'Ret. ISR', dataIndex: 'isrRetentionAmount', width: 100, align: 'right' as const,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => Number(a.isrRetentionAmount) - Number(b.isrRetentionAmount),
-        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: '#ff7f00' }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
+        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: colors.accent }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
     case 'ivaRetentionAmount':
       return { ...base, title: 'Ret. IVA', dataIndex: 'ivaRetentionAmount', width: 100, align: 'right' as const,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => Number(a.ivaRetentionAmount) - Number(b.ivaRetentionAmount),
-        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: '#ff7f00' }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
+        render: (v: number) => Number(v) > 0 ? <span style={{ fontSize: 12, color: colors.accent }}>{fmtGTQ(v)}</span> : <Text type="secondary">—</Text> }
     case 'total':
       return { ...base, title: 'Total', dataIndex: 'total', width: 130, align: 'right' as const,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => Number(a.total) - Number(b.total),
@@ -222,23 +224,23 @@ function buildColDef(
           const isFx = r.currency && r.currency !== 'GTQ' && Number(r.exchangeRate) > 1
           if (isFx) return (
             <div style={{ textAlign: 'right' }}>
-              <Text style={{ fontSize: 13, fontWeight: 700, color: Number(v) > 0 ? '#374151' : '#2ea172' }}>
+              <Text style={{ fontSize: 13, fontWeight: 700, color: Number(v) > 0 ? colors.inkSoft : colors.success }}>
                 {r.currency} {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
               <br />
-              <Text style={{ fontSize: 11, color: '#6b7280' }}>
+              <Text style={{ fontSize: 11, color: colors.muted }}>
                 Q {(Number(v) * Number(r.exchangeRate)).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </div>
           )
-          return <Text style={{ fontWeight: 700, color: Number(v) > 0 ? '#e5484d' : '#2ea172' }}>{fmtGTQ(v)}</Text>
+          return <Text style={{ fontWeight: 700, color: Number(v) > 0 ? colors.danger : colors.success }}>{fmtGTQ(v)}</Text>
         } }
     case 'status':
       return { ...base, title: 'Estado', dataIndex: 'status', width: 110,
         sorter: (a: PurchaseInvoice, b: PurchaseInvoice) => (a.status ?? '').localeCompare(b.status ?? ''),
         render: (v: BillStatus) => {
           const cfg = BILL_STATUS_CONFIG[v]
-          return cfg ? <Tag color={cfg.color}>{cfg.label}</Tag> : <Tag>{v}</Tag>
+          return cfg ? <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'notes':
       return { ...base, title: 'Notas', dataIndex: 'notes', width: 160, ellipsis: true,
@@ -348,8 +350,8 @@ export default function FacturasProveedorPage() {
       const res = await getBills(params)
       setBills(res.data ?? [])
       setTotal((res as any)?.meta?.total ?? res.total ?? 0)
-    } catch {
-      message.error('Error cargando facturas de proveedor')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las facturas de proveedor'))
       setBills([]); setTotal(0)
     } finally { setLoading(false) }
   }, [page, pageSize, debouncedSearch, statusTab])
@@ -358,7 +360,7 @@ export default function FacturasProveedorPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteBill(id); message.success('Factura eliminada'); fetchBills() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleVoid = async () => {
@@ -369,7 +371,7 @@ export default function FacturasProveedorPage() {
       message.success('Factura anulada')
       setVoidModal(false); setVoidReason(''); setVoidTarget(null)
       fetchBills()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo anular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo anular')) }
     finally { setVoidLoading(false) }
   }
 
@@ -424,7 +426,7 @@ export default function FacturasProveedorPage() {
             {!isPaid && !isVoided && can('compras:pagos:create') && (
               <Tooltip title="Ir a Pagos a Proveedores">
                 <Button size="small" icon={<DollarOutlined />}
-                  style={{ color: '#2ea172', borderColor: '#2ea172' }}
+                  style={{ color: colors.success, borderColor: colors.success }}
                   onClick={() => openPay(r)} />
               </Tooltip>
             )}
@@ -449,24 +451,24 @@ export default function FacturasProveedorPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ShopOutlined style={{ fontSize: 24, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Facturas de proveedor</Title>
-            <Text type="secondary">Registro de facturas recibidas de proveedores</Text>
-          </div>
-        </div>
-        {can('compras:facturas:create') && (
-          <Button
-            type="primary" icon={<PlusOutlined />}
-            onClick={() => navigate('/compras/facturas/nueva')}
-            style={{ background: '#1faec2' }}
-          >
-            <span data-tour="compras-factura-nueva">Nueva factura proveedor</span>
-          </Button>
+      <PageHeader
+        icon={<ShopOutlined />}
+        title="Facturas de proveedor"
+        subtitle="Registro de facturas recibidas de proveedores"
+        actions={(
+          <>
+          {can('compras:facturas:create') && (
+            <Button
+              type="primary" icon={<PlusOutlined />}
+              onClick={() => navigate('/compras/facturas/nueva')}
+             
+            >
+              <span data-tour="compras-factura-nueva">Nueva factura proveedor</span>
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filters + Tabs */}
       <Card
@@ -483,7 +485,7 @@ export default function FacturasProveedorPage() {
             <Space wrap style={{ paddingBottom: 8 }}>
               <Input
                 placeholder="Buscar factura, proveedor..."
-                prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+                prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
                 style={{ width: 240 }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -495,7 +497,7 @@ export default function FacturasProveedorPage() {
                   size="small"
                   icon={<FilterOutlined />}
                   onClick={openFpFilters}
-                  style={fpActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+                  style={fpActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
                 >
                   Filtros
                 </Button>
@@ -523,7 +525,7 @@ export default function FacturasProveedorPage() {
                     icon={<SettingOutlined />}
                     style={{
                       border: colPopover ? '1px solid #1faec2' : undefined,
-                      color:  colPopover ? '#1faec2' : undefined,
+                      color:  colPopover ? colors.action : undefined,
                     }}
                   >
                     Columnas
@@ -577,7 +579,7 @@ export default function FacturasProveedorPage() {
                 }
                 amount={money(Number(r.total))}
                 amountSub={Number(r.balance) > 0 ? `Saldo ${money(Number(r.balance))}` : undefined}
-                status={cfg ? <Tag color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Tag> : <Tag>{r.status}</Tag>}
+                status={cfg ? <Etiqueta color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Etiqueta> : <Etiqueta>{r.status}</Etiqueta>}
                 onClick={() => navigate(`/compras/facturas/${r.id}`)}
               />
             )
@@ -595,11 +597,11 @@ export default function FacturasProveedorPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearFpFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyFpFiltersHandler}>Aplicar</Button>
+            <Button type="primary" onClick={applyFpFiltersHandler}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Proveedor</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Proveedor</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="Nombre proveedor" size="small" value={fpDraft.filterVendor ?? ''} onChange={e => setFpDraft(d => ({ ...d, filterVendor: e.target.value || undefined }))} allowClear />
           <Input placeholder="NIT proveedor" size="small" value={fpDraft.filterVendorTaxId ?? ''} onChange={e => setFpDraft(d => ({ ...d, filterVendorTaxId: e.target.value || undefined }))} allowClear />
@@ -607,7 +609,7 @@ export default function FacturasProveedorPage() {
           <Input placeholder="# Factura proveedor" size="small" value={fpDraft.filterVendorInvoiceNumber ?? ''} onChange={e => setFpDraft(d => ({ ...d, filterVendorInvoiceNumber: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Select
             mode="multiple" size="small" placeholder="Estado"
@@ -632,12 +634,12 @@ export default function FacturasProveedorPage() {
           />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Total factura</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Total factura</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8, marginBottom: 16 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={fpDraft.filterTotalMin ?? null} onChange={v => setFpDraft(d => ({ ...d, filterTotalMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={fpDraft.filterTotalMax ?? null} onChange={v => setFpDraft(d => ({ ...d, filterTotalMax: v ?? null }))} min={0} prefix="Q" />
         </div>
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Saldo</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Saldo</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={fpDraft.filterBalanceMin ?? null} onChange={v => setFpDraft(d => ({ ...d, filterBalanceMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={fpDraft.filterBalanceMax ?? null} onChange={v => setFpDraft(d => ({ ...d, filterBalanceMax: v ?? null }))} min={0} prefix="Q" />

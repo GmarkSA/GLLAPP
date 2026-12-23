@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   Modal, message, Tabs, Popover, Tooltip,
 } from 'antd'
 import {
@@ -24,6 +24,8 @@ import { fmtMoneda } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import MontoDual from '../../../components/Moneda/MontoDual'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -65,7 +67,7 @@ function buildColDef(
   switch (key) {
     case 'orderNumber':
       return { ...base, title: '# OC', dataIndex: 'orderNumber', width: 140, fixed: 'left' as const,
-        render: (v: string) => <Text strong style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
+        render: (v: string) => <Text strong style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text> }
     case 'vendorName':
       return { ...base, title: 'Proveedor', dataIndex: 'vendorName',
         render: (v: string) => <span style={{ fontWeight: 600, fontSize: 13 }}>{v}</span> }
@@ -77,20 +79,20 @@ function buildColDef(
         render: (v: string) => {
           if (!v) return <Text type="secondary">—</Text>
           const isPast = dayjs(v).isBefore(dayjs(), 'day')
-          return <span style={{ fontSize: 12, color: isPast ? '#ff7f00' : undefined, fontWeight: isPast ? 600 : undefined }}>
+          return <span style={{ fontSize: 12, color: isPast ? colors.accent : undefined, fontWeight: isPast ? 600 : undefined }}>
             {dayjs(v).format('DD/MM/YYYY')}
           </span>
         } }
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{v || 'GTQ'}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{v || 'GTQ'}</Etiqueta> }
     case 'paymentTerms':
       return { ...base, title: 'Términos Pago', dataIndex: 'paymentTerms', width: 140,
         render: (v: string) => <span style={{ fontSize: 12 }}>{v ? getPaymentTermLabel(v) : '—'}</span> }
     case 'itemsCount':
       return { ...base, title: '# Líneas', width: 80, align: 'center' as const,
         render: (_: any, r: PurchaseOrder) => (
-          <Tag style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Tag>
+          <Etiqueta style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Etiqueta>
         ) }
     case 'total':
       return { ...base, title: 'Total', dataIndex: 'total', width: 130, align: 'right' as const,
@@ -101,7 +103,7 @@ function buildColDef(
       return { ...base, title: 'Estado', dataIndex: 'status', width: 120,
         render: (v: POStatus) => {
           const cfg = PO_STATUS_CONFIG[v]
-          return cfg ? <Tag color={cfg.color}>{cfg.label}</Tag> : <Tag>{v}</Tag>
+          return cfg ? <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'notes':
       return { ...base, title: 'Notas', dataIndex: 'notes', width: 160, ellipsis: true,
@@ -160,8 +162,8 @@ export default function OrdenesCompraPage() {
       const res = await getPurchaseOrders(params)
       setOrders(res.data ?? [])
       setTotal(res.total ?? 0)
-    } catch {
-      message.error('Error cargando órdenes de compra')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las órdenes de compra'))
       setOrders([]); setTotal(0)
     } finally { setLoading(false) }
   }, [page, debouncedSearch, statusTab])
@@ -170,7 +172,7 @@ export default function OrdenesCompraPage() {
 
   const handleDelete = async (id: string) => {
     try { await deletePurchaseOrder(id); message.success('Orden eliminada'); fetchOrders() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleApprove = async () => {
@@ -182,7 +184,7 @@ export default function OrdenesCompraPage() {
       setApproveModal(false); setApproveTarget(null)
       fetchOrders()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo aprobar la orden')
+      message.error(mensajeDeError(e, 'No se pudo aprobar la orden'))
     } finally { setApproveLoading(false) }
   }
 
@@ -228,7 +230,7 @@ export default function OrdenesCompraPage() {
             {canApprove && can('compras:oc:approve') && (
               <Tooltip title="Aprobar">
                 <Button size="small" icon={<CheckCircleOutlined />}
-                  style={{ color: '#2ea172', borderColor: '#2ea172' }}
+                  style={{ color: colors.success, borderColor: colors.success }}
                   onClick={() => { setApproveTarget(r); setApproveModal(true) }} />
               </Tooltip>
             )}
@@ -247,24 +249,24 @@ export default function OrdenesCompraPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ShoppingOutlined style={{ fontSize: 24, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Órdenes de compra</Title>
-            <Text type="secondary">Solicitudes de compra enviadas a proveedores</Text>
-          </div>
-        </div>
-        {can('compras:oc:create') && (
-          <Button
-            type="primary" icon={<PlusOutlined />}
-            onClick={() => navigate('/compras/ordenes/nueva')}
-            style={{ background: '#1faec2' }}
-          >
-            <span data-tour="compras-orden-nueva">Nueva orden</span>
-          </Button>
+      <PageHeader
+        icon={<ShoppingOutlined />}
+        title="Órdenes de compra"
+        subtitle="Solicitudes de compra enviadas a proveedores"
+        actions={(
+          <>
+          {can('compras:oc:create') && (
+            <Button
+              type="primary" icon={<PlusOutlined />}
+              onClick={() => navigate('/compras/ordenes/nueva')}
+             
+            >
+              <span data-tour="compras-orden-nueva">Nueva orden</span>
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filters + Tabs */}
       <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 0, position: 'sticky', top: 60, zIndex: 5 }} bodyStyle={{ padding: '12px 16px 0' }}>
@@ -277,7 +279,7 @@ export default function OrdenesCompraPage() {
             <Space style={{ paddingBottom: 8 }}>
               <Input
                 placeholder="Buscar OC, proveedor..."
-                prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+                prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
                 style={{ width: 240 }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -306,7 +308,7 @@ export default function OrdenesCompraPage() {
                     icon={<SettingOutlined />}
                     style={{
                       border: colPopover ? '1px solid #1faec2' : undefined,
-                      color:  colPopover ? '#1faec2' : undefined,
+                      color:  colPopover ? colors.action : undefined,
                     }}
                   >
                     Columnas
@@ -340,7 +342,7 @@ export default function OrdenesCompraPage() {
                   </span>
                 }
                 amount={fmtMoneda(r.total, r.currency)}
-                status={cfg ? <Tag color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Tag> : undefined}
+                status={cfg ? <Etiqueta color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Etiqueta> : undefined}
                 onClick={() => navigate(`/compras/ordenes/${r.id}`)}
               />
             )
@@ -364,14 +366,14 @@ export default function OrdenesCompraPage() {
         onCancel={() => { setApproveModal(false); setApproveTarget(null) }}
         onOk={handleApprove}
         okText="Aprobar"
-        okButtonProps={{ loading: approveLoading, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: approveLoading, style: { background: colors.action } }}
         cancelText="Cancelar"
       >
         <p>
           ¿Aprobar la orden <strong>{approveTarget?.orderNumber}</strong> por{' '}
           <strong>{approveTarget ? fmtMoneda(approveTarget.total, approveTarget.currency) : ''}</strong>?
         </p>
-        <p style={{ color: '#6b7280', fontSize: 13 }}>
+        <p style={{ color: colors.muted, fontSize: 13 }}>
           Al aprobar, la orden quedará marcada como <em>Enviada</em> y se notificará al proveedor{' '}
           <strong>{approveTarget?.vendorName}</strong>.
         </p>

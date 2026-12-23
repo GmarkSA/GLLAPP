@@ -3,7 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, InputNumber, Input, Button,
   Card, Breadcrumb, Typography, Spin, Divider, Space, message,
-  Tag, Popconfirm, Modal,
+  Popconfirm, Modal,
 } from 'antd'
 import {
   SaveOutlined, FileTextOutlined, HomeOutlined, SendOutlined,
@@ -25,6 +25,8 @@ import LineItemsEditor, {
   calcTotals,
 } from '../../../components/DocumentForm/LineItemsEditor'
 import DocumentTotals from '../../../components/DocumentForm/DocumentTotals'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -243,7 +245,7 @@ export default function EstimacionFormPage() {
       message.success(asDraft ? 'Borrador guardado' : 'Cotización guardada')
       navigate(`/ventas/estimaciones/${result.id}`)
     } catch (err: any) {
-      message.error(err?.response?.data?.message ?? 'Error al guardar la cotización')
+      message.error(mensajeDeError(err, 'No se pudo guardar la cotización'))
     } finally {
       setSaving(false)
     }
@@ -260,7 +262,7 @@ export default function EstimacionFormPage() {
       setStatus('sent')
       message.success(r?.to ? `Cotización enviada a ${r.to}` : 'Cotización enviada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al enviar')
+      message.error(mensajeDeError(e, 'No se pudo enviar'))
     } finally { setSending(false) }
   }
 
@@ -271,7 +273,7 @@ export default function EstimacionFormPage() {
       message.success('Cotización eliminada')
       navigate('/ventas/estimaciones')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo eliminar')
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -289,7 +291,7 @@ export default function EstimacionFormPage() {
       setEmailTo('')
       message.success('Cotización enviada y marcada como Enviada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al enviar')
+      message.error(mensajeDeError(e, 'No se pudo enviar'))
     } finally { setSendingEmail(false) }
   }
 
@@ -302,7 +304,7 @@ export default function EstimacionFormPage() {
       message.success('Cotización convertida a factura exitosamente')
       navigate(`/ventas/facturas/${invoice.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo convertir')
+      message.error(mensajeDeError(e, 'No se pudo convertir'))
     } finally { setConverting(false) }
   }
 
@@ -320,7 +322,7 @@ export default function EstimacionFormPage() {
   }
 
   return (
-    <div style={{ padding: '24px', background: '#fafbfc', minHeight: '100vh' }}>
+    <div style={{ padding: '24px', background: colors.neutralSoft, minHeight: '100vh' }}>
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
@@ -334,7 +336,7 @@ export default function EstimacionFormPage() {
         {/* LEFT COLUMN */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Header fields */}
-          <Card title={<span style={{ color: '#1faec2', fontWeight: 600 }}>{id ? 'Editar Cotización' : 'Nueva Cotización'}</span>}>
+          <Card title={<span style={{ color: colors.action, fontWeight: 600 }}>{id ? 'Editar Cotización' : 'Nueva Cotización'}</span>}>
             <Form form={form} layout="vertical" initialValues={{ currency: 'GTQ', discountPercent: 0 }}>
               {/* Fila 1: NIT | Cliente | División */}
               <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 220px', gap: '0 12px' }}>
@@ -366,7 +368,7 @@ export default function EstimacionFormPage() {
                         <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                           <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
                           {c?.commercialName && c.commercialName !== opt.label?.toString() && (
-                            <div style={{ fontSize: 11, color: '#6b7280' }}>{c.commercialName}</div>
+                            <div style={{ fontSize: 11, color: colors.muted }}>{c.commercialName}</div>
                           )}
                         </div>
                       )
@@ -455,7 +457,7 @@ export default function EstimacionFormPage() {
               Acciones
               {id && status && (() => {
                 const cfg = ESTIMATE_STATUS_CONFIG[status]
-                return cfg ? <Tag color={cfg.color}>{cfg.label}</Tag> : null
+                return cfg ? <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta> : null
               })()}
             </Space>
           }>
@@ -467,7 +469,7 @@ export default function EstimacionFormPage() {
                   icon={<SaveOutlined />}
                   loading={saving}
                   onClick={() => handleSave(true)}
-                  style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ borderColor: colors.action, color: colors.action }}
                 >
                   Guardar borrador
                 </Button>
@@ -479,7 +481,7 @@ export default function EstimacionFormPage() {
                   icon={<FileTextOutlined />}
                   loading={saving}
                   onClick={() => handleSave(false)}
-                  style={{ background: '#1faec2', borderColor: '#1faec2' }}
+                 
                 >
                   Guardar cotización
                 </Button>
@@ -492,7 +494,7 @@ export default function EstimacionFormPage() {
                   icon={<SendOutlined />}
                   loading={sending}
                   onClick={handleSend}
-                  style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ borderColor: colors.action, color: colors.action }}
                 >
                   Marcar como enviada
                 </Button>
@@ -504,7 +506,7 @@ export default function EstimacionFormPage() {
                   block
                   icon={<FilePdfOutlined />}
                   onClick={handlePrint}
-                  style={{ borderColor: '#ff7f00', color: '#ff7f00' }}
+                  style={{ borderColor: colors.accent, color: colors.accent }}
                 >
                   Descargar / Imprimir PDF
                 </Button>
@@ -516,7 +518,7 @@ export default function EstimacionFormPage() {
                   block
                   icon={<MailOutlined />}
                   onClick={() => setEmailModal(true)}
-                  style={{ borderColor: '#2ea172', color: '#2ea172' }}
+                  style={{ borderColor: colors.success, color: colors.success }}
                 >
                   Enviar por correo
                 </Button>
@@ -529,7 +531,7 @@ export default function EstimacionFormPage() {
                     block
                     icon={<SwapOutlined />}
                     onClick={() => setConvertModal(true)}
-                    style={{ borderColor: '#2ea172', color: '#2ea172' }}
+                    style={{ borderColor: colors.success, color: colors.success }}
                   >
                     Convertir a Factura
                   </Button>
@@ -564,7 +566,7 @@ export default function EstimacionFormPage() {
         onCancel={() => { setEmailModal(false); setEmailTo('') }}
         onOk={handleSendEmail}
         okText="Enviar"
-        okButtonProps={{ loading: sendingEmail, disabled: !emailTo.trim(), style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: sendingEmail, disabled: !emailTo.trim(), style: { background: colors.action } }}
         cancelText="Cancelar"
       >
         <p style={{ marginBottom: 12 }}>
@@ -579,7 +581,7 @@ export default function EstimacionFormPage() {
           onPressEnter={handleSendEmail}
           autoFocus
         />
-        <p style={{ marginTop: 10, color: '#6b7280', fontSize: 12 }}>
+        <p style={{ marginTop: 10, color: colors.muted, fontSize: 12 }}>
           La cotización quedará marcada como <strong>Enviada</strong>.
         </p>
       </Modal>
@@ -591,11 +593,11 @@ export default function EstimacionFormPage() {
         onCancel={() => setConvertModal(false)}
         onOk={handleConvert}
         okText="Convertir"
-        okButtonProps={{ loading: converting, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: converting, style: { background: colors.action } }}
         cancelText="Cancelar"
       >
         <p>¿Convertir esta cotización a factura de venta?</p>
-        <p style={{ color: '#6b7280', fontSize: 13 }}>
+        <p style={{ color: colors.muted, fontSize: 13 }}>
           Se creará una nueva factura en borrador con los mismos ítems y montos.
           La cotización quedará marcada como <em>Facturada</em>.
         </p>

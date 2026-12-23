@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, Input, Button, Checkbox,
-  Card, Breadcrumb, Typography, Divider, Space, message, Alert, Tag, Tooltip,
+  Card, Breadcrumb, Typography, Divider, Space, message, Alert, Tooltip,
 } from 'antd'
 import {
   SaveOutlined, SendOutlined, HomeOutlined,
@@ -27,6 +27,8 @@ import LineItemsEditor, {
   type LineItem, newLineItem, calcTotals,
 } from '../../../components/DocumentForm/LineItemsEditor'
 import { tasaDeIvaDelDocumento } from '../../../components/Print/regimenFiscal'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -38,8 +40,8 @@ const statusLabel: Record<string, string> = {
   partial: 'Pago parcial', paid: 'Pagada', overdue: 'Vencida',
 }
 const statusColor: Record<string, string> = {
-  draft: 'default', pending: '#ff7f00', sent: '#1faec2',
-  partial: '#1faec2', paid: '#2ea172', overdue: '#e5484d',
+  draft: 'default', pending: colors.accent, sent: colors.action,
+  partial: colors.action, paid: colors.success, overdue: colors.danger,
 }
 
 interface CustomerOption { value: string; label: string; commercialName?: string; taxId?: string }
@@ -337,7 +339,7 @@ export default function NotaCreditoFormPage() {
         navigate(`/ventas/notas-credito/${nc.id}`)
       }
     } catch (e: any) {
-      message.error(getApiError(e, 'Error al guardar'))
+      message.error(getApiError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -365,7 +367,7 @@ export default function NotaCreditoFormPage() {
       }
       navigate(`/ventas/notas-credito/${emitted.id}`)
     } catch (e: any) {
-      message.error(getApiError(e, 'Error al emitir'))
+      message.error(getApiError(e, 'No se pudo emitir'))
     } finally { setSaving(false); setEmitting(false) }
   }
 
@@ -404,7 +406,7 @@ export default function NotaCreditoFormPage() {
           ]}
         />
         {docTypeManual && (
-          <Tag color="#1B3A6B" style={{ fontSize: 10, margin: 0 }}>elegido a mano</Tag>
+          <Etiqueta color={colors.ink} style={{ fontSize: 10, margin: 0 }}>elegido a mano</Etiqueta>
         )}
         {!puedeNCRE && (
           <Typography.Text type="secondary" style={{ fontSize: 11 }}>
@@ -429,9 +431,9 @@ export default function NotaCreditoFormPage() {
           style={{ marginTop: 12 }}
           message={
             <span>
-              Documento: <Tag color="#1faec2"><b>NCRE — Nota de Crédito</b></Tag>
+              Documento: <Etiqueta color={colors.action}><b>NCRE — Nota de Crédito</b></Etiqueta>
               Factura emitida hace <b>{diasTranscurridos} días</b>.{' '}
-              Te quedan <b style={{ color: '#2ea172' }}>{diasRestantes} días</b> dentro del plazo legal de 60 días.
+              Te quedan <b style={{ color: colors.success }}>{diasRestantes} días</b> dentro del plazo legal de 60 días.
             </span>
           }
           description={renderSelectorDeTipo()}
@@ -455,7 +457,7 @@ export default function NotaCreditoFormPage() {
           style={{ marginTop: 12 }}
           message={
             <span>
-              Documento: <Tag color="#ff7f00"><b>NABN — Nota de Abono</b></Tag>
+              Documento: <Etiqueta color={colors.accent}><b>NABN — Nota de Abono</b></Etiqueta>
               Factura emitida hace <b>{diasTranscurridos} días</b>, todavía dentro del
               plazo de {LIMITE_DIAS_NCRE} días.
             </span>
@@ -481,7 +483,7 @@ export default function NotaCreditoFormPage() {
         style={{ marginTop: 12 }}
         message={
           <span>
-            Documento cambiado a: <Tag color="#ff7f00"><b>NABN — Nota de Abono</b></Tag>
+            Documento cambiado a: <Etiqueta color={colors.accent}><b>NABN — Nota de Abono</b></Etiqueta>
           </span>
         }
         description={
@@ -513,8 +515,8 @@ export default function NotaCreditoFormPage() {
             { title: <Link to="/ventas/notas-credito">Notas de Crédito</Link> },
             { title: isEditMode ? 'Editar' : 'Nueva' },
           ]} />
-          <Tag color={isNabn ? '#ff7f00' : '#1faec2'} style={{ fontSize: 11 }}>FEL: {docType}</Tag>
-          {isEditMode && <Tag color="gold" style={{ fontSize: 11 }}>Edición</Tag>}
+          <Etiqueta color={isNabn ? colors.accent : colors.action} style={{ fontSize: 11 }}>FEL: {docType}</Etiqueta>
+          {isEditMode && <Etiqueta color="gold" style={{ fontSize: 11 }}>Edición</Etiqueta>}
         </Space>
         <Space size={6}>
           <Button size="small" icon={<RollbackOutlined />} onClick={() => navigate('/ventas/notas-credito')}>
@@ -525,7 +527,7 @@ export default function NotaCreditoFormPage() {
           </Button>
           <Button size="small" type="primary" icon={<SendOutlined />}
             onClick={handleSaveAndEmit} loading={saving && emitting}
-            style={{ background: isNabn ? '#ff7f00' : '#1faec2', borderColor: isNabn ? '#ff7f00' : '#1faec2' }}>
+            style={{ background: isNabn ? colors.accent : colors.action, borderColor: isNabn ? colors.accent : colors.action }}>
             Emitir FEL ({docType})
           </Button>
         </Space>
@@ -551,7 +553,7 @@ export default function NotaCreditoFormPage() {
                     <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                       <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
                       {c?.commercialName && c.commercialName !== opt.label?.toString() && (
-                        <div style={{ fontSize: 11, color: '#6b7280' }}>
+                        <div style={{ fontSize: 11, color: colors.muted }}>
                           {c.commercialName}{c.taxId ? ` — ${c.taxId}` : ''}
                         </div>
                       )}
@@ -576,7 +578,7 @@ export default function NotaCreditoFormPage() {
               <Space size={4}>
                 <span>Factura original</span>
                 <Tooltip title="NCRE ≤60 días · NABN >60 días (SAT Guatemala)">
-                  <InfoCircleOutlined style={{ color: '#6b7280', fontSize: 11 }} />
+                  <InfoCircleOutlined style={{ color: colors.muted, fontSize: 11 }} />
                 </Tooltip>
               </Space>
             }>
@@ -601,12 +603,12 @@ export default function NotaCreditoFormPage() {
                 return (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <div>
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 12 }}>{inv.invoiceNumber}</Text>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 12 }}>{inv.invoiceNumber}</Text>
                       <Text type="secondary" style={{ fontSize: 10, marginLeft: 6 }}>{dayjs(inv.invoiceDate).format('DD/MM/YYYY')}</Text>
                     </div>
                     <div style={{ display: 'flex', gap: 4 }}>
-                      <Tag color={statusColor[inv.status] ?? 'default'} style={{ fontSize: 10, margin: 0 }}>{statusLabel[inv.status] ?? inv.status}</Tag>
-                      <Tag color={enPlazo ? '#2ea172' : '#ff7f00'} style={{ fontSize: 10, margin: 0 }}>{enPlazo ? `${LIMITE_DIAS_NCRE - dias}d NCRE` : `NABN ${dias}d`}</Tag>
+                      <Etiqueta color={statusColor[inv.status] ?? 'default'} style={{ fontSize: 10, margin: 0 }}>{statusLabel[inv.status] ?? inv.status}</Etiqueta>
+                      <Etiqueta color={enPlazo ? colors.success : colors.accent} style={{ fontSize: 10, margin: 0 }}>{enPlazo ? `${LIMITE_DIAS_NCRE - dias}d NCRE` : `NABN ${dias}d`}</Etiqueta>
                       <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmt(inv.total)}</Text>
                     </div>
                   </div>
@@ -632,20 +634,20 @@ export default function NotaCreditoFormPage() {
           {/* FEL — datos pre-emisión */}
           <div style={{ borderTop: '1px dashed #e5e7eb', paddingTop: 6, marginTop: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-              <SafetyCertificateOutlined style={{ color: '#1faec2', fontSize: 12 }} />
-              <span style={{ color: '#1faec2', fontWeight: 600, fontSize: 12 }}>
+              <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 12 }} />
+              <span style={{ color: colors.action, fontWeight: 600, fontSize: 12 }}>
                 Datos FEL — Factura Electrónica SAT Guatemala
               </span>
-              <Tag color="#1faec2" style={{ fontSize: 10 }}>SAT</Tag>
-              {watchSerie && <Tag color="#2ea172" style={{ fontSize: 10 }}>Certificada</Tag>}
+              <Etiqueta color={colors.action} style={{ fontSize: 10 }}>SAT</Etiqueta>
+              {watchSerie && <Etiqueta color={colors.success} style={{ fontSize: 10 }}>Certificada</Etiqueta>}
             </div>
 
             {/* Fila 1: Tipo Doc (read-only) | Lugar Expedición | Frases | Exenta */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '0 10px', alignItems: 'end' }}>
               <Form.Item label="Tipo Documento" style={{ marginBottom: 8 }}>
-                <Tag color={isNabn ? '#ff7f00' : '#1faec2'} style={{ fontSize: 12, padding: '3px 10px', borderRadius: 4 }}>
+                <Etiqueta color={isNabn ? colors.accent : colors.action} style={{ fontSize: 12, padding: '3px 10px', borderRadius: 4 }}>
                   {docType} — {isNabn ? 'Nota de Abono' : 'Nota de Crédito'}
-                </Tag>
+                </Etiqueta>
               </Form.Item>
               <Form.Item name="lugarExpedicion" label="Lugar de Expedición" style={{ marginBottom: 8 }}>
                 <Input placeholder="Ciudad de Guatemala" />
@@ -685,7 +687,7 @@ export default function NotaCreditoFormPage() {
                 <Input placeholder="UUID SAT" style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11 }} />
               </Form.Item>
               <Form.Item name="felUrl" label="URL Verificación" style={{ marginBottom: 4 }}>
-                <Input placeholder="https://report.feel.com.gt/..." prefix={<GlobalOutlined style={{ color: '#6b7280' }} />} />
+                <Input placeholder="https://report.feel.com.gt/..." prefix={<GlobalOutlined style={{ color: colors.muted }} />} />
               </Form.Item>
             </div>
 
@@ -694,11 +696,11 @@ export default function NotaCreditoFormPage() {
               <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
                 {(felCertResult?.url || form.getFieldValue('felUrl')) && (
                   <a href={felCertResult?.url || form.getFieldValue('felUrl')} target="_blank" rel="noreferrer"
-                    style={{ fontSize: 11, color: '#1faec2' }}>
+                    style={{ fontSize: 11, color: colors.action }}>
                     <LinkOutlined /> Ver en SAT
                   </a>
                 )}
-                <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 10, color: '#6b7280' }}>
+                <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 10, color: colors.muted }}>
                   UUID: {felCertResult?.uuid || watchUuid}
                 </span>
               </div>
@@ -729,7 +731,7 @@ export default function NotaCreditoFormPage() {
               <Divider style={{ margin: '4px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
                 <Text strong style={{ fontSize: 13 }}>Total {docType}</Text>
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: isNabn ? '#ff7f00' : '#e5484d' }}>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, color: isNabn ? colors.accent : colors.danger }}>
                   {fmt(total)}
                 </Text>
               </div>

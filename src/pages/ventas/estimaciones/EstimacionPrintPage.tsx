@@ -10,6 +10,7 @@ import { totalDeLinea } from '../../../components/DocumentForm/montosDeLinea'
 import {
   esPequenoContribuyente, tasaDeIvaDelDocumento, documentoLlevaIva, LEYENDA_PEQUENO_CONTRIBUYENTE,
 } from '../../../components/Print/regimenFiscal'
+import { colors } from '../../../styles/theme'
 
 const fmtQ = (n: number, currency = 'GTQ') =>
   `${currency === 'USD' ? '$' : 'Q'} ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
@@ -171,12 +172,12 @@ export default function EstimacionPrintPage() {
             {org?.email && <div className="org-sub">{org.email}</div>}
           </div>
           <div className="doc-title">
-            <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 4 }}>COTIZACIÓN</div>
+            <div style={{ fontSize: 13, color: colors.muted, marginBottom: 4 }}>COTIZACIÓN</div>
             <div className="doc-number">{estimate.estimateNumber}</div>
             <div className={`status-badge`} style={{
-              background: statusCfg.color === 'blue' ? '#e6f4ff' : statusCfg.color === 'green' ? '#e8f5ef' : '#fafbfc',
-              color:      statusCfg.color === 'blue' ? '#0958d9' : statusCfg.color === 'green' ? '#2ea172' : '#666',
-              borderColor:statusCfg.color === 'blue' ? '#91caff' : statusCfg.color === 'green' ? '#c3e5d8' : 'rgba(10,10,10,0.08)',
+              background: statusCfg.color === 'blue' ? colors.actionSoft : statusCfg.color === 'green' ? colors.successSoft : colors.neutralSoft,
+              color:      statusCfg.color === 'blue' ? colors.ink : statusCfg.color === 'green' ? colors.success : colors.inkSoft,
+              borderColor:statusCfg.color === 'blue' ? colors.borderStrong : statusCfg.color === 'green' ? colors.successSoft : 'rgba(10,10,10,0.08)',
             }}>
               {statusCfg.label}
             </div>
@@ -228,7 +229,7 @@ export default function EstimacionPrintPage() {
           <tbody>
             {(estimate.items ?? []).map((item, idx) => (
               <tr key={idx}>
-                <td style={{ color: '#aaa', fontSize: 11 }}>{idx + 1}</td>
+                <td style={{ color: colors.muted2, fontSize: 11 }}>{idx + 1}</td>
                 <td>{item.description}</td>
                 <td className="center">{item.unit || '—'}</td>
                 <td className="right">{Number(item.quantity).toFixed(2)}</td>
@@ -251,19 +252,19 @@ export default function EstimacionPrintPage() {
         <div className="totals">
           <div className="totals-box">
             <div className="totals-row">
-              <span style={{ color: '#666' }}>Subtotal</span>
+              <span style={{ color: colors.inkSoft }}>Subtotal</span>
               <span>{fmtQ(subtotal, estimate.currency)}</span>
             </div>
             {discount > 0 && (
               <div className="totals-row">
-                <span style={{ color: '#666' }}>Descuento</span>
-                <span style={{ color: '#e5484d' }}>− {fmtQ(discount, estimate.currency)}</span>
+                <span style={{ color: colors.inkSoft }}>Descuento</span>
+                <span style={{ color: colors.danger }}>− {fmtQ(discount, estimate.currency)}</span>
               </div>
             )}
             {/* Un Pequeño Contribuyente no traslada IVA: la línea no va. */}
             {!sinIva && (
               <div className="totals-row">
-                <span style={{ color: '#666' }}>IVA{tasaIva != null ? ` (${tasaIva}%)` : ''}</span>
+                <span style={{ color: colors.inkSoft }}>IVA{tasaIva != null ? ` (${tasaIva}%)` : ''}</span>
                 <span>{fmtQ(tax, estimate.currency)}</span>
               </div>
             )}

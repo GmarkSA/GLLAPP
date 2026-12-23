@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import {
-  Button, Table, Typography, Tag, Badge, Space, Select, Input,
+  Button, Table, Typography, Badge, Space, Select, Input,
   Popconfirm, message, Tooltip, Modal, Drawer, Divider,
 } from 'antd'
 import {
@@ -21,6 +21,8 @@ import {
 import { useCan } from '../../../auth/can'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -87,15 +89,15 @@ export default function FacturasRecurrentesPage() {
 
   const handlePausar = async (id: string) => {
     try { await pausarFacturaRecurrente(id); message.success('Pausada'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    catch (e: any) { message.error(mensajeDeError(e, 'Error')) }
   }
   const handleReanudar = async (id: string) => {
     try { await reanudarFacturaRecurrente(id); message.success('Reanudada'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    catch (e: any) { message.error(mensajeDeError(e, 'Error')) }
   }
   const handleCancelar = async (id: string) => {
     try { await cancelarFacturaRecurrente(id); message.success('Cancelada'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    catch (e: any) { message.error(mensajeDeError(e, 'Error')) }
   }
   const handleGenerarAhora = async (id: string, codigo: string) => {
     try {
@@ -103,7 +105,7 @@ export default function FacturasRecurrentesPage() {
       message.success(`Factura ${res.invoiceNumber} generada`)
       load()
       navigate(`/ventas/facturas/${res.facturaId}`)
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error al generar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo generar')) }
   }
   const handleVerHistorial = async (r: FacturaRecurrente) => {
     setHistorialTitulo(`${r.codigoPlantilla} — ${r.clienteNombre}`)
@@ -122,7 +124,7 @@ export default function FacturasRecurrentesPage() {
     try {
       await eliminarHistorialFacturaRecurrente(historialPlantillaId, historialId)
       setHistorialRows(prev => prev.filter(r => r.id !== historialId))
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error al eliminar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const filtered = search
@@ -136,7 +138,7 @@ export default function FacturasRecurrentesPage() {
       width: 110,
       sorter: (a: FacturaRecurrente, b: FacturaRecurrente) => String(a.codigoPlantilla ?? '').localeCompare(String(b.codigoPlantilla ?? '')),
       render: (v: string, r: FacturaRecurrente) => (
-        <Link to={`/ventas/facturas-recurrentes/${r.id}/editar`} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{v}</Link>
+        <Link to={`/ventas/facturas-recurrentes/${r.id}/editar`} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{v}</Link>
       ),
     },
     {
@@ -156,7 +158,7 @@ export default function FacturasRecurrentesPage() {
       dataIndex: 'frecuencia',
       width: 110,
       sorter: (a: FacturaRecurrente, b: FacturaRecurrente) => String(a.frecuencia ?? '').localeCompare(String(b.frecuencia ?? '')),
-      render: (v: string) => <Tag color="#1faec2">{FRECUENCIA_LABELS[v as keyof typeof FRECUENCIA_LABELS] ?? v}</Tag>,
+      render: (v: string) => <Etiqueta color={colors.action}>{FRECUENCIA_LABELS[v as keyof typeof FRECUENCIA_LABELS] ?? v}</Etiqueta>,
     },
     {
       title: 'Próxima generación',
@@ -166,7 +168,7 @@ export default function FacturasRecurrentesPage() {
       render: (v: string) => {
         const d = dayjs(v)
         const atrasada = d.isBefore(dayjs(), 'day')
-        return <Text style={{ color: atrasada ? '#e5484d' : '#1faec2', fontSize: 13 }}>{d.format('DD/MM/YYYY')}</Text>
+        return <Text style={{ color: atrasada ? colors.danger : colors.action, fontSize: 13 }}>{d.format('DD/MM/YYYY')}</Text>
       },
     },
     {
@@ -184,7 +186,7 @@ export default function FacturasRecurrentesPage() {
       dataIndex: 'generarFEL',
       width: 60,
       align: 'center' as const,
-      render: (v: boolean) => v ? <Tag color="#2ea172" style={{ fontSize: 10 }}>FEL</Tag> : <Text type="secondary" style={{ fontSize: 10 }}>—</Text>,
+      render: (v: boolean) => v ? <Etiqueta color={colors.success} style={{ fontSize: 10 }}>FEL</Etiqueta> : <Text type="secondary" style={{ fontSize: 10 }}>—</Text>,
     },
     {
       title: 'Estado',
@@ -258,39 +260,39 @@ export default function FacturasRecurrentesPage() {
             )}
           </Space>
         )
-        return <Link to={`/ventas/facturas/${r.facturaGeneradaId}`} style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Link>
+        return <Link to={`/ventas/facturas/${r.facturaGeneradaId}`} style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Link>
       }
     },
     { title: 'UUID FEL', dataIndex: 'felUuid', width: 200, render: (v: string) => v ? <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{v}</Text> : <Text type="secondary">—</Text> },
     {
       title: 'Estado', dataIndex: 'estadoGeneracion', width: 90,
-      render: (v: string) => <Tag color={v === 'EXITOSA' ? 'success' : 'error'}>{v}</Tag>,
+      render: (v: string) => <Etiqueta color={v === 'EXITOSA' ? 'success' : 'error'}>{v}</Etiqueta>,
     },
     { title: 'Error', dataIndex: 'mensajeError', render: (v: string) => v ? <Text type="danger" style={{ fontSize: 11 }}>{v}</Text> : null },
   ]
 
   return (
     <div style={{ padding: '24px 28px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <HistoryOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Facturas Recurrentes</Title>
-            <Text type="secondary" style={{ fontSize: 13 }}>Plantillas de facturación automática</Text>
-          </div>
-        </div>
-        {can('ventas:facturas:create') && (
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }} onClick={() => navigate('/ventas/facturas-recurrentes/nueva')}>
-            Nueva plantilla
-          </Button>
+      <PageHeader
+        icon={<HistoryOutlined />}
+        title="Facturas Recurrentes"
+        subtitle="Plantillas de facturación automática"
+        actions={(
+          <>
+          {can('ventas:facturas:create') && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/ventas/facturas-recurrentes/nueva')}>
+              Nueva plantilla
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <Input.Search placeholder="Buscar por cliente o código..." style={{ maxWidth: 320 }} value={search} onChange={e => setSearch(e.target.value)} allowClear />
-        <Badge count={recActiveCount} size="small" color="#1faec2" offset={[-4, 4]}>
+        <Badge count={recActiveCount} size="small" color={colors.action} offset={[-4, 4]}>
           <Button size="small" icon={<FilterOutlined />} onClick={openRecFilters}
-            style={recActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}>
+            style={recActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}>
             Filtros
           </Button>
         </Badge>
@@ -305,7 +307,7 @@ export default function FacturasRecurrentesPage() {
         showSorterTooltip={false}
         pagination={{ total, pageSize: 20, current: page, onChange: setPage, showSizeChanger: false }}
         scroll={{ x: 'max-content', y: 'calc(100vh - 330px)' }}
-        style={{ background: '#fff', borderRadius: 10 }}
+        style={{ background: colors.surface, borderRadius: 10 }}
         mobileEmptyText="Sin plantillas recurrentes"
         renderMobileCard={(r: FacturaRecurrente) => {
           const cfg = ESTADO_CONFIG[r.estado as EstadoFacturaRecurrente]
@@ -346,14 +348,14 @@ export default function FacturasRecurrentesPage() {
 
       {/* Drawer filtros avanzados */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados</span></Space>}
         open={recFilterOpen}
         onClose={() => setRecFilterOpen(false)}
         width={400}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearRecFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyRecFilters2}>
+            <Button type="primary" onClick={applyRecFilters2}>
               Aplicar{recActiveCount > 0 ? ` (${recActiveCount})` : ''}
             </Button>
           </div>

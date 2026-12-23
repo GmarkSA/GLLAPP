@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
-  Button, Space, Typography, Tag, Table, Divider,
+  Button, Space, Typography, Table, Divider,
   Spin, message, Modal, Form, Input, Popconfirm, Alert,
 } from 'antd'
 import {
@@ -22,6 +22,8 @@ import { esPequenoContribuyente, tasaDeIvaDelDocumento, documentoLlevaIva } from
 import { textoDeCierreInicial } from '../../../components/DocumentForm/textoDeCierre'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -52,7 +54,7 @@ export default function EstimacionDetallePage() {
       setEst(data)
       setCierre(textoDeCierreInicial(data.notes))
       setCompany(await getEmisor(data.companyId).catch(() => ({ name: '' } as OrganizationProfile)))
-    } catch { message.error('No se pudo cargar la cotización') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la cotización')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -65,7 +67,7 @@ export default function EstimacionDetallePage() {
       await updateEstimate(est.id, { notes: cierre.trim() || undefined } as any)
       message.success('Texto de cierre guardado')
       loadEst()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo guardar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo guardar')) }
     finally { setGuardandoCierre(false) }
   }
 
@@ -79,7 +81,7 @@ export default function EstimacionDetallePage() {
       await sendEstimate(est!.id, { to, message: (cierre ?? '').trim() || undefined })
       message.success(`Cotización enviada a ${to}`)
       setShowSend(false); sendForm.resetFields(); loadEst()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al enviar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo enviar')) }
     finally { setSending(false) }
   }
 
@@ -90,7 +92,7 @@ export default function EstimacionDetallePage() {
       const invoice = await convertEstimate(est.id)
       message.success('Cotización convertida a factura')
       navigate(`/ventas/facturas/${(invoice as any).id}`)
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al convertir') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo convertir')) }
     finally { setConverting(false) }
   }
 
@@ -100,7 +102,7 @@ export default function EstimacionDetallePage() {
       const copy = await duplicateEstimate(est.id)
       message.success('Cotización duplicada')
       navigate(`/ventas/estimaciones/${(copy as any).id}`)
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al duplicar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo duplicar')) }
   }
 
   const handleDelete = async () => {
@@ -109,7 +111,7 @@ export default function EstimacionDetallePage() {
       await deleteEstimate(est.id)
       message.success('Cotización eliminada')
       navigate('/ventas/estimaciones')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al eliminar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   if (loading) return <div style={{ textAlign: 'center', padding: 80 }}><Spin size="large" /></div>
@@ -146,15 +148,15 @@ export default function EstimacionDetallePage() {
     },
     { title: 'Cant.', dataIndex: 'quantity', width: 70, align: 'right' as const, render: (v: number) => <Text style={{ fontSize: 12 }}>{v}</Text> },
     { title: 'Precio', dataIndex: 'unitPrice', width: 120, align: 'right' as const, render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{m(v)}</Text> },
-    { title: 'Dto.%', dataIndex: 'discountPercent', width: 70, align: 'center' as const, render: (v: number) => v ? <Tag color="#ff7f00">{v}%</Tag> : null },
+    { title: 'Dto.%', dataIndex: 'discountPercent', width: 70, align: 'center' as const, render: (v: number) => v ? <Etiqueta color={colors.accent}>{v}%</Etiqueta> : null },
     // La tasa que trae la línea, sin suponer 12%: el documento puede ser exento.
-    { title: 'IVA%', dataIndex: 'taxPercent', width: 70, align: 'center' as const, render: (v: number) => <Tag>{Number(v ?? 0)}%</Tag> },
+    { title: 'IVA%', dataIndex: 'taxPercent', width: 70, align: 'center' as const, render: (v: number) => <Etiqueta>{Number(v ?? 0)}%</Etiqueta> },
     {
       title: 'Total línea', dataIndex: 'lineTotal', width: 130, align: 'right' as const,
       // Del monto guardado, y si la cotización es de antes de que se guardara,
       // calculado: si no, la columna entera salía «Q NaN».
       render: (_: number, row: InvoiceItem) => (
-        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 13 }}>
+        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 13 }}>
           {m(totalDeLinea(row))}
         </Text>
       ),
@@ -162,10 +164,10 @@ export default function EstimacionDetallePage() {
   ].filter(c => !(sinIva && c.title === 'IVA%'))
 
   const ribbonColors: Record<string, string> = {
-    draft: '#6b7280', sent: '#1faec2', accepted: '#2ea172',
-    declined: '#e5484d', invoiced: '#6b7280', expired: '#ff7f00',
+    draft: colors.muted, sent: colors.action, accepted: colors.success,
+    declined: colors.danger, invoiced: colors.muted, expired: colors.accent,
   }
-  const ribbonColor = ribbonColors[est.status] ?? '#6b7280'
+  const ribbonColor = ribbonColors[est.status] ?? colors.muted
 
   return (
     <div data-ficha style={{ maxWidth: 960, margin: '0 auto' }}>
@@ -179,8 +181,8 @@ export default function EstimacionDetallePage() {
           Cotizaciones
         </Button>
         <Divider type="vertical" />
-        <Tag color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Tag>
-        {isExpired && <Tag color="#ff7f00"><CalendarOutlined style={{ marginRight: 4 }} />Vencida</Tag>}
+        <Etiqueta color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Etiqueta>
+        {isExpired && <Etiqueta color={colors.accent}><CalendarOutlined style={{ marginRight: 4 }} />Vencida</Etiqueta>}
         <Divider type="vertical" />
         {can('ventas:estimaciones:update') && canEdit && (
           <Button icon={<EditOutlined />} onClick={() => navigate(`/ventas/estimaciones/${est.id}/editar`)}>
@@ -203,14 +205,14 @@ export default function EstimacionDetallePage() {
         {can('ventas:facturas:create') && canConvert && (
           <Button
             type="primary" icon={<FileTextOutlined />} loading={converting} onClick={handleConvert}
-            style={{ background: '#1faec2', borderColor: '#1faec2' }}
+           
           >
             Convertir a factura
           </Button>
         )}
         {est.status === 'invoiced' && est.invoiceId && (
           <Link to={`/ventas/facturas/${est.invoiceId}`}>
-            <Button icon={<FileTextOutlined />} style={{ color: '#6b7280', borderColor: '#6b7280' }}>Ver factura</Button>
+            <Button icon={<FileTextOutlined />} style={{ color: colors.muted, borderColor: colors.muted }}>Ver factura</Button>
           </Link>
         )}
         {can('ventas:estimaciones:create') && (
@@ -230,12 +232,12 @@ export default function EstimacionDetallePage() {
       )}
 
       {/* ── Documento ─────────────────────────────────────────────────────── */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ background: colors.surface, borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
 
         {/* Ribbon */}
         <div style={{
           position: 'absolute', top: 18, left: -28, width: 120, textAlign: 'center',
-          background: ribbonColor, color: '#fff', fontSize: 11, fontWeight: 700,
+          background: ribbonColor, color: colors.surface, fontSize: 11, fontWeight: 700,
           padding: '3px 0', transform: 'rotate(-45deg)', letterSpacing: 1,
           boxShadow: '0 2px 4px rgba(0,0,0,0.2)', zIndex: 1, textTransform: 'uppercase',
         }}>
@@ -248,7 +250,7 @@ export default function EstimacionDetallePage() {
             {company.logoUrl && (
               <img src={company.logoUrl} alt="logo" style={{ maxHeight: 56, maxWidth: 160, objectFit: 'contain', marginBottom: 12 }} />
             )}
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{company.name}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{company.name}</Title>
             {company.address && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{company.address}</Text>}
             {(company.city || company.country) && (
               <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
@@ -258,15 +260,15 @@ export default function EstimacionDetallePage() {
             {company.taxId && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>NIT: {company.taxId}</Text>}
           </div>
           <div style={{ textAlign: 'right', minWidth: 240 }}>
-            <Title level={3} style={{ margin: '0 0 4px', color: '#0a0a0a' }}>Cotización</Title>
-            <Text style={{ fontSize: 11, color: '#6b7280', display: 'block', marginBottom: 12 }}>
+            <Title level={3} style={{ margin: '0 0 4px', color: colors.ink }}>Cotización</Title>
+            <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 12 }}>
               {est.estimateNumber}
             </Text>
             <div>
               <Text type="secondary" style={{ fontSize: 11, display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>
                 Total
               </Text>
-              <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>
+              <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: colors.action }}>
                 {m(Number(est.total))}
               </Text>
               {enMoneda && (
@@ -286,43 +288,43 @@ export default function EstimacionDetallePage() {
             <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
               Cotizando a
             </Text>
-            <Text strong style={{ fontSize: 15, color: '#1faec2', display: 'block' }}>{est.customerName}</Text>
+            <Text strong style={{ fontSize: 15, color: colors.action, display: 'block' }}>{est.customerName}</Text>
             {est.customerTaxId && <Text type="secondary" style={{ fontSize: 12 }}>NIT: {est.customerTaxId}</Text>}
           </div>
           <div>
             <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6, width: '50%' }}>Número</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6, width: '50%' }}>Número</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{est.estimateNumber}</Text>
+                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{est.estimateNumber}</Text>
                   </td>
                 </tr>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6 }}>Fecha</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6 }}>Fecha</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}>
                     <Text strong>{dayjs(est.estimateDate).format('DD MMM YYYY')}</Text>
                   </td>
                 </tr>
                 {est.expiryDate && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Vence</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Vence</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                      <Text strong style={{ color: isExpired ? '#ff7f00' : undefined }}>
+                      <Text strong style={{ color: isExpired ? colors.accent : undefined }}>
                         {dayjs(est.expiryDate).format('DD MMM YYYY')}
                       </Text>
                     </td>
                   </tr>
                 )}
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6 }}>Moneda</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6 }}>Moneda</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong>{est.currency}</Text></td>
                 </tr>
                 {est.invoiceId && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Factura</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Factura</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                      <Link to={`/ventas/facturas/${est.invoiceId}`} style={{ color: '#6b7280', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
+                      <Link to={`/ventas/facturas/${est.invoiceId}`} style={{ color: colors.muted, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
                         Ver factura
                       </Link>
                     </td>
@@ -353,7 +355,7 @@ export default function EstimacionDetallePage() {
               {Number(est.discountAmount) > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 13 }}>
                   <Text type="secondary">Descuento</Text>
-                  <Text style={{ color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>−{m(Number(est.discountAmount))}</Text>
+                  <Text style={{ color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>−{m(Number(est.discountAmount))}</Text>
                 </div>
               )}
               {/*
@@ -370,7 +372,7 @@ export default function EstimacionDetallePage() {
               <Divider style={{ margin: '8px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                 <Text strong style={{ fontSize: 14 }}>Total</Text>
-                <Text strong style={{ fontSize: 14, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{m(Number(est.total))}</Text>
+                <Text strong style={{ fontSize: 14, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>{m(Number(est.total))}</Text>
               </div>
               {enMoneda && (
                 <>
@@ -402,12 +404,12 @@ export default function EstimacionDetallePage() {
         <Divider style={{ margin: 0 }} />
         <div style={{ padding: '20px 40px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <Text style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Text style={{ fontSize: 11, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
               Texto de cierre
             </Text>
             {cierre.trim() !== (est.notes ?? '').trim() && (
               <Button size="small" type="primary" loading={guardandoCierre}
-                onClick={guardarCierre} style={{ background: '#1faec2' }}>
+                onClick={guardarCierre}>
                 Guardar
               </Button>
             )}
@@ -424,7 +426,7 @@ export default function EstimacionDetallePage() {
 
           {est.termsAndConditions && (
             <div style={{ marginTop: 20 }}>
-              <Text style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
+              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
                 Términos y condiciones
               </Text>
               <Text style={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>{est.termsAndConditions}</Text>
@@ -433,13 +435,13 @@ export default function EstimacionDetallePage() {
         </div>
         {/* ── Más información ───────────────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '20px 40px 28px', background: '#fafbfc' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+        <div style={{ padding: '20px 40px 28px', background: colors.neutralSoft }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Más información
           </Text>
           <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '10px 0', fontSize: 13 }}>
             <Text type="secondary">N° Cotización</Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{est.estimateNumber}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{est.estimateNumber}</Text>
             {company.name && <><Text type="secondary">Empresa</Text><Text>{company.name}</Text></>}
             <Text type="secondary">Moneda</Text><Text>{est.currency}</Text>
             <Text type="secondary">Fecha creación</Text>
@@ -447,7 +449,7 @@ export default function EstimacionDetallePage() {
             {est.invoiceId && (
               <>
                 <Text type="secondary">Factura generada</Text>
-                <Link to={`/ventas/facturas/${est.invoiceId}`} style={{ color: '#6b7280' }}>
+                <Link to={`/ventas/facturas/${est.invoiceId}`} style={{ color: colors.muted }}>
                   Ver factura vinculada
                 </Link>
               </>
@@ -461,7 +463,7 @@ export default function EstimacionDetallePage() {
         title={`Enviar cotización ${est.estimateNumber}`}
         open={showSend}
         onCancel={() => { setShowSend(false); sendForm.resetFields() }}
-        onOk={handleSend} confirmLoading={sending} okText="Enviar" okButtonProps={{ style: { background: '#1faec2' } }}
+        onOk={handleSend} confirmLoading={sending} okText="Enviar" okButtonProps={{ style: { background: colors.action } }}
       >
         <Form form={sendForm} layout="vertical">
           <Form.Item name="to" label="Correo del cliente"

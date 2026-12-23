@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Typography, Space, Button, Tag, Spin,
+  Typography, Space, Button, Spin,
   Table, Popconfirm, message, Alert, Divider,
 } from 'antd'
 import {
@@ -17,6 +17,8 @@ import {
 } from '../../../api/pagos-recibidos'
 import { useCan } from '../../../auth/can'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -24,7 +26,7 @@ const fmtQ = (n: number | undefined | null, cur = 'GTQ') =>
   n != null ? `${cur} ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}` : '—'
 
 const INVOICE_STATUS_COLOR: Record<string, string> = {
-  sent: '#1faec2', partial: '#1faec2', paid: '#2ea172', voided: '#e5484d', overdue: '#e5484d', draft: 'default',
+  sent: colors.action, partial: colors.action, paid: colors.success, voided: colors.danger, overdue: colors.danger, draft: 'default',
 }
 const INVOICE_STATUS_LABEL: Record<string, string> = {
   sent: 'Enviada', partial: 'Pago parcial', paid: 'Pagada',
@@ -47,7 +49,7 @@ export default function PagoRecibidoDetallePage() {
     if (!id) return
     setLoading(true)
     try { setPago(await getPagoRecibido(id)) }
-    catch { message.error('No se pudo cargar el pago') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el pago')) }
     finally { setLoading(false) }
   }
 
@@ -61,7 +63,7 @@ export default function PagoRecibidoDetallePage() {
       message.success(res.message ?? 'Póliza contable reprocesada')
       await load()
     } catch (e: any) {
-      message.error(getApiError(e, 'Error al reprocesar la póliza'))
+      message.error(getApiError(e, 'No se pudo reprocesar la póliza'))
     } finally { setReprocessing(false) }
   }
 
@@ -73,7 +75,7 @@ export default function PagoRecibidoDetallePage() {
       message.success('Pago eliminado y saldo revertido en la factura')
       navigate('/ventas/pagos-recibidos')
     } catch (e: any) {
-      message.error(getApiError(e, 'Error al eliminar'))
+      message.error(getApiError(e, 'No se pudo eliminar'))
       setDeleting(false)
     }
   }
@@ -100,7 +102,7 @@ export default function PagoRecibidoDetallePage() {
     {
       title: 'Número de factura', dataIndex: 'number',
       render: (v: string, r: any) => (
-        <a onClick={() => navigate(`/ventas/facturas/${r.id}`)} style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>
+        <a onClick={() => navigate(`/ventas/facturas/${r.id}`)} style={{ color: colors.action, fontVariantNumeric: 'tabular-nums' }}>
           {v}
         </a>
       ),
@@ -115,11 +117,11 @@ export default function PagoRecibidoDetallePage() {
     },
     {
       title: 'Importe del pago', dataIndex: 'paid', width: 160, align: 'right' as const,
-      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(v, pago.currency)}</Text>,
+      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(v, pago.currency)}</Text>,
     },
     {
       title: 'Estado', dataIndex: 'status', width: 120,
-      render: (v: string) => <Tag color={INVOICE_STATUS_COLOR[v] ?? 'default'}>{INVOICE_STATUS_LABEL[v] ?? v}</Tag>,
+      render: (v: string) => <Etiqueta color={INVOICE_STATUS_COLOR[v] ?? 'default'}>{INVOICE_STATUS_LABEL[v] ?? v}</Etiqueta>,
     },
   ]
 
@@ -128,7 +130,7 @@ export default function PagoRecibidoDetallePage() {
       title: 'Cuenta',
       render: (_, r) => (
         <Space>
-          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{r.accountCode}</Text>
+          <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{r.accountCode}</Text>
           <Text>{r.accountName}</Text>
         </Space>
       ),
@@ -146,7 +148,7 @@ export default function PagoRecibidoDetallePage() {
     {
       title: 'Crédito', dataIndex: 'credit', width: 130, align: 'right' as const,
       render: (v) => Number(v) > 0
-        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>{Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success }}>{Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
         : <Text type="secondary">0.00</Text>,
     },
   ]
@@ -167,7 +169,7 @@ export default function PagoRecibidoDetallePage() {
               onConfirm={handleReprocess}
               okText="Reprocesar" cancelText="Cancelar"
             >
-              <Button icon={<SyncOutlined />} loading={reprocessing} style={{ borderColor: '#1faec2', color: '#1faec2' }}>
+              <Button icon={<SyncOutlined />} loading={reprocessing} style={{ borderColor: colors.action, color: colors.action }}>
                 Reprocesar póliza
               </Button>
             </Popconfirm>
@@ -187,7 +189,7 @@ export default function PagoRecibidoDetallePage() {
 
       {/* ── Documento recibo ──────────────────────────────────────────────── */}
       <div style={{
-        background: '#fff',
+        background: colors.surface,
         borderRadius: 12,
         boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
         overflow: 'hidden',
@@ -195,14 +197,14 @@ export default function PagoRecibidoDetallePage() {
 
         {/* Encabezado del recibo */}
         <div style={{
-          background: '#1faec2',
+          background: colors.action,
           padding: '20px 32px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
           <div>
-            <Title level={3} style={{ margin: 0, color: '#fff', letterSpacing: 2, fontWeight: 700 }}>
+            <Title level={3} style={{ margin: 0, color: colors.surface, letterSpacing: 2, fontWeight: 700 }}>
               RECIBO DE PAGOS
             </Title>
             <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 13 }}>
@@ -210,16 +212,16 @@ export default function PagoRecibidoDetallePage() {
             </Text>
           </div>
           <div style={{
-            background: '#22c55e',
+            background: colors.success,
             borderRadius: 10,
             padding: '10px 24px',
             textAlign: 'center',
             minWidth: 180,
           }}>
-            <div style={{ color: '#fff', fontSize: 11, fontWeight: 600, letterSpacing: 1, marginBottom: 2 }}>
+            <div style={{ color: colors.surface, fontSize: 11, fontWeight: 600, letterSpacing: 1, marginBottom: 2 }}>
               IMPORTE RECIBIDO
             </div>
-            <div style={{ color: '#fff', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
+            <div style={{ color: colors.surface, fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
               {fmtQ(pago.amount, pago.currency)}
             </div>
           </div>
@@ -264,7 +266,7 @@ export default function PagoRecibidoDetallePage() {
             <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
               Recibido de
             </Text>
-            <Text strong style={{ fontSize: 16, color: '#1faec2' }}>
+            <Text strong style={{ fontSize: 16, color: colors.action }}>
               {customer?.name ?? pago.customerName ?? pago.customerId}
             </Text>
             {(customer?.taxId ?? pago.customerTaxId) && (
@@ -277,7 +279,7 @@ export default function PagoRecibidoDetallePage() {
           {/* Tabla de facturas */}
           {invoiceRows.length > 0 && (
             <div style={{ marginBottom: 28 }}>
-              <Text style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>
+              <Text style={{ fontSize: 11, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 10 }}>
                 Pago de
               </Text>
               <ResponsiveTable
@@ -293,7 +295,7 @@ export default function PagoRecibidoDetallePage() {
 
           {/* Footer del recibo */}
           <div style={{
-            background: '#f8fafc',
+            background: colors.neutralSoft,
             borderRadius: 8,
             padding: '14px 20px',
             display: 'flex',
@@ -304,14 +306,14 @@ export default function PagoRecibidoDetallePage() {
           }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
               Fecha de contabilización de transacción :{' '}
-              <Text strong style={{ color: '#555' }}>
+              <Text strong style={{ color: colors.inkSoft }}>
                 {dayjs(pago.paymentDate).format('DD MMM YYYY')}
               </Text>
             </Text>
             {je && (
               <Text type="secondary" style={{ fontSize: 12 }}>
                 Póliza:{' '}
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{je.entryNumber}</Text>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{je.entryNumber}</Text>
               </Text>
             )}
           </div>
@@ -321,8 +323,8 @@ export default function PagoRecibidoDetallePage() {
         {(bankAcc || pago.notes) && (
           <>
             <Divider style={{ margin: 0 }} />
-            <div style={{ padding: '20px 32px', background: '#fafbfc' }}>
-              <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+            <div style={{ padding: '20px 32px', background: colors.neutralSoft }}>
+              <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
                 Más información
               </Text>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 32px' }}>
@@ -330,7 +332,7 @@ export default function PagoRecibidoDetallePage() {
                   <div>
                     <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 3 }}>Depósito para</Text>
                     <Space size={6}>
-                      <BankOutlined style={{ color: '#1faec2' }} />
+                      <BankOutlined style={{ color: colors.action }} />
                       <Text strong style={{ fontSize: 13 }}>{bankAcc.name}</Text>
                       {bankAcc.bankName && <Text type="secondary" style={{ fontSize: 12 }}>— {bankAcc.bankName}</Text>}
                       {bankAcc.accountNumber && <Text type="secondary" style={{ fontSize: 12 }}>({bankAcc.accountNumber})</Text>}
@@ -341,16 +343,16 @@ export default function PagoRecibidoDetallePage() {
                   <div>
                     <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 3 }}>Factura</Text>
                     <Space size={6}>
-                      <FileTextOutlined style={{ color: '#1faec2' }} />
+                      <FileTextOutlined style={{ color: colors.action }} />
                       <a
                         onClick={() => navigate(`/ventas/facturas/${invoice.id}`)}
-                        style={{ color: '#1faec2', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}
+                        style={{ color: colors.action, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}
                       >
                         {invoice.invoiceNumber}
                       </a>
-                      <Tag color={INVOICE_STATUS_COLOR[invoice.status] ?? 'default'} style={{ fontSize: 11 }}>
+                      <Etiqueta color={INVOICE_STATUS_COLOR[invoice.status] ?? 'default'} style={{ fontSize: 11 }}>
                         {INVOICE_STATUS_LABEL[invoice.status] ?? invoice.status}
-                      </Tag>
+                      </Etiqueta>
                     </Space>
                   </div>
                 )}
@@ -368,7 +370,7 @@ export default function PagoRecibidoDetallePage() {
         {/* ── Diario / Póliza contable ──────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
         <div style={{ padding: '20px 32px' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Diario
           </Text>
 
@@ -390,7 +392,7 @@ export default function PagoRecibidoDetallePage() {
                 style={{ border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, overflow: 'hidden' }}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                    <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                       <Table.Summary.Cell index={0} colSpan={2}>
                         <Text strong style={{ fontSize: 12 }}>Total</Text>
                       </Table.Summary.Cell>
@@ -400,7 +402,7 @@ export default function PagoRecibidoDetallePage() {
                         </Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>
+                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success }}>
                           {Number(je.totalCredit).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                         </Text>
                       </Table.Summary.Cell>

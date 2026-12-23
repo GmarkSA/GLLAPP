@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import {
-  Table, Button, Space, Typography, Tag, Select, message,
+  Table, Button, Space, Typography, Select, message,
   Popconfirm, Tooltip, Modal, Alert, Descriptions, Divider, Spin, DatePicker,
   Drawer, InputNumber, Badge, Input,
 } from 'antd'
@@ -24,6 +24,8 @@ import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales, numeros } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -35,8 +37,8 @@ const { Text, Title } = Typography
 
 const STATUS_COLOR: Record<string, string> = {
   pending: 'blue',
-  partial:  '#ff7f00',
-  paid:     '#2ea172',
+  partial:  colors.accent,
+  paid:     colors.success,
   voided:   'default',
 }
 
@@ -180,7 +182,7 @@ export default function AnticiposClientesPage() {
       setApplying(null)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al aplicar el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo aplicar el anticipo'))
     } finally { setApplyLoading(false) }
   }
 
@@ -191,7 +193,7 @@ export default function AnticiposClientesPage() {
       message.success(`Anticipo ${invoiceNumber} desaplicado — pólizas revertidas`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al desaplicar el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo desaplicar el anticipo'))
     } finally { setDesaplicando(null) }
   }
 
@@ -202,7 +204,7 @@ export default function AnticiposClientesPage() {
       message.success(`Anticipo ${invoiceNumber} restaurado a pendiente — ya puede reembolsarse correctamente`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al restaurar el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo restaurar el anticipo'))
     } finally { setRestaurando(null) }
   }
 
@@ -213,7 +215,7 @@ export default function AnticiposClientesPage() {
       message.success(`Anticipo ${invoiceNumber} eliminado`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al eliminar el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo eliminar el anticipo'))
     } finally { setEliminando(null) }
   }
 
@@ -224,7 +226,7 @@ export default function AnticiposClientesPage() {
       message.success(`Anticipo ${invoiceNumber} anulado — se revirtió su póliza`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al anular el anticipo')
+      message.error(mensajeDeError(e, 'No se pudo anular el anticipo'))
     } finally { setVoiding(null) }
   }
 
@@ -232,7 +234,7 @@ export default function AnticiposClientesPage() {
     {
       title: 'N.º Anticipo', dataIndex: 'invoiceNumber', width: 130,
       sorter: (a: AnticipoCliente, b: AnticipoCliente) => String(a.invoiceNumber ?? '').localeCompare(String(b.invoiceNumber ?? '')),
-      render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 600 }}>{v}</Text>,
+      render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 600 }}>{v}</Text>,
     },
     {
       title: 'Cliente', dataIndex: 'customerName',
@@ -240,7 +242,7 @@ export default function AnticiposClientesPage() {
       render: (v: string, r: AnticipoCliente) => (
         <div>
           <div style={{ fontWeight: 500 }}>{v}</div>
-          {r.customerTaxId && <div style={{ fontSize: 11, color: '#9ca3af' }}>NIT: {r.customerTaxId}</div>}
+          {r.customerTaxId && <div style={{ fontSize: 11, color: colors.muted2 }}>NIT: {r.customerTaxId}</div>}
         </div>
       ),
     },
@@ -280,7 +282,7 @@ export default function AnticiposClientesPage() {
       sorter: (a: AnticipoCliente, b: AnticipoCliente) => Number(a.balance ?? 0) - Number(b.balance ?? 0),
       render: (v: number, r: AnticipoCliente) => (
         <div style={{ lineHeight: 1.3 }}>
-          <Text style={{ ...numeros, fontWeight: 700, color: Number(v) > 0 ? '#d97706' : '#2ea172' }}>
+          <Text style={{ ...numeros, fontWeight: 700, color: Number(v) > 0 ? colors.accent : colors.success }}>
             {fmtMoneda(Number(v ?? 0), r.currency)}
           </Text>
           {!esLocal(r.currency) && (
@@ -294,7 +296,7 @@ export default function AnticiposClientesPage() {
     {
       title: 'Estado', dataIndex: 'status', width: 110,
       sorter: (a: AnticipoCliente, b: AnticipoCliente) => String(a.status ?? '').localeCompare(String(b.status ?? '')),
-      render: (v: string) => <Tag color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Tag>,
+      render: (v: string) => <Etiqueta color={STATUS_COLOR[v] ?? 'default'}>{STATUS_LABEL[v] ?? v}</Etiqueta>,
     },
     {
       title: 'Acciones', width: 130,
@@ -308,7 +310,7 @@ export default function AnticiposClientesPage() {
           {can('ventas:facturas:update') && (
             <Tooltip title="Aplicar a factura">
               <Button size="small" icon={<CheckCircleOutlined />}
-                style={r.status === 'paid' || r.status === 'voided' ? {} : { color: '#1faec2', borderColor: '#1faec2' }}
+                style={r.status === 'paid' || r.status === 'voided' ? {} : { color: colors.action, borderColor: colors.action }}
                 disabled={r.status === 'paid' || r.status === 'voided'}
                 onClick={() => openApply(r)}
               />
@@ -320,13 +322,13 @@ export default function AnticiposClientesPage() {
               description="Se revertirán todas las aplicaciones a facturas y sus pólizas."
               okText="Desaplicar"
               cancelText="Cancelar"
-              okButtonProps={{ style: { background: '#d97706' } }}
+              okButtonProps={{ style: { background: colors.accent } }}
               onConfirm={() => handleDesaplicar(r.id, r.invoiceNumber)}
             >
               <Tooltip title="Desaplicar (revertir aplicaciones)">
                 <Button size="small" icon={<RollbackOutlined />}
                   loading={desaplicando === r.id}
-                  style={{ color: '#d97706', borderColor: '#d97706' }}
+                  style={{ color: colors.accent, borderColor: colors.accent }}
                 />
               </Tooltip>
             </Popconfirm>
@@ -351,13 +353,13 @@ export default function AnticiposClientesPage() {
               description="Vuelve a estado Pendiente para poder reembolsarlo correctamente."
               okText="Restaurar"
               cancelText="Cancelar"
-              okButtonProps={{ style: { background: '#1faec2' } }}
+              okButtonProps={{ style: { background: colors.action } }}
               onConfirm={() => handleRestaurar(r.id, r.invoiceNumber)}
             >
               <Tooltip title="Restaurar a pendiente (para re-procesar)">
                 <Button size="small" icon={<UndoOutlined />}
                   loading={restaurando === r.id}
-                  style={{ color: '#1faec2', borderColor: '#1faec2' }}
+                  style={{ color: colors.action, borderColor: colors.action }}
                 />
               </Tooltip>
             </Popconfirm>
@@ -384,7 +386,7 @@ export default function AnticiposClientesPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Anticipos de Clientes</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Anticipos de Clientes</Title>
         <Space>
           {/*
             * Los anticipos nacen de un movimiento de banco —este desde Pagos
@@ -409,9 +411,9 @@ export default function AnticiposClientesPage() {
           options={STATUS_OPTIONS}
           onChange={v => { setFiltroStatus(v); setPage(1) }}
         />
-        <Badge count={antActiveCount} size="small" color="#1faec2" offset={[-4, 4]}>
+        <Badge count={antActiveCount} size="small" color={colors.action} offset={[-4, 4]}>
           <Button size="small" icon={<FilterOutlined />} onClick={openAntFilters}
-            style={antActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}>
+            style={antActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}>
             Filtros
           </Button>
         </Badge>
@@ -437,7 +439,7 @@ export default function AnticiposClientesPage() {
               esLocal(r.currency) ? null : fmtQ(enQuetzales(r.total, r)),
               `Disponible ${fmtMoneda(r.balance, r.currency)}`,
             ].filter(Boolean).join(' · ')}
-            status={<Tag color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Tag>}
+            status={<Etiqueta color={STATUS_COLOR[r.status] ?? 'default'}>{STATUS_LABEL[r.status] ?? r.status}</Etiqueta>}
             onClick={() => openPoliza(r)}
           />
         )}
@@ -516,18 +518,18 @@ export default function AnticiposClientesPage() {
         onOk={handleApply}
         okText="Aplicar anticipo"
         confirmLoading={applyLoading}
-        okButtonProps={{ disabled: !selectedInv, style: { background: '#1faec2' } }}
+        okButtonProps={{ disabled: !selectedInv, style: { background: colors.action } }}
         width={520}
       >
         <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>Fecha contable</span>
+          <span style={{ fontSize: 12, color: colors.muted, whiteSpace: 'nowrap' }}>Fecha contable</span>
           <DatePicker size="small" format="DD/MM/YYYY" style={{ flex: 1 }}
             value={dayjs(applyDate)}
             onChange={d => setApplyDate(d ? d.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD'))}
           />
         </div>
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>
             Selecciona la factura a la que se aplicará el anticipo
           </div>
           {loadingInv ? (
@@ -564,14 +566,14 @@ export default function AnticiposClientesPage() {
 
       {/* Drawer filtros avanzados */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados</span></Space>}
         open={antFilterOpen}
         onClose={() => setAntFilterOpen(false)}
         width={440}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearAntFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyAntFilters2}>
+            <Button type="primary" onClick={applyAntFilters2}>
               Aplicar{antActiveCount > 0 ? ` (${antActiveCount})` : ''}
             </Button>
           </div>

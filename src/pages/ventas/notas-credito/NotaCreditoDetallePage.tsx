@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
-  Button, Space, Typography, Tag, Table, Divider,
+  Button, Space, Typography, Table, Divider,
   Spin, message, Modal, Form, Input, InputNumber, Select,
   DatePicker, Alert, Popconfirm,
 } from 'antd'
@@ -27,6 +27,8 @@ import { useCan } from '../../../auth/can'
 import { documentoLlevaIva, tasaDeIvaDelDocumento } from '../../../components/Print/regimenFiscal'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -63,7 +65,7 @@ export default function NotaCreditoDetallePage() {
       ])
       setNc(data)
       setCompany(org)
-    } catch { message.error('No se pudo cargar la nota de crédito') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la nota de crédito')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -90,7 +92,7 @@ export default function NotaCreditoDetallePage() {
       const updated = await emitirNotaCredito(nc.id)
       setNc(updated)
       message.success('Nota de crédito emitida y asiento contable generado')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al emitir') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo emitir')) }
     finally { setEmitting(false) }
   }
 
@@ -102,7 +104,7 @@ export default function NotaCreditoDetallePage() {
       await aplicarNotaCredito(nc!.id, { invoiceId: vals.invoiceId, amount: vals.amount })
       message.success(`Crédito de ${m(vals.amount)} aplicado correctamente`)
       setShowApply(false); applyForm.resetFields(); loadNc()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al aplicar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo aplicar')) }
     finally { setApplying(false) }
   }
 
@@ -117,7 +119,7 @@ export default function NotaCreditoDetallePage() {
       })
       message.success('Reembolso registrado y asiento contable generado')
       setShowRefund(false); refundForm.resetFields(); loadNc()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al registrar reembolso') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo registrar reembolso')) }
     finally { setRefunding(false) }
   }
 
@@ -130,7 +132,7 @@ export default function NotaCreditoDetallePage() {
       const updated = await anularNotaCredito(nc.id, reason)
       setNc(updated); setShowVoid(false); voidForm.resetFields()
       message.success('Nota de crédito anulada. Las pólizas contables fueron eliminadas.')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al anular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo anular')) }
     finally { setVoiding(false) }
   }
 
@@ -140,7 +142,7 @@ export default function NotaCreditoDetallePage() {
       await deleteNotaCredito(nc.id)
       message.success('Nota de crédito eliminada')
       navigate('/ventas/notas-credito')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al eliminar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   /**
@@ -194,7 +196,7 @@ export default function NotaCreditoDetallePage() {
       const updated = await recomputeJournalNC(nc.id)
       setNc(updated)
       message.success('Pólizas contables recalculadas con las cuentas maestras')
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al recalcular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo recalcular')) }
     finally { setRecomputing(false) }
   }
 
@@ -254,13 +256,13 @@ export default function NotaCreditoDetallePage() {
     },
     { title: 'Cant.', dataIndex: 'quantity', width: 70, align: 'right' as const, render: (v: number) => <Text style={{ fontSize: 12 }}>{v}</Text> },
     { title: 'Precio', dataIndex: 'unitPrice', width: 120, align: 'right' as const, render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{m(v)}</Text> },
-    { title: 'Dto.%', dataIndex: 'discountPercent', width: 70, align: 'center' as const, render: (v: number) => v ? <Tag color="#ff7f00">{v}%</Tag> : null },
+    { title: 'Dto.%', dataIndex: 'discountPercent', width: 70, align: 'center' as const, render: (v: number) => v ? <Etiqueta color={colors.accent}>{v}%</Etiqueta> : null },
     // La tasa de la línea, sin suponer ninguna. La columna entera desaparece
     // cuando la nota no lleva un centavo de impuesto.
-    { title: 'IVA%', dataIndex: 'taxPercent', width: 70, align: 'center' as const, render: (v: number) => <Tag>{Number(v ?? 0)}%</Tag> },
+    { title: 'IVA%', dataIndex: 'taxPercent', width: 70, align: 'center' as const, render: (v: number) => <Etiqueta>{Number(v ?? 0)}%</Etiqueta> },
     {
       title: 'Total línea', dataIndex: 'lineTotal', width: 130, align: 'right' as const,
-      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d', fontSize: 13 }}>{m(v)}</Text>,
+      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger, fontSize: 13 }}>{m(v)}</Text>,
     },
   ].filter(c => conIva || c.title !== 'IVA%')
 
@@ -279,12 +281,12 @@ export default function NotaCreditoDetallePage() {
     },
     {
       title: 'CRÉDITO', dataIndex: 'haber', width: 130, align: 'right' as const,
-      render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#2ea172' : undefined }}>{v > 0 ? Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 }) : '0.00'}</Text>,
+      render: (v: number) => <Text style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.success : undefined }}>{v > 0 ? Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 }) : '0.00'}</Text>,
     },
   ]
 
-  const ribbonColors: Record<string, string> = { voided: '#e5484d', draft: '#6b7280', sent: '#e5484d', partial: '#ff7f00' }
-  const ribbonColor = ribbonColors[nc.status] ?? '#e5484d'
+  const ribbonColors: Record<string, string> = { voided: colors.danger, draft: colors.muted, sent: colors.danger, partial: colors.accent }
+  const ribbonColor = ribbonColors[nc.status] ?? colors.danger
 
   return (
     <div data-ficha style={{ maxWidth: 960, margin: '0 auto' }}>
@@ -298,11 +300,11 @@ export default function NotaCreditoDetallePage() {
           Notas de crédito
         </Button>
         <Divider type="vertical" />
-        <Tag color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Tag>
+        <Etiqueta color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Etiqueta>
         {nc.felStatus && (
-          <Tag color={nc.felStatus === 'certificada' ? '#2ea172' : '#ff7f00'} icon={<SafetyCertificateOutlined />} style={{ margin: 0 }}>
+          <Etiqueta color={nc.felStatus === 'certificada' ? colors.success : colors.accent} icon={<SafetyCertificateOutlined />} style={{ margin: 0 }}>
             {nc.felStatus}
-          </Tag>
+          </Etiqueta>
         )}
         <Divider type="vertical" />
         {can('ventas:notas-credito:update') && nc.status === 'draft' && (
@@ -313,7 +315,7 @@ export default function NotaCreditoDetallePage() {
         {can('ventas:notas-credito:update') && nc.status === 'draft' && (
           <Button
             type="primary" icon={<SendOutlined />} loading={emitting} onClick={handleEmitir}
-            style={{ background: nc.felTipoDocumento === 'NABN' ? '#ff7f00' : '#e5484d', borderColor: nc.felTipoDocumento === 'NABN' ? '#ff7f00' : '#e5484d' }}
+            style={{ background: nc.felTipoDocumento === 'NABN' ? colors.accent : colors.danger, borderColor: nc.felTipoDocumento === 'NABN' ? colors.accent : colors.danger }}
           >
             Emitir FEL ({nc.felTipoDocumento || 'NCRE'})
           </Button>
@@ -322,14 +324,14 @@ export default function NotaCreditoDetallePage() {
           <>
             <Button
               icon={<CheckCircleOutlined />}
-              style={{ color: '#1faec2', borderColor: '#1faec2' }}
+              style={{ color: colors.action, borderColor: colors.action }}
               onClick={() => { loadInvoicesForApply(); setShowApply(true) }}
             >
               Aplicar a factura
             </Button>
             <Button
               icon={<DollarOutlined />}
-              style={{ color: '#2ea172', borderColor: '#2ea172' }}
+              style={{ color: colors.success, borderColor: colors.success }}
               onClick={() => { loadBankAccounts(); setShowRefund(true) }}
             >
               Reembolso
@@ -340,7 +342,7 @@ export default function NotaCreditoDetallePage() {
           <Button danger icon={<StopOutlined />} onClick={() => setShowVoid(true)}>Anular</Button>
         )}
         {can('ventas:notas-credito:update') && nc.status !== 'draft' && (
-          <Button icon={<SyncOutlined />} loading={recomputing} onClick={handleRecompute} style={{ color: '#6b7280', borderColor: '#6b7280' }}>
+          <Button icon={<SyncOutlined />} loading={recomputing} onClick={handleRecompute} style={{ color: colors.muted, borderColor: colors.muted }}>
             Recalcular cuentas
           </Button>
         )}
@@ -350,7 +352,7 @@ export default function NotaCreditoDetallePage() {
         */}
         {can('ventas:notas-credito:update') && nc.status !== 'voided' && (
           <Button icon={<TagOutlined />} onClick={abrirClasificacion}
-            style={{ color: '#1faec2', borderColor: '#1faec2' }}>
+            style={{ color: colors.action, borderColor: colors.action }}>
             Clasificación SAT
           </Button>
         )}
@@ -372,12 +374,12 @@ export default function NotaCreditoDetallePage() {
       )}
 
       {/* ── Documento ─────────────────────────────────────────────────────── */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ background: colors.surface, borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
 
         {/* Ribbon */}
         <div style={{
           position: 'absolute', top: 18, left: -28, width: 120, textAlign: 'center',
-          background: ribbonColor, color: '#fff', fontSize: 11, fontWeight: 700,
+          background: ribbonColor, color: colors.surface, fontSize: 11, fontWeight: 700,
           padding: '3px 0', transform: 'rotate(-45deg)', letterSpacing: 1,
           boxShadow: '0 2px 4px rgba(0,0,0,0.2)', zIndex: 1, textTransform: 'uppercase',
         }}>
@@ -390,7 +392,7 @@ export default function NotaCreditoDetallePage() {
             {company.logoUrl && (
               <img src={company.logoUrl} alt="logo" style={{ maxHeight: 56, maxWidth: 160, objectFit: 'contain', marginBottom: 12 }} />
             )}
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{company.name}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{company.name}</Title>
             {company.address && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{company.address}</Text>}
             {(company.city || company.country) && (
               <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
@@ -400,18 +402,18 @@ export default function NotaCreditoDetallePage() {
             {company.taxId && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>NIT: {company.taxId}</Text>}
           </div>
           <div style={{ textAlign: 'right', minWidth: 240 }}>
-            <Title level={3} style={{ margin: '0 0 4px', color: '#e5484d' }}>
+            <Title level={3} style={{ margin: '0 0 4px', color: colors.danger }}>
               Nota de Crédito
             </Title>
-            <Tag color={nc.felTipoDocumento === 'NABN' ? '#ff7f00' : '#e5484d'} style={{ marginBottom: 12 }}>
+            <Etiqueta color={nc.felTipoDocumento === 'NABN' ? colors.accent : colors.danger} style={{ marginBottom: 12 }}>
               {nc.felTipoDocumento || 'NCRE'}
-            </Tag>
+            </Etiqueta>
             {canAct && (
               <div>
                 <Text type="secondary" style={{ fontSize: 11, display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>
                   Crédito disponible
                 </Text>
-                <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>
+                <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: colors.success }}>
                   {m(Number(nc.creditBalance))}
                 </Text>
                 {enMoneda && (
@@ -426,7 +428,7 @@ export default function NotaCreditoDetallePage() {
                 <Text type="secondary" style={{ fontSize: 11, display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>
                   Total nota
                 </Text>
-                <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: '#e5484d' }}>
+                <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: colors.danger }}>
                   {m(Number(nc.total))}
                 </Text>
                 {enMoneda && (
@@ -447,7 +449,7 @@ export default function NotaCreditoDetallePage() {
             <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
               Nota de crédito a
             </Text>
-            <Text strong style={{ fontSize: 15, color: '#1faec2', display: 'block' }}>{nc.customerName}</Text>
+            <Text strong style={{ fontSize: 15, color: colors.action, display: 'block' }}>{nc.customerName}</Text>
             {nc.customerTaxId && <Text type="secondary" style={{ fontSize: 12 }}>NIT: {nc.customerTaxId}</Text>}
             {nc.creditNoteReason && (
               <div style={{ marginTop: 10 }}>
@@ -460,18 +462,18 @@ export default function NotaCreditoDetallePage() {
             <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6, width: '50%' }}>Número</td>
-                  <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d' }}>{nc.invoiceNumber}</Text></td>
+                  <td style={{ color: colors.muted, paddingBottom: 6, width: '50%' }}>Número</td>
+                  <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger }}>{nc.invoiceNumber}</Text></td>
                 </tr>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6 }}>Fecha</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6 }}>Fecha</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong>{dayjs(nc.invoiceDate).format('DD MMM YYYY')}</Text></td>
                 </tr>
                 {nc.originalInvoice && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Factura original</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Factura original</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                      <Link to={`/ventas/facturas/${nc.originalInvoiceId}`} style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
+                      <Link to={`/ventas/facturas/${nc.originalInvoiceId}`} style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
                         {nc.originalInvoice.invoiceNumber}
                       </Link>
                     </td>
@@ -479,13 +481,13 @@ export default function NotaCreditoDetallePage() {
                 )}
                 {nc.felSerie && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Serie</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Serie</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{nc.felSerie}</Text></td>
                   </tr>
                 )}
                 {nc.felNumero && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Número SAT</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Número SAT</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{nc.felNumero}</Text></td>
                   </tr>
                 )}
@@ -516,12 +518,12 @@ export default function NotaCreditoDetallePage() {
               <Divider style={{ margin: '8px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                 <Text strong style={{ fontSize: 14 }}>Total nota de crédito</Text>
-                <Text strong style={{ fontSize: 14, color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>{m(Number(nc.total))}</Text>
+                <Text strong style={{ fontSize: 14, color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>{m(Number(nc.total))}</Text>
               </div>
               {canAct && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                   <Text strong style={{ fontSize: 14 }}>Crédito disponible</Text>
-                  <Text strong style={{ fontSize: 14, color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>{m(Number(nc.creditBalance))}</Text>
+                  <Text strong style={{ fontSize: 14, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>{m(Number(nc.creditBalance))}</Text>
                 </div>
               )}
               {enMoneda && (
@@ -549,13 +551,13 @@ export default function NotaCreditoDetallePage() {
 
         {/* ── Más información ───────────────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '20px 40px', background: '#fafbfc' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+        <div style={{ padding: '20px 40px', background: colors.neutralSoft }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Más información
           </Text>
           <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '10px 0', fontSize: 13 }}>
             <Text type="secondary">N° Nota de crédito</Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d' }}>{nc.invoiceNumber}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger }}>{nc.invoiceNumber}</Text>
             {company.name && <><Text type="secondary">Empresa</Text><Text>{company.name}</Text></>}
             <Text type="secondary">Moneda</Text><Text>{nc.currency}</Text>
           </div>
@@ -563,7 +565,7 @@ export default function NotaCreditoDetallePage() {
           {isFelCertified && (
             <>
               <Divider style={{ margin: '16px 0 14px' }} />
-              <Text style={{ fontSize: 11, fontWeight: 700, color: '#e5484d', textTransform: 'uppercase', letterSpacing: 0.8, display: 'block', marginBottom: 12 }}>
+              <Text style={{ fontSize: 11, fontWeight: 700, color: colors.danger, textTransform: 'uppercase', letterSpacing: 0.8, display: 'block', marginBottom: 12 }}>
                 Campos FEL / SAT
               </Text>
               <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '10px 0', fontSize: 13 }}>
@@ -589,7 +591,7 @@ export default function NotaCreditoDetallePage() {
         {/* ── Diario / Póliza contable ──────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
         <div style={{ padding: '20px 40px 28px' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Diario
           </Text>
           {nc.status === 'draft' && (
@@ -603,7 +605,7 @@ export default function NotaCreditoDetallePage() {
           {/* Póliza reversión venta */}
           {salesEntries.length > 0 && (
             <>
-              <Text style={{ fontSize: 12, fontWeight: 600, color: '#555', display: 'block', marginBottom: 6 }}>
+              <Text style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, display: 'block', marginBottom: 6 }}>
                 Nota de crédito — Reversión de venta
               </Text>
               <ResponsiveTable
@@ -612,13 +614,13 @@ export default function NotaCreditoDetallePage() {
                 style={{ border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, overflow: 'hidden', marginBottom: 16 }}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                    <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                       <Table.Summary.Cell index={0} colSpan={2}><Text strong style={{ fontSize: 12 }}>Total</Text></Table.Summary.Cell>
                       <Table.Summary.Cell index={2} align="right">
                         <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{Number(salesTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>{Number(salesTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: colors.success }}>{Number(salesTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                       </Table.Summary.Cell>
                     </Table.Summary.Row>
                   </Table.Summary>
@@ -629,7 +631,7 @@ export default function NotaCreditoDetallePage() {
           {/* Póliza reversión costo/inventario */}
           {costEntries.length > 0 && (
             <>
-              <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', display: 'block', marginBottom: 6 }}>
+              <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, display: 'block', marginBottom: 6 }}>
                 Nota de crédito — Reversión de costo / Inventario
               </Text>
               <ResponsiveTable
@@ -638,13 +640,13 @@ export default function NotaCreditoDetallePage() {
                 style={{ border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, overflow: 'hidden' }}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                    <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                       <Table.Summary.Cell index={0} colSpan={2}><Text strong style={{ fontSize: 12 }}>Total</Text></Table.Summary.Cell>
                       <Table.Summary.Cell index={2} align="right">
                         <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{Number(costTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>{Number(costTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                        <Text strong style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: colors.success }}>{Number(costTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                       </Table.Summary.Cell>
                     </Table.Summary.Row>
                   </Table.Summary>
@@ -671,10 +673,10 @@ export default function NotaCreditoDetallePage() {
 
       <Modal title="Aplicar nota de crédito a factura" open={showApply}
         onCancel={() => { setShowApply(false); applyForm.resetFields() }}
-        onOk={handleApply} confirmLoading={applying} okText="Aplicar crédito" okButtonProps={{ style: { background: '#1faec2' } }}
+        onOk={handleApply} confirmLoading={applying} okText="Aplicar crédito" okButtonProps={{ style: { background: colors.action } }}
       >
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-          Crédito disponible: <Text strong style={{ color: '#2ea172' }}>{m(Number(nc.creditBalance))}</Text>
+          Crédito disponible: <Text strong style={{ color: colors.success }}>{m(Number(nc.creditBalance))}</Text>
         </Text>
         <Form form={applyForm} layout="vertical">
           <Form.Item name="invoiceId" label="Factura destino" rules={[{ required: true, message: 'Selecciona una factura' }]}>
@@ -690,10 +692,10 @@ export default function NotaCreditoDetallePage() {
 
       <Modal title="Reembolso en efectivo / banco" open={showRefund}
         onCancel={() => { setShowRefund(false); refundForm.resetFields() }}
-        onOk={handleRefund} confirmLoading={refunding} okText="Registrar reembolso" okButtonProps={{ style: { background: '#2ea172' } }}
+        onOk={handleRefund} confirmLoading={refunding} okText="Registrar reembolso" okButtonProps={{ style: { background: colors.success } }}
       >
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-          Crédito disponible: <Text strong style={{ color: '#2ea172' }}>{m(Number(nc.creditBalance))}</Text>
+          Crédito disponible: <Text strong style={{ color: colors.success }}>{m(Number(nc.creditBalance))}</Text>
         </Text>
         <Form form={refundForm} layout="vertical" initialValues={{ mode: 'cash', paymentDate: dayjs() }}>
           <Form.Item name="amount" label="Monto a reembolsar"
@@ -762,7 +764,7 @@ export default function NotaCreditoDetallePage() {
               label: `${t.code ? `${t.code} · ` : ''}${t.name} — ${Number(t.rate)}%`,
             }))}
         />
-        <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 6 }}>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
           Tiene que ser de la misma tasa que la nota. Si no coincide, el
           sistema lo rechaza: reclasificar no puede cambiar los importes.
         </div>
