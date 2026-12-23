@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import {
-  Table, Tag, Segmented, Button, Modal, Input, Space, Typography, message as antdMessage, Badge, Statistic, Card, Select,
+  Segmented, Button, Modal, Input, Space, Typography, message as antdMessage, Badge, Select,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { SendOutlined, ReloadOutlined, ClockCircleOutlined, InboxOutlined, CheckOutlined } from '@ant-design/icons'
@@ -9,14 +9,16 @@ import {
   type SupportTicket, type TicketConversation, type SupportTicketStatus, type AdjuntoRef,
 } from '../../api/support'
 import { MessageAttachments, AdjuntarButton, PendingStrip } from '../../components/HelpAgent/attachments'
+import { EstadoPunto, TablaLista, TarjetaResumen, FilaResumen, mensajeDeError } from '../../components/ui'
+import { colors, type Tono } from '../../styles/theme'
 
 const { Text } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.admin
 
-const STATUS: Record<SupportTicketStatus, { color: string; label: string }> = {
-  open:     { color: 'processing', label: 'Abierto' },
-  answered: { color: 'success',    label: 'En proceso' },
-  closed:   { color: 'default',    label: 'Cerrado' },
+const STATUS: Record<SupportTicketStatus, { tono: Tono; label: string }> = {
+  open:     { tono: 'atencion', label: 'Abierto' },
+  answered: { tono: 'bien',     label: 'En proceso' },
+  closed:   { tono: 'neutro',   label: 'Cerrado' },
 }
 
 // Estados que el admin puede fijar manualmente en un ticket.
@@ -37,8 +39,8 @@ const antiguedad = (iso: string): { texto: string; horas: number } => {
   if (h >= 1) return { texto: `${h} h`, horas }
   return { texto: `${Math.max(1, Math.floor(ms / 60_000))} min`, horas }
 }
-// Color de alerta por tiempo abierto: >48h rojo, >24h naranja, si no gris.
-const colorAntiguedad = (horas: number): string => (horas >= 48 ? '#cf1322' : horas >= 24 ? '#d46b08' : '#8493a8')
+// Tono por tiempo abierto: >48h alerta, >24h atención, si no neutro.
+const tonoAntiguedad = (horas: number): Tono => (horas >= 48 ? 'alerta' : horas >= 24 ? 'atencion' : 'neutro')
 
 export default function AdminSupportPanel() {
   const [filtro, setFiltro] = useState<'' | SupportTicketStatus>('')
@@ -53,7 +55,7 @@ export default function AdminSupportPanel() {
   const cargar = useCallback(async () => {
     setLoading(true)
     try { setTickets(await adminTickets(filtro || undefined)) }
-    catch { antdMessage.error('No se pudieron cargar los tickets') }
+    catch (e) { antdMessage.error(mensajeDeError(e, 'No se pudieron cargar los tickets')) }
     finally { setLoading(false) }
   }, [filtro])
 
@@ -73,7 +75,7 @@ export default function AdminSupportPanel() {
 
   const abrir = async (id: string) => {
     try { setConv(await adminVerTicket(id)); setRespuesta('') }
-    catch { antdMessage.error('No se pudo abrir el ticket') }
+    catch (e) { antdMessage.error(mensajeDeError(e, 'No se pudo abrir el ticket')) }
   }
 
   const responder = async () => {
@@ -85,7 +87,7 @@ export default function AdminSupportPanel() {
       setRespAdj([])
       setConv(await adminVerTicket(conv.ticket.id))
       void cargar()
-    } catch { antdMessage.error('No se pudo enviar la respuesta') }
+    } catch (e) { antdMessage.error(mensajeDeError(e, 'No se pudo enviar la respuesta')) }
     finally { setEnviando(false) }
   }
 
@@ -95,7 +97,7 @@ export default function AdminSupportPanel() {
       await adminCambiarStatus(conv.ticket.id, status)
       setConv({ ...conv, ticket: { ...conv.ticket, status } })
       void cargar()
-    } catch { antdMessage.error('No se pudo cambiar el estado') }
+    } catch (e) { antdMessage.error(mensajeDeError(e, 'No se pudo cambiar el estado')) }
   }
 
   const cols: ColumnsType<SupportTicket> = [
@@ -126,12 +128,12 @@ export default function AdminSupportPanel() {
       ),
     },
     { title: 'Estado', dataIndex: 'status', width: 120,
-      render: (v: SupportTicketStatus) => <Tag color={STATUS[v].color}>{STATUS[v].label}</Tag> },
+      render: (v: SupportTicketStatus) => <EstadoPunto tono={STATUS[v].tono}>{STATUS[v].label}</EstadoPunto> },
     { title: 'Abierto hace', width: 110,
       render: (_, r) => {
         if (r.status === 'closed') return <Text type="secondary" style={{ fontSize: 12 }}>—</Text>
         const a = antiguedad(r.createdAt)
-        return <Text strong style={{ fontSize: 12, color: colorAntiguedad(a.horas) }}>{a.texto}</Text>
+        return a.horas >= 24 ? <EstadoPunto tono={tonoAntiguedad(a.horas)}>{a.texto}</EstadoPunto> : <Text style={{ fontSize: 12 }}>{a.texto}</Text>
       } },
     { title: 'Último mensaje', dataIndex: 'lastMessageAt', width: 150,
       render: (v: string) => <Text style={{ fontSize: 12 }}>{fmt(v)}</Text> },
@@ -147,23 +149,18 @@ export default function AdminSupportPanel() {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
-        <Card size="small" styles={{ body: { padding: '10px 16px' } }} style={{ minWidth: 160 }}>
-          <Statistic
-            title={<Space size={4}><InboxOutlined /> Pendientes</Space>}
-            value={noCerrados.length}
-            valueStyle={{ fontSize: 22, color: NAVY }}
-          />
-        </Card>
-        <Card size="small" styles={{ body: { padding: '10px 16px' } }} style={{ minWidth: 200 }}>
-          <Statistic
-            title={<Space size={4}><ClockCircleOutlined /> Más antiguo abierto</Space>}
-            value={edadViejo ? edadViejo.texto : '—'}
-            valueStyle={{ fontSize: 22, color: edadViejo ? colorAntiguedad(edadViejo.horas) : '#8493a8' }}
-            suffix={masViejo ? <Text type="secondary" style={{ fontSize: 12, fontFamily: 'monospace' }}>{codigoTicket(masViejo.numero)}</Text> : undefined}
-          />
-        </Card>
-      </div>
+      <FilaResumen min={180}>
+        <TarjetaResumen
+          titulo={<Space size={4}><InboxOutlined aria-hidden="true" /> Pendientes</Space>}
+          valor={noCerrados.length}
+        />
+        <TarjetaResumen
+          titulo={<Space size={4}><ClockCircleOutlined aria-hidden="true" /> Más antiguo abierto</Space>}
+          valor={edadViejo ? edadViejo.texto : '—'}
+          tono={edadViejo && edadViejo.horas >= 24 ? tonoAntiguedad(edadViejo.horas) : undefined}
+          detalle={masViejo ? <span style={{ fontFamily: 'monospace' }}>{codigoTicket(masViejo.numero)}</span> : undefined}
+        />
+      </FilaResumen>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <Segmented
@@ -179,13 +176,12 @@ export default function AdminSupportPanel() {
         <Button icon={<ReloadOutlined />} onClick={() => void cargar()}>Actualizar</Button>
       </div>
 
-      <Table
+      <TablaLista<SupportTicket>
+        vacio={{ titulo: 'No hay tickets en esta vista' }}
         rowKey="id"
         loading={loading}
         dataSource={tickets}
         columns={cols}
-        size="small"
-        pagination={{ pageSize: 10, size: 'small' }}
         rowClassName={r => (r.unreadForAdmin ? 'ant-table-row-selected' : '')}
       />
 
@@ -198,7 +194,7 @@ export default function AdminSupportPanel() {
           <Space>
             <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: NAVY }}>{codigoTicket(conv.ticket.numero)}</Text>
             <Text strong>{conv.ticket.asunto}</Text>
-            <Tag color={STATUS[conv.ticket.status].color}>{STATUS[conv.ticket.status].label}</Tag>
+            <EstadoPunto tono={STATUS[conv.ticket.status].tono}>{STATUS[conv.ticket.status].label}</EstadoPunto>
           </Space>
         ) : ''}
       >
@@ -213,8 +209,8 @@ export default function AdminSupportPanel() {
                   <div key={m.id} style={{
                     alignSelf: m.sender === 'admin' ? 'flex-end' : 'flex-start',
                     maxWidth: '85%', marginLeft: m.sender === 'admin' ? 'auto' : 0,
-                    background: m.sender === 'admin' ? NAVY : '#f0f2f7',
-                    color: m.sender === 'admin' ? '#fff' : '#1a1a2e',
+                    background: m.sender === 'admin' ? NAVY : colors.neutralSoft,
+                    color: m.sender === 'admin' ? colors.surface : colors.ink,
                     borderRadius: 10, padding: '8px 12px',
                   }}>
                     <div style={{ fontSize: 10, opacity: 0.7, marginBottom: 2 }}>
@@ -240,10 +236,10 @@ export default function AdminSupportPanel() {
                     autoSize={{ minRows: 2, maxRows: 5 }}
                   />
                   <Button type="primary" icon={<SendOutlined />} loading={enviando} onClick={responder}
-                    style={{ background: NAVY, height: 'auto' }} />
+                    style={{ height: 'auto' }} aria-label="Enviar respuesta" />
                 </Space.Compact>
                 <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => cambiarStatus('closed')}
-                  style={{ marginTop: 8, color: '#8493a8' }}>
+                  style={{ marginTop: 8, color: colors.muted }}>
                   Cerrar ticket
                 </Button>
               </>

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { mensajeDeError } from '../components/ui/mensajeDeError'
 import { anotarFalloDeServidor } from '../observabilidad/sentry'
 
 const getAuthStore = () => import('../store/authStore').then(m => m.useAuthStore)
@@ -126,6 +127,8 @@ export default api
 export const getApiErrorBody = (e: any): any =>
   e?.response?.data?.error ?? e?.response?.data
 
-/** Extrae el mensaje de error del formato del HttpExceptionFilter del backend. */
+/** Extrae el mensaje de error del formato del HttpExceptionFilter del backend.
+ *  Es el mismo que mensajeDeError() de components/ui: une las listas de
+ *  validación y cambia los textos genéricos de HTTP por el respaldo. */
 export const getApiError = (e: any, fallback = 'Error inesperado'): string =>
-  getApiErrorBody(e)?.message ?? fallback
+  mensajeDeError(e, fallback)

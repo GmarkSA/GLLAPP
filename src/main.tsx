@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/es'
 import * as Sentry from '@sentry/react'
 import App from './App'
+import { colors, radius, shadow } from './styles/theme'
 import './index.css'
 
 dayjs.locale('es')
@@ -36,42 +37,49 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         locale={esES}
         theme={{
           token: {
-            colorPrimary:          '#1faec2',
-            colorSuccess:          '#2ea172',
-            colorWarning:          '#ff7f00',
-            colorError:            '#e5484d',
-            colorInfo:             '#1faec2',
-            borderRadius:          12,
-            borderRadiusLG:        12,
-            borderRadiusSM:        8,
+            /* Los valores salen de styles/theme.ts: ningún color se repite aquí. */
+            colorPrimary:          colors.action,
+            colorLink:             colors.actionText,
+            colorLinkHover:        colors.actionTextHover,
+            colorSuccess:          colors.success,
+            colorWarning:          colors.accent,
+            colorError:            colors.danger,
+            colorInfo:             colors.action,
+            colorText:             colors.ink,
+            colorTextSecondary:    colors.muted,
+            colorTextTertiary:     colors.muted2,
+            borderRadius:          radius.lg,
+            borderRadiusLG:        radius.lg,
+            borderRadiusSM:        radius.sm,
             fontFamily:            "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif",
             fontSize:              14,
             fontSizeLG:            16,
             lineHeight:            1.6,
-            colorBgContainer:      '#ffffff',
-            colorBgLayout:         '#fbfcfe',
-            colorBorder:           'rgba(10,10,10,0.08)',
+            colorBgContainer:      colors.surface,
+            colorBgLayout:         colors.bg,
+            colorBorder:           colors.border,
             colorBorderSecondary:  'rgba(10,10,10,0.05)',
-            boxShadow:             '0 1px 2px rgba(10,10,10,0.04), 0 1px 3px rgba(10,10,10,0.03)',
-            boxShadowSecondary:    '0 4px 12px rgba(10,10,10,0.08), 0 2px 4px rgba(10,10,10,0.04)',
+            boxShadow:             shadow.rest,
+            boxShadowSecondary:    shadow.hover,
             motion:                true,
           },
           components: {
-            Button:     { borderRadius: 10, controlHeight: 36, fontWeight: 500 },
-            Input:      { borderRadius: 8, controlHeight: 36 },
-            Select:     { borderRadius: 8, controlHeight: 36 },
-            DatePicker: { borderRadius: 8, controlHeight: 36 },
+            /* El botón principal va en cian oscuro (contraste 4.7:1 con texto blanco). */
+            Button:     { borderRadius: radius.md, controlHeight: 36, fontWeight: 500, colorPrimary: colors.actionText, colorPrimaryHover: colors.actionTextHover, colorPrimaryActive: colors.actionTextHover },
+            Input:      { borderRadius: radius.sm, controlHeight: 36 },
+            Select:     { borderRadius: radius.sm, controlHeight: 36 },
+            DatePicker: { borderRadius: radius.sm, controlHeight: 36 },
             Table: {
-              borderRadius:  12,
-              headerBg:      '#fafbfc',
-              headerColor:   '#374151',
-              rowHoverBg:    'rgba(31,174,194,0.055)',
+              borderRadius:  radius.lg,
+              headerBg:      colors.neutralSoft,
+              headerColor:   colors.inkSoft,
+              rowHoverBg:    colors.rowHover,
             },
-            Card:   { borderRadius: 12, paddingLG: 20 },
-            Menu:   { itemBorderRadius: 10, subMenuItemBorderRadius: 8 },
+            Card:   { borderRadius: radius.lg, paddingLG: 20 },
+            Menu:   { itemBorderRadius: radius.md, subMenuItemBorderRadius: radius.sm },
             Tag:    { borderRadius: 20 },
-            Badge:  { colorPrimary: '#e5484d' },
-            Checkbox: { colorBorder: '#374151' },
+            Badge:  { colorPrimary: colors.danger },
+            Checkbox: { colorBorder: colors.inkSoft },
           },
         }}
       >

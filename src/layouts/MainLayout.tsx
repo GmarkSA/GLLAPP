@@ -32,6 +32,7 @@ import GlobalSearchModal from '../components/GlobalSearch/GlobalSearchModal'
 import NotificationsDrawer, { useAlertCount } from '../components/NotificationsDrawer'
 import { getBillingState } from '../api/billing'
 import { cerrarSesionSoporte } from '../api/soporteGll'
+import { colors } from '../styles/theme'
 
 const { Header, Sider, Content } = Layout
 
@@ -434,7 +435,7 @@ export default function MainLayout() {
       {isImpersonating && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-          background: '#1B3A6B', color: '#fff',
+          background: colors.admin, color: '#fff', // banner del soporte de GLL: color de Admin, no del cliente
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16,
           padding: '6px 24px', fontSize: 13, fontWeight: 500,
         }}>
@@ -586,7 +587,7 @@ export default function MainLayout() {
             {hasUpdate && (
               <Tooltip title="Hay cambios recientes — actualiza para ver la versión más reciente">
                 <Tag
-                  color="#1B3A6B"
+                  color={colors.actionText}
                   style={{ cursor: 'pointer', fontSize: 11, fontWeight: 600, margin: 0 }}
                   onClick={() => window.location.reload()}
                 >
@@ -763,10 +764,10 @@ export default function MainLayout() {
           fontSize: 11, color: '#6b7280',
           transition: 'left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
         }}>
-          <span><strong style={{ color: '#1B3A6B' }}>Lucía</strong> ERP · © {new Date().getFullYear()} GLL Consulting</span>
+          <span><strong style={{ color: colors.ink }}>Lucía</strong> ERP · © {new Date().getFullYear()} GLL Consulting</span>
           <Button
             type="link" size="small"
-            style={{ fontSize: 11, padding: 0, height: 'auto', color: '#1faec2' }}
+            style={{ fontSize: 11, padding: 0, height: 'auto', color: colors.actionText }}
             onClick={() => window.dispatchEvent(new Event('lucia:abrir-ayuda'))}
           >
             ¿Necesitas ayuda?

@@ -92,6 +92,14 @@ describe('Espacio Admin', () => {
       }
     })
 
+    it('marca el body como Admin para que los modales tomen su navy, y lo quita al salir', async () => {
+      await dibujar('/admin/ops')
+      expect(document.body.dataset.espacio).toBe('admin')
+      act(() => { root.unmount() })
+      expect(document.body.dataset.espacio).toBeUndefined()
+      root = createRoot(div)
+    })
+
     it('el enlace para volver lleva al espacio de clientes', async () => {
       await dibujar('/admin/ops')
       const boton = div.querySelector('[data-testid="volver-clientes"]') as HTMLButtonElement

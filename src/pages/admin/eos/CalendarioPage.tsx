@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  Alert, Button, Calendar, DatePicker, Form, Input, List, Modal, Segmented, Select, Tag, Tooltip, Typography, message,
+  Alert, Button, Calendar, DatePicker, Form, Input, List, Modal, Segmented, Select, Tooltip, Typography, message,
 } from 'antd'
 import { CalendarOutlined, DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -9,15 +9,37 @@ import { opsEosApi, type CalendarioEos, type EventoCalendario, type TipoEvento, 
 import { getApiError } from '../../../api/axios'
 import { nombrePersona } from './planImport'
 import { EncabezadoEos, fechaCorta, usePersonas } from './comunes'
+import { EstadoPunto } from '../../../components/ui'
+import { colors } from '../../../styles/theme'
 
 const { Text } = Typography
 const { RangePicker } = DatePicker
 
+/** Cada tipo lleva un punto de color; el texto de la marca va en negro. */
 export const TIPOS: Record<TipoEvento, { texto: string; color: string }> = {
-  vacaciones: { texto: 'Vacaciones', color: 'blue' },
-  permiso:    { texto: 'Permiso', color: 'cyan' },
-  evento:     { texto: 'Evento', color: 'green' },
-  feriado:    { texto: 'Feriado de GLL', color: 'purple' },
+  vacaciones: { texto: 'Vacaciones', color: colors.action },
+  permiso:    { texto: 'Permiso', color: colors.accent },
+  evento:     { texto: 'Evento', color: colors.success },
+  feriado:    { texto: 'Feriado de GLL', color: colors.admin },
+}
+const COLOR_FERIADO_GT = colors.danger
+const COLOR_VENCEN = colors.muted
+
+/** Marca dentro de un día: fondo gris claro, punto de color y texto negro. */
+function MarcaDia({ color, children, onClick }: { color: string; children: React.ReactNode; onClick?: (e: React.MouseEvent) => void }) {
+  return (
+    <span
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 5, background: colors.neutralSoft, color: colors.ink,
+        borderRadius: 6, padding: '0 6px', fontSize: 11, lineHeight: '18px', cursor: onClick ? 'pointer' : 'default',
+        overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '100%',
+      }}
+    >
+      <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: color, flexShrink: 0 }} />
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</span>
+    </span>
+  )
 }
 
 const esPto = (t: TipoEvento) => t === 'vacaciones' || t === 'permiso'
@@ -86,7 +108,7 @@ export default function CalendarioPage() {
     const poner = (dia: string, m: Marca) => porDia.set(dia, [...(porDia.get(dia) ?? []), m])
     for (const f of datos?.feriados ?? []) {
       poner(f.fecha, {
-        clave: `f-${f.fecha}`, color: 'magenta',
+        clave: `f-${f.fecha}`, color: COLOR_FERIADO_GT,
         texto: f.nombre + (f.medioDia ? ' (desde mediodía)' : ''),
         detalle: [
           f.soloCapital ? 'Solo en la ciudad de Guatemala' : 'Feriado de Guatemala',
@@ -103,7 +125,7 @@ export default function CalendarioPage() {
     }
     const vencen = new Map<string, number>()
     for (const t of todos) vencen.set(t.fechaLimite, (vencen.get(t.fechaLimite) ?? 0) + 1)
-    for (const [dia, n] of vencen) poner(dia, { clave: `t-${dia}`, color: 'orange', texto: `${n} to-do${n === 1 ? '' : 's'} vence${n === 1 ? '' : 'n'}` })
+    for (const [dia, n] of vencen) poner(dia, { clave: `t-${dia}`, color: COLOR_VENCEN, texto: `${n} to-do${n === 1 ? '' : 's'} vence${n === 1 ? '' : 'n'}` })
     return porDia
   }, [datos, todos, desde, hasta, tituloDe])
 
@@ -167,10 +189,10 @@ export default function CalendarioPage() {
         )}
       />
 
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <Tag color="magenta">Feriado de Guatemala</Tag>
-        {Object.entries(TIPOS).map(([k, t]) => <Tag key={k} color={t.color}>{t.texto}</Tag>)}
-        <Tag color="orange">To-dos que vencen</Tag>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <EstadoPunto tono="neutro" color={COLOR_FERIADO_GT}>Feriado de Guatemala</EstadoPunto>
+        {Object.entries(TIPOS).map(([k, t]) => <EstadoPunto key={k} tono="neutro" color={t.color}>{t.texto}</EstadoPunto>)}
+        <EstadoPunto tono="neutro" color={COLOR_VENCEN}>To-dos que vencen</EstadoPunto>
       </div>
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
@@ -187,9 +209,8 @@ export default function CalendarioPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {lista.slice(0, 4).map(m => (
                 <Tooltip key={m.clave} title={m.detalle}>
-                  <Tag
+                  <MarcaDia
                     color={m.color}
-                    style={{ margin: 0, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}
                     onClick={ev => {
                       ev.stopPropagation()
                       if (m.evento) abrir(m.evento)
@@ -197,7 +218,7 @@ export default function CalendarioPage() {
                     }}
                   >
                     {m.texto}
-                  </Tag>
+                  </MarcaDia>
                 </Tooltip>
               ))}
               {lista.length > 4 && <Text type="secondary" style={{ fontSize: 11 }}>y {lista.length - 4} más</Text>}
@@ -226,8 +247,8 @@ export default function CalendarioPage() {
                   {fechaCorta(item.desde)}{item.hasta !== item.desde ? ` al ${fechaCorta(item.hasta)}` : ''}
                 </Text>
                 {item.feriado
-                  ? <><Tag color="magenta">Feriado</Tag><span>{item.feriado.nombre}{item.feriado.medioDia ? ' (desde mediodía)' : ''}{item.feriado.soloCapital ? ' · solo ciudad de Guatemala' : ''}</span></>
-                  : <><Tag color={TIPOS[item.evento!.tipo].color}>{TIPOS[item.evento!.tipo].texto}</Tag><span>{tituloDe(item.evento!)}</span></>}
+                  ? <><EstadoPunto tono="neutro" color={COLOR_FERIADO_GT}>Feriado</EstadoPunto><span>{item.feriado.nombre}{item.feriado.medioDia ? ' (desde mediodía)' : ''}{item.feriado.soloCapital ? ' · solo ciudad de Guatemala' : ''}</span></>
+                  : <><EstadoPunto tono="neutro" color={TIPOS[item.evento!.tipo].color}>{TIPOS[item.evento!.tipo].texto}</EstadoPunto><span>{tituloDe(item.evento!)}</span></>}
               </div>
             </List.Item>
           )}

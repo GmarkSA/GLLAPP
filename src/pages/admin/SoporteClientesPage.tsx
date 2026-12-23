@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Input, Table, Tag, Typography, message } from 'antd'
+import { Alert, Button, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { CustomerServiceOutlined, LoginOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { CustomerServiceOutlined, LoginOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { soporteGllApi, guardarSesionSoporte, type ClienteSoporte } from '../../api/soporteGll'
+import { PageHeader, BarraFiltros, TablaLista, EstadoPunto } from '../../components/ui'
 
-const { Title, Text } = Typography
+
 
 const PLAN_LABEL: Record<string, string> = {
   basic: 'Básico', professional: 'Pro', enterprise: 'Máximo', contador: 'Contador',
@@ -62,15 +63,14 @@ export default function SoporteClientesPage() {
     {
       title: 'Soporte', key: 'permitido', width: 140,
       render: (_, c) => c.permitido
-        ? <Tag color="green">Permitido</Tag>
-        : <Tag color="default">Apagado por el cliente</Tag>,
+        ? <EstadoPunto tono="bien">Permitido</EstadoPunto>
+        : <EstadoPunto tono="neutro">Apagado por el cliente</EstadoPunto>,
     },
     {
       title: '', key: 'entrar', width: 120,
       render: (_, c) => (
         <Button
           size="small"
-          type="primary"
           icon={<LoginOutlined />}
           disabled={!c.permitido}
           loading={entrando === c.id}
@@ -85,31 +85,20 @@ export default function SoporteClientesPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <CustomerServiceOutlined style={{ fontSize: 22, color: '#1B3A6B' }} />
-        <div>
-          <Title level={4} style={{ margin: 0 }}>Soporte a clientes</Title>
-          <Text type="secondary">Entras con tu propio usuario y cada cambio queda en el historial del cliente.</Text>
-        </div>
-      </div>
+      <PageHeader
+        icon={<CustomerServiceOutlined />}
+        title="Soporte a clientes"
+        subtitle="Entras con tu propio usuario y cada cambio queda en el historial del cliente."
+        actions={<Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>}
+      />
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder="Buscar cliente"
-          value={buscar}
-          onChange={e => setBuscar(e.target.value)}
-          style={{ width: 280 }}
-        />
-        <Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>
-      </div>
+      <BarraFiltros busqueda={{ valor: buscar, onCambio: setBuscar, placeholder: 'Buscar cliente' }} />
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <Table<ClienteSoporte>
+      <TablaLista<ClienteSoporte>
+        vacio={{ titulo: 'No hay clientes con esa búsqueda' }}
         rowKey="id"
-        size="small"
         loading={cargando}
         dataSource={visibles}
         columns={columnas}

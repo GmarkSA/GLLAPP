@@ -3,8 +3,11 @@ import { useParams } from 'react-router-dom'
 import { Spin } from 'antd'
 import { CheckCircleFilled, PrinterOutlined } from '@ant-design/icons'
 import { getComprobantePago, getMiComprobantePago, type ComprobantePago } from '../../api/billing'
+import { mensajeDeError } from '../../components/ui'
+import { colors } from '../../styles/theme'
 
-const NAVY = '#1B3A6B'
+/* Comprobante impreso: blanco y negro; cian solo en la línea del encabezado.
+   Lo ven también los clientes, así que no lleva el navy de Admin. */
 
 function fmtFecha(iso?: string): string {
   if (!iso) return '—'
@@ -29,12 +32,12 @@ export default function ComprobantePagoPage({ cliente = false }: { cliente?: boo
     const fetcher = cliente ? getMiComprobantePago : getComprobantePago
     fetcher(id)
       .then(setData)
-      .catch(() => setError('No se pudo cargar el comprobante'))
+      .catch(e => setError(mensajeDeError(e, 'No se pudo cargar el comprobante')))
       .finally(() => setLoading(false))
   }, [id, cliente])
 
   if (loading) return <div style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}><Spin /></div>
-  if (error || !data) return <div style={{ padding: 40, color: '#c0392b' }}>{error ?? 'Comprobante no encontrado'}</div>
+  if (error || !data) return <div role="alert" style={{ padding: 40, color: colors.danger }}>{error ?? 'Comprobante no encontrado'}</div>
 
   const rows: Array<[string, React.ReactNode]> = [
     ['No. de Transacción', data.qpayproTransactionId ?? '—'],
@@ -48,43 +51,43 @@ export default function ComprobantePagoPage({ cliente = false }: { cliente?: boo
   ]
 
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 24px', fontFamily: 'system-ui, sans-serif', color: '#1f2937' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 24px', fontFamily: 'Arial, sans-serif', color: colors.ink }}>
       <style>{`@media print { .no-print { display: none !important; } @page { margin: 12mm; } }`}</style>
 
       <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
         <button
           onClick={() => window.print()}
-          style={{ cursor: 'pointer', border: `1px solid ${NAVY}`, color: NAVY, background: '#fff', borderRadius: 6, padding: '6px 14px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          style={{ cursor: 'pointer', border: `1px solid ${colors.borderStrong}`, color: colors.ink, background: colors.surface, borderRadius: 10, padding: '6px 14px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
           <PrinterOutlined /> Imprimir / Descargar PDF
         </button>
       </div>
 
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: NAVY, letterSpacing: '0.02em', margin: '0 0 20px' }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: colors.ink, letterSpacing: '0.02em', margin: '0 0 20px', paddingBottom: 10, borderBottom: `2px solid ${colors.action}` }}>
         COMPROBANTE DE PAGO
       </h1>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, border: '1px solid #e5e7eb', borderRadius: 8, padding: '14px 18px', marginBottom: 28, background: '#fff' }}>
-        <CheckCircleFilled style={{ fontSize: 34, color: '#2ea172' }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '14px 18px', marginBottom: 28, background: colors.surface }}>
+        <CheckCircleFilled style={{ fontSize: 28, color: colors.success }} aria-hidden="true" />
         <span style={{ fontSize: 15 }}>El pago fue realizado exitosamente.</span>
       </div>
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: NAVY, letterSpacing: '0.04em', borderBottom: `2px solid ${NAVY}`, paddingBottom: 8, marginBottom: 4 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: colors.ink, letterSpacing: '0.04em', borderBottom: `1px solid ${colors.borderStrong}`, paddingBottom: 8, marginBottom: 4 }}>
         DETALLE DE PAGO
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <tbody>
           {rows.map(([label, value], i) => (
-            <tr key={label} style={{ background: i % 2 === 0 ? '#f3f4f6' : '#fff' }}>
-              <td style={{ padding: '12px 16px', color: '#6b7280', width: '45%', verticalAlign: 'top' }}>{label}:</td>
-              <td style={{ padding: '12px 16px', color: '#5b4636' }}>{value}</td>
+            <tr key={label} style={{ background: i % 2 === 0 ? colors.neutralSoft : colors.surface }}>
+              <td style={{ padding: '12px 16px', color: colors.muted, width: '45%', verticalAlign: 'top' }}>{label}:</td>
+              <td style={{ padding: '12px 16px', color: colors.ink }}>{value}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <div style={{ marginTop: 24, fontSize: 11, color: '#9ca3af' }}>
+      <div style={{ marginTop: 24, fontSize: 11, color: colors.muted }}>
         Este comprobante confirma el cobro procesado. La factura fiscal (FEL/DTE) se emite por separado.
       </div>
     </div>

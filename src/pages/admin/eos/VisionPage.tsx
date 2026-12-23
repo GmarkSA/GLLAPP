@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, DatePicker, Empty, Form, Input, Modal, Space, Spin, Tag, Typography, message, type FormInstance } from 'antd'
+import { Alert, Button, Card, DatePicker, Empty, Form, Input, Modal, Space, Spin, Typography, message, type FormInstance } from 'antd'
 import { AimOutlined, DeleteOutlined, EditOutlined, FileTextOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type Issue, type RespuestaVision, type Rock, type VisionGll } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { useAuthStore } from '../../../store/authStore'
 import { EncabezadoEos, fechaCorta } from './comunes'
+import { EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
+import { colors } from '../../../styles/theme'
 import { ESTADO_ROCK } from './RocksPage'
 
 const { Text, Paragraph } = Typography
@@ -104,7 +106,7 @@ const ordenTrimestre = (t: string) => {
 
 function Seccion({ titulo, ayuda, vacio, children }: { titulo: string; ayuda: string; vacio: boolean; children: ReactNode }) {
   return (
-    <Card size="small" title={titulo} style={{ marginBottom: 12, borderTop: '3px solid #1B3A6B' }}>
+    <Card size="small" title={titulo} style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}>
       {vacio
         ? <Text type="secondary" style={{ fontSize: 13 }}>{ayuda}</Text>
         : children}
@@ -155,7 +157,7 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
   return (
     <div style={DOS_COLUMNAS}>
       <div>
-        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: '#1B3A6B' }}>VISIÓN · hacia dónde vamos</Text>
+        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.admin }}>VISIÓN · hacia dónde vamos</Text>
         <Seccion titulo="Valores centrales" vacio={!v.valores.length}
           ayuda="De 3 a 7 frases que describen cómo somos y cómo trabajamos. Sirven para contratar, reconocer y decidir.">
           {v.valores.map((x, i) => (
@@ -189,25 +191,25 @@ function VistaVision({ v, rocks, issues, issuesAbiertos }: {
         </Seccion>
       </div>
       <div>
-        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: '#1B3A6B' }}>TRACCIÓN · cómo llegamos</Text>
+        <Text strong style={{ display: 'block', margin: '4px 0 8px', color: colors.admin }}>TRACCIÓN · cómo llegamos</Text>
         <Seccion titulo="Plan a 1 año" vacio={imagenVacia(uno, uno.metas)}
           ayuda="Lo que logramos este año: ingresos, ganancia, medibles y de 3 a 7 metas.">
           <Imagen v={uno} comoSeVe={{ titulo: 'Metas del año', items: uno.metas }} />
         </Seccion>
-        <Card size="small" title="Rocks abiertos" style={{ marginBottom: 12, borderTop: '3px solid #1B3A6B' }}
+        <Card size="small" title="Rocks abiertos" style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}
           extra={<Link to="/admin/ops/rocks">Ver Rocks</Link>}>
           {rocks === null && <Text type="warning">No se pudieron cargar los rocks. Ábrelos en Rocks.</Text>}
           {rocks && (rocks.length
             ? rocks.map(r => (
               <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'baseline', marginBottom: 6 }}>
-                <Tag>{r.trimestre}</Tag>
+                <EtiquetaNeutra>{r.trimestre}</EtiquetaNeutra>
                 <span style={{ flex: 1 }}>{r.titulo}</span>
-                <Tag color={ESTADO_ROCK[r.estado].color}>{ESTADO_ROCK[r.estado].texto}</Tag>
+                <EstadoPunto tono={ESTADO_ROCK[r.estado].tono}>{ESTADO_ROCK[r.estado].texto}</EstadoPunto>
               </div>
             ))
             : <Text type="secondary">No hay rocks abiertos.</Text>)}
         </Card>
-        <Card size="small" title="Issues de largo plazo" style={{ marginBottom: 12, borderTop: '3px solid #1B3A6B' }}
+        <Card size="small" title="Issues de largo plazo" style={{ marginBottom: 12, borderTop: `3px solid ${colors.admin}` }}
           extra={<Link to="/admin/ops/issues">Ver Issues</Link>}>
           {issues === null && <Text type="warning">No se pudieron cargar los issues. Ábrelos en Issues.</Text>}
           {issues && (issues.length

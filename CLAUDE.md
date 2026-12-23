@@ -130,7 +130,7 @@ Ubicado en `src/components/DocumentForm/LineItemsEditor.tsx`. Usado en Facturas,
 ### Convenciones de formularios
 - Todos los formularios usan `Form` de Ant Design con `layout="vertical"` y `size="small"`
 - Grids con CSS Grid (`display: grid; grid-template-columns: ...`) — no usar `Row/Col` de Antd en formularios internos
-- Color corporativo: `#1B3A6B` (azul navy)
+- Colores: solo los tokens de `src/styles/theme.ts` (ver «Estándar de diseño» abajo). El navy `#1B3A6B` es solo de Admin GLL
 - Formatos de moneda guatemalteca: `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 - Fechas: Day.js con `format('DD/MM/YYYY')`
 
@@ -143,6 +143,26 @@ Los campos FEL en `FacturaFormPage` están **siempre visibles** (no colapsados).
 Los anticipos (`type: 'advance'`, numeración `ANT-XXXX`) se gestionan **solo** desde el módulo de Pagos Recibidos. El endpoint `/ventas/facturas` los excluye en el backend con `WHERE type != 'advance'`. **Nunca filtrar anticipos en el frontend** — la exclusión es responsabilidad del backend.
 
 ---
+
+## Estándar de diseño (estilo «neutra»)
+
+Toda pantalla nueva o que se toque se arma con `src/components/ui` y los tokens de `src/styles/theme.ts`.
+Modelo vivo: Bancos › Cuentas bancarias y el área Admin GLL.
+
+- **Colores:** ningún color escrito a mano en pantallas (ESLint avisa). Botón principal y enlaces en cian
+  oscuro `actionText` (#0b7f8e); cian `action` (#1faec2) solo para selección de menú, pestaña activa y foco;
+  naranja nunca en botones. Navy `admin` solo dentro de Admin GLL.
+- **Encabezado:** `<PageHeader icon title subtitle actions ruta? extra?>` — ícono gris sin fondo, un solo
+  botón principal.
+- **Estados:** `<EstadoPunto tono="bien|atencion|alerta|neutro">` (texto negro + punto). Tipos y categorías:
+  `<EtiquetaNeutra>`. No usar `<Tag color=…>` para estados.
+- **Listas:** `<BarraFiltros>` + `<TablaLista>` (25 filas, vacío con frase, tarjeta en teléfono). Para tableros
+  y reportes con columnas que se ordenan, ocultan y ajustan está `components/TablaDatos`.
+- **Cifras:** `<TarjetaResumen>` dentro de `<FilaResumen>`.
+- **Formularios:** `<SeccionFormulario>` + `<PieFormulario>`. **Detalles:** `<DatosDocumento>` + `<BloqueTotales>`.
+- **Cargando/vacío/error:** `<EstadoCargando>`, `<EstadoVacio>`, `<EstadoError onReintentar>`.
+- **Errores:** `message.error(mensajeDeError(err, 'No se pudo guardar la factura'))` — nunca «Error al guardar» solo.
+- **Confirmar:** `await confirmarAccion({ titulo, contenido, textoAceptar, peligro })`.
 
 ## Convenciones de fechas (obligatorias en módulos nuevos)
 

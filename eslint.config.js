@@ -31,4 +31,23 @@ export default defineConfig([
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  {
+    // Estándar de diseño: los colores salen de src/styles/theme.ts y los
+    // errores del servidor se muestran con mensajeDeError(). Empieza como aviso;
+    // pasa a error cuando todas las pantallas estén migradas.
+    files: ['src/pages/**/*.{ts,tsx}', 'src/layouts/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
+    ignores: ['src/components/ui/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['warn',
+        {
+          selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+          message: 'Color escrito a mano: usa un token de src/styles/theme.ts.',
+        },
+        {
+          selector: "CatchClause CallExpression[callee.object.name='message'][callee.property.name='error'] > Literal.arguments:first-child",
+          message: 'Error con texto fijo: usa mensajeDeError(err, \'No se pudo …\') de components/ui.',
+        },
+      ],
+    },
+  },
 ])
