@@ -38,17 +38,19 @@ export function Etiqueta({ color, icon, onClick, style, children }: {
     marginLeft: style?.marginLeft, marginRight: style?.marginRight, marginInlineEnd: style?.marginInlineEnd,
     maxWidth: style?.maxWidth, verticalAlign: style?.verticalAlign,
   }
+  // El ícono (por ejemplo el <Spin /> de «Procesando») se conserva en gris en los dos casos.
+  const icono = icon ? <span aria-hidden="true" style={{ color: colors.muted, display: 'inline-flex' }}>{icon}</span> : null
   if (tono) {
     return (
       <span onClick={onClick} style={{ display: 'inline-flex', ...conservar }}>
-        <EstadoPunto tono={tono}>{children}</EstadoPunto>
+        <EstadoPunto tono={tono}>{icono}{children}</EstadoPunto>
       </span>
     )
   }
   return (
     <span onClick={onClick} style={{ display: 'inline-flex', ...conservar }}>
       <EtiquetaNeutra>
-        {icon && <span aria-hidden="true" style={{ color: colors.muted, display: 'inline-flex' }}>{icon}</span>}
+        {icono}
         {children}
       </EtiquetaNeutra>
     </span>

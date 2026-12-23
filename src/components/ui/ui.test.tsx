@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaLista, EstadoError, mensajeDeError, tonoDeColor } from '.'
+import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaLista, EstadoError, mensajeDeError, tonoDeColor, Etiqueta } from '.'
 import { colors, colorDeTono } from '../../styles/theme'
 
 /**
@@ -93,6 +93,13 @@ describe('componentes', () => {
   it('la tabla sin filas dice qué falta', () => {
     dibujar(<TablaLista rowKey="id" dataSource={[]} columns={[{ title: 'Nombre', dataIndex: 'nombre' }]} vacio={{ titulo: 'Todavía no hay clientes' }} />)
     expect(cont.textContent).toContain('Todavía no hay clientes')
+  })
+
+  it('la etiqueta con estado conserva su ícono junto al punto', () => {
+    dibujar(<Etiqueta color="processing" icon={<span data-testid="giro" />}>Procesando</Etiqueta>)
+    expect(cont.querySelector('[data-tono="atencion"]')).not.toBeNull()
+    expect(cont.querySelector('[data-testid="giro"]')).not.toBeNull()
+    expect(cont.textContent).toContain('Procesando')
   })
 
   it('el error de carga ofrece reintentar', () => {
