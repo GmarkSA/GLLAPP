@@ -32,6 +32,7 @@ const PlatformAdminPage          = lazy(() => import('./pages/admin/PlatformAdmi
 const ComprobantePagoPage        = lazy(() => import('./pages/admin/ComprobantePagoPage'))
 const AdminInicioPage            = lazy(() => import('./pages/admin/AdminInicioPage'))
 const OpsSeccionPage             = lazy(() => import('./pages/admin/OpsSeccionPage'))
+const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
 const SetupGuidePage         = lazy(() => import('./pages/onboarding/SetupGuidePage'))
@@ -251,6 +252,7 @@ export default function App() {
           <Route path="platform"       element={<PlatformAdminPage />} />
           <Route path="ops"            element={<OpsSeccionPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
+          <Route path="soporte"        element={<SoporteClientesPage />} />
         </Route>
 
         <Route path="/" element={<PrivateRoute><ErrorBoundary><MainLayout /></ErrorBoundary></PrivateRoute>}>

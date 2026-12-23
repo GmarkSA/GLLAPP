@@ -31,6 +31,7 @@ import EnterpriseBreadcrumb from '../components/enterprise/EnterpriseBreadcrumb'
 import GlobalSearchModal from '../components/GlobalSearch/GlobalSearchModal'
 import NotificationsDrawer, { useAlertCount } from '../components/NotificationsDrawer'
 import { getBillingState } from '../api/billing'
+import { cerrarSesionSoporte } from '../api/soporteGll'
 
 const { Header, Sider, Content } = Layout
 
@@ -277,11 +278,8 @@ export default function MainLayout() {
   const isImpersonating         = !!sessionStorage.getItem('impersonationToken')
 
   const handleExitImpersonation = () => {
-    sessionStorage.removeItem('impersonationToken')
-    sessionStorage.removeItem('impersonationTenantId')
-    sessionStorage.removeItem('impersonationTenantName')
-    sessionStorage.removeItem('activeCompanyId')
-    navigate('/admin/platform')
+    // Vuelve a donde se entró: Soporte a clientes o el panel de plataforma
+    navigate(cerrarSesionSoporte())
   }
   const lastNavKey = useRef('')
   const navigate = useNavigate()
@@ -442,8 +440,8 @@ export default function MainLayout() {
         }}>
           <span style={{ opacity: 0.7 }}>👁</span>
           <span>
-            Accediendo como: <strong style={{ color: '#93c5fd' }}>{impersonationTenantName}</strong>
-            {' '}— Eres el administrador de la plataforma
+            Soporte de GLL en: <strong style={{ color: '#93c5fd' }}>{impersonationTenantName}</strong>
+            {' '}— Cada cambio queda en el historial del cliente
           </span>
           <Button
             size="small"

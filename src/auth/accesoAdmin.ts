@@ -12,7 +12,7 @@
  * backend responde 403 de todos modos; esto decide qué se muestra, y tiene que
  * coincidir con él.
  */
-export const CAPS_ADMIN = ['admin.acceso', 'admin.operaciones'] as const
+export const CAPS_ADMIN = ['admin.acceso', 'admin.operaciones', 'admin.soporte'] as const
 export type CapAdmin = typeof CAPS_ADMIN[number]
 export type NivelAdmin = 'full' | 'acceso' | null
 
@@ -25,6 +25,7 @@ export interface IdentidadAdmin {
 export const CAP_LABEL: Record<CapAdmin, string> = {
   'admin.acceso':      'Entrar al área Admin',
   'admin.operaciones': 'Ops System (EOS)',
+  'admin.soporte':     'Soporte a clientes',
 }
 
 const esCap = (v: unknown): v is CapAdmin =>
@@ -54,6 +55,7 @@ const RUTAS_SIEMPRE = ['/admin', '/admin/inicio']
 /** Rutas que abre el staff con esa cap. Lo que no está aquí es solo del Super Admin. */
 const RUTAS_POR_CAP: Array<[prefijo: string, cap: CapAdmin]> = [
   ['/admin/ops', 'admin.operaciones'],
+  ['/admin/soporte', 'admin.soporte'],
 ]
 
 const limpia = (path: string) => (path.split(/[?#]/)[0] || '/').replace(/\/+$/, '') || '/'

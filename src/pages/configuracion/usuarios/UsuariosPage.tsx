@@ -24,6 +24,7 @@ import { companiesApi } from '../../../api/companies'
 import { getBillingState } from '../../../api/billing'
 import type { Company } from '../../../store/authStore'
 import { useAuthStore } from '../../../store/authStore'
+import SoporteGllCard from './SoporteGllCard'
 
 const ROLE_ORDER = ['superadmin', 'admin', 'contador', 'ventas', 'compras', 'planillas', 'tesoreria', 'cajero', 'lector', 'inventario']
 const sortRoles = (list: RoleSummary[]) =>
@@ -804,6 +805,8 @@ export default function UsuariosPage() {
           <Text type="secondary">Gestiona quién tiene acceso al tenant y qué puede hacer</Text>
         </div>
       </div>
+
+      <SoporteGllCard />
 
       <Tabs
         defaultActiveKey="users"

@@ -5,7 +5,7 @@ import {
   ArrowLeftOutlined, HomeOutlined, DashboardOutlined, LineChartOutlined, FlagOutlined,
   CheckSquareOutlined, IssuesCloseOutlined, TeamOutlined, NotificationOutlined, EyeOutlined,
   ApartmentOutlined, GlobalOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined,
-  SafetyCertificateOutlined,
+  SafetyCertificateOutlined, CustomerServiceOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
@@ -49,6 +49,13 @@ export function menuAdmin(user: Parameters<typeof nivelAdmin>[0]): MenuProps['it
     )
   } else {
     items.push({ key: '/admin/inicio', icon: <HomeOutlined />, label: 'Inicio' })
+  }
+
+  if (tieneCapAdmin(user, 'admin.soporte')) {
+    items.push({
+      type: 'group', key: 'g-soporte', label: 'Clientes',
+      children: [{ key: '/admin/soporte', icon: <CustomerServiceOutlined />, label: 'Soporte a clientes' }],
+    })
   }
 
   if (nivel === 'full') {
