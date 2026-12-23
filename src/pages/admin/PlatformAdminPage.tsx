@@ -34,6 +34,7 @@ import { companiesApi } from '../../api/companies'
 import { tenantsApi } from '../../api/tenants'
 import { platformTemplatesApi, type PlatformTemplate } from '../../api/platformTemplates'
 import { getAccounts, type Account } from '../../api/catalogo'
+import { guardarSesionSoporte } from '../../api/soporteGll'
 
 const { Title, Text } = Typography
 
@@ -437,10 +438,7 @@ function DemosTab() {
     setAccediendo(r.tenantId)
     try {
       const res: any = await api.post(`/admin/tenants/${r.tenantId}/impersonate`).then(unwrap)
-      sessionStorage.setItem('impersonationToken',    res.impersonationToken)
-      sessionStorage.setItem('impersonationTenantId', res.tenantId)
-      sessionStorage.setItem('impersonationTenantName', res.tenantName)
-      sessionStorage.removeItem('activeCompanyId')
+      guardarSesionSoporte(res, '/admin/platform')
       navigate('/dashboard')
     } catch (e: any) {
       message.error(e?.response?.data?.message ?? 'Error al acceder al demo')
@@ -1437,11 +1435,8 @@ export default function PlatformAdminPage() {
     setImpersonating(tenant.id)
     try {
       const res: any = await api.post(`/admin/tenants/${tenant.id}/impersonate`).then(unwrap)
-      sessionStorage.setItem('impersonationToken',    res.impersonationToken)
-      sessionStorage.setItem('impersonationTenantId', res.tenantId)
-      sessionStorage.setItem('impersonationTenantName', res.tenantName)
-      // Limpiar empresa activa para que el cliente empiece sin empresa pre-seleccionada
-      sessionStorage.removeItem('activeCompanyId')
+      // Deja la empresa y la organización del cliente anterior fuera (ver soporteGll)
+      guardarSesionSoporte(res, '/admin/platform')
       navigate('/dashboard')
     } catch (e: any) {
       message.error(e?.response?.data?.message ?? 'Error al acceder al tenant')

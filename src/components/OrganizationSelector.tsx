@@ -3,6 +3,7 @@ import { Dropdown, Empty, Input, Spin, Tag, Tooltip } from 'antd'
 import { ApartmentOutlined, CheckOutlined, DownOutlined, SearchOutlined } from '@ant-design/icons'
 import { getMisOrganizaciones, type Organizacion } from '../api/tenants'
 import { useAuthStore, recordarOrganizacion } from '../store/authStore'
+import { CLAVES_SOPORTE, enSesionDeSoporte } from '../api/soporteGll'
 
 /**
  * Selector de ORGANIZACIÓN (cliente), hermano del de empresa.
@@ -13,6 +14,10 @@ import { useAuthStore, recordarOrganizacion } from '../store/authStore'
  *
  * Al cambiar se recarga la aplicación entera a propósito: empresas, permisos,
  * módulos habilitados y perfil pertenecen al cliente anterior.
+ *
+ * En soporte de GLL la organización es la del cliente al que se entró desde
+ * Admin, no la última que eligió la persona: se muestra fija, con su nombre,
+ * y para cambiarla se sale del soporte y se entra a otro cliente.
  */
 export default function OrganizationSelector() {
   const tenantId  = useAuthStore(s => s.tenantId)
@@ -24,12 +29,36 @@ export default function OrganizationSelector() {
   const [abierto, setAbierto]   = useState(false)
   const [busqueda, setBusqueda] = useState('')
 
+  const deSoporte = enSesionDeSoporte()
+
   useEffect(() => {
+    if (deSoporte) { setCargando(false); return }
     getMisOrganizaciones()
       .then(setOrganizaciones)
       .catch(() => setOrganizaciones([]))
       .finally(() => setCargando(false))
-  }, [])
+  }, [deSoporte])
+
+  if (deSoporte) {
+    const nombre = sessionStorage.getItem(CLAVES_SOPORTE.nombre) || 'Cliente'
+    return (
+      <Tooltip title="Organización del cliente en soporte. Para cambiarla, sal del soporte y entra a otro cliente.">
+        <div
+          data-testid="organizacion-soporte"
+          style={{
+            display: 'flex', alignItems: 'center', gap: 5,
+            padding: '0 10px', height: 28, borderRadius: 20,
+            background: 'rgba(27,58,107,0.06)', border: '1px solid rgba(27,58,107,0.18)', maxWidth: 220,
+          }}
+        >
+          <ApartmentOutlined style={{ fontSize: 12, color: '#1B3A6B' }} />
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#1B3A6B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {nombre}
+          </span>
+        </div>
+      </Tooltip>
+    )
+  }
 
   // Con una sola organización no hay nada que elegir
   if (cargando || organizaciones.length < 2) return null
