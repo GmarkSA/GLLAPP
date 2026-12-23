@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import ResponsiveTable, { type ResponsiveTableProps } from '../responsive/ResponsiveTable'
 import { EstadoVacio } from './Estados'
 
-export interface TablaDatosProps<T> extends ResponsiveTableProps<T> {
+export interface TablaListaProps<T> extends ResponsiveTableProps<T> {
   /** Lo que se muestra cuando no hay filas. */
   vacio?: { titulo: ReactNode; descripcion?: ReactNode; accion?: ReactNode }
 }
@@ -15,7 +15,7 @@ export interface TablaDatosProps<T> extends ResponsiveTableProps<T> {
  * Los montos van con `align: 'right'` en su columna; el número de documento,
  * como enlace; el estado, con <EstadoPunto>.
  */
-export function TablaDatos<T extends object = Record<string, unknown>>({ vacio, pagination, locale, size, ...props }: TablaDatosProps<T>) {
+export function TablaLista<T extends object = Record<string, unknown>>({ vacio, pagination, locale, size, ...props }: TablaListaProps<T>) {
   const paginacion = pagination === false
     ? false
     : { pageSize: 25, showSizeChanger: true, pageSizeOptions: [25, 50, 100], showTotal: (t: number) => `${t} en total`, ...(pagination ?? {}) }

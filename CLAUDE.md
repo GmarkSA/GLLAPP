@@ -156,7 +156,8 @@ Modelo vivo: Bancos › Cuentas bancarias y el área Admin GLL.
   botón principal.
 - **Estados:** `<EstadoPunto tono="bien|atencion|alerta|neutro">` (texto negro + punto). Tipos y categorías:
   `<EtiquetaNeutra>`. No usar `<Tag color=…>` para estados.
-- **Listas:** `<BarraFiltros>` + `<TablaDatos>` (25 filas, vacío con frase, tarjeta en teléfono).
+- **Listas:** `<BarraFiltros>` + `<TablaLista>` (25 filas, vacío con frase, tarjeta en teléfono). Para tableros
+  y reportes con columnas que se ordenan, ocultan y ajustan está `components/TablaDatos`.
 - **Cifras:** `<TarjetaResumen>` dentro de `<FilaResumen>`.
 - **Formularios:** `<SeccionFormulario>` + `<PieFormulario>`. **Detalles:** `<DatosDocumento>` + `<BloqueTotales>`.
 - **Cargando/vacío/error:** `<EstadoCargando>`, `<EstadoVacio>`, `<EstadoError onReintentar>`.

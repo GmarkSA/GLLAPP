@@ -9,7 +9,7 @@ import {
   type SupportTicket, type TicketConversation, type SupportTicketStatus, type AdjuntoRef,
 } from '../../api/support'
 import { MessageAttachments, AdjuntarButton, PendingStrip } from '../../components/HelpAgent/attachments'
-import { EstadoPunto, TablaDatos, TarjetaResumen, FilaResumen, mensajeDeError } from '../../components/ui'
+import { EstadoPunto, TablaLista, TarjetaResumen, FilaResumen, mensajeDeError } from '../../components/ui'
 import { colors, type Tono } from '../../styles/theme'
 
 const { Text } = Typography
@@ -176,7 +176,7 @@ export default function AdminSupportPanel() {
         <Button icon={<ReloadOutlined />} onClick={() => void cargar()}>Actualizar</Button>
       </div>
 
-      <TablaDatos<SupportTicket>
+      <TablaLista<SupportTicket>
         vacio={{ titulo: 'No hay tickets en esta vista' }}
         rowKey="id"
         loading={loading}

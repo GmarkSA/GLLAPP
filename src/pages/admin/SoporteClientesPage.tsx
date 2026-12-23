@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { CustomerServiceOutlined, LoginOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { soporteGllApi, guardarSesionSoporte, type ClienteSoporte } from '../../api/soporteGll'
-import { PageHeader, BarraFiltros, TablaDatos, EstadoPunto } from '../../components/ui'
+import { PageHeader, BarraFiltros, TablaLista, EstadoPunto } from '../../components/ui'
 
 
 
@@ -96,7 +96,7 @@ export default function SoporteClientesPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <TablaDatos<ClienteSoporte>
+      <TablaLista<ClienteSoporte>
         vacio={{ titulo: 'No hay clientes con esa búsqueda' }}
         rowKey="id"
         loading={cargando}

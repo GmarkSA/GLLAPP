@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaDatos, EstadoError, mensajeDeError } from '.'
+import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, TablaLista, EstadoError, mensajeDeError } from '.'
 import { colors, colorDeTono } from '../../styles/theme'
 
 /**
@@ -77,7 +77,7 @@ describe('componentes', () => {
   })
 
   it('la tabla sin filas dice qué falta', () => {
-    dibujar(<TablaDatos rowKey="id" dataSource={[]} columns={[{ title: 'Nombre', dataIndex: 'nombre' }]} vacio={{ titulo: 'Todavía no hay clientes' }} />)
+    dibujar(<TablaLista rowKey="id" dataSource={[]} columns={[{ title: 'Nombre', dataIndex: 'nombre' }]} vacio={{ titulo: 'Todavía no hay clientes' }} />)
     expect(cont.textContent).toContain('Todavía no hay clientes')
   })
 

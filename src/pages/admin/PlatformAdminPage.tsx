@@ -34,7 +34,7 @@ import { tenantsApi } from '../../api/tenants'
 import { platformTemplatesApi, type PlatformTemplate } from '../../api/platformTemplates'
 import { getAccounts, type Account } from '../../api/catalogo'
 import { guardarSesionSoporte } from '../../api/soporteGll'
-import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, FilaResumen, TablaDatos, mensajeDeError } from '../../components/ui'
+import { PageHeader, EstadoPunto, EtiquetaNeutra, TarjetaResumen, FilaResumen, TablaLista, mensajeDeError } from '../../components/ui'
 import { colors, type Tono } from '../../styles/theme'
 
 const { Text } = Typography
@@ -615,7 +615,7 @@ function DemosTab() {
           detalle="Del correo al primer acceso"
         />
       </FilaResumen>
-      <TablaDatos
+      <TablaLista
         dataSource={rows}
         columns={cols}
         rowKey="tenantId"
@@ -1848,7 +1848,7 @@ export default function PlatformAdminPage() {
                     style={{ maxWidth: 260, marginLeft: 'auto' }}
                   />
                 </div>
-                <TablaDatos
+                <TablaLista
                   vacio={{ titulo: 'No hay clientes con esa búsqueda' }}
                   rowKey="id"
                   columns={tenantColumns}

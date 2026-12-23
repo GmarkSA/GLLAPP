@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { ReloadOutlined, UserAddOutlined } from '@ant-design/icons'
 import { staffGllApi, type MiembroStaff } from '../../api/staffGll'
 import { CAP_LABEL, type CapAdmin } from '../../auth/accesoAdmin'
-import { EtiquetaNeutra, TablaDatos } from '../../components/ui'
+import { EtiquetaNeutra, TablaLista } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -152,7 +152,7 @@ export default function EquipoGllPanel() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <TablaDatos<MiembroStaff>
+      <TablaLista<MiembroStaff>
         vacio={{ titulo: 'Todavía no hay nadie en el staff' }}
         rowKey="id"
         loading={cargando}

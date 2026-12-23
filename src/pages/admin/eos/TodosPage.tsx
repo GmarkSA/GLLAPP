@@ -10,7 +10,7 @@ import {
   CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, OPCIONES_PRIORIDAD, Responsables,
   SelectorResponsables, clienteParaGuardar, fechaCorta, useClientes, usePersonas,
 } from './comunes'
-import { TablaDatos, EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
+import { TablaLista, EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
 import { colors } from '../../../styles/theme'
 
 const { Text } = Typography
@@ -244,7 +244,7 @@ export default function TodosPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <TablaDatos<Todo>
+      <TablaLista<Todo>
         vacio={{ titulo: 'No hay to-dos con estos filtros' }}
         rowKey="id"
         loading={cargando}

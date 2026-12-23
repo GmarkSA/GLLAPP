@@ -6,7 +6,7 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { opsEosApi, type EstadoRock, type Rock } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { EncabezadoEos, FiltroPersona, Responsables, SelectorResponsables, fechaCorta, usePersonas } from './comunes'
-import { TablaDatos, EstadoPunto } from '../../../components/ui'
+import { TablaLista, EstadoPunto } from '../../../components/ui'
 import type { Tono } from '../../../styles/theme'
 
 const { Text } = Typography
@@ -189,7 +189,7 @@ export default function RocksPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <TablaDatos<Rock>
+      <TablaLista<Rock>
         vacio={{ titulo: 'No hay rocks con estos filtros' }}
         rowKey="id"
         loading={cargando}

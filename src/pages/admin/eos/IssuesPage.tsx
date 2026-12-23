@@ -12,7 +12,7 @@ import {
   CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SelectorResponsables,
   clienteParaGuardar, fechaCorta, useClientes, usePersonas,
 } from './comunes'
-import { TablaDatos, EstadoPunto } from '../../../components/ui'
+import { TablaLista, EstadoPunto } from '../../../components/ui'
 
 const { Text, Paragraph } = Typography
 
@@ -236,7 +236,7 @@ export default function IssuesPage() {
 
       {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
-      <TablaDatos<Issue>
+      <TablaLista<Issue>
         vacio={{ titulo: 'No hay issues con estos filtros' }}
         rowKey="id"
         loading={cargando}
