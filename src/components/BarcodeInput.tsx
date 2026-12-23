@@ -1,5 +1,6 @@
 import { Select } from 'antd'
 import { BarcodeOutlined } from '@ant-design/icons'
+import { colors } from '../styles/theme'
 
 interface BarcodeInputProps {
   value?: string[]
@@ -21,7 +22,7 @@ export default function BarcodeInput({ value, onChange, placeholder }: BarcodeIn
       onChange={onChange}
       tokenSeparators={[',']}
       open={false}
-      suffixIcon={<BarcodeOutlined style={{ color: '#bbb' }} />}
+      suffixIcon={<BarcodeOutlined style={{ color: colors.muted2 }} />}
       placeholder={placeholder ?? 'Escanea o escribe un código y presiona Enter'}
       style={{ width: '100%' }}
     />

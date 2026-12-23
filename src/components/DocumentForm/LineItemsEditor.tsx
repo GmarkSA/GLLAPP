@@ -10,6 +10,8 @@ import { getAccounts, type Account } from '../../api/catalogo'
 import { getUnidadesActivas, type UnidadMedida } from '../../api/unidades-medida'
 import type { Tax } from '../../api/impuestos'
 import { montosDeLinea } from './montosDeLinea'
+import { colors } from '../../styles/theme'
+import { EstadoPunto, EtiquetaNeutra } from '../ui'
 
 export interface LineItem {
   _key:          string
@@ -272,8 +274,8 @@ const TABLE_COMPONENTS = {
         {...props}
         style={{
           ...props.style,
-          background:    '#e8f0fe',
-          color:         '#1faec2',
+          background:    colors.neutralSoft,
+          color:         colors.inkSoft,
           fontWeight:    700,
           fontSize:      11,
           textTransform: 'uppercase' as const,
@@ -548,7 +550,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
     {
       title: '#', width: 36,
       render: (_: any, __: any, idx: number) => (
-        <span style={{ fontSize: 12, color: '#999' }}>{idx + 1}</span>
+        <span style={{ fontSize: 12, color: colors.muted2 }}>{idx + 1}</span>
       ),
     },
 
@@ -568,12 +570,12 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
                 <Tag style={{ fontVariantNumeric: 'tabular-nums', fontSize: 10, margin: 0 }}>
                   {selectedOpt.product.sku ?? selectedOpt.product.name}
                 </Tag>
-              ) : <span style={{ color: '#ccc', fontSize: 11 }}>—</span>}
+              ) : <span style={{ color: colors.muted2, fontSize: 11 }}>—</span>}
               {stock !== null && (
                 <div style={{ marginTop: 4 }}>
-                  <Tag color={stock === 0 ? '#e5484d' : stockOk ? '#2ea172' : '#ff7f00'} style={{ fontSize: 10, margin: 0 }}>
-                    Exist: {stock.toFixed(0)}
-                  </Tag>
+                  <span style={{ fontSize: 11 }}>
+                    <EstadoPunto tono={stock === 0 ? 'alerta' : stockOk ? 'bien' : 'atencion'}>Exist: {stock.toFixed(0)}</EstadoPunto>
+                  </span>
                 </div>
               )}
             </div>
@@ -590,7 +592,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
                   onClose={() => update(row._key, { productId: undefined, stockOnHand: undefined, isInventoriable: false })}
                   style={{
                     margin: 0, fontVariantNumeric: 'tabular-nums', fontSize: 11,
-                    background: '#e6f4ff', borderColor: '#91caff', color: '#0958d9',
+                    background: colors.neutralSoft, borderColor: 'transparent', color: colors.ink,
                     lineHeight: '20px',
                   }}
                 >
@@ -599,7 +601,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
                 {stock !== null && (
                   <Tooltip title={stockOk ? `Disponible: ${stock}` : `Insuficiente: ${stock} disponibles`}>
                     <Tag
-                      color={stock === 0 ? '#e5484d' : stockOk ? '#2ea172' : '#ff7f00'}
+                      color={stock === 0 ? colors.danger : stockOk ? colors.success : colors.accent}
                       style={{ fontSize: 10, margin: 0, cursor: 'default' }}
                     >
                       {!stockOk && <WarningOutlined style={{ marginRight: 2 }} />}
@@ -611,7 +613,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
             ) : (
               <Select
                 showSearch size="small" style={{ width: '100%' }}
-                placeholder={<span style={{ fontSize: 11, color: '#bbb' }}><SearchOutlined /> SKU…</span>}
+                placeholder={<span style={{ fontSize: 11, color: colors.muted2 }}><SearchOutlined /> SKU…</span>}
                 filterOption={false} loading={searching}
                 onSearch={searchProducts}
                 onDropdownVisibleChange={open => { if (open) loadInitial() }}
@@ -621,11 +623,11 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
                   label: (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>
-                        {o.product.sku && <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280', marginRight: 4 }}>[{o.product.sku}]</span>}
+                        {o.product.sku && <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted, marginRight: 4 }}>[{o.product.sku}]</span>}
                         {o.product.name}
                       </span>
                       {o.product.isInventoriable && (
-                        <span style={{ fontSize: 10, color: Number(o.product.stockOnHand) > 0 ? '#2ea172' : '#e5484d', marginLeft: 8 }}>
+                        <span style={{ fontSize: 10, color: Number(o.product.stockOnHand) > 0 ? colors.success : colors.danger, marginLeft: 8 }}>
                           {Number(o.product.stockOnHand ?? 0).toFixed(0)}
                         </span>
                       )}
@@ -652,7 +654,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         if (readOnly) {
           return (
             <div>
-              <Typography.Text style={{ fontSize: 13, color: '#1a1a1a', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+              <Typography.Text style={{ fontSize: 13, color: colors.ink, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                 {row.description}
               </Typography.Text>
               {accountEditable ? (
@@ -671,7 +673,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
                 </div>
               ) : acc && (
                 <div style={{ marginTop: 4 }}>
-                  <Tag style={{ fontSize: 10, margin: 0, background: '#e8f5ef', borderColor: '#c3e5d8', color: '#2ea172' }}>
+                  <Tag style={{ fontSize: 10, margin: 0, background: colors.successSoft, borderColor: colors.successSoft, color: colors.success }}>
                     {acc.code}
                   </Tag>
                 </div>
@@ -687,12 +689,12 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
               value={row.description}
               onCommit={v => update(row._key, { description: v })}
               placeholder="Descripción del artículo o servicio que aparecerá en la factura…"
-              style={{ fontSize: 13, color: '#1a1a1a', fontWeight: 500 }}
+              style={{ fontSize: 13, color: colors.ink, fontWeight: 500 }}
             />
             {/* Cuenta contable — pequeña, debajo */}
             {row.productId && acc ? (
               <Tooltip title={acc.name}>
-                <Tag style={{ fontSize: 10, margin: 0, width: 'fit-content', background: '#e8f5ef', borderColor: '#c3e5d8', color: '#2ea172' }}>
+                <Tag style={{ fontSize: 10, margin: 0, width: 'fit-content', background: colors.successSoft, borderColor: colors.successSoft, color: colors.success }}>
                   ▪ {acc.code} — {acc.name.length > 22 ? acc.name.slice(0, 22) + '…' : acc.name}
                 </Tag>
               </Tooltip>
@@ -789,10 +791,10 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         const qMode = discQMode[row._key] ?? ((row.discountAmount ?? 0) > 0)
         if (readOnly) {
           if ((row.discountAmount ?? 0) > 0)
-            return <Tag color="#ff7f00" style={{ fontSize: 11, margin: 0 }}>{simboloDeLaMoneda} {Number(row.discountAmount).toFixed(2)}</Tag>
+            return <EtiquetaNeutra>{simboloDeLaMoneda} {Number(row.discountAmount).toFixed(2)}</EtiquetaNeutra>
           return row.discountPercent > 0
-            ? <Tag color="#ff7f00" style={{ fontSize: 11, margin: 0 }}>{row.discountPercent}%</Tag>
-            : <span style={{ color: '#9aa1ab' }}>—</span>
+            ? <EtiquetaNeutra>{row.discountPercent}%</EtiquetaNeutra>
+            : <span style={{ color: colors.muted2 }}>—</span>
         }
         return (
           <div style={{ display: 'flex', gap: 2, alignItems: 'center' }}>
@@ -824,7 +826,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
           return (
             <span style={{ fontSize: 12 }}>
               {row.taxName ?? `IVA ${row.taxPercent}%`}{' '}
-              <Tag color="#1faec2" style={{ fontSize: 10, padding: '0 4px', lineHeight: '16px', margin: 0 }}>{row.taxPercent}%</Tag>
+              <EtiquetaNeutra>{row.taxPercent}%</EtiquetaNeutra>
             </span>
           )
         }
@@ -860,11 +862,11 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
       title: 'Amount', dataIndex: 'lineTotal', width: 150, align: 'right' as const,
       render: (_: any, row: LineItem) => (
         <div style={{ textAlign: 'right', lineHeight: 1.6 }}>
-          <div style={{ fontWeight: 700, color: '#1faec2', fontSize: 15 }}>
+          <div style={{ fontWeight: 700, color: colors.action, fontSize: 15 }}>
             {Number(row.lineTotal).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
           </div>
           {row.lineTax > 0 && (
-            <div style={{ fontSize: 12, color: '#1faec2', fontWeight: 500 }}>
+            <div style={{ fontSize: 12, color: colors.action, fontWeight: 500 }}>
               IVA: {Number(row.lineTax).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
             </div>
           )}
@@ -904,13 +906,13 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         <div style={{
           borderTop: '1px dashed #d6e4ff',
           padding: '10px 16px',
-          background: '#fafcff',
+          background: colors.neutralSoft,
         }}>
           <Button
             type="link"
             icon={<PlusOutlined />}
             onClick={addRow}
-            style={{ color: '#1faec2', fontWeight: 500, padding: 0 }}
+            style={{ color: colors.action, fontWeight: 500, padding: 0 }}
           >
             + Agregar nueva fila
           </Button>
@@ -923,7 +925,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         justifyContent: 'flex-end',
         alignItems:     'stretch',
         borderTop:      '2px solid #adc6ff',
-        background:     '#fafbfc',
+        background:     colors.neutralSoft,
       }}>
         {/* Subtotal */}
         <div style={{
@@ -932,10 +934,10 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
           textAlign:    'right',
           minWidth:     160,
         }}>
-          <div style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>
+          <div style={{ fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>
             Subtotal (base)
           </div>
-          <div style={{ fontSize: 15, fontWeight: 600, color: '#6b7280' }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: colors.muted }}>
             {simboloDeLaMoneda} {totals.subtotal.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
           </div>
         </div>
@@ -946,12 +948,12 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
           borderRight:  '1px solid #d6e4ff',
           textAlign:    'right',
           minWidth:     160,
-          background:   '#e6f0ff',
+          background:   colors.actionSoft,
         }}>
-          <div style={{ fontSize: 11, color: '#1faec2', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2, fontWeight: 600 }}>
+          <div style={{ fontSize: 11, color: colors.actionText, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2, fontWeight: 600 }}>
             IVA (impuesto)
           </div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: '#1faec2' }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: colors.actionText }}>
             {simboloDeLaMoneda} {totals.taxAmount.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
           </div>
         </div>
@@ -961,12 +963,12 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
           padding:      '10px 24px',
           textAlign:    'right',
           minWidth:     180,
-          background:   '#1faec2',
+          background:   colors.actionText,
         }}>
-          <div style={{ fontSize: 11, color: '#adc6ff', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>
+          <div style={{ fontSize: 11, color: colors.actionSoft, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>
             Total Factura
           </div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: '#ffffff' }}>
+          <div style={{ fontSize: 20, fontWeight: 800, color: colors.surface }}>
             {simboloDeLaMoneda} {totals.total.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
           </div>
         </div>

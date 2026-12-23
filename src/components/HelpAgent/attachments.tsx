@@ -3,6 +3,7 @@ import { Button, Tooltip, message as antdMessage } from 'antd'
 import { PaperClipOutlined, FileOutlined, CloseCircleFilled } from '@ant-design/icons'
 import type { AdjuntoRef, SupportAttachment } from '../../api/support'
 import { getApiError } from '../../api/axios'
+import { colors } from '../../styles/theme'
 
 const esImagen = (t?: string) => !!t && t.startsWith('image/')
 const esAudio  = (t?: string) => !!t && t.startsWith('audio/')
@@ -101,7 +102,7 @@ export function DropPasteZone({
         <div style={{
           position: 'absolute', inset: 0, borderRadius: 10, pointerEvents: 'none',
           background: 'rgba(31,174,194,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: '#1faec2', fontWeight: 600, fontSize: 13,
+          color: colors.action, fontWeight: 600, fontSize: 13,
         }}>
           {hint}
         </div>
@@ -112,7 +113,7 @@ export function DropPasteZone({
 
 /** Botón "adjuntar" + input oculto: sube cada archivo y notifica onUploaded(ref). */
 export function AdjuntarButton({
-  uploader, onUploaded, color = '#1faec2',
+  uploader, onUploaded, color = colors.action,
 }: {
   uploader: (file: File) => Promise<AdjuntoRef>
   onUploaded: (ref: AdjuntoRef) => void
@@ -147,11 +148,11 @@ export function PendingStrip({ pendientes, onQuitar }: { pendientes: AdjuntoRef[
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0' }}>
       {pendientes.map((a, i) => (
-        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#eef2f7', borderRadius: 8, padding: '3px 8px', fontSize: 12 }}>
+        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: colors.neutralSoft, borderRadius: 8, padding: '3px 8px', fontSize: 12 }}>
           <FileOutlined />
           <span style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</span>
-          <span style={{ color: '#9aa1ab' }}>{tamano(a.size)}</span>
-          <CloseCircleFilled style={{ color: '#c3cad6', cursor: 'pointer' }} onClick={() => onQuitar(i)} />
+          <span style={{ color: colors.muted2 }}>{tamano(a.size)}</span>
+          <CloseCircleFilled style={{ color: colors.muted2, cursor: 'pointer' }} onClick={() => onQuitar(i)} />
         </span>
       ))}
     </div>

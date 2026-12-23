@@ -20,6 +20,7 @@ import {
 } from '../../pages/configuracion/plantillaProveedores'
 import { ESPECIFICACION_SALDOS } from '../../pages/configuracion/plantillaSaldosPendientes'
 import { revisarContactos, type RevisionDeContactos } from './revisarContactos'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -29,8 +30,8 @@ const fmt = (n: number) =>
 
 /** Cómo se llama cada clase de documento en la pantalla. */
 const CLASE = {
-  anticipo:     { etiqueta: 'Anticipo',         color: '#2ea172' },
-  nota_credito: { etiqueta: 'Nota de crédito',  color: '#e5484d' },
+  anticipo:     { etiqueta: 'Anticipo',         color: colors.success },
+  nota_credito: { etiqueta: 'Nota de crédito',  color: colors.danger },
   factura:      { etiqueta: 'Factura',          color: undefined as string | undefined },
 } as const
 
@@ -289,7 +290,6 @@ export default function CargaMasivaContactos({ tipo, onImportado }: {
         okButtonProps={{
           loading: subiendo,
           disabled: !!faltantes.length || (!fechaApertura && haySaldos),
-          style: { background: '#1B3A6B' },
         }}
         onOk={importar}
       >

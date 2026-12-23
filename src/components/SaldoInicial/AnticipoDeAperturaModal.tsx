@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Modal, Form, Input, InputNumber, Select, Alert, Typography, message } from 'antd'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -182,7 +183,7 @@ export default function AnticipoDeAperturaModal({
             <Form.Item label="Equivalente Q">
               <div style={{
                 paddingTop: 4, fontVariantNumeric: 'tabular-nums',
-                fontWeight: 600, color: '#1B3A6B',
+                fontWeight: 600, color: colors.ink,
               }}>
                 Q {enQ.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>

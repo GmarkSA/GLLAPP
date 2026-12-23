@@ -4,8 +4,9 @@ import { Tour, Modal, Button, Space, Typography } from 'antd'
 import type { TourProps } from 'antd'
 import { useAuthStore } from '../../store/authStore'
 import { getTourByKey, getTourForPath, markTour, type ModuleTourDef } from './moduleTours'
+import { colors } from '../../styles/theme'
 
-const TEAL = '#1faec2'
+const TEAL = colors.action
 const { Title, Text } = Typography
 
 /** Espera a que el ancla exista en el DOM (la pantalla puede estar cargando). */
@@ -82,7 +83,7 @@ export default function ModuleTour() {
     description: s.description,
     placement:   s.placement as any,
     target:      () => resolveTarget(s.anchor) as HTMLElement,
-    nextButtonProps: i === arr.length - 1 && s.cta ? { children: s.cta, style: { background: '#2ea172', borderColor: '#2ea172' } } : undefined,
+    nextButtonProps: i === arr.length - 1 && s.cta ? { children: s.cta, style: { background: colors.success, borderColor: colors.success } } : undefined,
   }))
 
   if (!tour) return null
@@ -90,12 +91,12 @@ export default function ModuleTour() {
     <>
       <Modal open={welcome} footer={null} closable={false} centered width={460} onCancel={() => finish(false)}>
         <div style={{ textAlign: 'center', padding: '6px 4px' }}>
-          <div style={{ width: 54, height: 54, borderRadius: 14, margin: '0 auto 12px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: '#fff', fontSize: 24, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 54, height: 54, borderRadius: 14, margin: '0 auto 12px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: colors.surface, fontSize: 24, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {tour.name.charAt(0)}
           </div>
           <Title level={4} style={{ margin: '0 0 6px' }}>Tour de {tour.name}</Title>
           <Text type="secondary" style={{ display: 'block', marginBottom: 14 }}>{tour.intro}</Text>
-          <Space size={14} style={{ fontSize: 12, color: '#6b7280', marginBottom: 16 }}>
+          <Space size={14} style={{ fontSize: 12, color: colors.muted, marginBottom: 16 }}>
             <span><b>{tour.steps.length}</b> paradas</span><span><b>~{tour.seconds}</b> segundos</span><span>Te lleva a cada pantalla · puedes <b>saltarlo</b> cuando quieras</span>
           </Space>
           <div>
@@ -113,7 +114,7 @@ export default function ModuleTour() {
         steps={steps}
         onClose={() => finish(false)}
         onFinish={() => finish(true)}
-        indicatorsRender={(c, total) => <span style={{ fontSize: 12, color: '#6b7280' }}>{tour.name} · parada {c + 1} de {total}</span>}
+        indicatorsRender={(c, total) => <span style={{ fontSize: 12, color: colors.muted }}>{tour.name} · parada {c + 1} de {total}</span>}
       />
     </>
   )

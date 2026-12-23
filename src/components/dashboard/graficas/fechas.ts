@@ -10,34 +10,58 @@ import dayjs from 'dayjs'
 export type Preset =
   | 'hoy' | 'ayer' | 'd7' | 'd14' | 'd30' | 'd90'
   | 'semana' | 'semanaPasada' | 's4' | 's12' | 's26'
-  | 'mes' | 'mesPasado' | 'm3' | 'm6' | 'm12' | 'anio' | 'anioPasado'
+  | 'mes' | 'mesPasado' | 'mes2' | 'mes3' | 'mes4' | 'm3' | 'm6' | 'm12' | 'anio' | 'anioPasado'
   | 'personalizado'
 
 export type Comparar = 'anterior' | 'anioPasado' | 'ninguno'
 
-export const GRUPOS_PRESETS: Array<{ titulo: string; presets: Array<{ id: Preset; label: string }> }> = [
-  { titulo: 'Días', presets: [
-    { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' },
-    { id: 'd7', label: 'Últimos 7 días' }, { id: 'd14', label: 'Últimos 14 días' },
-    { id: 'd30', label: 'Últimos 30 días' }, { id: 'd90', label: 'Últimos 90 días' },
-  ] },
-  { titulo: 'Semanas', presets: [
-    { id: 'semana', label: 'Esta semana' }, { id: 'semanaPasada', label: 'Semana pasada' },
-    { id: 's4', label: 'Últimas 4 semanas' }, { id: 's12', label: 'Últimas 12 semanas' },
-    { id: 's26', label: 'Últimas 26 semanas' },
-  ] },
-  { titulo: 'Meses', presets: [
-    { id: 'mes', label: 'Mes a la fecha' }, { id: 'mesPasado', label: 'Mes pasado' },
-    { id: 'm3', label: 'Últimos 3 meses' }, { id: 'm6', label: 'Últimos 6 meses' },
-    { id: 'm12', label: 'Últimos 12 meses' }, { id: 'anio', label: 'Año a la fecha' },
-    { id: 'anioPasado', label: 'Año pasado' },
-  ] },
-]
+/** Meses sueltos del filtro, contados hacia atrás desde el mes en curso (2 = antepasado). */
+const MESES_SUELTOS: Array<[Preset, number]> = [['mes2', 2], ['mes3', 3], ['mes4', 4]]
+const MESES_LARGOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
-export const ETIQUETA_PRESET: Record<Preset, string> = {
-  ...Object.fromEntries(GRUPOS_PRESETS.flatMap(g => g.presets.map(p => [p.id, p.label]))),
-  personalizado: 'Personalizado',
-} as Record<Preset, string>
+/** Nombre de un mes suelto; lleva el año solo si no es el año en curso. */
+const etiquetaMes = (hoy: string, atras: number): string => {
+  const x = dayjs(hoy).startOf('month').subtract(atras, 'month')
+  const nombre = MESES_LARGOS[x.month()]
+  return x.year() === dayjs(hoy).year() ? nombre : `${nombre} ${x.year()}`
+}
+
+/** Opciones del filtro por columna. Los meses sueltos llevan su nombre, por eso dependen de hoy. */
+export function gruposPresets(hoy: string): Array<{ titulo: string; presets: Array<{ id: Preset; label: string }> }> {
+  return [
+    { titulo: 'Días', presets: [
+      { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' },
+      { id: 'd7', label: 'Últimos 7 días' }, { id: 'd14', label: 'Últimos 14 días' },
+      { id: 'd30', label: 'Últimos 30 días' }, { id: 'd90', label: 'Últimos 90 días' },
+    ] },
+    { titulo: 'Semanas', presets: [
+      { id: 'semana', label: 'Esta semana' }, { id: 'semanaPasada', label: 'Semana pasada' },
+      { id: 's4', label: 'Últimas 4 semanas' }, { id: 's12', label: 'Últimas 12 semanas' },
+      { id: 's26', label: 'Últimas 26 semanas' },
+    ] },
+    { titulo: 'Meses', presets: [
+      { id: 'mes', label: 'Este mes' }, { id: 'mesPasado', label: 'Mes pasado' },
+      ...MESES_SUELTOS.map(([id, atras]) => ({ id, label: etiquetaMes(hoy, atras) })),
+      { id: 'm3', label: 'Últimos 3 meses' }, { id: 'm6', label: 'Últimos 6 meses' },
+      { id: 'm12', label: 'Últimos 12 meses' }, { id: 'anio', label: 'Año a la fecha' },
+      { id: 'anioPasado', label: 'Año pasado' },
+    ] },
+  ]
+}
+
+/** Nombre de la opción elegida, para el botón del filtro. */
+export function etiquetaPreset(preset: Preset, hoy: string): string {
+  if (preset === 'personalizado') return 'Personalizado'
+  for (const g of gruposPresets(hoy)) for (const p of g.presets) if (p.id === preset) return p.label
+  return 'Año a la fecha'
+}
+
+/** Filtro con el que abre el dashboard en cada visita nueva. */
+export const PRESET_INICIAL: Preset = 'anio'
+
+/** Opción válida, o la inicial si viene algo que ya no existe (preferencias viejas). */
+export const presetValido = (p: unknown): Preset =>
+  p === 'personalizado' || gruposPresets('2000-01-01').some(g => g.presets.some(x => x.id === p)) ? p as Preset : PRESET_INICIAL
 
 export interface Rango { desde: string; hasta: string }
 
@@ -68,6 +92,11 @@ export function rangoDePreset(preset: Preset, hoy: string, personalizado?: Rango
     case 's26':          return { desde: lunes.subtract(175, 'day').format(F), hasta: hoy }
     case 'mes':          return { desde: iniMes.format(F), hasta: hoy }
     case 'mesPasado':    return { desde: iniMes.subtract(1, 'month').format(F), hasta: iniMes.subtract(1, 'day').format(F) }
+    case 'mes2': case 'mes3': case 'mes4': {
+      const atras = Number(preset.slice(3))
+      const ini = iniMes.subtract(atras, 'month')
+      return { desde: ini.format(F), hasta: ini.endOf('month').format(F) }
+    }
     case 'm3':           return { desde: iniMes.subtract(2, 'month').format(F), hasta: hoy }
     case 'm6':           return { desde: iniMes.subtract(5, 'month').format(F), hasta: hoy }
     case 'm12':          return { desde: iniMes.subtract(11, 'month').format(F), hasta: hoy }

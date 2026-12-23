@@ -30,7 +30,7 @@ export default function AlertaCierreFiscalBanner() {
       message={<b>Acción de cierre fiscal — {n} recomendación{n !== 1 ? 'es' : ''} de facturación intercompany antes de fin de mes</b>}
       description={<span style={{ fontSize: 12 }}>{alerta.recomendaciones[0].descripcion}</span>}
       action={
-        <Button size="small" type="primary" style={{ background: '#1B3A6B' }}
+        <Button size="small" type="primary"
           onClick={() => navigate('/reportes/consolidacion')}>
           Ver Planificación Fiscal
         </Button>

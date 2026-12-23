@@ -5,9 +5,10 @@ import {
   aiConfigEstado, aiConfigGuardar, aiConfigDesvincular, aiConfigProbar,
   type AiProvider, type AiConfigEstado,
 } from '../../api/support'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
-const TEAL = '#1faec2'
+const TEAL = colors.action
 
 const PROVIDERS: { value: AiProvider; label: string; modelo: string; ayuda: string }[] = [
   { value: 'claude',   label: 'Claude (Anthropic)', modelo: 'claude-haiku-4-5', ayuda: 'console.anthropic.com' },

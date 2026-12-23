@@ -1,19 +1,22 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Button, Input, Space, Typography, Empty, Tag, Spin, message as antdMessage } from 'antd'
+import { Button, Input, Space, Typography, Empty, Spin, message as antdMessage } from 'antd'
 import { ArrowLeftOutlined, PlusOutlined, SendOutlined } from '@ant-design/icons'
 import {
   misTickets, crearTicket, verTicket, agregarMensaje, codigoTicket, subirAdjunto,
   type SupportTicket, type TicketConversation, type SupportTicketStatus, type AdjuntoRef,
 } from '../../api/support'
 import { MessageAttachments, AdjuntarButton, PendingStrip, DropPasteZone } from './attachments'
+import { colors } from '../../styles/theme'
+import { EstadoPunto } from '../ui'
+import type { Tono } from '../../styles/theme'
 
 const { Text } = Typography
-const TEAL = '#1faec2'
+const TEAL = colors.actionText
 
-const STATUS_TAG: Record<SupportTicketStatus, { color: string; label: string }> = {
-  open:     { color: 'processing', label: 'Abierto' },
-  answered: { color: 'success',    label: 'En proceso' },
-  closed:   { color: 'default',    label: 'Cerrado' },
+const STATUS_TAG: Record<SupportTicketStatus, { tono: Tono; label: string }> = {
+  open:     { tono: 'atencion', label: 'Abierto' },
+  answered: { tono: 'bien',     label: 'En proceso' },
+  closed:   { tono: 'neutro',   label: 'Cerrado' },
 }
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('es-GT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -103,7 +106,7 @@ export default function SupportView({ prefill }: { prefill?: string }) {
             <Text type="secondary" style={{ fontSize: 10, fontFamily: 'monospace' }}>{codigoTicket(conv.ticket.numero)}</Text>
             <Text strong style={{ fontSize: 13, display: 'block' }} ellipsis>{conv.ticket.asunto}</Text>
           </div>
-          <Tag color={STATUS_TAG[conv.ticket.status].color}>{STATUS_TAG[conv.ticket.status].label}</Tag>
+          <EstadoPunto tono={STATUS_TAG[conv.ticket.status].tono}>{STATUS_TAG[conv.ticket.status].label}</EstadoPunto>
         </div>
         <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 10 }}>
           <Space direction="vertical" size={10} style={{ width: '100%' }}>
@@ -111,8 +114,8 @@ export default function SupportView({ prefill }: { prefill?: string }) {
               <div key={m.id} style={{
                 alignSelf: m.sender === 'client' ? 'flex-end' : 'flex-start',
                 maxWidth: '88%', marginLeft: m.sender === 'client' ? 'auto' : 0,
-                background: m.sender === 'client' ? TEAL : '#f0f2f7',
-                color: m.sender === 'client' ? '#fff' : '#1a1a2e',
+                background: m.sender === 'client' ? TEAL : colors.neutralSoft,
+                color: m.sender === 'client' ? colors.surface : colors.ink,
                 borderRadius: 10, padding: '8px 12px',
               }}>
                 <div style={{ fontSize: 10, opacity: 0.7, marginBottom: 2 }}>
@@ -192,17 +195,17 @@ export default function SupportView({ prefill }: { prefill?: string }) {
               onClick={() => abrirTicket(t.id)}
               style={{
                 cursor: 'pointer', border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 12px',
-                background: t.unreadForClient ? '#e9f8fb' : '#fff',
+                background: t.unreadForClient ? colors.actionSoft : colors.surface,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Text strong style={{ fontSize: 13, flex: 1 }} ellipsis>{t.asunto}</Text>
-                <Tag color={STATUS_TAG[t.status].color} style={{ margin: 0 }}>{STATUS_TAG[t.status].label}</Tag>
+                <EstadoPunto tono={STATUS_TAG[t.status].tono}>{STATUS_TAG[t.status].label}</EstadoPunto>
               </div>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 <span style={{ fontFamily: 'monospace' }}>{codigoTicket(t.numero)}</span> · {fmt(t.lastMessageAt)}
               </Text>
-              {t.unreadForClient && <Tag color={TEAL} style={{ marginLeft: 6 }}>Nueva respuesta</Tag>}
+              {t.unreadForClient && <span style={{ marginLeft: 6 }}><EstadoPunto tono="atencion">Nueva respuesta</EstadoPunto></span>}
             </div>
           ))}
         </Space>

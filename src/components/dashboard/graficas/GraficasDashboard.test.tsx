@@ -52,7 +52,7 @@ const montar = async () => {
   await act(async () => { await new Promise(r => setTimeout(r, 0)) })
 }
 
-beforeEach(() => { localStorage.clear(); for (const k of Object.keys(opciones)) delete opciones[k] })
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); for (const k of Object.keys(opciones)) delete opciones[k] })
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 describe('la pestaña Gráficas', () => {
@@ -60,9 +60,16 @@ describe('la pestaña Gráficas', () => {
     await montar()
     expect(getDashboardGraficas).toHaveBeenCalledWith(expect.objectContaining({ fromDate: `${HOY.slice(0, 4)}-01-01`, toDate: HOY }))
     const texto = host.textContent ?? ''
-    for (const t of ['Hoy', 'Ayer', 'Mes a la fecha', 'Mes pasado', 'Ventas', 'Por cobrar', 'Días promedio de cobro', 'Ingresos y gastos', 'Clientes con saldo']) {
+    for (const t of ['Hoy', 'Ayer', 'Este mes', 'Mes pasado', 'Ventas', 'Por cobrar', 'Días promedio de cobro', 'Ingresos y gastos', 'Clientes con saldo']) {
       expect(texto).toContain(t)
     }
+    expect(texto).toContain('Año a la fecha ·')
+  })
+
+  it('abre en Año a la fecha aunque antes se haya guardado otro rango', async () => {
+    localStorage.setItem('lucia.dashboard-graficas.v1:u1:e1', JSON.stringify({ preset: 'd90' }))
+    await montar()
+    expect(getDashboardGraficas).toHaveBeenLastCalledWith(expect.objectContaining({ fromDate: `${HOY.slice(0, 4)}-01-01`, toDate: HOY }))
   })
 
   it('marca en rojo lo que pide atención', async () => {

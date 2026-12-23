@@ -12,9 +12,10 @@ import { preguntarAgente } from '../../api/support'
 import SupportView from './SupportView'
 import { getTourForPath, abrirTour } from '../Tour/moduleTours'
 import LinkAiAccountModal from './LinkAiAccountModal'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
-const TEAL = '#1faec2'
+const TEAL = colors.actionText
 
 interface ChatMsg {
   role: 'user' | 'agent'
@@ -134,7 +135,7 @@ export default function HelpAgentDrawer() {
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   Hola 👋 Preguntame cómo hacer algo en el sistema y te llevo al módulo correcto.
                 </Text>
-                <div style={{ marginTop: 16, marginBottom: 4, fontSize: 12, color: '#8493a8' }}>Preguntas frecuentes:</div>
+                <div style={{ marginTop: 16, marginBottom: 4, fontSize: 12, color: colors.muted }}>Preguntas frecuentes:</div>
                 <Space direction="vertical" size={8} style={{ width: '100%' }}>
                   {SUGERENCIAS.map((s, i) => (
                     <Tag
@@ -142,7 +143,7 @@ export default function HelpAgentDrawer() {
                       onClick={() => void responder(s)}
                       style={{
                         cursor: 'pointer', whiteSpace: 'normal', padding: '6px 10px',
-                        borderColor: TEAL, color: TEAL, background: '#e9f8fb', width: '100%',
+                        borderColor: TEAL, color: TEAL, background: colors.actionSoft, width: '100%',
                       }}
                     >
                       {s}
@@ -160,8 +161,8 @@ export default function HelpAgentDrawer() {
                     alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                     maxWidth: '90%',
                     marginLeft: m.role === 'user' ? 'auto' : 0,
-                    background: m.role === 'user' ? TEAL : '#f0f2f7',
-                    color: m.role === 'user' ? '#fff' : '#1a1a2e',
+                    background: m.role === 'user' ? TEAL : colors.neutralSoft,
+                    color: m.role === 'user' ? colors.surface : colors.ink,
                     borderRadius: 10,
                     padding: '9px 12px',
                   }}
@@ -169,7 +170,7 @@ export default function HelpAgentDrawer() {
                   <Text style={{ color: 'inherit', fontSize: 13, whiteSpace: 'pre-wrap' }}>{m.content}</Text>
 
                   {m.article?.pasos && m.article.pasos.length > 0 && (
-                    <ol style={{ margin: '8px 0 4px', paddingInlineStart: 18, fontSize: 12.5, color: '#3a4a5e' }}>
+                    <ol style={{ margin: '8px 0 4px', paddingInlineStart: 18, fontSize: 12.5, color: colors.inkSoft }}>
                       {m.article.pasos.map((p, j) => (
                         <li key={j} style={{ marginBottom: 3 }}>{p}</li>
                       ))}
@@ -191,7 +192,7 @@ export default function HelpAgentDrawer() {
               ))}
 
               {pensando && (
-                <div style={{ alignSelf: 'flex-start', background: '#f0f2f7', borderRadius: 10, padding: '9px 12px' }}>
+                <div style={{ alignSelf: 'flex-start', background: colors.neutralSoft, borderRadius: 10, padding: '9px 12px' }}>
                   <Space size={8}><Spin size="small" /><Text type="secondary" style={{ fontSize: 12 }}>Pensando…</Text></Space>
                 </div>
               )}
@@ -214,7 +215,7 @@ export default function HelpAgentDrawer() {
               size="small"
               icon={<CustomerServiceOutlined />}
               onClick={() => setTab('soporte')}
-              style={{ color: '#8493a8', fontSize: 12, paddingLeft: 0 }}
+              style={{ color: colors.muted, fontSize: 12, paddingLeft: 0 }}
             >
               Hablar con soporte
             </Button>

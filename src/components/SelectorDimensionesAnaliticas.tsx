@@ -17,6 +17,7 @@ import { InfoCircleOutlined } from '@ant-design/icons'
 import { getCentrosCosto, type CentroCosto } from '../api/centros-costo'
 import { getCentrosBeneficio, type CentroBeneficio } from '../api/centros-beneficio'
 import { useCompanyStore } from '../store/companyStore'
+import { colors } from '../styles/theme'
 
 // ── Caché módulo-nivel ──────────────────────────────────────────────────────
 let _cacheCompanyId: string | null = null
@@ -158,7 +159,7 @@ export default function SelectorDimensionesAnaliticas({
           <span>
             División
             <Tooltip title="División o línea de negocio a la que pertenece esta transacción. Permite generar reportes financieros segmentados por división.">
-              <InfoCircleOutlined style={{ marginLeft: 4, color: '#6b7280' }} />
+              <InfoCircleOutlined style={{ marginLeft: 4, color: colors.muted }} />
             </Tooltip>
           </span>
         }
@@ -173,7 +174,7 @@ export default function SelectorDimensionesAnaliticas({
             <span>
               Centro de Costo
               <Tooltip title="Área de responsabilidad para el análisis de gastos y costos. Solo aplica a cuentas de tipo Costo o Gasto.">
-                <InfoCircleOutlined style={{ marginLeft: 4, color: '#6b7280' }} />
+                <InfoCircleOutlined style={{ marginLeft: 4, color: colors.muted }} />
               </Tooltip>
             </span>
           }

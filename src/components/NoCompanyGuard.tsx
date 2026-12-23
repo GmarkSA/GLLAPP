@@ -4,6 +4,7 @@ import { BankOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useCompanyStore } from '../store/companyStore'
 import { useAuthStore } from '../store/authStore'
+import { colors } from '../styles/theme'
 
 // Rutas accesibles aunque el usuario no tenga empresas — permiten crear la primera
 const BYPASS_PATHS = [
@@ -51,7 +52,7 @@ export default function NoCompanyGuard({ children }: Props) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
         <Result
-          icon={<BankOutlined style={{ color: '#1faec2' }} />}
+          icon={<BankOutlined style={{ color: colors.action }} />}
           title={canCreate ? 'Configura tu primera empresa' : 'Sin empresas asignadas'}
           subTitle={
             canCreate
@@ -64,14 +65,14 @@ export default function NoCompanyGuard({ children }: Props) {
                 <Button
                   type="primary"
                   size="large"
-                  style={{ background: '#1faec2' }}
+                  style={{ background: colors.action }}
                   onClick={() => navigate('/onboarding')}
                 >
                   Configurar empresa
                 </Button>
               </Space>
             ) : (
-              <Button type="primary" style={{ background: '#1faec2' }} onClick={() => window.location.reload()}>
+              <Button type="primary" style={{ background: colors.action }} onClick={() => window.location.reload()}>
                 Reintentar
               </Button>
             )

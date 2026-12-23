@@ -4,6 +4,7 @@
  */
 import { Button, Checkbox, Divider, Space, Tooltip, Typography } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, ReloadOutlined } from '@ant-design/icons'
+import { colors } from '../styles/theme'
 
 const { Text } = Typography
 
@@ -86,9 +87,9 @@ export default function ColumnConfigurator({
   return (
     <div style={{ width: 280 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-        <Text strong style={{ fontSize: 13, color: '#374151' }}>Columnas visibles</Text>
+        <Text strong style={{ fontSize: 13, color: colors.inkSoft }}>Columnas visibles</Text>
         <Tooltip title="Restaurar columnas por defecto">
-          <Button size="small" type="text" icon={<ReloadOutlined />} onClick={reset} style={{ color: '#6b7280' }} />
+          <Button size="small" type="text" icon={<ReloadOutlined />} onClick={reset} style={{ color: colors.muted }} />
         </Tooltip>
       </div>
       <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 10 }}>
@@ -104,7 +105,7 @@ export default function ColumnConfigurator({
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
                 padding: '5px 4px', borderRadius: 4, marginBottom: 2,
-                background: col.visible ? '#f0f7ff' : 'transparent',
+                background: col.visible ? colors.actionSoft : 'transparent',
                 transition: 'background 0.15s',
               }}
             >
@@ -122,10 +123,10 @@ export default function ColumnConfigurator({
               <Space size={0}>
                 <Button size="small" type="text" icon={<ArrowUpOutlined style={{ fontSize: 9 }} />}
                   onClick={() => move(col.key, -1)} disabled={idx === 0}
-                  style={{ padding: '0 3px', height: 20, color: '#9aa1ab' }} />
+                  style={{ padding: '0 3px', height: 20, color: colors.muted2 }} />
                 <Button size="small" type="text" icon={<ArrowDownOutlined style={{ fontSize: 9 }} />}
                   onClick={() => move(col.key, 1)} disabled={idx === sorted.length - 1}
-                  style={{ padding: '0 3px', height: 20, color: '#9aa1ab' }} />
+                  style={{ padding: '0 3px', height: 20, color: colors.muted2 }} />
               </Space>
             </div>
           )

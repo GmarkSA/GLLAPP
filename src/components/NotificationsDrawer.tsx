@@ -14,6 +14,7 @@ import { getSatDteDocuments }   from '../api/compras'
 import { getSatEmitidosDocuments } from '../api/facturas'
 import { getAlertaCierre, esAdminUsuario } from '../api/consolidacion'
 import { useAuthStore } from '../store/authStore'
+import { colors } from '../styles/theme'
 
 dayjs.extend(relativeTime)
 dayjs.locale('es')
@@ -40,12 +41,12 @@ interface Props {
 }
 
 const TYPE_CONFIG: Record<AlertItem['type'], { icon: React.ReactNode; color: string; bg: string }> = {
-  overdue:    { icon: <ExclamationCircleOutlined />, color: '#dc2626', bg: '#fef2f2' },
-  due_soon:   { icon: <ClockCircleOutlined />,       color: '#d97706', bg: '#fffbeb' },
-  dte_compras:{ icon: <FileTextOutlined />,          color: '#1faec2', bg: '#f0fdfe' },
-  dte_ventas: { icon: <FileTextOutlined />,          color: '#7c3aed', bg: '#f5f3ff' },
-  bill_overdue:{ icon: <ExclamationCircleOutlined />, color: '#dc2626', bg: '#fef2f2' },
-  cierre_fiscal:{ icon: <RiseOutlined />,             color: '#d46b08', bg: '#fff7ed' },
+  overdue:    { icon: <ExclamationCircleOutlined />, color: colors.danger, bg: colors.dangerSoft },
+  due_soon:   { icon: <ClockCircleOutlined />,       color: colors.accent, bg: colors.accentSoft },
+  dte_compras:{ icon: <FileTextOutlined />,          color: colors.muted, bg: colors.neutralSoft },
+  dte_ventas: { icon: <FileTextOutlined />,          color: colors.muted, bg: colors.neutralSoft },
+  bill_overdue:{ icon: <ExclamationCircleOutlined />, color: colors.danger, bg: colors.dangerSoft },
+  cierre_fiscal:{ icon: <RiseOutlined />,             color: colors.accent, bg: colors.accentSoft },
 }
 
 const SECTION_LABELS: Record<AlertItem['type'], string> = {
@@ -246,8 +247,8 @@ export default function NotificationsDrawer({ open, onClose, onLoad }: Props) {
           return (
             <div key={group.type}>
               {gi > 0 && <Divider style={{ margin: 0 }} />}
-              <div style={{ padding: '10px 16px 4px', background: '#fafbfc' }}>
-                <Text style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div style={{ padding: '10px 16px 4px', background: colors.neutralSoft }}>
+                <Text style={{ fontSize: 11, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {SECTION_LABELS[group.type]}
                   <Tag style={{ marginLeft: 6, fontSize: 10, lineHeight: '16px', padding: '0 5px', borderRadius: 10, background: cfg.bg, color: cfg.color, border: 'none' }}>
                     {group.items.length}
@@ -260,7 +261,7 @@ export default function NotificationsDrawer({ open, onClose, onLoad }: Props) {
                   <List.Item
                     style={{ padding: '10px 16px', cursor: 'pointer', transition: 'background 0.15s' }}
                     onClick={() => handleClick(item.route)}
-                    onMouseEnter={e => (e.currentTarget.style.background = '#f5f5f5')}
+                    onMouseEnter={e => (e.currentTarget.style.background = colors.neutralSoft)}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                   >
                     <Space align="start" style={{ width: '100%' }}>
@@ -268,10 +269,10 @@ export default function NotificationsDrawer({ open, onClose, onLoad }: Props) {
                         {cfg.icon}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontWeight: 600, fontSize: 13, color: colors.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {item.title}
                         </div>
-                        <div style={{ fontSize: 11, color: '#6b7280', marginTop: 1 }}>
+                        <div style={{ fontSize: 11, color: colors.muted, marginTop: 1 }}>
                           {item.subtitle}
                         </div>
                       </div>

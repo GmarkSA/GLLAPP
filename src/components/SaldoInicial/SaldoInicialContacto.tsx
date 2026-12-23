@@ -1,5 +1,6 @@
 import { Form, Input, InputNumber, Button, Typography, Tag, Alert } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -95,7 +96,7 @@ export default function SaldoInicialContacto({
             {fields.length > 0 && (
               <div style={{
                 display: 'grid', gridTemplateColumns: columnas, gap: 10,
-                marginBottom: 6, fontSize: 12, fontWeight: 600, color: '#6b7280',
+                marginBottom: 6, fontSize: 12, fontWeight: 600, color: colors.muted,
               }}>
                 <div>Referencia</div>
                 <div>Fecha</div>
@@ -159,7 +160,7 @@ export default function SaldoInicialContacto({
                 {!enLocal && (
                   <div style={{
                     paddingTop: 5, textAlign: 'right',
-                    fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: '#1B3A6B',
+                    fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: colors.ink,
                   }}>
                     {fmtQ(lineaEnQuetzales(lineas[i], moneda))}
                   </div>
@@ -192,7 +193,7 @@ export default function SaldoInicialContacto({
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   Saldo inicial que entra a los libros
                 </Text>
-                <Tag color="#1B3A6B" style={{ fontSize: 14, padding: '4px 12px', margin: 0 }}>
+                <Tag style={{ fontSize: 14, padding: '4px 12px', margin: 0, background: colors.neutralSoft, color: colors.ink, border: 'none' }}>
                   <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtQ(total)}</span>
                 </Tag>
               </div>
