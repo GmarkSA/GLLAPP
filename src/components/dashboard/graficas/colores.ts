@@ -10,11 +10,9 @@ export const C = {
   muted:   colors.muted,
   grid:    '#eceef0',
   line:    colors.border,
-  // Mismos valores que actionText y neutralSoft del tema (PR de Cuentas bancarias):
-  // cuando ese cambio llegue a master, conviene leerlos de `colors`.
-  fuerte:  '#0b7f8e',
-  panel:   '#f3f5f7',
-  serie1:  '#0b7f8e',
+  fuerte:  colors.actionText,
+  panel:   colors.neutralSoft,
+  serie1:  colors.actionText,
   serie2:  colors.action,
   gris1:   '#b9c1c9',
   gris2:   '#9aa5b1',
@@ -23,5 +21,5 @@ export const C = {
   aviso:   colors.accent,
   alerta:  colors.danger,
   /** Mapa de calor: seis tonos de gris a cian oscuro. */
-  calor:   ['#f3f5f7', '#dde2e7', '#b9c1c9', '#8a96a3', colors.action, '#0b7f8e'],
+  calor:   [colors.neutralSoft, '#dde2e7', '#b9c1c9', '#8a96a3', colors.action, colors.actionText],
 } as const
