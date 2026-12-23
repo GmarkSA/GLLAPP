@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Alert, Button, Card, Col, Row, Statistic, Typography } from 'antd'
 import {
-  CheckSquareOutlined, DashboardOutlined, FlagOutlined, IssuesCloseOutlined, TeamOutlined, UploadOutlined,
+  ApartmentOutlined, CalendarOutlined, CheckSquareOutlined, DashboardOutlined, FlagOutlined, IssuesCloseOutlined,
+  TeamOutlined, UploadOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { opsEosApi, type ResumenEos } from '../../../api/opsEos'
 import { getApiError } from '../../../api/axios'
 import { EncabezadoEos, usePersonas } from './comunes'
 import ImportarPlanModal from './ImportarPlanModal'
+import RecordatoriosCard from './RecordatoriosCard'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -23,7 +25,15 @@ export const PIEZAS_EOS: Array<{ clave: string; titulo: string; texto: string; i
   },
   {
     clave: 'todos', titulo: 'To-Dos', icono: <CheckSquareOutlined />, ruta: '/admin/ops/todos',
-    texto: 'Acciones concretas de una o dos semanas que salen de las reuniones y de los issues, con responsable y fecha.',
+    texto: 'Acciones concretas que salen de las reuniones y de los issues, con responsable, fecha, prioridad y, si aplica, cliente.',
+  },
+  {
+    clave: 'calendario', titulo: 'Calendario', icono: <CalendarOutlined />, ruta: '/admin/ops/calendario',
+    texto: 'Vacaciones, permisos, feriados de Guatemala y eventos del equipo, para planear sin sorpresas.',
+  },
+  {
+    clave: 'organigrama', titulo: 'Organigrama', icono: <ApartmentOutlined />, ruta: '/admin/ops/organigrama',
+    texto: 'Los puestos de GLL, quién responde por cada uno y sus responsabilidades. Primero la estructura, luego las personas.',
   },
   {
     clave: 'reunion', titulo: 'Reunión semanal', icono: <TeamOutlined />,
@@ -69,7 +79,7 @@ export default function OpsResumenPage() {
         </Paragraph>
         <Row gutter={[16, 16]}>
           {PIEZAS_EOS.map(p => (
-            <Col key={p.clave} xs={24} sm={12} lg={6}>
+            <Col key={p.clave} xs={24} sm={12} lg={8}>
               <div
                 style={{ background: '#f5f8fc', borderRadius: 8, padding: 14, height: '100%', cursor: p.ruta ? 'pointer' : 'default' }}
                 onClick={p.ruta ? () => navigate(p.ruta!) : undefined}
@@ -112,7 +122,10 @@ export default function OpsResumenPage() {
           <Col xs={24} md={8}>
             <Card hoverable onClick={() => navigate('/admin/ops/issues')}>
               <Statistic title="Issues abiertos" value={resumen.issuesAbiertos} prefix={<IssuesCloseOutlined />} />
-              <Text type="secondary">{resumen.issuesPrioridadAlta} con prioridad alta</Text>
+              <Text type="secondary">
+                {resumen.issuesPrioridadAlta} con prioridad alta
+                {resumen.issuesVencidos ? ` · ${resumen.issuesVencidos} con la fecha pasada` : ''}
+              </Text>
             </Card>
           </Col>
           <Col xs={24} md={8}>
@@ -125,6 +138,8 @@ export default function OpsResumenPage() {
           </Col>
         </Row>
       )}
+
+      <RecordatoriosCard />
 
       <ImportarPlanModal
         open={importando}

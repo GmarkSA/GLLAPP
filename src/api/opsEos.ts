@@ -34,16 +34,28 @@ export interface Rock extends Base {
   completadoAt: string | null
 }
 
-export interface Issue extends Base {
+export type Prioridad = 1 | 2 | 3
+
+/** Cliente de un issue o to-do: de Lucía (con id) o escrito a mano (solo nombre). */
+interface ConCliente {
+  clienteTenantId: string | null
+  clienteNombre:   string | null
+}
+
+export interface Issue extends Base, ConCliente {
   plazo:      PlazoIssue
-  prioridad:  1 | 2 | 3
+  prioridad:  Prioridad
+  /** Siempre tiene fecha de vencimiento. */
+  fechaLimite: string
   estado:     EstadoIssue
   solucion:   string | null
   resueltoAt: string | null
 }
 
-export interface Todo extends Base {
-  fechaLimite: string | null
+export interface Todo extends Base, ConCliente {
+  prioridad:   Prioridad
+  /** Siempre tiene fecha de vencimiento. */
+  fechaLimite: string
   estado:      EstadoTodo
   hechoAt:     string | null
   rockId:      string | null
@@ -70,6 +82,7 @@ export interface ResumenEos {
   issuesPrioridadAlta: number
   todosAbiertos:       number
   todosVencidos:       number
+  issuesVencidos:      number
   /** Todo lo guardado, abierto o cerrado. */
   elementos:           number
 }
@@ -83,6 +96,55 @@ export interface FilaPlan {
 
 export interface ConteoEos { rocks: number; issues: number; todos: number }
 export interface ResultadoImportacion { simulado: boolean; nuevos: ConteoEos; yaEstaban: ConteoEos }
+
+export interface ClientesEos {
+  lucia: Array<{ id: string; nombre: string }>
+  /** Nombres escritos a mano que ya se usan. */
+  otros: string[]
+}
+
+export type TipoEvento = 'vacaciones' | 'permiso' | 'feriado' | 'evento'
+
+export interface EventoCalendario {
+  id:        string
+  tipo:      TipoEvento
+  titulo:    string | null
+  notas:     string | null
+  personaId: string | null
+  desde:     string
+  hasta:     string
+}
+
+export interface FeriadoGt {
+  fecha:         string
+  nombre:        string
+  medioDia:      boolean
+  soloCapital:   boolean
+  trasladadoDe?: string
+}
+
+export interface CalendarioEos {
+  desde:    string
+  hasta:    string
+  eventos:  EventoCalendario[]
+  feriados: FeriadoGt[]
+}
+
+export interface Puesto {
+  id:                string
+  nombre:            string
+  responsabilidades: string[]
+  personas:          string[]
+  padreId:           string | null
+  posicion:          number
+}
+
+export interface EstadoRecordatorios {
+  activo:            boolean
+  hora:              string
+  correoConfigurado: boolean
+  destinatarios:     Array<{ id: string; email: string; nombre: string }>
+}
 
 type Seccion = 'rocks' | 'issues' | 'todos'
 
@@ -99,6 +161,26 @@ export const opsEosApi = {
   personas: () => api.get('/admin/ops/personas').then(unwrap) as Promise<PersonaEos[]>,
   importar: (origen: string, filas: FilaPlan[], simular: boolean) =>
     api.post('/admin/ops/importar', { origen, filas, simular }).then(unwrap) as Promise<ResultadoImportacion>,
+  clientes: () => api.get('/admin/ops/clientes').then(unwrap) as Promise<ClientesEos>,
+  calendario: {
+    listar:   (desde: string, hasta: string) =>
+      api.get('/admin/ops/calendario', { params: { desde, hasta } }).then(unwrap) as Promise<CalendarioEos>,
+    crear:    (datos: Partial<EventoCalendario>) => api.post('/admin/ops/calendario', datos).then(unwrap) as Promise<EventoCalendario>,
+    editar:   (id: string, datos: Partial<EventoCalendario>) =>
+      api.patch(`/admin/ops/calendario/${id}`, datos).then(unwrap) as Promise<EventoCalendario>,
+    eliminar: (id: string) => api.delete(`/admin/ops/calendario/${id}`).then(unwrap) as Promise<{ id: string }>,
+  },
+  organigrama: {
+    listar:   () => api.get('/admin/ops/organigrama').then(unwrap) as Promise<Puesto[]>,
+    crear:    (datos: Partial<Puesto>) => api.post('/admin/ops/organigrama', datos).then(unwrap) as Promise<Puesto>,
+    editar:   (id: string, datos: Partial<Puesto>) => api.patch(`/admin/ops/organigrama/${id}`, datos).then(unwrap) as Promise<Puesto>,
+    eliminar: (id: string) => api.delete(`/admin/ops/organigrama/${id}`).then(unwrap) as Promise<{ id: string }>,
+  },
+  recordatorios: {
+    estado:  () => api.get('/admin/ops/recordatorios').then(unwrap) as Promise<EstadoRecordatorios>,
+    cambiar: (activo: boolean) => api.patch('/admin/ops/recordatorios', { activo }).then(unwrap) as Promise<EstadoRecordatorios>,
+    prueba:  () => api.post('/admin/ops/recordatorios/prueba').then(unwrap) as Promise<{ enviado: boolean; tenia: boolean; email: string | null }>,
+  },
   rocks:  crud<Rock>('rocks'),
   issues: crud<Issue>('issues'),
   todos:  crud<Todo>('todos'),

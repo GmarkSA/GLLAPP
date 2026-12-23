@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Avatar, Select, Tooltip, Typography } from 'antd'
+import { AutoComplete, Avatar, Select, Tag, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
-import { opsEosApi, type PersonaEos } from '../../../api/opsEos'
+import { opsEosApi, type ClientesEos, type PersonaEos } from '../../../api/opsEos'
 import { nombrePersona } from './planImport'
 
 const { Title, Text } = Typography
@@ -114,5 +114,90 @@ export function EncabezadoEos({ icono, titulo, ayuda, acciones }: {
       </div>
       {acciones && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{acciones}</div>}
     </div>
+  )
+}
+
+// ── Prioridad y cliente (issues y to-dos) ────────────────────────────────────
+
+export const PRIORIDADES: Record<number, { texto: string; color: string }> = {
+  1: { texto: 'Alta', color: 'red' },
+  2: { texto: 'Media', color: 'gold' },
+  3: { texto: 'Baja', color: 'default' },
+}
+
+export const OPCIONES_PRIORIDAD = [{ value: 1, label: 'Alta' }, { value: 2, label: 'Media' }, { value: 3, label: 'Baja' }]
+
+export function EtiquetaPrioridad({ valor }: { valor: number }) {
+  const p = PRIORIDADES[valor] ?? PRIORIDADES[2]
+  return <Tag color={p.color}>{p.texto}</Tag>
+}
+
+/** Los clientes de Lucía y los nombres escritos a mano que ya se usan. */
+export function useClientes() {
+  const [clientes, setClientes] = useState<ClientesEos>({ lucia: [], otros: [] })
+  const cargar = useCallback(async () => {
+    try { setClientes(await opsEosApi.clientes()) } catch { setClientes({ lucia: [], otros: [] }) }
+  }, [])
+  useEffect(() => { void cargar() }, [cargar])
+  return { clientes, recargar: cargar }
+}
+
+/**
+ * Lo que se manda al guardar: si el nombre es el de un cliente de Lucía, va su
+ * id (y el nombre sale de su ficha); si no, el nombre tal como se escribió.
+ */
+export function clienteParaGuardar(nombre: string | null | undefined, clientes: ClientesEos) {
+  const t = (nombre ?? '').trim()
+  if (!t) return { clienteTenantId: null, clienteNombre: null }
+  const deLucia = clientes.lucia.find(c => c.nombre.trim().toLowerCase() === t.toLowerCase())
+  return deLucia ? { clienteTenantId: deLucia.id, clienteNombre: null } : { clienteTenantId: null, clienteNombre: t }
+}
+
+/** Campo de cliente: elegir uno de Lucía o escribir otro. Vacío = interno de GLL. */
+export function CampoCliente({ clientes, value, onChange }: {
+  clientes: ClientesEos
+  value?: string | null
+  onChange?: (v: string) => void
+}) {
+  const opciones = [
+    { label: 'Clientes de Lucía', options: clientes.lucia.map(c => ({ value: c.nombre, label: c.nombre })) },
+    ...(clientes.otros.length ? [{ label: 'Otros', options: clientes.otros.map(n => ({ value: n, label: n })) }] : []),
+  ]
+  return (
+    <AutoComplete
+      value={value ?? ''}
+      onChange={v => onChange?.(v)}
+      options={opciones}
+      allowClear
+      placeholder="Elige un cliente o escribe otro (vacío si es de GLL)"
+      filterOption={(input, opt) => String((opt as { value?: string } | undefined)?.value ?? '').toLowerCase().includes(input.toLowerCase())}
+      maxLength={200}
+      style={{ width: '100%' }}
+    />
+  )
+}
+
+/** Filtro por cliente para las listas: todos, sin cliente, o uno en particular. */
+export const SIN_CLIENTE = '__sin_cliente__'
+export function FiltroCliente({ clientes, enUso, value, onChange }: {
+  clientes: ClientesEos
+  /** Nombres que aparecen en la lista actual, para ofrecer primero esos. */
+  enUso: string[]
+  value?: string
+  onChange: (v: string | undefined) => void
+}) {
+  const nombres = [...new Set([...enUso, ...clientes.lucia.map(c => c.nombre), ...clientes.otros])]
+    .sort((a, b) => a.localeCompare(b, 'es'))
+  return (
+    <Select
+      allowClear
+      showSearch
+      value={value}
+      onChange={v => onChange(v || undefined)}
+      placeholder="Todos los clientes"
+      optionFilterProp="label"
+      options={[{ value: SIN_CLIENTE, label: 'Sin cliente (GLL)' }, ...nombres.map(n => ({ value: n, label: n }))]}
+      style={{ width: 220 }}
+    />
   )
 }

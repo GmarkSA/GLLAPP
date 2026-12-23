@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  emparejar, filasParaCargar, leerPlan, nombresDe, nombresDelPlan, normalizarFecha, origenDeArchivo, parseCsv,
+  emparejar, filasParaCargar, leerPlan, nombresDe, nombresDelPlan, normalizarFecha, origenDeArchivo, parseCsv, sinFecha,
 } from './planImport'
 
 /**
@@ -77,5 +77,12 @@ describe('responsables', () => {
 describe('clave de la carga', () => {
   it('sale del nombre del archivo', () => {
     expect(origenDeArchivo('EOS 2027 para Lucía.csv')).toBe('eos-2027-para-lucia')
+  })
+
+  it('issues y to-dos sin fecha toman la fecha elegida; las rocas pueden quedar sin fecha', () => {
+    const filas = leerPlan('tipo,responsable,titulo,fecha_limite\nRoca,César,Rock sin fecha,\nIssue,Luis,Tema,\nTo-do,César,Tarea,2027-02-26\n')
+    expect(sinFecha(filas).map(f => f.titulo)).toEqual(['Tema'])
+    const r = filasParaCargar(filas, { César: 'c', Luis: 'l' }, '2027-01-29')
+    expect(r.map(f => f.fechaLimite)).toEqual([null, '2027-01-29', '2027-02-26'])
   })
 })

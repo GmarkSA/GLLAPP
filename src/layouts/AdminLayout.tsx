@@ -5,7 +5,7 @@ import {
   ArrowLeftOutlined, HomeOutlined, DashboardOutlined, LineChartOutlined, FlagOutlined,
   CheckSquareOutlined, IssuesCloseOutlined, TeamOutlined, NotificationOutlined, EyeOutlined,
   ApartmentOutlined, GlobalOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined,
-  SafetyCertificateOutlined, CustomerServiceOutlined,
+  SafetyCertificateOutlined, CustomerServiceOutlined, CalendarOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
@@ -24,6 +24,7 @@ const ICONOS: Record<string, ReactNode> = {
   rocks:       <FlagOutlined />,
   todos:       <CheckSquareOutlined />,
   issues:      <IssuesCloseOutlined />,
+  calendario:  <CalendarOutlined />,
   reuniones:   <TeamOutlined />,
   headlines:   <NotificationOutlined />,
   vision:      <EyeOutlined />,
