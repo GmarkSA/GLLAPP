@@ -31,9 +31,15 @@ export const ESTADO_ROCK: Record<EstadoRock, { texto: string; tono: Tono }> = {
 
 const ESTADOS_ACTIVOS: EstadoRock[] = ['en_camino', 'fuera_de_camino', 'hecha']
 
+/** «Q1-2027» como número que ordena en el tiempo: Q4-2026 va antes que Q1-2027. */
+export const claveTrimestre = (q: string) => {
+  const m = /^Q([1-4])-(\d{4})$/.exec(q)
+  return m ? Number(m[2]) * 10 + Number(m[1]) : 0
+}
+
 /** Orden de la lista: por trimestre, los descartados al final y luego el orden del equipo. */
 const ordenRocks = (a: Rock, b: Rock) =>
-  a.trimestre.localeCompare(b.trimestre)
+  claveTrimestre(a.trimestre) - claveTrimestre(b.trimestre)
   || Number(a.estado === 'descartada') - Number(b.estado === 'descartada')
   || porPosicion(a, b)
 
@@ -71,7 +77,7 @@ export default function RocksPage() {
   useEffect(() => { void cargar() }, [cargar, version])
 
   const ordenados = useMemo(() => [...rocks].sort(ordenRocks), [rocks])
-  const trimestres = useMemo(() => [...new Set(rocks.map(r => r.trimestre))].sort(), [rocks])
+  const trimestres = useMemo(() => [...new Set(rocks.map(r => r.trimestre))].sort((a, b) => claveTrimestre(a) - claveTrimestre(b)), [rocks])
   const visibles = useMemo(() => ordenados.filter(r =>
     (trimestre === 'todos' || r.trimestre === trimestre)
     && (verDescartadas || r.estado !== 'descartada')

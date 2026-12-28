@@ -8,7 +8,7 @@ let siguiente = 0
  * Un aviso con «Deshacer» unos segundos, en lugar de preguntar antes. Lo hecho
  * ya está hecho; si la persona se arrepiente, `alDeshacer` lo revierte.
  */
-export function avisoConDeshacer(texto: string, alDeshacer: () => void | Promise<void>) {
+export function avisoConDeshacer(texto: string, alDeshacer: () => void | Promise<void>): string {
   const key = `eos-deshacer-${++siguiente}`
   void message.open({
     key,
@@ -28,6 +28,7 @@ export function avisoConDeshacer(texto: string, alDeshacer: () => void | Promise
       </span>
     ),
   })
+  return key
 }
 
 /**
@@ -36,12 +37,13 @@ export function avisoConDeshacer(texto: string, alDeshacer: () => void | Promise
  * sale de la pantalla antes, lo pendiente se manda en ese momento.
  */
 export function useBorradoConDeshacer() {
-  const pendientes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; ejecutar: () => Promise<unknown> }>())
+  const pendientes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; ejecutar: () => Promise<unknown>; aviso?: string }>())
 
   useEffect(() => {
     const mapa = pendientes.current
     const vaciar = () => {
-      mapa.forEach(p => { clearTimeout(p.timer); void p.ejecutar() })
+      // Al salir, lo pendiente se manda y su aviso se quita: ya no se puede deshacer.
+      mapa.forEach(p => { clearTimeout(p.timer); if (p.aviso) message.destroy(p.aviso); void p.ejecutar() })
       mapa.clear()
     }
     window.addEventListener('beforeunload', vaciar)
@@ -64,8 +66,9 @@ export function useBorradoConDeshacer() {
     ocultar()
     const correr = () => ejecutar().catch(e => { restaurar(); alFallar(e) })
     const timer = setTimeout(() => { pendientes.current.delete(id); void correr() }, SEGUNDOS * 1000)
-    pendientes.current.set(id, { timer, ejecutar: correr })
-    avisoConDeshacer(texto, () => {
+    const pendiente: { timer: ReturnType<typeof setTimeout>; ejecutar: () => Promise<unknown>; aviso?: string } = { timer, ejecutar: correr }
+    pendientes.current.set(id, pendiente)
+    pendiente.aviso = avisoConDeshacer(texto, () => {
       const p = pendientes.current.get(id)
       if (!p) return
       clearTimeout(p.timer)
