@@ -1,146 +1,194 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Tabs, Typography, message } from 'antd'
+import { Alert, Button, Dropdown, Segmented, Tabs, Typography, message } from 'antd'
+import type { MenuProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
-  CheckCircleOutlined, DeleteOutlined, EditOutlined, IssuesCloseOutlined, MoreOutlined, PlusOutlined,
-  ReloadOutlined, StopOutlined, SwapOutlined, UndoOutlined,
+  ArrowDownOutlined, ArrowUpOutlined, CheckCircleOutlined, DeleteOutlined, EditOutlined, IssuesCloseOutlined, MoreOutlined,
+  PlusOutlined, StopOutlined, SwapOutlined, UndoOutlined,
 } from '@ant-design/icons'
-import dayjs, { type Dayjs } from 'dayjs'
-import { opsEosApi, type EstadoIssue, type Issue, type PlazoIssue } from '../../../api/opsEos'
-import { getApiError } from '../../../api/axios'
+import dayjs from 'dayjs'
+import { opsEosApi, type EstadoIssue, type Issue, type PlazoIssue, type Todo } from '../../../api/opsEos'
+import { useAuthStore } from '../../../store/authStore'
+import { BarraFiltros, EstadoPunto, TablaLista, mensajeDeError, type FiltroActivo } from '../../../components/ui'
+import { colors } from '../../../styles/theme'
 import {
-  CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SelectorResponsables,
-  clienteParaGuardar, fechaCorta, useClientes, usePersonas,
+  EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SIN_CLIENTE, TarjetaEos, coincide,
+  deCliente, fechaCorta, nombreDe, useClientes, usePersonas,
 } from './comunes'
-import { TablaLista, EstadoPunto } from '../../../components/ui'
+import { FormularioIssue, PanelResolverIssue } from './formularios'
+import { useCrearEos } from './estadoCrear'
+import { useFiltroGuardado } from './useFiltroGuardado'
+import { useArrastre } from './arrastre'
+import { porPosicion, posicionAlMover, posicionUnLugar } from './orden'
+import { avisoConDeshacer, useBorradoConDeshacer } from './deshacer'
 
-const { Text, Paragraph } = Typography
+const { Text } = Typography
 
 export const PRIORIDAD = PRIORIDADES
 
-interface Formulario {
-  titulo: string
-  descripcion?: string
-  responsables: string[]
-  plazo: PlazoIssue
-  prioridad: 1 | 2 | 3
-  fechaLimite?: Dayjs | null
-  cliente?: string | null
-}
-
 /**
  * Admin › EOS › Issues: lo que nos frena, escrito para resolverlo juntos con
- * IDS (identificar, discutir, solucionar). Corto plazo es la lista de la
- * reunión semanal; largo plazo, lo que se ve en la planeación trimestral.
+ * IDS (identificar, discutir, solucionar). Los abiertos van numerados en el
+ * orden que el equipo les da arrastrando: en la reunión se toman los tres
+ * primeros. Al resolver uno se deja, en el mismo paso, el to-do que sigue.
  */
 export default function IssuesPage() {
+  const yo = useAuthStore(s => s.user?.id)
   const { personas } = usePersonas()
+  const abrir = useCrearEos(s => s.abrir)
+  const version = useCrearEos(s => s.version)
+  const { clientes, recargar: recargarClientes } = useClientes()
   const [issues, setIssues] = useState<Issue[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [plazo, setPlazo] = useState<PlazoIssue>('corto')
-  const [estado, setEstado] = useState<EstadoIssue>('abierto')
-  const [persona, setPersona] = useState<string | undefined>()
-  const [cliente, setCliente] = useState<string | undefined>()
-  const { clientes, recargar: recargarClientes } = useClientes()
+  const [plazo, setPlazo] = useFiltroGuardado<PlazoIssue>('issues.plazo', 'corto')
+  const [estado, setEstado] = useFiltroGuardado<EstadoIssue>('issues.estado', 'abierto')
+  const [persona, setPersona] = useFiltroGuardado<string | undefined>('issues.persona', undefined)
+  const [cliente, setCliente] = useFiltroGuardado<string | undefined>('issues.cliente', undefined)
+  const [busqueda, setBusqueda] = useState('')
   const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
-  const [editando, setEditando] = useState<Issue | 'nuevo' | null>(null)
+  const [editando, setEditando] = useState<Issue | null>(null)
   const [resolviendo, setResolviendo] = useState<Issue | null>(null)
-  const [solucion, setSolucion] = useState('')
-  const [guardando, setGuardando] = useState(false)
-  const [form] = Form.useForm<Formulario>()
+  const borrar = useBorradoConDeshacer()
 
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
     try {
-      setIssues(await opsEosApi.issues.listar({ responsable: persona, cliente }))
+      setIssues(await opsEosApi.issues.listar())
     } catch (e) {
-      setError(getApiError(e, 'No se pudieron cargar los issues'))
+      setError(mensajeDeError(e, 'No se pudieron cargar los issues'))
     } finally {
       setCargando(false)
     }
-  }, [persona, cliente])
+  }, [])
 
-  useEffect(() => { void cargar() }, [cargar])
+  useEffect(() => { void cargar() }, [cargar, version])
 
-  const visibles = useMemo(() => issues.filter(i => i.plazo === plazo && i.estado === estado), [issues, plazo, estado])
-  const abiertos = (p: PlazoIssue) => issues.filter(i => i.plazo === p && i.estado === 'abierto').length
+  /** Los abiertos de cada plazo en su orden: de aquí sale el número 1, 2, 3. */
+  const abiertos = useMemo(() => {
+    const de = (p: PlazoIssue) => issues.filter(i => i.plazo === p && i.estado === 'abierto').sort(porPosicion)
+    return { corto: de('corto'), largo: de('largo') }
+  }, [issues])
+  const rango = (i: Issue) => abiertos[i.plazo].findIndex(x => x.id === i.id) + 1
+
+  const visibles = useMemo(() => {
+    const lista = estado === 'abierto'
+      ? abiertos[plazo]
+      : issues.filter(i => i.plazo === plazo && i.estado === estado)
+        .sort((a, b) => String(b.resueltoAt ?? b.updatedAt).localeCompare(String(a.resueltoAt ?? a.updatedAt)))
+    return lista.filter(i => (!persona || i.responsables.includes(persona)) && deCliente(i, cliente) && coincide(busqueda, i))
+  }, [issues, abiertos, plazo, estado, persona, cliente, busqueda])
+
   const clientesEnUso = useMemo(() => issues.map(i => i.clienteNombre).filter((n): n is string => !!n), [issues])
 
-  const abrir = (i: Issue | 'nuevo') => {
-    setEditando(i)
-    form.setFieldsValue(i === 'nuevo'
-      ? {
-          titulo: '', descripcion: '', responsables: [], plazo, prioridad: 2, fechaLimite: dayjs().add(7, 'day'),
-          cliente: cliente && cliente !== '__sin_cliente__' ? cliente : '',
-        }
-      : {
-          titulo: i.titulo, descripcion: i.descripcion ?? '', responsables: i.responsables, plazo: i.plazo,
-          prioridad: i.prioridad, fechaLimite: i.fechaLimite ? dayjs(i.fechaLimite) : null, cliente: i.clienteNombre ?? '',
-        })
-  }
-
-  const guardar = async () => {
-    const v = await form.validateFields()
-    setGuardando(true)
-    try {
-      const { cliente: nombreCliente, fechaLimite, ...resto } = v
-      const datos = {
-        ...resto,
-        descripcion: v.descripcion ?? '',
-        responsables: v.responsables ?? [],
-        // El formulario no deja guardar sin fecha.
-        fechaLimite: (fechaLimite as Dayjs).format('YYYY-MM-DD'),
-        ...clienteParaGuardar(nombreCliente, clientes),
-      }
-      if (editando === 'nuevo') await opsEosApi.issues.crear(datos)
-      else if (editando) await opsEosApi.issues.editar(editando.id, datos)
-      message.success('Issue guardado')
-      setEditando(null)
-      void cargar()
-      void recargarClientes()
-    } catch (e) {
-      message.error(getApiError(e, 'No se pudo guardar el issue'))
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  const cambiar = async (i: Issue, datos: Partial<Issue>, aviso?: string) => {
+  const cambiar = async (i: Issue, datos: Partial<Issue>) => {
+    setIssues(prev => prev.map(x => (x.id === i.id ? { ...x, ...datos } : x)))
     try {
       const nuevo = await opsEosApi.issues.editar(i.id, datos)
       setIssues(prev => prev.map(x => (x.id === i.id ? nuevo : x)))
-      if (aviso) message.success(aviso)
       return true
     } catch (e) {
-      message.error(getApiError(e, 'No se pudo actualizar el issue'))
+      setIssues(prev => prev.map(x => (x.id === i.id ? i : x)))
+      message.error(mensajeDeError(e, 'No se pudo actualizar el issue'))
       return false
     }
   }
 
-  const resolver = async () => {
-    if (!resolviendo) return
-    setGuardando(true)
-    const ok = await cambiar(resolviendo, { estado: 'resuelto', solucion: solucion.trim() || null }, 'Issue resuelto. ¡Bien hecho!')
-    setGuardando(false)
-    if (ok) setResolviendo(null)
+  const mover = (id: string, destino: string) => {
+    const i = issues.find(x => x.id === id)
+    if (!i || i.estado !== 'abierto') return
+    const pos = posicionAlMover(abiertos[i.plazo], id, destino)
+    if (pos !== null) void cambiar(i, { posicion: pos })
   }
 
-  const eliminar = (i: Issue) => Modal.confirm({
-    title: '¿Eliminar este issue?',
-    content: 'Se borra para siempre. Si ya no aplica, puedes descartarlo.',
-    okText: 'Eliminar', okButtonProps: { danger: true }, cancelText: 'Cancelar',
-    onOk: async () => {
-      try { await opsEosApi.issues.eliminar(i.id); void cargar() } catch (e) { message.error(getApiError(e, 'No se pudo eliminar')) }
+  const unLugar = (i: Issue, dir: -1 | 1) => {
+    const pos = posicionUnLugar(abiertos[i.plazo], i.id, dir)
+    if (pos !== null) void cambiar(i, { posicion: pos })
+  }
+
+  const { asa, propsFila } = useArrastre(mover, estado === 'abierto')
+
+  const alResolver = (anterior: Issue, resuelto: Issue, todo: Todo | null) => {
+    setResolviendo(null)
+    setIssues(prev => prev.map(x => (x.id === resuelto.id ? resuelto : x)))
+    avisoConDeshacer(todo ? 'Issue resuelto y to-do creado' : 'Issue resuelto. ¡Bien hecho!', async () => {
+      if (await cambiar(resuelto, { estado: 'abierto', solucion: anterior.solucion })) {
+        if (todo) await opsEosApi.todos.eliminar(todo.id).catch(e => message.error(mensajeDeError(e, 'No se pudo quitar el to-do')))
+      }
+    })
+  }
+
+  const descartar = async (i: Issue) => {
+    if (await cambiar(i, { estado: 'descartado' })) {
+      avisoConDeshacer('Issue descartado', () => { void cambiar({ ...i, estado: 'descartado' }, { estado: 'abierto' }) })
+    }
+  }
+
+  const eliminar = (i: Issue) => borrar({
+    id: i.id,
+    texto: 'Issue eliminado',
+    ocultar: () => setIssues(prev => prev.filter(x => x.id !== i.id)),
+    restaurar: () => setIssues(prev => (prev.some(x => x.id === i.id) ? prev : [...prev, i])),
+    ejecutar: () => opsEosApi.issues.eliminar(i.id),
+    alFallar: e => message.error(mensajeDeError(e, 'No se pudo eliminar el issue')),
+  })
+
+  const menu = (i: Issue, conResolver = false): MenuProps => ({
+    items: [
+      { key: 'editar', icon: <EditOutlined />, label: 'Editar' },
+      ...(conResolver && i.estado === 'abierto' ? [{ key: 'resolver', icon: <CheckCircleOutlined />, label: 'Resolver' }] : []),
+      { key: 'plazo', icon: <SwapOutlined />, label: i.plazo === 'corto' ? 'Pasar a largo plazo' : 'Pasar a corto plazo' },
+      ...(i.estado === 'abierto'
+        ? [
+            { type: 'divider' as const },
+            { key: 'subir', icon: <ArrowUpOutlined />, label: 'Subir' },
+            { key: 'bajar', icon: <ArrowDownOutlined />, label: 'Bajar' },
+          ]
+        : []),
+      i.estado === 'abierto'
+        ? { key: 'descartar', icon: <StopOutlined />, label: 'Descartar' }
+        : { key: 'reabrir', icon: <UndoOutlined />, label: 'Reabrir' },
+      { type: 'divider' },
+      { key: 'eliminar', icon: <DeleteOutlined />, label: 'Eliminar', danger: true },
+    ],
+    onClick: ({ key }) => {
+      if (key === 'editar') setEditando(i)
+      if (key === 'resolver') setResolviendo(i)
+      if (key === 'plazo') void cambiar(i, { plazo: i.plazo === 'corto' ? 'largo' : 'corto' })
+      if (key === 'subir') unLugar(i, -1)
+      if (key === 'bajar') unLugar(i, 1)
+      if (key === 'descartar') void descartar(i)
+      if (key === 'reabrir') void cambiar(i, { estado: 'abierto' })
+      if (key === 'eliminar') eliminar(i)
     },
   })
 
+  const botonMenu = (i: Issue, conResolver = false) => (
+    <Dropdown trigger={['click']} menu={menu(i, conResolver)}>
+      <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Acciones" />
+    </Dropdown>
+  )
+
+  const vence = (i: Issue) => (i.estado === 'abierto' && i.fechaLimite < hoy
+    ? <EstadoPunto tono="alerta">{fechaCorta(i.fechaLimite)}</EstadoPunto>
+    : <span>{fechaCorta(i.fechaLimite)}</span>)
+
+  const nombreCliente = (i: Issue) => (i.clienteNombre
+    ? <a onClick={() => setCliente(i.clienteNombre ?? undefined)} title="Ver solo este cliente">{i.clienteNombre}</a>
+    : <Text type="secondary">GLL</Text>)
+
+  const numero = (i: Issue) => (
+    <span style={{ fontWeight: 600, color: rango(i) <= 3 ? colors.ink : colors.muted, fontVariantNumeric: 'tabular-nums' }}>{rango(i)}</span>
+  )
+
   const columnas: ColumnsType<Issue> = [
-    {
-      title: 'Prioridad', key: 'prioridad', width: 90,
-      render: (_, i) => <EtiquetaPrioridad valor={i.prioridad} />,
-    },
+    ...(estado === 'abierto'
+      ? [
+          { title: '', key: 'asa', width: 36, render: (_: unknown, i: Issue) => asa(i.id) },
+          { title: '#', key: 'rango', width: 44, render: (_: unknown, i: Issue) => numero(i) },
+        ]
+      : []),
     {
       title: 'Issue', key: 'titulo',
       render: (_, i) => (
@@ -153,77 +201,85 @@ export default function IssuesPage() {
         </div>
       ),
     },
-    {
-      title: 'Cliente', key: 'cliente', width: 150,
-      render: (_, i) => i.clienteNombre
-        ? <a onClick={() => setCliente(i.clienteNombre ?? undefined)} title="Ver solo este cliente">{i.clienteNombre}</a>
-        : <Text type="secondary">GLL</Text>,
-    },
+    { title: 'Prioridad', key: 'prioridad', width: 90, render: (_, i) => <EtiquetaPrioridad valor={i.prioridad} /> },
+    { title: 'Cliente', key: 'cliente', width: 150, render: (_, i) => nombreCliente(i) },
     { title: 'Responsables', key: 'resp', width: 130, render: (_, i) => <Responsables ids={i.responsables} personas={personas} /> },
     estado === 'resuelto'
       ? { title: 'Resuelto', key: 'fecha', width: 110, render: (_, i) => fechaCorta(i.resueltoAt) }
-      : {
-          title: 'Vence', key: 'fecha', width: 110,
-          render: (_, i) => i.estado === 'abierto' && i.fechaLimite < hoy
-            ? <EstadoPunto tono="alerta">{fechaCorta(i.fechaLimite)}</EstadoPunto>
-            : <span>{fechaCorta(i.fechaLimite)}</span>,
-        },
+      : { title: 'Vence', key: 'fecha', width: 110, render: (_, i) => vence(i) },
     {
       title: '', key: 'acciones', width: 150,
       render: (_, i) => (
         <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
           {i.estado === 'abierto' && (
-            <Button size="small" icon={<CheckCircleOutlined />} onClick={() => { setResolviendo(i); setSolucion(i.solucion ?? '') }}>
-              Resolver
-            </Button>
+            <Button size="small" icon={<CheckCircleOutlined />} onClick={() => setResolviendo(i)}>Resolver</Button>
           )}
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                { key: 'editar', icon: <EditOutlined />, label: 'Editar' },
-                { key: 'plazo', icon: <SwapOutlined />, label: i.plazo === 'corto' ? 'Pasar a largo plazo' : 'Pasar a corto plazo' },
-                i.estado === 'abierto'
-                  ? { key: 'descartar', icon: <StopOutlined />, label: 'Descartar' }
-                  : { key: 'reabrir', icon: <UndoOutlined />, label: 'Reabrir' },
-                { type: 'divider' },
-                { key: 'eliminar', icon: <DeleteOutlined />, label: 'Eliminar', danger: true },
-              ],
-              onClick: ({ key }) => {
-                if (key === 'editar') abrir(i)
-                if (key === 'plazo') void cambiar(i, { plazo: i.plazo === 'corto' ? 'largo' : 'corto' })
-                if (key === 'descartar') void cambiar(i, { estado: 'descartado' })
-                if (key === 'reabrir') void cambiar(i, { estado: 'abierto' })
-                if (key === 'eliminar') eliminar(i)
-              },
-            }}
-          >
-            <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Acciones" />
-          </Dropdown>
+          {botonMenu(i)}
         </div>
       ),
     },
   ]
 
+  const tarjeta = (i: Issue) => (
+    <TarjetaEos
+      izquierda={i.estado === 'abierto' ? numero(i) : undefined}
+      titulo={i.titulo}
+      detalle={i.estado === 'resuelto' && i.solucion ? `Solución: ${i.solucion}` : i.descripcion}
+      pie={(
+        <>
+          <EtiquetaPrioridad valor={i.prioridad} />
+          {i.estado === 'resuelto' ? <Text type="secondary">Resuelto {fechaCorta(i.resueltoAt)}</Text> : vence(i)}
+          {nombreCliente(i)}
+          <Responsables ids={i.responsables} personas={personas} />
+        </>
+      )}
+      acciones={botonMenu(i, true)}
+    />
+  )
+
+  const activos: FiltroActivo[] = [
+    ...(persona ? [{ clave: 'persona', etiqueta: `Responsable: ${nombreDe(personas, persona)}`, onQuitar: () => setPersona(undefined) }] : []),
+    ...(cliente
+      ? [{ clave: 'cliente', etiqueta: `Cliente: ${cliente === SIN_CLIENTE ? 'GLL' : cliente}`, onQuitar: () => setCliente(undefined) }]
+      : []),
+  ]
+  const hayFiltros = activos.length > 0 || !!busqueda.trim()
+  const quitarFiltros = () => { setPersona(undefined); setCliente(undefined); setBusqueda('') }
+  const nuevo = () => abrir('issue', {
+    plazo,
+    ...(yo ? { responsables: [yo] } : {}),
+    ...(cliente && cliente !== SIN_CLIENTE ? { cliente } : {}),
+  })
+
+  const vacio = hayFiltros
+    ? { titulo: 'No hay issues con estos filtros', accion: <Button onClick={quitarFiltros}>Quitar filtros</Button> }
+    : estado === 'abierto'
+      ? {
+          titulo: 'Nada por resolver aquí',
+          descripcion: 'Cuando algo nos frene, anótalo como issue para verlo juntos en la reunión.',
+          accion: <Button icon={<PlusOutlined />} onClick={nuevo}>Nuevo issue</Button>,
+        }
+      : { titulo: estado === 'resuelto' ? 'Todavía no hay issues resueltos' : 'No hay issues descartados' }
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div>
       <EncabezadoEos
         icono={<IssuesCloseOutlined />}
         titulo="Issues"
-        ayuda="Lo que nos frena, para resolverlo juntos: identificar, discutir y solucionar."
-        acciones={<Button type="primary" icon={<PlusOutlined />} onClick={() => abrir('nuevo')}>Nuevo issue</Button>}
+        ayuda="Lo que nos frena, en el orden en que lo vamos a resolver: identificar, discutir y solucionar."
+        acciones={<Button type="primary" icon={<PlusOutlined />} onClick={nuevo}>Nuevo issue</Button>}
       />
 
       <Tabs
         activeKey={plazo}
         onChange={k => setPlazo(k as PlazoIssue)}
         items={[
-          { key: 'corto', label: `Corto plazo (${abiertos('corto')})` },
-          { key: 'largo', label: `Largo plazo (${abiertos('largo')})` },
+          { key: 'corto', label: `Corto plazo (${abiertos.corto.length})` },
+          { key: 'largo', label: `Largo plazo (${abiertos.largo.length})` },
         ]}
       />
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: -8 }}>
+      <BarraFiltros busqueda={{ valor: busqueda, onCambio: setBusqueda, placeholder: 'Buscar issue' }} activos={activos}>
         <Segmented
           value={estado}
           onChange={v => setEstado(v as EstadoIssue)}
@@ -231,78 +287,42 @@ export default function IssuesPage() {
         />
         <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
         <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
-        <Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>
-      </div>
+      </BarraFiltros>
 
-      {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
+      {estado === 'abierto' && abiertos[plazo].length > 1 && !hayFiltros && (
+        <Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: -6, marginBottom: 12 }}>
+          Arrastra los issues por los seis puntos para ordenarlos. En la reunión se resuelven primero los tres de arriba.
+        </Text>
+      )}
+
+      {error && <Alert type="error" showIcon style={{ marginBottom: 16 }} message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
       <TablaLista<Issue>
-        vacio={{ titulo: 'No hay issues con estos filtros' }}
+        vacio={vacio}
         rowKey="id"
-        loading={cargando}
+        loading={cargando && !issues.length}
         dataSource={visibles}
         columns={columnas}
+        onRow={i => propsFila(i.id)}
+        renderMobileCard={tarjeta}
         pagination={{ pageSize: 50, hideOnSinglePage: true }}
-        scroll={{ x: 920 }}
-        locale={{ emptyText: estado === 'abierto' ? 'Nada por resolver aquí.' : 'No hay issues en esta lista.' }}
+        scroll={{ x: 960 }}
       />
 
-      <Modal
-        open={editando !== null}
-        title={editando === 'nuevo' ? 'Nuevo issue' : 'Editar issue'}
-        okText="Guardar"
-        cancelText="Cancelar"
-        confirmLoading={guardando}
-        onOk={() => void guardar()}
-        onCancel={() => setEditando(null)}
-        destroyOnHidden
-      >
-        <Form form={form} layout="vertical" preserve={false}>
-          <Form.Item name="titulo" label="Issue" rules={[{ required: true, whitespace: true, message: 'Escribe el issue' }]}>
-            <Input maxLength={300} placeholder="El tema en una línea" />
-          </Form.Item>
-          <Form.Item name="descripcion" label="Identificar">
-            <Input.TextArea rows={3} maxLength={8000} placeholder={'¿Por qué es importante?\n¿Quién debe participar?'} />
-          </Form.Item>
-          <Form.Item name="responsables" label="Responsables">
-            <SelectorResponsables personas={personas} />
-          </Form.Item>
-          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-            <Form.Item name="plazo" label="Plazo">
-              <Radio.Group options={[{ value: 'corto', label: 'Corto' }, { value: 'largo', label: 'Largo' }]} optionType="button" />
-            </Form.Item>
-            <Form.Item name="prioridad" label="Prioridad">
-              <Radio.Group options={[{ value: 1, label: 'Alta' }, { value: 2, label: 'Media' }, { value: 3, label: 'Baja' }]} optionType="button" />
-            </Form.Item>
-            <Form.Item name="fechaLimite" label="Fecha de vencimiento" rules={[{ required: true, message: 'Elige la fecha de vencimiento' }]}>
-              <DatePicker format="DD/MM/YYYY" allowClear={false} />
-            </Form.Item>
-          </div>
-          <Form.Item name="cliente" label="Cliente">
-            <CampoCliente clientes={clientes} />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <FormularioIssue
+        abierto={editando}
+        personas={personas}
+        clientes={clientes}
+        onCerrar={() => setEditando(null)}
+        onGuardado={i => { setEditando(null); setIssues(prev => prev.map(x => (x.id === i.id ? i : x))); void recargarClientes() }}
+      />
 
-      <Modal
-        open={resolviendo !== null}
-        title="Resolver issue"
-        okText="Marcar resuelto"
-        cancelText="Cancelar"
-        confirmLoading={guardando}
-        onOk={() => void resolver()}
-        onCancel={() => setResolviendo(null)}
-        destroyOnHidden
-      >
-        <Paragraph strong>{resolviendo?.titulo}</Paragraph>
-        <Input.TextArea
-          rows={4}
-          maxLength={8000}
-          value={solucion}
-          onChange={e => setSolucion(e.target.value)}
-          placeholder="¿Qué decidimos? Si hace falta una acción, créala como To-Do."
-        />
-      </Modal>
+      <PanelResolverIssue
+        issue={resolviendo}
+        personas={personas}
+        onCerrar={() => setResolviendo(null)}
+        onResuelto={(resuelto, todo) => resolviendo && alResolver(resolviendo, resuelto, todo)}
+      />
     </div>
   )
 }
