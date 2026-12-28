@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import {
-  Layout, Typography, List, Tag, Button, Table, Space, Tooltip,
+  Layout, Typography, List, Button, Table, Space, Tooltip,
   Modal, Form, Input, InputNumber, Select, Switch, message, Popconfirm,
   Divider, Badge, Dropdown, Alert,
 } from 'antd'
@@ -22,22 +22,24 @@ import {
 } from '../../api/catalogo'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Sider, Content } = Layout
 const { Title, Text } = Typography
 
 // ─── Color map ────────────────────────────────────────────────────────────────
 const BALANCE_TYPE_COLOR: Record<string, string> = {
-  'Activo':          '#1faec2',
-  'Activo Fijo':     '#1faec2',
-  'Pasivo':          '#e5484d',
-  'Capital':         '#2ea172',
-  'Ingresos':        '#2ea172',
-  'Costos':          '#ff7f00',
-  'Gastos':          '#ff7f00',
-  'Otros Ingresos':  '#2ea172',
-  'Otros Gastos':    '#ff7f00',
-  'Cuentas de Orden':'#6b7280',
+  'Activo':          colors.action,
+  'Activo Fijo':     colors.action,
+  'Pasivo':          colors.danger,
+  'Capital':         colors.success,
+  'Ingresos':        colors.success,
+  'Costos':          colors.accent,
+  'Gastos':          colors.accent,
+  'Otros Ingresos':  colors.success,
+  'Otros Gastos':    colors.accent,
+  'Cuentas de Orden':colors.muted,
 }
 
 const BALANCE_TYPE_ORDER = [
@@ -50,7 +52,7 @@ const BALANCE_TYPE_ORDER = [
 function FlagIcon({ active, icon, title }: { active: boolean; icon: React.ReactNode; title: string }) {
   return (
     <Tooltip title={title}>
-      <span style={{ color: active ? '#1faec2' : 'rgba(10,10,10,0.08)', fontSize: 15 }}>{icon}</span>
+      <span style={{ color: active ? colors.action : 'rgba(10,10,10,0.08)', fontSize: 15 }}>{icon}</span>
     </Tooltip>
   )
 }
@@ -134,7 +136,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(10,10,10,0.05)' }}>
       <Space size={4}>
         <Text style={{ fontSize: 13 }}>{label}</Text>
-        {tooltip && <Tooltip title={tooltip}><InfoCircleOutlined style={{ color: '#9aa1ab', fontSize: 12 }} /></Tooltip>}
+        {tooltip && <Tooltip title={tooltip}><InfoCircleOutlined style={{ color: colors.muted2, fontSize: 12 }} /></Tooltip>}
       </Space>
       <Form.Item name={name} valuePropName="checked" style={{ margin: 0 }}>
         <Switch size="small" />
@@ -147,7 +149,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
       title={
         <Space>
           {isEdit ? 'Editar cuenta contable' : 'Nueva cuenta contable'}
-          {isSystem && <Badge color="#ff7f00" text={<Text style={{ fontSize: 12, color: '#ff7f00' }}>Cuenta del sistema</Text>} />}
+          {isSystem && <Badge color={colors.accent} text={<Text style={{ fontSize: 12, color: colors.accent }}>Cuenta del sistema</Text>} />}
         </Space>
       }
       open={open}
@@ -166,7 +168,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
         <Form.Item name="type" hidden><Input /></Form.Item>
 
         {isSystem && (
-          <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 6, padding: '6px 12px', marginBottom: 12, fontSize: 12, color: '#92400e' }}>
+          <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '6px 12px', marginBottom: 12, fontSize: 12, color: colors.ink }}>
             Cuenta del sistema: código, grupo y tipo no se pueden modificar. El resto de campos sí son editables.
           </div>
         )}
@@ -176,7 +178,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
 
           {/* ── Bloque 1: Identificación ── */}
           <div>
-            <Text strong style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6b7280', display: 'block', marginBottom: 8 }}>
+            <Text strong style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: colors.muted, display: 'block', marginBottom: 8 }}>
               Identificación
             </Text>
 
@@ -219,7 +221,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
               <Input.TextArea rows={2} placeholder="Descripción opcional" style={{ resize: 'none' }} />
             </Form.Item>
 
-            <Divider style={{ margin: '8px 0', fontSize: 11, color: '#9aa1ab' }}>Del grupo</Divider>
+            <Divider style={{ margin: '8px 0', fontSize: 11, color: colors.muted2 }}>Del grupo</Divider>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 8px' }}>
               <Form.Item name="balanceType" label="Tipo balance" style={{ marginBottom: 6 }}>
@@ -251,7 +253,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
 
           {/* ── Bloque 2: Comportamiento ── */}
           <div>
-            <Text strong style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6b7280', display: 'block', marginBottom: 8 }}>
+            <Text strong style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: colors.muted, display: 'block', marginBottom: 8 }}>
               Comportamiento
             </Text>
 
@@ -263,10 +265,10 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(10,10,10,0.05)' }}>
               <Space size={4}>
-                <MinusCircleOutlined style={{ color: isContra ? '#e5484d' : '#9aa1ab' }} />
+                <MinusCircleOutlined style={{ color: isContra ? colors.danger : colors.muted2 }} />
                 <Text style={{ fontSize: 13 }}>Cuenta contra-activo</Text>
                 <Tooltip title="Saldo se resta al activo relacionado en el Balance General (Depreciación Acumulada, etc.)">
-                  <InfoCircleOutlined style={{ color: '#9aa1ab', fontSize: 12 }} />
+                  <InfoCircleOutlined style={{ color: colors.muted2, fontSize: 12 }} />
                 </Tooltip>
               </Space>
               <Switch
@@ -285,7 +287,7 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
               />
             </div>
 
-            <Divider style={{ margin: '12px 0 6px', fontSize: 11, color: '#9aa1ab' }}>Dimensiones analíticas</Divider>
+            <Divider style={{ margin: '12px 0 6px', fontSize: 11, color: colors.muted2 }}>Dimensiones analíticas</Divider>
 
             {switchRow('requiresCostCenter',   'Exige Centro de Costo',     'Líneas de póliza deben tener Centro de Costo (típico en Costos 5xxx y Gastos 6xxx)')}
             {switchRow('requiresProfitCenter', 'Exige Centro de Beneficio', 'Líneas de póliza deben tener Centro de Beneficio asignado')}
@@ -294,14 +296,14 @@ function AccountModal({ open, record, groups, onClose, onSaved }: AccountModalPr
             <div style={{
               marginTop: 12,
               padding: '10px 12px',
-              background: '#f8fafc',
+              background: colors.neutralSoft,
               borderRadius: 8,
               border: '1px solid rgba(10,10,10,0.07)',
               fontSize: 11,
-              color: '#6b7280',
+              color: colors.muted,
               lineHeight: 1.6,
             }}>
-              <Text strong style={{ fontSize: 11, color: '#374151', display: 'block', marginBottom: 4 }}>
+              <Text strong style={{ fontSize: 11, color: colors.inkSoft, display: 'block', marginBottom: 4 }}>
                 ¿Cuándo activar cada opción?
               </Text>
               Usa <strong>CxC</strong> en cuentas de Clientes Locales y del Exterior, y <strong>CxP</strong> en cuentas de Proveedores — habilita auxiliares por cliente/proveedor.
@@ -349,8 +351,8 @@ export default function CatalogoPage() {
     try {
       const data = await getAccountGroups()
       setGroups(Array.isArray(data) ? data : [])
-    } catch {
-      message.error('Error al cargar grupos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los grupos'))
     } finally {
       setLoadingGroups(false)
     }
@@ -363,8 +365,8 @@ export default function CatalogoPage() {
       const data = await getAccounts(params)
       setAccounts(Array.isArray(data) ? data : [])
       if (!selectedGroup && Array.isArray(data)) setTotalCuentas(data.length)
-    } catch {
-      message.error('Error al cargar cuentas')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las cuentas'))
     } finally {
       setLoadingAccounts(false)
     }
@@ -406,8 +408,8 @@ export default function CatalogoPage() {
       await updateAccount(editingGroupId, { name: editingGroupName.trim() })
       setGroups(prev => prev.map(g => g.id === editingGroupId ? { ...g, name: editingGroupName.trim() } : g))
       message.success('Nombre actualizado')
-    } catch {
-      message.error('No se pudo actualizar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar'))
     } finally {
       setEditingGroupId(null)
     }
@@ -419,7 +421,7 @@ export default function CatalogoPage() {
       message.success('Cuenta desactivada')
       loadAccounts()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al eliminar')
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -430,7 +432,7 @@ export default function CatalogoPage() {
 
     Modal.confirm({
       title: `Eliminar ${selected.length} cuenta(s) seleccionada(s)`,
-      icon: <ExclamationCircleOutlined style={{ color: '#e5484d' }} />,
+      icon: <ExclamationCircleOutlined style={{ color: colors.danger }} />,
       width: 540,
       content: (
         <div style={{ marginTop: 8 }}>
@@ -445,13 +447,13 @@ export default function CatalogoPage() {
           )}
           {canDelete.length > 0 && (
             <div style={{ marginBottom: 12 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4, color: '#2ea172', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontWeight: 600, marginBottom: 4, color: colors.success, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <CheckCircleOutlined /> {canDelete.length} cuenta(s) se eliminarán (saldo cero):
               </div>
               <div style={{ maxHeight: 120, overflowY: 'auto', paddingLeft: 4 }}>
                 {canDelete.map(a => (
-                  <div key={a.id} style={{ fontSize: 12, color: '#374151' }}>
-                    <Tag style={{ fontFamily: 'monospace', fontSize: 11 }}>{a.code}</Tag> {a.name}
+                  <div key={a.id} style={{ fontSize: 12, color: colors.inkSoft }}>
+                    <Etiqueta style={{ fontFamily: 'monospace', fontSize: 11 }}>{a.code}</Etiqueta> {a.name}
                   </div>
                 ))}
               </div>
@@ -466,7 +468,7 @@ export default function CatalogoPage() {
                 <div style={{ maxHeight: 100, overflowY: 'auto', marginTop: 4 }}>
                   {blocked.map(a => (
                     <div key={a.id} style={{ fontSize: 12 }}>
-                      <Tag style={{ fontFamily: 'monospace', fontSize: 11 }}>{a.code}</Tag>
+                      <Etiqueta style={{ fontFamily: 'monospace', fontSize: 11 }}>{a.code}</Etiqueta>
                       {a.name} — <strong>Q {Number(a.currentBalance).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</strong>
                     </div>
                   ))}
@@ -521,7 +523,7 @@ export default function CatalogoPage() {
       dataIndex: 'code',
       width: 90,
       sorter: (a: Account, b: Account) => (a.code ?? '').localeCompare(b.code ?? ''),
-      render: (v: string) => <Tag style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, margin: 0 }}>{v}</Tag>,
+      render: (v: string) => <Etiqueta style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, margin: 0 }}>{v}</Etiqueta>,
     },
     {
       title: 'Nombre',
@@ -534,7 +536,7 @@ export default function CatalogoPage() {
       dataIndex: 'balanceType',
       width: 130,
       sorter: (a: Account, b: Account) => (a.balanceType ?? '').localeCompare(b.balanceType ?? ''),
-      render: (v: string) => v ? <Tag color={BALANCE_TYPE_COLOR[v] || 'default'}>{v}</Tag> : '-',
+      render: (v: string) => v ? <Etiqueta color={BALANCE_TYPE_COLOR[v] || 'default'}>{v}</Etiqueta> : '-',
     },
     {
       title: 'Saldo normal',
@@ -542,9 +544,9 @@ export default function CatalogoPage() {
       width: 110,
       sorter: (a: Account, b: Account) => (a.normalBalance ?? '').localeCompare(b.normalBalance ?? ''),
       render: (v: string) => (
-        <Tag color={v === 'debit' ? '#1faec2' : '#e5484d'}>
+        <Etiqueta color={v === 'debit' ? colors.action : colors.danger}>
           {v === 'debit' ? 'Débito' : 'Crédito'}
-        </Tag>
+        </Etiqueta>
       ),
     },
     {
@@ -564,7 +566,7 @@ export default function CatalogoPage() {
       dataIndex: 'isActive',
       width: 90,
       sorter: (a: Account, b: Account) => Number(b.isActive) - Number(a.isActive),
-      render: (v: boolean) => <Tag color={v ? 'success' : 'default'}>{v ? 'Activa' : 'Inactiva'}</Tag>,
+      render: (v: boolean) => <Etiqueta color={v ? 'success' : 'default'}>{v ? 'Activa' : 'Inactiva'}</Etiqueta>,
     },
     {
       title: 'Acciones',
@@ -598,10 +600,10 @@ export default function CatalogoPage() {
   const setupBanner = fromSetup && (
     <div style={{
       marginBottom: 12, padding: '10px 16px', borderRadius: 10,
-      border: `1.5px solid ${setupDone ? '#bbf7d0' : '#b2e6f0'}`, background: setupDone ? '#f0fdf4' : '#f0fafe',
+      border: `1.5px solid ${setupDone ? colors.successSoft : colors.border}`, background: setupDone ? colors.successSoft : colors.neutralSoft,
       display: 'flex', alignItems: 'center', gap: 12,
     }}>
-      <Tag color={setupDone ? '#2ea172' : '#1faec2'} style={{ margin: 0 }}>Paso 3 de 9</Tag>
+      <Etiqueta color={setupDone ? colors.success : colors.action} style={{ margin: 0 }}>Paso 3 de 9</Etiqueta>
       <span style={{ flex: 1, fontSize: 13 }}>
         {setupDone
           ? <b>Catálogo cargado ✓ — ya puedes continuar con la guía.</b>
@@ -610,9 +612,9 @@ export default function CatalogoPage() {
             : <><b>Carga el catálogo de cuentas GLL</b> con el botón resaltado «Catálogo GLL» para completar este paso.</>}
       </span>
       {setupDone
-        ? <Button type="primary" style={{ background: '#2ea172', borderColor: '#2ea172' }} onClick={() => navigate(SETUP_ROUTES.guide)}>Continuar →</Button>
+        ? <Button type="primary" onClick={() => navigate(SETUP_ROUTES.guide)}>Continuar →</Button>
         : groups.length > 0
-          ? <Button type="primary" style={{ background: '#1faec2' }} onClick={() => confirmarPasoCatalogo(true)}>Confirmar y continuar →</Button>
+          ? <Button type="primary" onClick={() => confirmarPasoCatalogo(true)}>Confirmar y continuar →</Button>
           : <Button onClick={() => navigate(SETUP_ROUTES.guide)}>Volver a la guía</Button>}
     </div>
   )
@@ -625,14 +627,14 @@ export default function CatalogoPage() {
       <Sider
         width={320}
         style={{
-          background: '#fff',
+          background: colors.surface,
           borderRight: '1px solid rgba(10,10,10,0.08)',
           overflow: 'auto',
           height: '100%',
         }}
       >
         <div style={{ padding: '16px 12px 8px' }}>
-          <Title level={5} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={5} style={{ margin: 0, color: colors.ink }}>
             <AuditOutlined style={{ marginRight: 8 }} />
             Grupos contables
           </Title>
@@ -644,19 +646,19 @@ export default function CatalogoPage() {
           style={{
             padding: '8px 16px',
             cursor: 'pointer',
-            background: selectedGroup === null ? '#e6fafd' : 'transparent',
-            borderRight: selectedGroup === null ? '3px solid #1faec2' : '3px solid transparent',
+            background: selectedGroup === null ? colors.actionSoft : 'transparent',
+            borderRight: selectedGroup === null ? `3px solid ${colors.action}` : '3px solid transparent',
             marginBottom: 4,
           }}
         >
-          <Text strong={selectedGroup === null} style={{ color: selectedGroup === null ? '#1faec2' : undefined }}>
+          <Text strong={selectedGroup === null} style={{ color: selectedGroup === null ? colors.action : undefined }}>
             Todos
           </Text>
-          <Tag style={{ marginLeft: 8, fontSize: 10 }} color="default">{accounts.length}</Tag>
+          <Etiqueta style={{ marginLeft: 8, fontSize: 10 }} color="default">{accounts.length}</Etiqueta>
         </div>
 
         {loadingGroups ? (
-          <div style={{ padding: 16, color: '#6b7280' }}>Cargando...</div>
+          <div style={{ padding: 16, color: colors.muted }}>Cargando...</div>
         ) : (
           BALANCE_TYPE_ORDER.map(bt => {
             const sectionGroups = groupsBySection[bt]
@@ -667,13 +669,13 @@ export default function CatalogoPage() {
                   padding: '6px 12px 2px',
                   fontSize: 11,
                   fontWeight: 600,
-                  color: '#6b7280',
+                  color: colors.muted,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
-                  borderTop: '1px solid #fafbfc',
+                  borderTop: `1px solid ${colors.border}`,
                   marginTop: 4,
                 }}>
-                  <Tag color={BALANCE_TYPE_COLOR[bt]} style={{ fontSize: 10 }}>{bt}</Tag>
+                  <Etiqueta color={BALANCE_TYPE_COLOR[bt]} style={{ fontSize: 10 }}>{bt}</Etiqueta>
                 </div>
                 <List
                   dataSource={sectionGroups}
@@ -685,20 +687,20 @@ export default function CatalogoPage() {
                         style={{
                           padding: '6px 12px 6px 16px',
                           cursor: 'pointer',
-                          background: isSelected ? '#e6fafd' : 'transparent',
-                          borderRight: isSelected ? '3px solid #1faec2' : '3px solid transparent',
+                          background: isSelected ? colors.actionSoft : 'transparent',
+                          borderRight: isSelected ? `3px solid ${colors.action}` : '3px solid transparent',
                           borderBottom: 'none',
                           transition: 'background 0.15s',
                         }}
                       >
                         <div style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
-                          <Tag style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, flexShrink: 0 }} color={isSelected ? '#1faec2' : 'default'}>
+                          <Etiqueta style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, flexShrink: 0 }} color={isSelected ? colors.action : 'default'}>
                             {g.groupCode}
-                          </Tag>
+                          </Etiqueta>
                           <Text
                             style={{
                               fontSize: 12,
-                              color: isSelected ? '#1faec2' : undefined,
+                              color: isSelected ? colors.action : undefined,
                               fontWeight: isSelected ? 600 : undefined,
                               whiteSpace: 'normal',
                               lineHeight: 1.3,
@@ -718,16 +720,16 @@ export default function CatalogoPage() {
       </Sider>
 
       {/* ── Right content: accounts table ── */}
-      <Content style={{ padding: 20, overflow: 'auto', background: '#fafbfc' }}>
+      <Content style={{ padding: 20, overflow: 'auto', background: colors.neutralSoft }}>
         {/* Header bar */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 16 }}>
           <div>
             {selectedGroupInfo ? (
               <>
                 <Space align="center" style={{ marginBottom: 2 }}>
-                  <Tag color={BALANCE_TYPE_COLOR[selectedGroupInfo.balanceType || ''] || 'default'} style={{ fontSize: 13 }}>
+                  <Etiqueta color={BALANCE_TYPE_COLOR[selectedGroupInfo.balanceType || ''] || 'default'} style={{ fontSize: 13 }}>
                     {selectedGroupInfo.groupCode}
-                  </Tag>
+                  </Etiqueta>
                   {editingGroupId === selectedGroupInfo.id ? (
                     <Space size={4}>
                       <Input
@@ -736,21 +738,21 @@ export default function CatalogoPage() {
                         onChange={e => setEditingGroupName(e.target.value)}
                         onPressEnter={saveGroupName}
                         onBlur={saveGroupName}
-                        style={{ fontSize: 18, fontWeight: 600, width: 380, color: '#0a0a0a' }}
+                        style={{ fontSize: 18, fontWeight: 600, width: 380, color: colors.ink }}
                       />
-                      <Button size="small" type="text" icon={<CheckOutlined style={{ color: '#2ea172' }} />} onClick={saveGroupName} />
-                      <Button size="small" type="text" icon={<CloseOutlined style={{ color: '#e5484d' }} />} onClick={() => setEditingGroupId(null)} />
+                      <Button size="small" type="text" icon={<CheckOutlined style={{ color: colors.success }} />} onClick={saveGroupName} />
+                      <Button size="small" type="text" icon={<CloseOutlined style={{ color: colors.danger }} />} onClick={() => setEditingGroupId(null)} />
                     </Space>
                   ) : (
                     <Space size={6} align="center">
-                      <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+                      <Title level={4} style={{ margin: 0, color: colors.ink }}>
                         {selectedGroupInfo.name}
                       </Title>
                       <Tooltip title="Editar nombre del grupo">
                         <Button
                           type="text"
                           size="small"
-                          icon={<EditOutlined style={{ color: '#6b7280' }} />}
+                          icon={<EditOutlined style={{ color: colors.muted }} />}
                           onClick={e => startEditGroup(selectedGroupInfo, e)}
                         />
                       </Tooltip>
@@ -764,7 +766,7 @@ export default function CatalogoPage() {
                 </Text>
               </>
             ) : (
-              <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+              <Title level={4} style={{ margin: 0, color: colors.ink }}>
                 Todas las cuentas contables
               </Title>
             )}
@@ -784,10 +786,10 @@ export default function CatalogoPage() {
                     { type: 'divider' },
                     {
                       key: 'force',
-                      icon: <ExclamationCircleOutlined style={{ color: '#e5484d' }} />,
+                      icon: <ExclamationCircleOutlined style={{ color: colors.danger }} />,
                       label: (
                         <Tooltip title="Elimina cuentas del sistema con saldo cero aunque tengan historial. Solo para resetear datos de prueba.">
-                          <span style={{ color: '#e5484d' }}>Forzar eliminación (limpieza)</span>
+                          <span style={{ color: colors.danger }}>Forzar eliminación (limpieza)</span>
                         </Tooltip>
                       ),
                       onClick: () => handleBulkDelete(true),
@@ -811,8 +813,8 @@ export default function CatalogoPage() {
                   disabled={complete}
                   onClick={() => handleSeed('complement')}
                   style={complete
-                    ? { borderColor: '#d9d9d9', color: '#9ca3af', cursor: 'not-allowed' }
-                    : { borderColor: '#1faec2', color: '#0a0a0a', ...(fromSetup && !setupDone ? guideHighlight : {}) }}
+                    ? { borderColor: colors.borderStrong, color: colors.muted2, cursor: 'not-allowed' }
+                    : { borderColor: colors.action, color: colors.ink, ...(fromSetup && !setupDone ? guideHighlight : {}) }}
                 >
                   {complete ? `Catálogo GLL completo (${groups.length}/68)` : 'Catálogo GLL'}
                 </Button>
@@ -827,7 +829,6 @@ export default function CatalogoPage() {
               type="primary"
               icon={<PlusOutlined />}
               onClick={openNew}
-              style={{ background: '#1faec2' }}
             >
               Nueva cuenta
             </Button>
@@ -860,8 +861,8 @@ export default function CatalogoPage() {
               }
               status={
                 <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                  {r.balanceType && <Tag color={BALANCE_TYPE_COLOR[r.balanceType] || 'default'} style={{ margin: 0 }}>{r.balanceType}</Tag>}
-                  {!r.isActive && <Tag style={{ margin: 0 }}>Inactiva</Tag>}
+                  {r.balanceType && <Etiqueta color={BALANCE_TYPE_COLOR[r.balanceType] || 'default'} style={{ margin: 0 }}>{r.balanceType}</Etiqueta>}
+                  {!r.isActive && <Etiqueta style={{ margin: 0 }}>Inactiva</Etiqueta>}
                 </span>
               }
               onClick={() => { setEditRecord(r); setModalOpen(true) }}

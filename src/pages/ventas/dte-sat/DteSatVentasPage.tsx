@@ -4,7 +4,7 @@ import { useCompanyStore } from '../../../store/companyStore'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert, Badge, Button, Card, Col, DatePicker, Descriptions, Divider, Drawer, Form, Input, InputNumber,
-  message, Modal, Row, Select, Space, Spin, Steps, Switch, Table, Tabs, Tag, Tooltip, Typography,
+  message, Modal, Row, Select, Space, Spin, Steps, Switch, Table, Tabs, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -34,6 +34,8 @@ import { getTaxes, type Tax } from '../../../api/impuestos'
 import { getEstimates, getInvoices, type Estimate } from '../../../api/facturas'
 import { getUnidadesActivas, type UnidadMedida } from '../../../api/unidades-medida'
 import { useCan } from '../../../auth/can'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { RangePicker } = DatePicker
@@ -42,17 +44,17 @@ const POLL_INTERVAL_MS = 20_000
 
 const statusConfig: Record<SatEmitidosStatus, { label: string; color: string; icon: React.ReactNode }> = {
   pending:   { label: 'Cliente pendiente', color: 'gold',    icon: <WarningOutlined /> },
-  ready:     { label: 'Listo',             color: '#2ea172',   icon: <CheckCircleOutlined /> },
+  ready:     { label: 'Listo',             color: colors.success,   icon: <CheckCircleOutlined /> },
   duplicate: { label: 'Duplicado',         color: 'volcano', icon: <FileTextOutlined /> },
-  posted:    { label: 'Contabilizado',     color: '#1faec2',    icon: <BookOutlined /> },
-  error:     { label: 'Error',             color: '#e5484d',     icon: <WarningOutlined /> },
+  posted:    { label: 'Contabilizado',     color: colors.action,    icon: <BookOutlined /> },
+  error:     { label: 'Error',             color: colors.danger,     icon: <WarningOutlined /> },
 }
 
 const jobStatusConfig: Record<string, { label: string; color: string }> = {
   queued:    { label: 'En cola',    color: 'default' },
   running:   { label: 'Ejecutando', color: 'processing' },
-  succeeded: { label: 'Finalizado', color: '#2ea172' },
-  failed:    { label: 'Error',      color: '#e5484d' },
+  succeeded: { label: 'Finalizado', color: colors.success },
+  failed:    { label: 'Error',      color: colors.danger },
 }
 
 function money(value: unknown, moneda?: string) {
@@ -228,8 +230,8 @@ export default function DteSatVentasPage() {
       setTotal((docsRes as any)?.meta?.total ?? (docsRes as any)?.total ?? 0)
       setJobs(Array.isArray(jobsRes) ? jobsRes : (jobsRes?.data ?? []))
       setStats(statsRes ?? {})
-    } catch {
-      message.error('Error cargando bandeja DTE SAT Emitidos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cargar la bandeja de DTE emitidos'))
     } finally {
       setLoading(false)
     }
@@ -344,7 +346,6 @@ export default function DteSatVentasPage() {
         </div>
       ),
       okText: 'Reactivar',
-      okButtonProps: { style: { background: '#7c3aed', borderColor: '#7c3aed' } },
       cancelText: 'Cancelar',
       async onOk() {
         try {
@@ -800,9 +801,9 @@ export default function DteSatVentasPage() {
       sorter: (a: SatDteEmitidos, b: SatDteEmitidos) => `${a.serie ?? ''}${a.numeroDte ?? ''}`.localeCompare(`${b.serie ?? ''}${b.numeroDte ?? ''}`),
       render: (_: unknown, r: SatDteEmitidos) => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'nowrap' }}>
-          <Tag style={{ fontSize: 10, padding: '0 4px', margin: 0, lineHeight: '18px', flexShrink: 0 }}>
+          <Etiqueta style={{ fontSize: 10, padding: '0 4px', margin: 0, lineHeight: '18px', flexShrink: 0 }}>
             {r.tipoDocumento ?? 'FACT'}
-          </Tag>
+          </Etiqueta>
           <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
             {r.serie ?? '—'} / {r.numeroDte ?? '—'}
           </Text>
@@ -831,16 +832,16 @@ export default function DteSatVentasPage() {
           <Text strong style={{ fontSize: 12, display: 'block' }}>
             {r.nombreReceptor ?? 'Sin nombre'}
             {r.anulado && (
-              <Tag color="#e5484d" icon={<WarningOutlined />} style={{ fontSize: 9, marginLeft: 6, padding: '0 5px', lineHeight: '16px' }}>
+              <Etiqueta color={colors.danger} icon={<WarningOutlined />} style={{ fontSize: 9, marginLeft: 6, padding: '0 5px', lineHeight: '16px' }}>
                 ANULADO
-              </Tag>
+              </Etiqueta>
             )}
             {/* Anulada en la SAT después de registrarse: la venta sigue viva en Lucía */}
             {r.anuladoTrasRegistro && (
               <Tooltip title="La SAT la anuló después de que se registró en Lucía. Anula la factura de venta para que no quede la venta ni su póliza.">
-                <Tag color="#b91c1c" style={{ fontSize: 9, marginLeft: 6, padding: '0 5px', lineHeight: '16px' }}>
+                <Etiqueta color={colors.danger} style={{ fontSize: 9, marginLeft: 6, padding: '0 5px', lineHeight: '16px' }}>
                   ANULAR LA FACTURA
-                </Tag>
+                </Etiqueta>
               </Tooltip>
             )}
           </Text>
@@ -863,10 +864,10 @@ export default function DteSatVentasPage() {
       width: 150,
       render: (_: unknown, r: SatDteEmitidos) => {
         if (r.status === 'error') return (
-          <Tag color="#e5484d" icon={<WarningOutlined />} style={{ fontSize: 10 }}>Error</Tag>
+          <Etiqueta color={colors.danger} icon={<WarningOutlined />} style={{ fontSize: 10 }}>Error</Etiqueta>
         )
         if (r.status === 'duplicate') return (
-          <Tag color="volcano" icon={<FileTextOutlined />} style={{ fontSize: 10 }}>Duplicado</Tag>
+          <Etiqueta color="volcano" icon={<FileTextOutlined />} style={{ fontSize: 10 }}>Duplicado</Etiqueta>
         )
         const s1 = true
         const s2 = !!r.customerId
@@ -885,13 +886,13 @@ export default function DteSatVentasPage() {
               {steps.map((step, i) => (
                 <Tooltip key={i} title={step.tip}>
                   <span style={{ fontSize: 13, lineHeight: 1, cursor: 'default',
-                    color: step.done ? (step.last ? '#2ea172' : '#1faec2') : '#d1d5db' }}>
+                    color: step.done ? (step.last ? colors.success : colors.action) : colors.borderStrong }}>
                     {step.done ? '●' : '○'}
                   </span>
                 </Tooltip>
               ))}
             </div>
-            <Text type={s4 ? undefined : 'secondary'} style={{ fontSize: 10, color: s4 ? '#2ea172' : undefined }}>
+            <Text type={s4 ? undefined : 'secondary'} style={{ fontSize: 10, color: s4 ? colors.success : undefined }}>
               {label}
             </Text>
           </div>
@@ -933,20 +934,20 @@ export default function DteSatVentasPage() {
                   size="small"
                   icon={<EyeOutlined />}
                   onClick={() => r.invoiceId && navigate(`/ventas/facturas/${r.invoiceId}`)}
-                  style={{ fontSize: 11, borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ fontSize: 11, borderColor: colors.action, color: colors.action }}
                 >
                   Ver factura
                 </Button>
               </Tooltip>
             : r.status === 'duplicate'
-              ? <Tag color="volcano" style={{ fontSize: 10 }}>Duplicado</Tag>
+              ? <Etiqueta color="volcano" style={{ fontSize: 10 }}>Duplicado</Etiqueta>
               : can('ventas:facturas:create') ? (
                 <Button
                   size="small"
                   type="primary"
                   icon={<BookOutlined />}
                   onClick={() => openStepper(r)}
-                  style={{ fontSize: 11, background: '#1faec2' }}
+                  style={{ fontSize: 11, background: colors.action }}
                 >
                   Procesar
                 </Button>
@@ -958,7 +959,7 @@ export default function DteSatVentasPage() {
                 size="small"
                 icon={<RollbackOutlined />}
                 onClick={() => handleReactivate(r)}
-                style={{ fontSize: 11, color: '#7c3aed', borderColor: '#c4b5fd' }}
+                style={{ fontSize: 11, color: colors.ink, borderColor: colors.borderStrong }}
               />
             </Tooltip>
           )}
@@ -1017,7 +1018,7 @@ export default function DteSatVentasPage() {
         if (!fin || !row.createdAt) return <Text type="secondary">—</Text>
         const seg = Math.max(0, dayjs(fin).diff(dayjs(row.createdAt), 'second'))
         const txt = seg >= 60 ? `${Math.floor(seg / 60)}m ${seg % 60}s` : `${seg}s`
-        return <Tag color={seg > 300 ? '#e5484d' : seg > 180 ? '#ff7f00' : '#2ea172'} style={{ fontSize: 10 }}>{txt}</Tag>
+        return <Etiqueta color={seg > 300 ? colors.danger : seg > 180 ? colors.accent : colors.success} style={{ fontSize: 10 }}>{txt}</Etiqueta>
       },
     },
     {
@@ -1095,10 +1096,10 @@ export default function DteSatVentasPage() {
                 </div>
                 {stepperIsAnulado
                   ? <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <StopOutlined style={{ color: '#dc2626', fontSize: 14 }} />
-                      <Text strong style={{ fontSize: 16, color: '#dc2626' }}>Q0.00 ANULADA</Text>
+                      <StopOutlined style={{ color: colors.danger, fontSize: 14 }} />
+                      <Text strong style={{ fontSize: 16, color: colors.danger }}>Q0.00 ANULADA</Text>
                     </span>
-                  : <Text strong style={{ fontSize: 18, color: '#1faec2' }}>{money(stepperDte.total, stepperDte.moneda)}</Text>
+                  : <Text strong style={{ fontSize: 18, color: colors.action }}>{money(stepperDte.total, stepperDte.moneda)}</Text>
                 }
               </div>
               <Steps current={stepperStep} size="small" style={{ marginBottom: 14 }} items={[
@@ -1117,7 +1118,7 @@ export default function DteSatVentasPage() {
                 return (
                 <>
                 {isNC0 && (
-                  <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: '#92400e' }}>
+                  <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
                     <strong>Nota de Crédito SAT</strong> — Este DTE ({stepperDte.tipoDocumento}) se registrará como Nota de Crédito (NC-XXXX).
                   </div>
                 )}
@@ -1125,17 +1126,17 @@ export default function DteSatVentasPage() {
                 {/* Toggle Anulada SAT */}
                 <div style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: stepperIsAnulado ? '#fff1f0' : '#f8fafc',
-                  border: `1px solid ${stepperIsAnulado ? '#fca5a5' : '#e2e8f0'}`,
+                  background: stepperIsAnulado ? colors.dangerSoft : colors.neutralSoft,
+                  border: `1px solid ${stepperIsAnulado ? colors.danger : colors.borderStrong}`,
                   borderRadius: 6, padding: '10px 14px', marginBottom: 12,
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <StopOutlined style={{ color: stepperIsAnulado ? '#dc2626' : '#9ca3af', fontSize: 16 }} />
+                    <StopOutlined style={{ color: stepperIsAnulado ? colors.danger : colors.muted2, fontSize: 16 }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: stepperIsAnulado ? '#dc2626' : '#374151' }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: stepperIsAnulado ? colors.danger : colors.inkSoft }}>
                         Factura anulada en SAT
                       </div>
-                      <div style={{ fontSize: 11, color: '#6b7280', marginTop: 1 }}>
+                      <div style={{ fontSize: 11, color: colors.muted, marginTop: 1 }}>
                         Activa si el PDF del SAT tiene sello <strong>ANULADO</strong>. Se registrará con valor Q0.00 y estado Anulada.
                       </div>
                     </div>
@@ -1143,7 +1144,7 @@ export default function DteSatVentasPage() {
                   <Switch
                     checked={stepperIsAnulado}
                     onChange={setStepperIsAnulado}
-                    style={{ background: stepperIsAnulado ? '#dc2626' : undefined }}
+                    style={{ background: stepperIsAnulado ? colors.danger : undefined }}
                   />
                 </div>
                 {stepperIsAnulado && (
@@ -1155,7 +1156,7 @@ export default function DteSatVentasPage() {
                     description="Se creará el registro para cumplimiento legal/fiscal, pero no generará saldo en el cliente ni ingreso contable. No aplica ISR."
                   />
                 )}
-                <Descriptions size="small" column={2} style={{ background: '#f8fafc', padding: 12, borderRadius: 6 }}>
+                <Descriptions size="small" column={2} style={{ background: colors.neutralSoft, padding: 12, borderRadius: 6 }}>
                   <Descriptions.Item label="Tipo">{stepperDte.tipoDocumento ?? 'FACT'}</Descriptions.Item>
                   <Descriptions.Item label="Fecha">
                     {stepperDte.fechaEmision ? String(stepperDte.fechaEmision).substring(0, 10) : '—'}
@@ -1171,7 +1172,7 @@ export default function DteSatVentasPage() {
                   <Descriptions.Item label="Subtotal">{money(stepperDte.subtotal, stepperDte.moneda)}</Descriptions.Item>
                   <Descriptions.Item label="IVA">{money(stepperDte.totalIva, stepperDte.moneda)}</Descriptions.Item>
                   <Descriptions.Item label="Total" span={2}>
-                    <Text strong style={{ fontSize: 14, color: '#1faec2' }}>{money(stepperDte.total, stepperDte.moneda)}</Text>
+                    <Text strong style={{ fontSize: 14, color: colors.action }}>{money(stepperDte.total, stepperDte.moneda)}</Text>
                   </Descriptions.Item>
                   {/* Leyendas y complemento de exportación, tal como vienen del XML
                       certificado: lo mismo que captura el registro individual. */}
@@ -1182,9 +1183,9 @@ export default function DteSatVentasPage() {
                           const conocida = FEL_TIPOS_FRASE.find(
                             x => x.tipoFrase === f.tipoFrase && x.codigoEscenario === f.codigoEscenario)
                           return (
-                            <Tag key={`${f.tipoFrase}-${f.codigoEscenario}`} color="blue" style={{ fontSize: 11, margin: 0 }}>
+                            <Etiqueta key={`${f.tipoFrase}-${f.codigoEscenario}`} color="blue" style={{ fontSize: 11, margin: 0 }}>
                               {conocida?.label ?? `Frase ${f.tipoFrase}-${f.codigoEscenario}`}
-                            </Tag>
+                            </Etiqueta>
                           )
                         })}
                       </Space>
@@ -1197,12 +1198,12 @@ export default function DteSatVentasPage() {
                       <Descriptions.Item label="Exportación" span={2}>
                         <div style={{ fontSize: 12 }}>
                           <div><Text strong>{exp.nombreConsignatario}</Text>
-                            {exp.incoterm && <Tag style={{ fontSize: 10, marginLeft: 6 }}>{incoterm?.label ?? exp.incoterm}</Tag>}
+                            {exp.incoterm && <Etiqueta style={{ fontSize: 10, marginLeft: 6 }}>{incoterm?.label ?? exp.incoterm}</Etiqueta>}
                           </div>
                           {exp.direccionConsignatario && (
-                            <div style={{ color: '#6b7280', fontSize: 11 }}>{exp.direccionConsignatario}</div>
+                            <div style={{ color: colors.muted, fontSize: 11 }}>{exp.direccionConsignatario}</div>
                           )}
-                          <div style={{ color: '#2ea172', fontSize: 11, marginTop: 2 }}>
+                          <div style={{ color: colors.success, fontSize: 11, marginTop: 2 }}>
                             Se registra como exportación, exenta de IVA (Art. 7 núm. 2) y en su bloque del formulario.
                           </div>
                         </div>
@@ -1236,7 +1237,7 @@ export default function DteSatVentasPage() {
                         ? <DocumentLink documentKey={stepperDte.pdfKey} docType="fel-pdf" label="PDF" />
                         : stepperDte.pdfUrl
                           ? <a href={stepperDte.pdfUrl} target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>PDF ↗</a>
-                          : <a href={`https://portal.sat.gob.gt/portal/verificar-fel?uuid=${stepperDte.uuid}`} target="_blank" rel="noreferrer" style={{ color: '#ff7f00' }}>Ver en SAT ↗</a>}
+                          : <a href={`https://portal.sat.gob.gt/portal/verificar-fel?uuid=${stepperDte.uuid}`} target="_blank" rel="noreferrer" style={{ color: colors.accent }}>Ver en SAT ↗</a>}
                     </Space>
                   </Descriptions.Item>
                 </Descriptions>
@@ -1249,7 +1250,7 @@ export default function DteSatVentasPage() {
                 stepperCustomer ? (
                   <div style={{ padding: '16px 0' }}>
                     <div style={{ textAlign: 'center', marginBottom: 12 }}>
-                      <CheckCircleOutlined style={{ fontSize: 44, color: '#2ea172', display: 'block', marginBottom: 10 }} />
+                      <CheckCircleOutlined style={{ fontSize: 44, color: colors.success, display: 'block', marginBottom: 10 }} />
                       <Text strong style={{ fontSize: 15 }}>Cliente vinculado</Text>
                       <br />
                       <Text type="secondary">{stepperCustomer.name} · NIT: {stepperDte.nitReceptor}</Text>
@@ -1376,7 +1377,7 @@ export default function DteSatVentasPage() {
                     />
                   )}
                   {isNC2 && (
-                    <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 12, fontSize: 12, color: '#92400e' }}>
+                    <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 12, fontSize: 12, color: colors.ink }}>
                       <strong>Nota de Crédito</strong> — Se creará como NC-XXXX con saldo acreditado al cliente.
                     </div>
                   )}
@@ -1444,9 +1445,9 @@ export default function DteSatVentasPage() {
                     </Form.Item>
                   )}
                   {!isNC2 && !stepperIsAnulado && stepperIsrTax && stepperIsrAmount > 0 && (
-                    <div style={{ background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: 6, padding: '8px 12px', marginBottom: 12 }}>
+                    <div style={{ background: colors.neutralSoft, border: '1px solid #c4b5fd', borderRadius: 6, padding: '8px 12px', marginBottom: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, color: '#5b21b6', fontWeight: 600 }}>ISR Retención ({stepperIsrTax.name})</span>
+                        <span style={{ fontSize: 12, color: colors.ink, fontWeight: 600 }}>ISR Retención ({stepperIsrTax.name})</span>
                         {editingStepperIsr ? (
                           <Space size={4}>
                             <input
@@ -1456,18 +1457,18 @@ export default function DteSatVentasPage() {
                               onBlur={e => { setStepperIsrAmount(Math.max(0, Number(e.target.value))); setEditingStepperIsr(false) }}
                               autoFocus
                             />
-                            <Button size="small" type="link" style={{ padding: 0, color: '#7c3aed' }} onClick={() => setEditingStepperIsr(false)}>Aceptar</Button>
+                            <Button size="small" type="link" style={{ padding: 0, color: colors.ink }} onClick={() => setEditingStepperIsr(false)}>Aceptar</Button>
                           </Space>
                         ) : (
                           <Space size={4}>
-                            <span style={{ fontSize: 12, color: '#5b21b6' }}>Q {stepperIsrAmount.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</span>
-                            <Button size="small" type="link" style={{ padding: 0, color: '#7c3aed', fontSize: 11 }} onClick={() => setEditingStepperIsr(true)}>Editar</Button>
+                            <span style={{ fontSize: 12, color: colors.ink }}>Q {stepperIsrAmount.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</span>
+                            <Button size="small" type="link" style={{ padding: 0, color: colors.ink, fontSize: 11 }} onClick={() => setEditingStepperIsr(true)}>Editar</Button>
                           </Space>
                         )}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, paddingTop: 4, borderTop: '1px dashed #c4b5fd' }}>
-                        <span style={{ fontSize: 11, color: '#7c3aed' }}>Neto a Cobrar</span>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: '#5b21b6' }}>Q {(Number(stepperDte?.total ?? 0) - stepperIsrAmount).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</span>
+                        <span style={{ fontSize: 11, color: colors.ink }}>Neto a Cobrar</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: colors.ink }}>Q {(Number(stepperDte?.total ?? 0) - stepperIsrAmount).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   )}
@@ -1487,15 +1488,15 @@ export default function DteSatVentasPage() {
                 return (
                 <div style={{ textAlign: 'center', padding: '20px 0' }}>
                   {stepperIsAnulado
-                    ? <StopOutlined style={{ fontSize: 52, color: '#dc2626', marginBottom: 14 }} />
-                    : <CheckCircleOutlined style={{ fontSize: 52, color: '#2ea172', marginBottom: 14 }} />
+                    ? <StopOutlined style={{ fontSize: 52, color: colors.danger, marginBottom: 14 }} />
+                    : <CheckCircleOutlined style={{ fontSize: 52, color: colors.success, marginBottom: 14 }} />
                   }
                   <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 6 }}>
                     {stepperIsAnulado ? 'DTE Registrado como ANULADO' : 'DTE Procesado Correctamente'}
                   </Text>
                   <div style={{
-                    background: stepperIsAnulado ? '#fff1f0' : '#e8f5ef',
-                    border: `1px solid ${stepperIsAnulado ? '#fca5a5' : '#c3e5d8'}`,
+                    background: stepperIsAnulado ? colors.dangerSoft : colors.successSoft,
+                    border: `1px solid ${stepperIsAnulado ? colors.danger : colors.successSoft}`,
                     borderRadius: 8, padding: '12px 32px', display: 'inline-block', textAlign: 'left', marginTop: 8,
                   }}>
                     <div>
@@ -1503,11 +1504,11 @@ export default function DteSatVentasPage() {
                       <Text strong>{invoiceNumber}</Text>
                     </div>
                     {(stepperResult.invoice as any)?.journalEntryId && (
-                      <div><Text type="secondary">Póliza:</Text> <Text strong style={{ color: '#2ea172' }}>Generada automáticamente</Text></div>
+                      <div><Text type="secondary">Póliza:</Text> <Text strong style={{ color: colors.success }}>Generada automáticamente</Text></div>
                     )}
                     <div>
                       <Text type="secondary">Total registrado:</Text>{' '}
-                      <Text strong style={{ color: stepperIsAnulado ? '#dc2626' : undefined }}>
+                      <Text strong style={{ color: stepperIsAnulado ? colors.danger : undefined }}>
                         {stepperIsAnulado ? 'Q0.00 (ANULADA)' : money(stepperDte?.total, stepperDte?.moneda)}
                       </Text>
                     </div>
@@ -1534,7 +1535,7 @@ export default function DteSatVentasPage() {
               </Button>
               <Space>
                 {stepperStep === 0 && (
-                  <Button type="primary" style={{ background: '#1faec2' }} onClick={() => setStepperStep(1)}>
+                  <Button type="primary" onClick={() => setStepperStep(1)}>
                     Siguiente →
                   </Button>
                 )}
@@ -1542,7 +1543,7 @@ export default function DteSatVentasPage() {
                   <Tooltip title={stepperCustomer && !stepperCustomer.receivableAccountId
                     ? 'Configura la Cuenta CxC del cliente antes de continuar'
                     : undefined}>
-                    <Button type="primary" style={{ background: '#1faec2' }}
+                    <Button type="primary" style={{ background: colors.action }}
                       disabled={!stepperCustomer || !stepperCustomer.receivableAccountId || stepperLoading}
                       onClick={() => {
                         if (stepperCustomer) {
@@ -1558,7 +1559,7 @@ export default function DteSatVentasPage() {
                 )}
                 {stepperStep === 2 && can('ventas:facturas:create') && (
                   <Button type="primary" icon={<BookOutlined />} loading={stepperLoading}
-                    style={{ background: '#1faec2' }} onClick={handlePost}>
+                    onClick={handlePost}>
                     Registrar y Contabilizar
                   </Button>
                 )}
@@ -1571,7 +1572,7 @@ export default function DteSatVentasPage() {
                     }}>
                       Procesar siguiente DTE
                     </Button>
-                    <Button type="primary" style={{ background: '#1faec2' }} onClick={closeStepper}>
+                    <Button type="primary" onClick={closeStepper}>
                       Cerrar
                     </Button>
                   </Space>
@@ -1600,7 +1601,7 @@ export default function DteSatVentasPage() {
               {can('ventas:clientes:create') && (
                 <Button type="primary" icon={<ThunderboltOutlined />} loading={bulkCustomerRunning}
                   disabled={bulkCustomerRunning || bulkCustomerRows.every(r => r.status === 'ok')}
-                  onClick={handleBulkCustomerPost} style={{ background: '#1B3A6B' }}>
+                  onClick={handleBulkCustomerPost}>
                   Registrar todos
                 </Button>
               )}
@@ -1609,11 +1610,11 @@ export default function DteSatVentasPage() {
         }
       >
         {/* Configuración común */}
-        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+        <div style={{ background: colors.neutralSoft, border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
           <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 10 }}>Configuración común (se aplica a todos)</Text>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 180px', gap: '8px 12px', marginBottom: 10 }}>
             <div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>Cuenta por cobrar (CxC) <span style={{ color: '#ef4444' }}>*</span></div>
+              <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>Cuenta por cobrar (CxC) <span style={{ color: colors.danger }}>*</span></div>
               <Select showSearch allowClear size="small" style={{ width: '100%' }} placeholder="1130 — Clientes"
                 value={bulkCommonCxC} onChange={setBulkCommonCxC}
                 filterOption={(input, opt) => String(opt?.label ?? '').toLowerCase().includes(input.toLowerCase())}
@@ -1621,7 +1622,7 @@ export default function DteSatVentasPage() {
                   .map(a => ({ value: a.id, label: `${a.code} — ${a.name}` }))} />
             </div>
             <div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>Cuenta de ingresos</div>
+              <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>Cuenta de ingresos</div>
               <Select showSearch allowClear size="small" style={{ width: '100%' }} placeholder="Busca por código o nombre"
                 value={bulkCommonIngreso} onChange={setBulkCommonIngreso}
                 filterOption={(input, opt) => String(opt?.label ?? '').toLowerCase().includes(input.toLowerCase())}
@@ -1629,14 +1630,14 @@ export default function DteSatVentasPage() {
                   .map(a => ({ value: a.id, label: `${a.code} — ${a.name}` }))} />
             </div>
             <div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>Impuesto IVA</div>
+              <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>Impuesto IVA</div>
               <Select showSearch allowClear size="small" style={{ width: '100%' }} placeholder="12% — Tasa general"
                 value={bulkCommonTax} onChange={setBulkCommonTax}
                 filterOption={(input, opt) => String(opt?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={taxes.map(t => ({ value: t.code, label: t.subtype === 'exempt' ? `Exento — ${t.name}` : `${Number(t.rate)}% — ${t.name}` }))} />
             </div>
             <div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>Términos de pago</div>
+              <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>Términos de pago</div>
               <Select size="small" style={{ width: '100%' }} value={bulkCommonTerms} onChange={setBulkCommonTerms}
                 options={Object.entries(PAYMENT_TERMS_CONFIG).map(([k, v]) => ({ value: k, label: v }))} />
             </div>
@@ -1666,8 +1667,8 @@ export default function DteSatVentasPage() {
               title: 'NIT receptor', dataIndex: 'nitReceptor', width: 120, fixed: 'left',
               render: (nit: string, row: BulkCustomerRow) => (
                 <Space size={4}>
-                  <Tag style={{ fontFamily: 'monospace', fontSize: 11, margin: 0 }}>{nit}</Tag>
-                  {row.currency !== 'GTQ' && <Tag color="blue" style={{ fontSize: 10, margin: 0 }}>{row.currency}</Tag>}
+                  <Etiqueta style={{ fontFamily: 'monospace', fontSize: 11, margin: 0 }}>{nit}</Etiqueta>
+                  {row.currency !== 'GTQ' && <Etiqueta color="blue" style={{ fontSize: 10, margin: 0 }}>{row.currency}</Etiqueta>}
                 </Space>
               ),
             },
@@ -1716,15 +1717,15 @@ export default function DteSatVentasPage() {
             },
             {
               title: 'DTEs', dataIndex: 'dteCount', width: 50, align: 'center',
-              render: (n: number) => <Badge count={n} color="#6b7280" />,
+              render: (n: number) => <Badge count={n} color={colors.muted} />,
             },
             {
               title: 'Estado', dataIndex: 'status', width: 130, fixed: 'right',
               render: (status: BulkCustomerRow['status'], row: BulkCustomerRow) => {
-                if (status === 'ok')         return <Tag color="success" style={{ fontSize: 11 }}>Creado</Tag>
-                if (status === 'processing') return <Tag color="processing" style={{ fontSize: 11 }}>Creando…</Tag>
-                if (status === 'error')      return <Tooltip title={row.errorMsg}><Tag color="error" style={{ fontSize: 11 }}>Error</Tag></Tooltip>
-                return <Tag style={{ fontSize: 11 }}>Pendiente</Tag>
+                if (status === 'ok')         return <Etiqueta color="success" style={{ fontSize: 11 }}>Creado</Etiqueta>
+                if (status === 'processing') return <Etiqueta color="processing" style={{ fontSize: 11 }}>Creando…</Etiqueta>
+                if (status === 'error')      return <Tooltip title={row.errorMsg}><Etiqueta color="error" style={{ fontSize: 11 }}>Error</Etiqueta></Tooltip>
+                return <Etiqueta style={{ fontSize: 11 }}>Pendiente</Etiqueta>
               },
             },
           ]}
@@ -1739,7 +1740,7 @@ export default function DteSatVentasPage() {
         <Modal
           open={batchOpen}
           width={920}
-          title={<Space><ThunderboltOutlined style={{ color: '#2ea172' }} />Registro masivo — {batchRows.length} DTE{batchRows.length > 1 ? 's' : ''}</Space>}
+          title={<Space><ThunderboltOutlined style={{ color: colors.success }} />Registro masivo — {batchRows.length} DTE{batchRows.length > 1 ? 's' : ''}</Space>}
           footer={null}
           maskClosable={false}
           onCancel={() => { if (!batchRunning) { setBatchOpen(false); setBatchRows([]) } }}
@@ -1755,7 +1756,7 @@ export default function DteSatVentasPage() {
               <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, tableLayout: 'fixed' }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                  <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid #e2e8f0' }}>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 230 }}>Cliente / DTE</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 240 }}>Cuenta de ingreso</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 90 }}>Unidad</th>
@@ -1787,10 +1788,10 @@ export default function DteSatVentasPage() {
                             options={incomeAccounts.map(a => ({ value: a.id, label: `${a.code} — ${a.name}` }))}
                           />
                         ) : (
-                          <Text style={{ fontSize: 11, color: '#6b7280' }}>{row.accountLabel ?? '—'}</Text>
+                          <Text style={{ fontSize: 11, color: colors.muted }}>{row.accountLabel ?? '—'}</Text>
                         )}
                         {row.missing && row.status === 'pending' && (
-                          <div style={{ color: '#ff7f00', fontSize: 10, marginTop: 2 }}>⚠ {row.missing}</div>
+                          <div style={{ color: colors.accent, fontSize: 10, marginTop: 2 }}>⚠ {row.missing}</div>
                         )}
                       </td>
                       <td style={{ padding: '4px 6px' }}>
@@ -1800,7 +1801,7 @@ export default function DteSatVentasPage() {
                             onChange={val => setBatchRows(prev => prev.map(r => r.id === row.id ? { ...r, defaultUnit: val ?? undefined } : r))}
                             options={unidades.map(u => ({ value: u.code, label: u.code }))} />
                         ) : (
-                          <Text style={{ fontSize: 11, color: '#6b7280' }}>{row.defaultUnit ?? '—'}</Text>
+                          <Text style={{ fontSize: 11, color: colors.muted }}>{row.defaultUnit ?? '—'}</Text>
                         )}
                       </td>
                       <td style={{ padding: '4px 6px' }}>
@@ -1813,17 +1814,17 @@ export default function DteSatVentasPage() {
                             onChange={val => setBatchRows(prev => prev.map(r => r.id === row.id ? { ...r, accountingDate: val ?? dayjs() } : r))}
                           />
                         ) : (
-                          <Text style={{ fontSize: 11, color: '#6b7280' }}>{row.accountingDate?.format('DD/MM/YYYY') ?? '—'}</Text>
+                          <Text style={{ fontSize: 11, color: colors.muted }}>{row.accountingDate?.format('DD/MM/YYYY') ?? '—'}</Text>
                         )}
                       </td>
                       <td style={{ padding: '6px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{money(row.total, row.moneda)}</td>
                       <td style={{ padding: '6px 10px', textAlign: 'center' }}>
-                        {row.status === 'pending' && !row.missing && <Tag color="default" style={{ fontSize: 10 }}>Pendiente</Tag>}
-                        {row.status === 'pending' && row.missing  && <Tag color="warning" style={{ fontSize: 10 }}>Sin cuenta</Tag>}
-                        {row.status === 'processing'              && <Tag color="processing" style={{ fontSize: 10 }}>Procesando…</Tag>}
-                        {row.status === 'ok'                      && <Tag color="success" style={{ fontSize: 10 }}>✓ {row.result}</Tag>}
-                        {row.status === 'skipped'                 && <Tooltip title={row.error}><Tag color="orange" style={{ fontSize: 10 }}>↓ Ya registrada</Tag></Tooltip>}
-                        {row.status === 'error'                   && <Tooltip title={row.error}><Tag color="error" style={{ fontSize: 10 }}>✗ Error</Tag></Tooltip>}
+                        {row.status === 'pending' && !row.missing && <Etiqueta color="default" style={{ fontSize: 10 }}>Pendiente</Etiqueta>}
+                        {row.status === 'pending' && row.missing  && <Etiqueta color="warning" style={{ fontSize: 10 }}>Sin cuenta</Etiqueta>}
+                        {row.status === 'processing'              && <Etiqueta color="processing" style={{ fontSize: 10 }}>Procesando…</Etiqueta>}
+                        {row.status === 'ok'                      && <Etiqueta color="success" style={{ fontSize: 10 }}>✓ {row.result}</Etiqueta>}
+                        {row.status === 'skipped'                 && <Tooltip title={row.error}><Etiqueta color="orange" style={{ fontSize: 10 }}>↓ Ya registrada</Etiqueta></Tooltip>}
+                        {row.status === 'error'                   && <Tooltip title={row.error}><Etiqueta color="error" style={{ fontSize: 10 }}>✗ Error</Etiqueta></Tooltip>}
                       </td>
                     </tr>
                   ))}
@@ -1840,10 +1841,10 @@ export default function DteSatVentasPage() {
                     </Text>
                   )}
                   {allDone && (
-                    <Text style={{ fontSize: 12, color: '#2ea172' }}>
+                    <Text style={{ fontSize: 12, color: colors.success }}>
                       ✓ {batchRows.filter(r => r.status === 'ok').length} registrado{batchRows.filter(r => r.status === 'ok').length !== 1 ? 's' : ''}
-                      {batchRows.some(r => r.status === 'skipped') && <span style={{ color: '#ff7f00' }}> · {batchRows.filter(r => r.status === 'skipped').length} ya registrada{batchRows.filter(r => r.status === 'skipped').length !== 1 ? 's' : ''} (omitida{batchRows.filter(r => r.status === 'skipped').length !== 1 ? 's' : ''})</span>}
-                      {batchRows.some(r => r.status === 'error') && <span style={{ color: '#e5484d' }}> · {batchRows.filter(r => r.status === 'error').length} con error</span>}
+                      {batchRows.some(r => r.status === 'skipped') && <span style={{ color: colors.accent }}> · {batchRows.filter(r => r.status === 'skipped').length} ya registrada{batchRows.filter(r => r.status === 'skipped').length !== 1 ? 's' : ''} (omitida{batchRows.filter(r => r.status === 'skipped').length !== 1 ? 's' : ''})</span>}
+                      {batchRows.some(r => r.status === 'error') && <span style={{ color: colors.danger }}> · {batchRows.filter(r => r.status === 'error').length} con error</span>}
                     </Text>
                   )}
                 </div>
@@ -1852,12 +1853,12 @@ export default function DteSatVentasPage() {
                   {!allDone ? (
                     <Button type="primary" icon={<ThunderboltOutlined />} loading={batchRunning}
                       disabled={!canProcess}
-                      style={{ background: canProcess ? '#2ea172' : undefined, borderColor: canProcess ? '#2ea172' : undefined }}
+                      style={{ background: canProcess ? colors.success : undefined, borderColor: canProcess ? colors.success : undefined }}
                       onClick={handleBatchPost}>
                       Registrar {batchRows.filter(r => !r.missing && r.accountId).length} DTE{batchRows.filter(r => !r.missing && r.accountId).length !== 1 ? 's' : ''}
                     </Button>
                   ) : (
-                    <Button type="primary" style={{ background: '#1faec2' }}
+                    <Button type="primary"
                       onClick={() => { setBatchOpen(false); setBatchRows([]) }}>
                       Cerrar
                     </Button>
@@ -1878,7 +1879,7 @@ export default function DteSatVentasPage() {
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexShrink: 0 }}>
-              <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+              <Title level={4} style={{ margin: 0, color: colors.ink }}>
                 DTE SAT — Emitidos{hasRunningJobs && <Spin size="small" style={{ marginLeft: 8 }} />}
               </Title>
               <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
@@ -1887,15 +1888,15 @@ export default function DteSatVentasPage() {
               </Text>
             </div>
             {!satCredentials.satNit ? (
-              <div style={{ fontSize: 11, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ Configura las credenciales SAT de esta empresa en <strong>Configuración → Configuración fiscal</strong>
               </div>
             ) : satCredentials.nivel === 'organizacion' ? (
-              <div style={{ fontSize: 11, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ NIT {satCredentials.satNit} — configurado a nivel organización, no de esta empresa
               </div>
             ) : (
-              <div style={{ fontSize: 11, color: '#2ea172', background: '#e8f5ef', border: '1px solid #c3e5d8', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.success, background: colors.successSoft, border: '1px solid #c3e5d8', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ✓ NIT {satCredentials.satNit} configurado para {activeCompany?.legalName ?? 'esta empresa'}
               </div>
             )}
@@ -1943,14 +1944,14 @@ export default function DteSatVentasPage() {
             {can('ventas:facturas:create') && (
               <Button type="primary" htmlType="submit" icon={<ApiOutlined />} loading={importing}
                 disabled={!satCredentials.satNit}
-                style={{ background: '#1faec2' }}>
+               >
                 Importar Emitidos
               </Button>
             )}
           </Form.Item>
           </div>
           <Form.Item style={{ marginBottom: 0 }}>
-            <span style={{ fontSize: 11, color: '#6b7280' }}>
+            <span style={{ fontSize: 11, color: colors.muted }}>
               ⚠️ SAT permite máximo 3 meses por importación
             </span>
           </Form.Item>
@@ -1968,9 +1969,9 @@ export default function DteSatVentasPage() {
                 <FileTextOutlined />
                 Documentos SAT
                 {pendingToProcess > 0 && (
-                  <Tag color="gold" style={{ fontSize: 10, marginInlineEnd: 0 }}>
+                  <Etiqueta color="gold" style={{ fontSize: 10, marginInlineEnd: 0 }}>
                     {pendingToProcess} por procesar
-                  </Tag>
+                  </Etiqueta>
                 )}
               </Space>
             ),
@@ -1998,25 +1999,25 @@ export default function DteSatVentasPage() {
                         {cfg.label}{stats[key]?.count ? ` (${stats[key].count})` : ''}
                       </Button>
                     ))}
-                    <Badge count={dteActiveCount} size="small" color="#1faec2" offset={[-4, 4]}>
+                    <Badge count={dteActiveCount} size="small" color={colors.action} offset={[-4, 4]}>
                       <Button size="small" icon={<FilterOutlined />} onClick={openDteFilters}
-                        style={dteActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}>
+                        style={dteActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}>
                         Filtros
                       </Button>
                     </Badge>
                     {(stats.pending?.count ?? 0) > 0 && !statusFilter && (
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#fffbeb', border: '1px solid #fbbf24', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: '#92400e', cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.accentSoft, border: '1px solid #fbbf24', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.ink, cursor: 'pointer' }}
                         onClick={openBulkCustomerModal}
                         title="Crear de una vez los clientes que faltan, agrupados por NIT"
                       >
-                        <WarningOutlined style={{ color: '#f59e0b' }} />
+                        <WarningOutlined style={{ color: colors.accent }} />
                         <span><strong>{stats.pending.count}</strong> clientes pendientes — <strong>Registrar en lote</strong></span>
                       </div>
                     )}
                     {(stats.ready?.count ?? 0) > 0 && !statusFilter && (
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#e8f5ef', border: '1px solid #6ee7b7', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: '#065f46', cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.successSoft, border: '1px solid #6ee7b7', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.success, cursor: 'pointer' }}
                         onClick={async () => {
                           // Como en recibidos: abre la pantalla de registro masivo con
                           // TODAS las listas, no solo filtra el listado.
@@ -2024,7 +2025,7 @@ export default function DteSatVentasPage() {
                           openBatchModal((res.data ?? []).filter(isBatchable))
                         }}
                       >
-                        <CheckCircleOutlined style={{ color: '#2ea172' }} />
+                        <CheckCircleOutlined style={{ color: colors.success }} />
                         <span><strong>{stats.ready.count} facturas listas</strong> — Registrar en lote</span>
                       </div>
                     )}
@@ -2050,7 +2051,7 @@ export default function DteSatVentasPage() {
                       <Button
                         size="small"
                         icon={<ThunderboltOutlined />}
-                        style={{ background: '#2ea172', borderColor: '#2ea172', color: '#fff' }}
+                        style={{ background: colors.success, borderColor: colors.success, color: colors.surface }}
                         onClick={() => openBatchModal()}
                       >
                         Registrar {selectedIds.length} seleccionado{selectedIds.length > 1 ? 's' : ''}
@@ -2091,10 +2092,10 @@ export default function DteSatVentasPage() {
                   renderMobileCard={(r: SatDteEmitidos) => {
                     const money = `${r.moneda && r.moneda !== 'GTQ' ? r.moneda + ' ' : 'Q '}${Number(r.total).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
                     const estado = r.anulado
-                      ? <Tag color="red" style={{ margin: 0 }}>Anulado</Tag>
-                      : r.status === 'posted' ? <Tag color="green" style={{ margin: 0 }}>Contabilizado</Tag>
-                      : r.status === 'duplicate' ? <Tag color="orange" style={{ margin: 0 }}>Duplicado</Tag>
-                      : <Tag style={{ margin: 0 }}>Pendiente</Tag>
+                      ? <Etiqueta color="red" style={{ margin: 0 }}>Anulado</Etiqueta>
+                      : r.status === 'posted' ? <Etiqueta color="green" style={{ margin: 0 }}>Contabilizado</Etiqueta>
+                      : r.status === 'duplicate' ? <Etiqueta color="orange" style={{ margin: 0 }}>Duplicado</Etiqueta>
+                      : <Etiqueta style={{ margin: 0 }}>Pendiente</Etiqueta>
                     return (
                       <MobileCard
                         title={r.nombreReceptor || '—'}
@@ -2146,14 +2147,14 @@ export default function DteSatVentasPage() {
 
       {/* Drawer filtros avanzados */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados — DTE SAT</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados — DTE SAT</span></Space>}
         open={dteFilterOpen}
         onClose={() => setDteFilterOpen(false)}
         width={480}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearDteFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyDteFilters2}>
+            <Button type="primary" onClick={applyDteFilters2}>
               Aplicar{dteActiveCount > 0 ? ` (${dteActiveCount})` : ''}
             </Button>
           </div>

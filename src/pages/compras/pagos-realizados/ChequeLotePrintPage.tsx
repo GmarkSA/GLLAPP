@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getPagoRealizado, getBankPaymentConfigByAccount, type VendorPayment, type PrinterType } from '../../../api/pagosRealizados'
 import type { CheckLayoutPositions } from '../../../components/CheckLayoutEditor'
+import { colors } from '../../../styles/theme'
 
 const CPI_FONT: Record<number, string> = {
   10: '11pt', 12: '9pt', 15: '7.5pt', 17: '6.5pt', 20: '5.5pt',
@@ -119,7 +120,7 @@ export default function ChequeLotePrintPage() {
   }, [loading, checks])
 
   if (loading) return <div style={{ padding: 40, fontFamily: 'Arial' }}>Cargando {ids.length} cheque{ids.length > 1 ? 's' : ''}…</div>
-  if (error)   return <div style={{ padding: 40, color: '#e5484d', fontFamily: 'Arial' }}>{error}</div>
+  if (error)   return <div style={{ padding: 40, color: colors.danger, fontFamily: 'Arial' }}>{error}</div>
 
   // Determinar el formato del primer cheque para la regla @page
   const firstFmt = CHECK_FORMATS[detectFormat(checks[0]?.payment.bankName)] ?? CHECK_FORMATS.generic
@@ -237,7 +238,7 @@ export default function ChequeLotePrintPage() {
               }}
             >
               {/* Nro de cheque en pantalla (no imprime) */}
-              <div style={{ position: 'absolute', top: 2, left: 2, fontSize: 9, color: '#aaa', fontFamily: 'Arial' }}
+              <div style={{ position: 'absolute', top: 2, left: 2, fontSize: 9, color: colors.muted2, fontFamily: 'Arial' }}
                    className="screen-only">
                 #{idx + 1} — {payment.checkNumber ?? payment.paymentNumber}
               </div>

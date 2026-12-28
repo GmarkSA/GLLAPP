@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   message, Tabs, Tooltip, Drawer, InputNumber, Divider, Badge, Select,
 } from 'antd'
 import {
@@ -19,6 +19,8 @@ import { useCan } from '../../../auth/can'
 import { fmtQ } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -88,8 +90,8 @@ export default function NotasCreditoProveedorPage() {
       const res = await getCreditNotes(params)
       setData(res.data ?? [])
       setTotal(res.total ?? 0)
-    } catch {
-      message.error('Error cargando notas de crédito')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las notas de crédito'))
       setData([]); setTotal(0)
     } finally { setLoading(false) }
   }, [page, search, statusTab])
@@ -101,12 +103,12 @@ export default function NotasCreditoProveedorPage() {
       await voidBill(r.id)
       message.success('Nota de crédito anulada')
       load()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo anular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo anular')) }
   }
 
   const handleDelete = async (id: string) => {
     try { await deleteBill(id); message.success('Eliminada'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const openFilters = () => { setNcpDraft(ncpFilters); setNcpFilterOpen(true) }
@@ -117,7 +119,7 @@ export default function NotasCreditoProveedorPage() {
     {
       title: '# Nota', dataIndex: 'invoiceNumber', width: 150, fixed: 'left',
       sorter: (a, b) => (a.invoiceNumber ?? '').localeCompare(b.invoiceNumber ?? ''),
-      render: (v: string) => <Text strong style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text>,
+      render: (v: string) => <Text strong style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{v}</Text>,
     },
     {
       title: '# Doc. Proveedor', dataIndex: 'vendorInvoiceNumber', width: 150,
@@ -160,17 +162,17 @@ export default function NotasCreditoProveedorPage() {
         if (cur !== 'GTQ' && Number(r.exchangeRate) > 1) {
           return (
             <div style={{ textAlign: 'right' }}>
-              <Text style={{ fontSize: 13, color: '#e5484d', fontWeight: 700 }}>
+              <Text style={{ fontSize: 13, color: colors.danger, fontWeight: 700 }}>
                 {cur} {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
               <br />
-              <Text style={{ fontSize: 11, color: '#6b7280' }}>
+              <Text style={{ fontSize: 11, color: colors.muted }}>
                 Q {(Number(v) * Number(r.exchangeRate)).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </div>
           )
         }
-        return <Text strong style={{ color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</Text>
+        return <Text strong style={{ color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>{fmtQ(v)}</Text>
       },
     },
     {
@@ -178,7 +180,7 @@ export default function NotasCreditoProveedorPage() {
       sorter: (a, b) => (a.status ?? '').localeCompare(b.status ?? ''),
       render: (v: BillStatus) => {
         const cfg = BILL_STATUS_CONFIG[v]
-        return cfg ? <Tag color={cfg.color}>{cfg.label}</Tag> : <Tag>{v}</Tag>
+        return cfg ? <Etiqueta color={cfg.color}>{cfg.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
       },
     },
     {
@@ -206,25 +208,25 @@ export default function NotasCreditoProveedorPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FileTextOutlined style={{ fontSize: 24, color: '#e5484d' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Notas de Crédito — Proveedor</Title>
-            <Text type="secondary">Documentos que reducen saldo a pagar a proveedor</Text>
-          </div>
-        </div>
-        {can('compras:facturas:create') && (
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => navigate('/compras/notas-credito-proveedor/nueva')}
-            style={{ background: '#e5484d', borderColor: '#e5484d' }}
-          >
-            Nueva nota de crédito
-          </Button>
+      <PageHeader
+        icon={<FileTextOutlined />}
+        title="Notas de Crédito — Proveedor"
+        subtitle="Documentos que reducen saldo a pagar a proveedor"
+        actions={(
+          <>
+          {can('compras:facturas:create') && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate('/compras/notas-credito-proveedor/nueva')}
+             
+            >
+              Nueva nota de crédito
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       <Card
         bordered={false}
@@ -240,7 +242,7 @@ export default function NotasCreditoProveedorPage() {
             <Space wrap style={{ paddingBottom: 8 }}>
               <Input
                 placeholder="Buscar número, proveedor, serie FEL..."
-                prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+                prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
                 style={{ width: 260 }}
                 value={search}
                 onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -252,7 +254,7 @@ export default function NotasCreditoProveedorPage() {
                   size="small"
                   icon={<FilterOutlined />}
                   onClick={openFilters}
-                  style={activeCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+                  style={activeCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
                 >
                   Filtros
                 </Button>
@@ -288,7 +290,7 @@ export default function NotasCreditoProveedorPage() {
                   </span>
                 }
                 amount={fmtQ(Number(r.total) * Number(r.exchangeRate ?? 1))}
-                status={cfg ? <Tag color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Tag> : undefined}
+                status={cfg ? <Etiqueta color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Etiqueta> : undefined}
                 onClick={() => navigate(`/compras/notas-credito-proveedor/${r.id}`)}
               />
             )
@@ -316,18 +318,18 @@ export default function NotasCreditoProveedorPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyFilters}>Aplicar</Button>
+            <Button type="primary" onClick={applyFilters}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Proveedor</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Proveedor</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="Nombre proveedor" size="small" value={ncpDraft.filterVendor ?? ''} onChange={e => setNcpDraft(d => ({ ...d, filterVendor: e.target.value || undefined }))} allowClear />
           <Input placeholder="NIT proveedor" size="small" value={ncpDraft.filterVendorTaxId ?? ''} onChange={e => setNcpDraft(d => ({ ...d, filterVendorTaxId: e.target.value || undefined }))} allowClear />
           <Input placeholder="# Nota de crédito" size="small" value={ncpDraft.filterInvoiceNumber ?? ''} onChange={e => setNcpDraft(d => ({ ...d, filterInvoiceNumber: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Clasificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Select
             mode="multiple" size="small" placeholder="Estado"
@@ -345,7 +347,7 @@ export default function NotasCreditoProveedorPage() {
           />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Monto</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Monto</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={ncpDraft.filterTotalMin ?? null} onChange={v => setNcpDraft(d => ({ ...d, filterTotalMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={ncpDraft.filterTotalMax ?? null} onChange={v => setNcpDraft(d => ({ ...d, filterTotalMax: v ?? null }))} min={0} prefix="Q" />

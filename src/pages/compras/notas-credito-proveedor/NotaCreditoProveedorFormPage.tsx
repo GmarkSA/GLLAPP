@@ -3,7 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, Input, Button,
   Card, Breadcrumb, Typography, Spin, Divider, message,
-  Tag, Space, Table,
+  Space, Table,
 } from 'antd'
 import {
   SaveOutlined, CheckOutlined, HomeOutlined,
@@ -26,6 +26,8 @@ import LineItemsEditor, {
   calcTotals,
 } from '../../../components/DocumentForm/LineItemsEditor'
 import PaymentTermsSelect, { getPaymentTermDays } from '../../../components/PaymentTermsSelect'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text } = Typography
 const { Option } = Select
@@ -279,7 +281,7 @@ export default function NotaCreditoProveedorFormPage() {
       message.success('Guardada como borrador')
       navigate(`/compras/notas-credito-proveedor/${result.id}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -294,7 +296,7 @@ export default function NotaCreditoProveedorFormPage() {
       message.success('Nota de crédito abierta — póliza de reversión generada')
       navigate(`/compras/notas-credito-proveedor/${docId}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al abrir')
+      message.error(mensajeDeError(e, 'No se pudo abrir'))
     } finally { setApproving(false) }
   }
 
@@ -308,8 +310,8 @@ export default function NotaCreditoProveedorFormPage() {
         setJournalEntry(je)
       }
       message.success('Póliza regenerada')
-    } catch (e: any) {
-      message.error('Error: ' + (e?.response?.data?.message ?? 'intente de nuevo'))
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo regenerar la póliza. Intente de nuevo.'))
     } finally { setRegenerating(false) }
   }
 
@@ -319,7 +321,7 @@ export default function NotaCreditoProveedorFormPage() {
       await voidBill(id)
       message.success('Nota de crédito anulada')
       navigate('/compras/notas-credito-proveedor')
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error al anular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo anular')) }
   }
 
   if (loading) return (
@@ -338,33 +340,33 @@ export default function NotaCreditoProveedorFormPage() {
         <Breadcrumb items={[
           { title: <Link to="/"><HomeOutlined /></Link> },
           { title: <Link to="/compras/notas-credito-proveedor">Notas de Crédito Proveedor</Link> },
-          { title: <span style={{ color: '#e5484d' }}>{id ? 'Editar' : 'Nueva'}</span> },
+          { title: <span style={{ color: colors.danger }}>{id ? 'Editar' : 'Nueva'}</span> },
         ]} />
         <Space size={6}>
           {canApprove && (
             <Button size="small" icon={<SaveOutlined />} loading={saving} onClick={handleSaveDraft}
-              style={{ borderColor: '#1faec2', color: '#1faec2' }}>
+              style={{ borderColor: colors.action, color: colors.action }}>
               Borrador
             </Button>
           )}
           {canApprove && (
             <Button size="small" type="primary" icon={<CheckOutlined />} loading={approving}
               onClick={handleSaveAndOpen}
-              style={{ background: '#e5484d', borderColor: '#e5484d' }}>
+             >
               Guardar y abrir
             </Button>
           )}
           {!!id && docStatus === 'open' && <>
             <Button size="small" icon={<SyncOutlined />} loading={regenerating} onClick={handleRegenerate}
-              style={{ borderColor: '#ff7f00', color: '#ff7f00' }}>
+              style={{ borderColor: colors.accent, color: colors.accent }}>
               Regenerar póliza
             </Button>
             <Button size="small" danger onClick={handleVoid}>Anular</Button>
           </>}
           {docStatus && (
-            <Tag color={docStatus === 'paid' ? '#2ea172' : docStatus === 'voided' ? 'volcano' : docStatus === 'open' ? '#ff7f00' : 'default'}>
+            <Etiqueta color={docStatus === 'paid' ? colors.success : docStatus === 'voided' ? 'volcano' : docStatus === 'open' ? colors.accent : 'default'}>
               {docStatus === 'pending_approval' ? 'Pendiente' : docStatus}
-            </Tag>
+            </Etiqueta>
           )}
         </Space>
       </div>
@@ -373,9 +375,9 @@ export default function NotaCreditoProveedorFormPage() {
       {vendorCurrency !== 'GTQ' && (
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px',
-          marginBottom: 8, background: '#f0f9ff', borderRadius: 6, border: '1px solid #bae6fd',
+          marginBottom: 8, background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd',
         }}>
-          <span style={{ fontWeight: 600, color: '#374151', fontSize: 12 }}>1 {vendorCurrency} =</span>
+          <span style={{ fontWeight: 600, color: colors.inkSoft, fontSize: 12 }}>1 {vendorCurrency} =</span>
           {editingRate ? (
             <input type="number" value={exchangeRate} step={0.000001} autoFocus
               style={{ width: 110, border: '1px solid #bae6fd', borderRadius: 4, padding: '1px 6px', fontSize: 12 }}
@@ -383,13 +385,13 @@ export default function NotaCreditoProveedorFormPage() {
               onBlur={() => setEditingRate(false)}
             />
           ) : (
-            <span style={{ fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
+            <span style={{ fontWeight: 700, color: colors.inkSoft, fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
               {loadingFx ? '...' : exchangeRate.toFixed(6)} GTQ
             </span>
           )}
           <Button size="small" type="text" icon={<EditOutlined />}
-            onClick={() => setEditingRate(!editingRate)} style={{ color: '#374151' }} />
-          <span style={{ fontSize: 11, color: '#9aa1ab' }}>
+            onClick={() => setEditingRate(!editingRate)} style={{ color: colors.inkSoft }} />
+          <span style={{ fontSize: 11, color: colors.muted2 }}>
             {fxMeta ? `${dayjs(fxMeta.effectiveDate).format('DD/MM/YYYY')} — ${fxMeta.source}` : ''}
           </span>
         </div>
@@ -481,22 +483,22 @@ export default function NotaCreditoProveedorFormPage() {
           <div style={{ borderTop: '1px solid rgba(10,10,10,0.08)', marginTop: 10, paddingTop: 8 }}>
             <div style={{ maxWidth: 360, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#6b7280', fontSize: 12 }}>Subtotal</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>Subtotal</Text>
                 <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{simboloDoc} {fmt(totals.subtotal)}</Text>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#6b7280', fontSize: 12 }}>IVA</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>IVA</Text>
                 <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{simboloDoc} {fmt(totals.taxAmount)}</Text>
               </div>
               <Divider style={{ margin: '3px 0' }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', background: '#e5484d', borderRadius: 6, padding: '5px 14px' }}>
-                <Text style={{ color: '#fff', fontWeight: 600, fontSize: 12 }}>Total N/C</Text>
-                <Text style={{ color: '#fff', fontWeight: 800, fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', background: colors.danger, borderRadius: 6, padding: '5px 14px' }}>
+                <Text style={{ color: colors.surface, fontWeight: 600, fontSize: 12 }}>Total N/C</Text>
+                <Text style={{ color: colors.surface, fontWeight: 800, fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>
                   {watchCurr} {fmt(totals.total)}
                 </Text>
               </div>
               {vendorCurrency !== 'GTQ' && exchangeRate > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6b7280', fontSize: 11 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: colors.muted, fontSize: 11 }}>
                   <span>Equivalente GTQ</span>
                   <span style={{ fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Math.round(totals.total * exchangeRate * 100) / 100)}</span>
                 </div>
@@ -509,15 +511,15 @@ export default function NotaCreditoProveedorFormPage() {
       {/* ── Póliza contable (solo cuando está aprobada) ─────────────────────── */}
       {journalEntry && (
         <Card
-          title={<span style={{ color: '#e5484d', fontWeight: 600, fontSize: 13 }}>Póliza — {journalEntry.entryNumber}</span>}
+          title={<span style={{ color: colors.danger, fontWeight: 600, fontSize: 13 }}>Póliza — {journalEntry.entryNumber}</span>}
           styles={{ body: { padding: '4px 0 0 0' } }}
           style={{ marginTop: 8 }}
           extra={
             <Space size={4}>
-              <Text style={{ fontSize: 11, color: '#6b7280' }}>{dayjs(journalEntry.entryDate).format('DD/MM/YYYY')}</Text>
-              <Tag color={journalEntry.status === 'posted' ? '#2ea172' : 'default'} style={{ fontSize: 10 }}>
+              <Text style={{ fontSize: 11, color: colors.muted }}>{dayjs(journalEntry.entryDate).format('DD/MM/YYYY')}</Text>
+              <Etiqueta color={journalEntry.status === 'posted' ? colors.success : 'default'} style={{ fontSize: 10 }}>
                 {journalEntry.status === 'posted' ? 'Publicado' : journalEntry.status}
-              </Tag>
+              </Etiqueta>
             </Space>
           }
         >
@@ -532,32 +534,32 @@ export default function NotaCreditoProveedorFormPage() {
               },
               {
                 title: 'Descripción', dataIndex: 'description',
-                render: (v: string) => <span style={{ fontSize: 11, color: '#6b7280' }}>{v || '—'}</span>,
+                render: (v: string) => <span style={{ fontSize: 11, color: colors.muted }}>{v || '—'}</span>,
               },
               {
                 title: 'Débito', dataIndex: 'debit', align: 'right', width: 110,
                 render: (v: number) => Number(v) > 0
-                  ? <span style={{ fontWeight: 600, color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(v))}</span>
-                  : <span style={{ color: '#9aa1ab' }}>—</span>,
+                  ? <span style={{ fontWeight: 600, color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(v))}</span>
+                  : <span style={{ color: colors.muted2 }}>—</span>,
               },
               {
                 title: 'Crédito', dataIndex: 'credit', align: 'right', width: 110,
                 render: (v: number) => Number(v) > 0
-                  ? <span style={{ fontWeight: 600, color: '#e5484d', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(v))}</span>
-                  : <span style={{ color: '#9aa1ab' }}>—</span>,
+                  ? <span style={{ fontWeight: 600, color: colors.danger, fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(v))}</span>
+                  : <span style={{ color: colors.muted2 }}>—</span>,
               },
             ]}
             summary={() => (
               <Table.Summary fixed>
-                <Table.Summary.Row style={{ background: '#fff5f5' }}>
+                <Table.Summary.Row style={{ background: colors.dangerSoft }}>
                   <Table.Summary.Cell index={0} colSpan={2}>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Totales</span>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: colors.muted, textTransform: 'uppercase' }}>Totales</span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right">
-                    <span style={{ fontWeight: 800, color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(journalEntry.totalDebit))}</span>
+                    <span style={{ fontWeight: 800, color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(journalEntry.totalDebit))}</span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={3} align="right">
-                    <span style={{ fontWeight: 800, color: '#e5484d', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(journalEntry.totalCredit))}</span>
+                    <span style={{ fontWeight: 800, color: colors.danger, fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>Q {fmt(Number(journalEntry.totalCredit))}</span>
                   </Table.Summary.Cell>
                 </Table.Summary.Row>
               </Table.Summary>

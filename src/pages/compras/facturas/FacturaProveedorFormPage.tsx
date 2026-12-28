@@ -3,7 +3,7 @@ import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, InputNumber, Input, Button,
   Card, Breadcrumb, Typography, Spin, Divider, message,
-  Tag, Alert, Space, Table, Checkbox, Modal, Tooltip
+  Alert, Space, Table, Checkbox, Modal, Tooltip
 } from 'antd'
 import {
   SaveOutlined, CheckOutlined, HomeOutlined, ThunderboltOutlined,
@@ -31,6 +31,8 @@ import LineItemsEditor, {
 } from '../../../components/DocumentForm/LineItemsEditor'
 import PaymentTermsSelect, { getPaymentTermDays } from '../../../components/PaymentTermsSelect'
 import SelectorDimensionesAnaliticas, { type DimensionesValue } from '../../../components/SelectorDimensionesAnaliticas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text } = Typography
 
@@ -737,7 +739,7 @@ export default function FacturaProveedorFormPage() {
       message.success('Guardado como borrador')
       navigate(fromVendorId ? `/compras/proveedores/${fromVendorId}` : `/compras/facturas/${result.id}`)
     } catch (err: any) {
-      message.error(getApiError(err, 'Error al guardar'))
+      message.error(getApiError(err, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -757,7 +759,7 @@ export default function FacturaProveedorFormPage() {
       message.success('Factura abierta — póliza contable generada')
       navigate(fromVendorId ? `/compras/proveedores/${fromVendorId}` : `/compras/facturas/${invoiceId}`)
     } catch (err: any) {
-      message.error(getApiError(err, 'Error al abrir la factura'))
+      message.error(getApiError(err, 'No se pudo abrir la factura'))
     } finally {
       setApproving(false)
     }
@@ -804,8 +806,8 @@ export default function FacturaProveedorFormPage() {
         setReclasEntry(null)
       }
       message.success('Póliza contable regenerada')
-    } catch (err: any) {
-      message.error('Error al regenerar: ' + getApiError(err, 'intente de nuevo'))
+    } catch (err) {
+      message.error(mensajeDeError(err, 'No se pudo regenerar. Intente de nuevo.'))
     } finally {
       setRegenerating(false)
     }
@@ -834,7 +836,7 @@ export default function FacturaProveedorFormPage() {
       message.success('Factura actualizada y póliza regenerada')
       navigate(fromVendorId ? `/compras/proveedores/${fromVendorId}` : `/compras/facturas/${id}`)
     } catch (err: any) {
-      message.error(getApiError(err, 'Error al actualizar'))
+      message.error(getApiError(err, 'No se pudo actualizar'))
     } finally {
       setSaving(false)
     }
@@ -853,7 +855,7 @@ export default function FacturaProveedorFormPage() {
       const res = await getVendorAdvances({ vendorId: watchVendorId, status: 'open', limit: 50 })
       const partials = await getVendorAdvances({ vendorId: watchVendorId, status: 'partial', limit: 50 })
       setAdvances([...(res.data ?? []), ...(partials.data ?? [])])
-    } catch { message.error('No se pudieron cargar los anticipos') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los anticipos')) }
     finally { setLoadingAdv(false) }
   }
 
@@ -869,7 +871,7 @@ export default function FacturaProveedorFormPage() {
       setBillStatus(updated.status)
       setBillBalance(Number(updated.balance ?? 0))
     } catch (e: any) {
-      message.error(getApiError(e, 'Error al aplicar el anticipo'))
+      message.error(getApiError(e, 'No se pudo aplicar el anticipo'))
     } finally { setApplyingAdv(false) }
   }
 
@@ -882,7 +884,7 @@ export default function FacturaProveedorFormPage() {
   )
 
   return (
-    <div style={{ padding: 24, background: '#fafbfc', minHeight: '100vh' }}>
+    <div style={{ padding: 24, background: colors.neutralSoft, minHeight: '100vh' }}>
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
@@ -910,7 +912,7 @@ export default function FacturaProveedorFormPage() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           {/* ── Encabezado unificado: datos generales + FEL ─────────────────── */}
-          <Card title={<span style={{ color: '#1faec2', fontWeight: 600 }}>
+          <Card title={<span style={{ color: colors.action, fontWeight: 600 }}>
             {id ? 'Editar Factura Proveedor' : 'Nueva Factura Proveedor'}
           </span>}>
             <Form form={form} layout="vertical" size="small" initialValues={{ currency: 'GTQ', invoiceType: 'goods', paymentTerms: 'immediate', accountingDate: dayjs() }}>
@@ -935,7 +937,7 @@ export default function FacturaProveedorFormPage() {
                         <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                           <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
                           {v?.commercialName && v.commercialName !== opt.label?.toString() && (
-                            <div style={{ fontSize: 11, color: '#6b7280' }}>{v.commercialName}</div>
+                            <div style={{ fontSize: 11, color: colors.muted }}>{v.commercialName}</div>
                           )}
                         </div>
                       )
@@ -983,10 +985,10 @@ export default function FacturaProveedorFormPage() {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '6px 12px', marginBottom: 12,
-                  background: '#f0f9ff', borderRadius: 6,
+                  background: colors.actionSoft, borderRadius: 6,
                   border: '1px solid #bae6fd',
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {vendorCurrency} =
                   </span>
                   {editingRate ? (
@@ -1003,7 +1005,7 @@ export default function FacturaProveedorFormPage() {
                       addonAfter="GTQ"
                     />
                   ) : (
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: colors.inkSoft, fontVariantNumeric: 'tabular-nums' }}>
                       {loadingExchangeRate ? '...' : exchangeRate.toFixed(6)} GTQ
                     </span>
                   )}
@@ -1011,10 +1013,10 @@ export default function FacturaProveedorFormPage() {
                     size="small" type="text" icon={<EditOutlined />}
                     onClick={() => setEditingRate(!editingRate)}
                     title="Editar tipo de cambio manualmente"
-                    style={{ color: '#374151' }}
+                    style={{ color: colors.inkSoft }}
                     disabled={loadingExchangeRate}
                   />
-                  <span style={{ fontSize: 11, color: '#9aa1ab', marginLeft: 4 }}>
+                  <span style={{ fontSize: 11, color: colors.muted2, marginLeft: 4 }}>
                     {loadingExchangeRate
                       ? 'Consultando Banguat...'
                       : exchangeRateMeta
@@ -1056,7 +1058,7 @@ export default function FacturaProveedorFormPage() {
                   label={
                     <span>
                       Fecha de contabilización
-                      <span style={{ fontSize: 10, color: '#6b7280', marginLeft: 4, fontWeight: 400 }}>
+                      <span style={{ fontSize: 10, color: colors.muted, marginLeft: 4, fontWeight: 400 }}>
                         (período contable)
                       </span>
                     </span>
@@ -1078,11 +1080,11 @@ export default function FacturaProveedorFormPage() {
             <Form form={form} layout="vertical" size="small">
               <Form.Item name="isExpenseReimbursement" valuePropName="checked" style={{ marginBottom: 0 }}>
                 <Checkbox>
-                  <span style={{ fontWeight: 600, color: '#1faec2' }}>
+                  <span style={{ fontWeight: 600, color: colors.action }}>
                     <TeamOutlined style={{ marginRight: 6 }} />
                     Reembolso de gastos
                   </span>
-                  <span style={{ fontSize: 12, color: '#6b7280', marginLeft: 8 }}>
+                  <span style={{ fontSize: 12, color: colors.muted, marginLeft: 8 }}>
                     — la deuda se traslada al empleado mediante un asiento de reclasificación
                   </span>
                 </Checkbox>
@@ -1093,7 +1095,7 @@ export default function FacturaProveedorFormPage() {
           {/* Sección de empleado — visible solo si el checkbox está activo */}
           {isReimbursement && (
             <Card
-              title={<span style={{ color: '#ff7f00', fontWeight: 600 }}><TeamOutlined style={{ marginRight: 6 }} />Datos del Empleado</span>}
+              title={<span style={{ color: colors.accent, fontWeight: 600 }}><TeamOutlined style={{ marginRight: 6 }} />Datos del Empleado</span>}
               style={{ border: '1px solid rgba(10,10,10,0.08)' }}
             >
               <Form form={form} layout="vertical" size="small">
@@ -1116,7 +1118,7 @@ export default function FacturaProveedorFormPage() {
                     }}
                   />
                 </Form.Item>
-                <div style={{ padding: '8px 12px', background: '#fafbfc', borderRadius: 8, fontSize: 12, color: '#6b7280' }}>
+                <div style={{ padding: '8px 12px', background: colors.neutralSoft, borderRadius: 8, fontSize: 12, color: colors.muted }}>
                   Al aprobar se generan <strong>dos asientos</strong>: (1) Dr Gasto / Cr CxP Proveedor — para el Libro de Compras; (2) Dr CxP Proveedor / Cr Cuenta Transitoria Empleado — reclasificación interna.
                 </div>
               </Form>
@@ -1136,11 +1138,11 @@ export default function FacturaProveedorFormPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div>
                       <Space size={6} style={{ marginBottom: 2 }}>
-                        <Tag color="#6b7280" style={{ margin: 0, fontSize: 11 }}>{vendorIsrTax.code}</Tag>
-                        <Text style={{ fontSize: 12, color: '#0a0a0a', fontWeight: 500 }}>{vendorIsrTax.name}</Text>
+                        <Etiqueta color={colors.muted} style={{ margin: 0, fontSize: 11 }}>{vendorIsrTax.code}</Etiqueta>
+                        <Text style={{ fontSize: 12, color: colors.ink, fontWeight: 500 }}>{vendorIsrTax.name}</Text>
                       </Space>
                       {desajusteIsr && (
-                        <Text style={{ fontSize: 11, color: '#e5484d', display: 'block', marginTop: 2 }}>
+                        <Text style={{ fontSize: 11, color: colors.danger, display: 'block', marginTop: 2 }}>
                           ⚠ Debería ser {fmt(retencionQueCorresponde())} — usa el botón de recalcular
                         </Text>
                       )}
@@ -1151,18 +1153,18 @@ export default function FacturaProveedorFormPage() {
                         * era de dólares y la Q, de adorno.
                         */}
                       {vendorIsrTax.subtype === 'progressive' && vendorIsrTax.tiers?.length ? (
-                        <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block', marginTop: 2 }}>
+                        <Text style={{ fontSize: 11, color: colors.muted2, display: 'block', marginTop: 2 }}>
                           Progresivo — Base Q {fmt(totals.subtotal * exchangeRate)}
                           {watchCurr !== 'GTQ' && ` (${watchCurr} ${fmt(totals.subtotal)} × ${exchangeRate})`}
                         </Text>
                       ) : (
-                        <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block', marginTop: 2 }}>
+                        <Text style={{ fontSize: 11, color: colors.muted2, display: 'block', marginTop: 2 }}>
                           Base {watchCurr} {fmt(totals.subtotal)} × {isrAppliedRate}%
                         </Text>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Text style={{ fontSize: 13, color: '#0a0a0a', fontWeight: 600 }}>−</Text>
+                      <Text style={{ fontSize: 13, color: colors.ink, fontWeight: 600 }}>−</Text>
                       {editingIsr ? (
                         <>
                           <InputNumber
@@ -1172,14 +1174,14 @@ export default function FacturaProveedorFormPage() {
                             formatter={v => { const p = `${v ?? ''}`.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.') }}
                             parser={v => parseFloat((v ?? '').replace(/,/g, '')) || 0}
                           />
-                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: '#2ea172' }} />
+                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: colors.success }} />
                         </>
                       ) : (
                         <>
-                          <Text style={{ fontSize: 14, fontWeight: 700, color: '#0a0a0a', fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
+                          <Text style={{ fontSize: 14, fontWeight: 700, color: colors.ink, fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
                             {watchCurr === 'GTQ' ? 'Q' : watchCurr} {fmt(isrAmount)}
                           </Text>
-                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: '#9aa1ab' }} />
+                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: colors.muted2 }} />
                           {/*
                             * Recalcular a mano, para las facturas ya registradas.
                             * En edición el cálculo automático no corre —protege la
@@ -1192,7 +1194,7 @@ export default function FacturaProveedorFormPage() {
                               <Button
                                 size="small" type="text" icon={<ReloadOutlined />}
                                 onClick={() => setIsrAmount(retencionQueCorresponde())}
-                                style={{ color: desajusteIsr ? '#e5484d' : '#9aa1ab' }}
+                                style={{ color: desajusteIsr ? colors.danger : colors.muted2 }}
                               />
                             </Tooltip>
                           )}
@@ -1202,9 +1204,9 @@ export default function FacturaProveedorFormPage() {
                   </div>
                 ) : (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#6b7280' }}>Retención ISR</Text>
+                    <Text style={{ fontSize: 12, color: colors.muted }}>Retención ISR</Text>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Text style={{ color: '#6b7280' }}>−</Text>
+                      <Text style={{ color: colors.muted }}>−</Text>
                       {editingIsr ? (
                         <>
                           <InputNumber
@@ -1214,14 +1216,14 @@ export default function FacturaProveedorFormPage() {
                             formatter={v => { const p = `${v ?? ''}`.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.') }}
                             parser={v => parseFloat((v ?? '').replace(/,/g, '')) || 0}
                           />
-                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: '#2ea172' }} />
+                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: colors.success }} />
                         </>
                       ) : (
                         <>
-                          <Text style={{ fontSize: 14, fontWeight: 700, color: '#6b7280', fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
+                          <Text style={{ fontSize: 14, fontWeight: 700, color: colors.muted, fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
                             {watchCurr === 'GTQ' ? 'Q' : watchCurr} {fmt(isrAmount)}
                           </Text>
-                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: '#9aa1ab' }} />
+                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: colors.muted2 }} />
                         </>
                       )}
                     </div>
@@ -1232,16 +1234,16 @@ export default function FacturaProveedorFormPage() {
                 {invoiceType === 'special' ? (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <Text style={{ fontSize: 12, color: '#e5484d', fontWeight: 500 }}>IVA Retenido — Factura Especial</Text>
-                      <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block' }}>El comprador retiene el 100% del IVA</Text>
+                      <Text style={{ fontSize: 12, color: colors.danger, fontWeight: 500 }}>IVA Retenido — Factura Especial</Text>
+                      <Text style={{ fontSize: 11, color: colors.muted2, display: 'block' }}>El comprador retiene el 100% del IVA</Text>
                     </div>
-                    <Text style={{ fontSize: 13, color: '#e5484d', fontWeight: 600 }}>− {simboloDoc} {fmt(totals.taxAmount)}</Text>
+                    <Text style={{ fontSize: 13, color: colors.danger, fontWeight: 600 }}>− {simboloDoc} {fmt(totals.taxAmount)}</Text>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#6b7280' }}>Retención IVA</Text>
+                    <Text style={{ fontSize: 12, color: colors.muted }}>Retención IVA</Text>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Text style={{ color: '#6b7280' }}>−</Text>
+                      <Text style={{ color: colors.muted }}>−</Text>
                       {editingIvaRet ? (
                         <>
                           <InputNumber
@@ -1251,14 +1253,14 @@ export default function FacturaProveedorFormPage() {
                             formatter={v => { const p = `${v ?? ''}`.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.') }}
                             parser={v => parseFloat((v ?? '').replace(/,/g, '')) || 0}
                           />
-                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIvaRet(false)} style={{ color: '#2ea172' }} />
+                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIvaRet(false)} style={{ color: colors.success }} />
                         </>
                       ) : (
                         <>
-                          <Text style={{ fontSize: 14, fontWeight: 700, color: '#6b7280', fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
+                          <Text style={{ fontSize: 14, fontWeight: 700, color: colors.muted, fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
                             {simboloDoc} {fmt(ivaRetAmount)}
                           </Text>
-                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIvaRet(true)} style={{ color: '#9aa1ab' }} />
+                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIvaRet(true)} style={{ color: colors.muted2 }} />
                         </>
                       )}
                     </div>
@@ -1268,34 +1270,34 @@ export default function FacturaProveedorFormPage() {
                 {/* Exenta: se dice por qué, en vez de dejar el renglón del IDP vacío */}
                 {exencionCombustible && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#92400e' }}>
+                    <Text style={{ fontSize: 12, color: colors.ink }}>
                       IDP Combustible
-                      <Tag color="warning" style={{ fontSize: 10, marginLeft: 6 }}>
+                      <Etiqueta color="warning" style={{ fontSize: 10, marginLeft: 6 }}>
                         Exento · {exencionCombustible.decreto ?? 'disposición temporal'}
-                      </Tag>
+                      </Etiqueta>
                     </Text>
-                    <Text style={{ fontSize: 13, color: '#92400e', fontWeight: 600 }}>Q 0.00</Text>
+                    <Text style={{ fontSize: 13, color: colors.ink, fontWeight: 600 }}>Q 0.00</Text>
                   </div>
                 )}
 
                 {/* IDP row (combustible) */}
                 {idpAmount > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#ff7f00' }}>IDP Combustible</Text>
-                    <Text style={{ fontSize: 13, color: '#ff7f00', fontWeight: 600 }}>+ {simboloDoc} {fmt(idpAmount)}</Text>
+                    <Text style={{ fontSize: 12, color: colors.accent }}>IDP Combustible</Text>
+                    <Text style={{ fontSize: 13, color: colors.accent, fontWeight: 600 }}>+ {simboloDoc} {fmt(idpAmount)}</Text>
                   </div>
                 )}
 
                 {tasaMunicipalAmount > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#1B3A6B' }}>Tasa Municipal</Text>
-                    <Text style={{ fontSize: 13, color: '#1B3A6B', fontWeight: 600 }}>+ {simboloDoc} {fmt(tasaMunicipalAmount)}</Text>
+                    <Text style={{ fontSize: 12, color: colors.ink }}>Tasa Municipal</Text>
+                    <Text style={{ fontSize: 13, color: colors.ink, fontWeight: 600 }}>+ {simboloDoc} {fmt(tasaMunicipalAmount)}</Text>
                   </div>
                 )}
                 {bomberosAmount > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#1B3A6B' }}>Bomberos (Dto. 112-97)</Text>
-                    <Text style={{ fontSize: 13, color: '#1B3A6B', fontWeight: 600 }}>+ {simboloDoc} {fmt(bomberosAmount)}</Text>
+                    <Text style={{ fontSize: 12, color: colors.ink }}>Bomberos (Dto. 112-97)</Text>
+                    <Text style={{ fontSize: 13, color: colors.ink, fontWeight: 600 }}>+ {simboloDoc} {fmt(bomberosAmount)}</Text>
                   </div>
                 )}
 
@@ -1303,13 +1305,13 @@ export default function FacturaProveedorFormPage() {
                 {vendorCurrency !== 'GTQ' && exchangeRate > 1 && (
                   <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    background: '#f0f9ff', borderRadius: 6, padding: '6px 12px',
+                    background: colors.actionSoft, borderRadius: 6, padding: '6px 12px',
                     border: '1px solid #bae6fd',
                   }}>
-                    <Text style={{ fontSize: 11, color: '#6b7280' }}>
+                    <Text style={{ fontSize: 11, color: colors.muted }}>
                       Equivalente en GTQ ({vendorCurrency} × {exchangeRate.toFixed(6)})
                     </Text>
-                    <Text style={{ fontSize: 13, fontWeight: 700, color: '#374151' }}>
+                    <Text style={{ fontSize: 13, fontWeight: 700, color: colors.inkSoft }}>
                       Q {fmt(Math.round(netPayable * exchangeRate * 100) / 100)}
                     </Text>
                   </div>
@@ -1319,10 +1321,10 @@ export default function FacturaProveedorFormPage() {
                 {(totalRetention > 0 || idpAmount > 0 || tasaMunicipalAmount > 0 || bomberosAmount > 0) && (
                   <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    background: '#1faec2', borderRadius: 8, padding: '10px 16px', marginTop: 2,
+                    background: colors.action, borderRadius: 8, padding: '10px 16px', marginTop: 2,
                   }}>
-                    <Text style={{ fontSize: 13, fontWeight: 600, color: '#adc6ff' }}>Neto a Pagar Proveedor</Text>
-                    <Text style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>
+                    <Text style={{ fontSize: 13, fontWeight: 600, color: colors.actionSoft }}>Neto a Pagar Proveedor</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 800, color: colors.surface }}>
                       {watchCurr} {fmt(netPayable)}
                     </Text>
                   </div>
@@ -1336,19 +1338,19 @@ export default function FacturaProveedorFormPage() {
           {journalEntry && (
             <Card
               title={
-                <span style={{ color: '#1faec2', fontWeight: 600 }}>
+                <span style={{ color: colors.action, fontWeight: 600 }}>
                   Póliza Contable — {journalEntry.entryNumber}
                 </span>
               }
               styles={{ body: { padding: '8px 0 0 0' } }}
               extra={
                 <Space size={8}>
-                  <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                  <Text style={{ fontSize: 12, color: colors.muted }}>
                     {dayjs(journalEntry.entryDate).format('DD/MM/YYYY')}
                   </Text>
-                  <Tag color={journalEntry.status === 'posted' ? '#2ea172' : 'default'} style={{ margin: 0 }}>
+                  <Etiqueta color={journalEntry.status === 'posted' ? colors.success : 'default'} style={{ margin: 0 }}>
                     {journalEntry.status === 'posted' ? 'Publicado' : journalEntry.status}
-                  </Tag>
+                  </Etiqueta>
                 </Space>
               }
             >
@@ -1372,7 +1374,7 @@ export default function FacturaProveedorFormPage() {
                   {
                     title: 'Descripción',
                     dataIndex: 'description',
-                    render: (v: string) => <span style={{ fontSize: 12, color: '#6b7280' }}>{v || '—'}</span>,
+                    render: (v: string) => <span style={{ fontSize: 12, color: colors.muted }}>{v || '—'}</span>,
                   },
                   {
                     title: 'Débito',
@@ -1380,8 +1382,8 @@ export default function FacturaProveedorFormPage() {
                     align: 'right' as const,
                     width: 120,
                     render: (v: number) => Number(v) > 0
-                      ? <span style={{ fontWeight: 600, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
-                      : <span style={{ color: '#9aa1ab' }}>—</span>,
+                      ? <span style={{ fontWeight: 600, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
+                      : <span style={{ color: colors.muted2 }}>—</span>,
                   },
                   {
                     title: 'Crédito',
@@ -1389,21 +1391,21 @@ export default function FacturaProveedorFormPage() {
                     align: 'right' as const,
                     width: 120,
                     render: (v: number) => Number(v) > 0
-                      ? <span style={{ fontWeight: 600, color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
-                      : <span style={{ color: '#9aa1ab' }}>—</span>,
+                      ? <span style={{ fontWeight: 600, color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
+                      : <span style={{ color: colors.muted2 }}>—</span>,
                   },
                 ]}
                 summary={() => (
                   <Table.Summary fixed>
-                    <Table.Summary.Row style={{ background: '#fafbfc' }}>
+                    <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                       <Table.Summary.Cell index={0} colSpan={2}>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Totales</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: colors.muted, textTransform: 'uppercase' }}>Totales</span>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={2} align="right">
-                        <span style={{ fontWeight: 800, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(journalEntry.totalDebit))}</span>
+                        <span style={{ fontWeight: 800, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(journalEntry.totalDebit))}</span>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={3} align="right">
-                        <span style={{ fontWeight: 800, color: '#e5484d', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(journalEntry.totalCredit))}</span>
+                        <span style={{ fontWeight: 800, color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(journalEntry.totalCredit))}</span>
                       </Table.Summary.Cell>
                     </Table.Summary.Row>
                   </Table.Summary>
@@ -1416,17 +1418,17 @@ export default function FacturaProveedorFormPage() {
           {reclasEntry && (
             <Card
               title={
-                <span style={{ color: '#ff7f00', fontWeight: 600 }}>
+                <span style={{ color: colors.accent, fontWeight: 600 }}>
                   Reclasificación — {reclasEntry.entryNumber}
                 </span>
               }
               styles={{ body: { padding: '8px 0 0 0' } }}
               extra={
                 <Space size={8}>
-                  <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                  <Text style={{ fontSize: 12, color: colors.muted }}>
                     {dayjs(reclasEntry.entryDate).format('DD/MM/YYYY')}
                   </Text>
-                  <Tag color="#6b7280" style={{ margin: 0 }}>CxP Proveedor → CxP Empleado</Tag>
+                  <Etiqueta color={colors.muted} style={{ margin: 0 }}>CxP Proveedor → CxP Empleado</Etiqueta>
                 </Space>
               }
             >
@@ -1446,18 +1448,18 @@ export default function FacturaProveedorFormPage() {
                       </span>
                     ),
                   },
-                  { title: 'Descripción', dataIndex: 'description', render: (v: string) => <span style={{ fontSize: 12, color: '#6b7280' }}>{v || '—'}</span> },
+                  { title: 'Descripción', dataIndex: 'description', render: (v: string) => <span style={{ fontSize: 12, color: colors.muted }}>{v || '—'}</span> },
                   {
                     title: 'Débito', dataIndex: 'debit', align: 'right' as const, width: 120,
                     render: (v: number) => Number(v) > 0
-                      ? <span style={{ fontWeight: 600, color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
-                      : <span style={{ color: '#9aa1ab' }}>—</span>,
+                      ? <span style={{ fontWeight: 600, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
+                      : <span style={{ color: colors.muted2 }}>—</span>,
                   },
                   {
                     title: 'Crédito', dataIndex: 'credit', align: 'right' as const, width: 120,
                     render: (v: number) => Number(v) > 0
-                      ? <span style={{ fontWeight: 600, color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
-                      : <span style={{ color: '#9aa1ab' }}>—</span>,
+                      ? <span style={{ fontWeight: 600, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(Number(v))}</span>
+                      : <span style={{ color: colors.muted2 }}>—</span>,
                   },
                 ]}
               />
@@ -1479,10 +1481,10 @@ export default function FacturaProveedorFormPage() {
 
           {/* IDP — solo si fuel */}
           {invoiceType === 'fuel' && (
-            <Card title={<span style={{ color: '#ff7f00', fontWeight: 600 }}>IDP — Combustible</span>}>
+            <Card title={<span style={{ color: colors.accent, fontWeight: 600 }}>IDP — Combustible</span>}>
               <Form form={form} layout="vertical" size="small">
                 <div style={{ marginBottom: 12 }}>
-                  <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block', marginBottom: 8 }}>
+                  <Text style={{ fontSize: 11, color: colors.muted2, display: 'block', marginBottom: 8 }}>
                     Asigná el tipo de combustible de cada línea para calcular el IDP:
                   </Text>
                   {items.filter(it => Number(it.quantity || 0) > 0 || (it.description ?? '').trim()).map(it => {
@@ -1491,7 +1493,7 @@ export default function FacturaProveedorFormPage() {
                     const amt  = Math.round(Number(it.quantity || 0) * rate * 100) / 100
                     return (
                       <div key={it._key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                        <Text ellipsis style={{ flex: 1, fontSize: 12, color: '#6b7280' }}>{it.description || 'Línea'}</Text>
+                        <Text ellipsis style={{ flex: 1, fontSize: 12, color: colors.muted }}>{it.description || 'Línea'}</Text>
                         <Select
                           size="small" style={{ width: 120 }} placeholder="Combustible" allowClear
                           value={ft}
@@ -1507,7 +1509,7 @@ export default function FacturaProveedorFormPage() {
                             { value: 'other',    label: 'Otros' },
                           ]}
                         />
-                        <Text style={{ width: 72, textAlign: 'right', fontSize: 12, color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>
+                        <Text style={{ width: 72, textAlign: 'right', fontSize: 12, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>
                           {amt > 0 ? `Q ${fmt(amt)}` : '—'}
                         </Text>
                       </div>
@@ -1515,8 +1517,8 @@ export default function FacturaProveedorFormPage() {
                   })}
                   {idpAmount > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #fde68a', paddingTop: 6, marginTop: 4 }}>
-                      <Text style={{ fontSize: 13, fontWeight: 700, color: '#ff7f00' }}>Total IDP</Text>
-                      <Text style={{ fontSize: 14, fontWeight: 800, color: '#ff7f00', fontVariantNumeric: 'tabular-nums' }}>Q {fmt(idpAmount)}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: 700, color: colors.accent }}>Total IDP</Text>
+                      <Text style={{ fontSize: 14, fontWeight: 800, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(idpAmount)}</Text>
                     </div>
                   )}
                 </div>
@@ -1529,18 +1531,18 @@ export default function FacturaProveedorFormPage() {
 
           {/* Impuestos especiales servicios — Timbre de Prensa / Turismo */}
           {invoiceType === 'services' && (hasTimbrePrens || hasTurismo) && (
-            <Card title={<span style={{ color: '#7c3aed', fontWeight: 600 }}>Impuestos Especiales</span>}>
+            <Card title={<span style={{ color: colors.ink, fontWeight: 600 }}>Impuestos Especiales</span>}>
               <Form form={form} layout="vertical" size="small">
                 {hasTimbrePrens && (
                   <div style={{ marginBottom: hasTurismo ? 12 : 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                      <Text style={{ fontSize: 12, color: colors.muted }}>
                         Timbre de Prensa ({timbrePrensaRate}%)
-                        <span style={{ color: '#d1d5db', marginLeft: 4, fontSize: 11 }}>
+                        <span style={{ color: colors.borderStrong, marginLeft: 4, fontSize: 11 }}>
                           (Q{fmt(totals.subtotal)} × {timbrePrensaRate}%)
                         </span>
                       </Text>
-                      <Text style={{ fontSize: 13, fontWeight: 600, color: '#7c3aed', fontVariantNumeric: 'tabular-nums' }}>
+                      <Text style={{ fontSize: 13, fontWeight: 600, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>
                         Q {fmt(timbrePrensaAmount)}
                       </Text>
                     </div>
@@ -1554,13 +1556,13 @@ export default function FacturaProveedorFormPage() {
                 {hasTurismo && (
                   <div style={{ marginTop: hasTimbrePrens ? 12 : 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                      <Text style={{ fontSize: 12, color: colors.muted }}>
                         Turismo INGUAT ({turismoRate}%)
-                        <span style={{ color: '#d1d5db', marginLeft: 4, fontSize: 11 }}>
+                        <span style={{ color: colors.borderStrong, marginLeft: 4, fontSize: 11 }}>
                           (Q{fmt(totals.subtotal)} × {turismoRate}%)
                         </span>
                       </Text>
-                      <Text style={{ fontSize: 13, fontWeight: 600, color: '#7c3aed', fontVariantNumeric: 'tabular-nums' }}>
+                      <Text style={{ fontSize: 13, fontWeight: 600, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>
                         Q {fmt(turismoAmount)}
                       </Text>
                     </div>
@@ -1577,12 +1579,12 @@ export default function FacturaProveedorFormPage() {
 
           {/* Tasa Municipal y Bomberos — montos fijos del DTE */}
           {invoiceType === 'services' && (hasTasaMunicipal || hasBomberos) && (
-            <Card title={<span style={{ color: '#1B3A6B', fontWeight: 600 }}>Impuestos Adicionales DTE</span>}>
+            <Card title={<span style={{ color: colors.ink, fontWeight: 600 }}>Impuestos Adicionales DTE</span>}>
               <Form form={form} layout="vertical" size="small">
                 {hasTasaMunicipal && (
                   <div style={{ marginBottom: hasBomberos ? 12 : 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <Text style={{ fontSize: 12, color: '#6b7280' }}>Tasa Municipal (monto fijo del DTE)</Text>
+                      <Text style={{ fontSize: 12, color: colors.muted }}>Tasa Municipal (monto fijo del DTE)</Text>
                       <InputNumber size="small" min={0} precision={2} prefix="Q" style={{ width: 140 }}
                         value={tasaMunicipalMonto ?? 0}
                         onChange={v => setTasaMunicipalMonto(v ?? 0)} />
@@ -1597,7 +1599,7 @@ export default function FacturaProveedorFormPage() {
                 {hasBomberos && (
                   <div style={{ marginTop: hasTasaMunicipal ? 12 : 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <Text style={{ fontSize: 12, color: '#6b7280' }}>Bomberos (Dto. 112-97, monto fijo del DTE)</Text>
+                      <Text style={{ fontSize: 12, color: colors.muted }}>Bomberos (Dto. 112-97, monto fijo del DTE)</Text>
                       <InputNumber size="small" min={0} precision={2} prefix="Q" style={{ width: 140 }}
                         value={bomberosMontoSt ?? 0}
                         onChange={v => setBomberosMontoSt(v ?? 0)} />
@@ -1615,10 +1617,10 @@ export default function FacturaProveedorFormPage() {
 
           {/* Impuesto sobre Bebidas Alcohólicas — Dto. 21-2004 */}
           {invoiceType === 'goods' && hasBebidas && (
-            <Card title={<span style={{ color: '#7c3aed', fontWeight: 600 }}>Bebidas Alcohólicas (Dto. 21-2004)</span>}>
+            <Card title={<span style={{ color: colors.ink, fontWeight: 600 }}>Bebidas Alcohólicas (Dto. 21-2004)</span>}>
               <Form form={form} layout="vertical" size="small">
                 <div style={{ marginBottom: 8 }}>
-                  <Text style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 2 }}>Líneas con el impuesto</Text>
+                  <Text style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 2 }}>Líneas con el impuesto</Text>
                   <Select mode="multiple" size="small" style={{ width: '100%' }} placeholder="Todas (base = subtotal)"
                     value={bebidasLineas}
                     open={bebidasLineasOpen} onOpenChange={setBebidasLineasOpen}
@@ -1628,7 +1630,7 @@ export default function FacturaProveedorFormPage() {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
                   <div>
-                    <Text style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 2 }}>Tipo de bebida</Text>
+                    <Text style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 2 }}>Tipo de bebida</Text>
                     <Select size="small" style={{ width: '100%' }} placeholder="Seleccionar tipo"
                       value={bebidasTipo ?? undefined}
                       onChange={v => { setBebidasTipo(v ?? null); setBebidasMonto(null) }}
@@ -1636,14 +1638,14 @@ export default function FacturaProveedorFormPage() {
                       allowClear />
                   </div>
                   <div>
-                    <Text style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 2 }}>Base imponible (sin IVA)</Text>
+                    <Text style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 2 }}>Base imponible (sin IVA)</Text>
                     <InputNumber size="small" style={{ width: '100%' }} min={0} precision={2} prefix="Q"
                       value={bebidasBase ?? bebidasBaseAuto}
                       onChange={v => { setBebidasBase(v ?? null); setBebidasMonto(null) }} />
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                  <Text style={{ fontSize: 12, color: colors.muted }}>
                     Impuesto{bebidasTipo ? ` (base × ${bebidasRate}%)` : ''}
                   </Text>
                   <InputNumber size="small" min={0} precision={2} prefix="Q" style={{ width: 130 }}
@@ -1668,7 +1670,7 @@ export default function FacturaProveedorFormPage() {
                 <Button
                   block icon={<SaveOutlined />} loading={saving}
                   onClick={handleSaveDraft}
-                  style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ borderColor: colors.action, color: colors.action }}
                 >
                   Guardar como borrador
                 </Button>
@@ -1679,13 +1681,13 @@ export default function FacturaProveedorFormPage() {
                 <Button
                   block type="primary" icon={<CheckOutlined />} loading={approving}
                   onClick={handleSaveAndOpen}
-                  style={{ background: '#2ea172', borderColor: '#2ea172' }}
+                 
                 >
                   Guardar como abierto
                 </Button>
               )}
               {(billStatus === 'draft' || billStatus === 'pending_approval' || !id) && (
-                <div style={{ fontSize: 11, color: '#9aa1ab', textAlign: 'center' }}>
+                <div style={{ fontSize: 11, color: colors.muted2, textAlign: 'center' }}>
                   Genera póliza contable automáticamente
                 </div>
               )}
@@ -1696,11 +1698,10 @@ export default function FacturaProveedorFormPage() {
                   <Button
                     block type="primary" icon={<SaveOutlined />} loading={saving}
                     onClick={handleSaveAndRegenerate}
-                    style={{ background: '#1B3A6B', borderColor: '#1B3A6B' }}
                   >
                     Actualizar factura
                   </Button>
-                  <div style={{ fontSize: 11, color: '#9aa1ab', textAlign: 'center' }}>
+                  <div style={{ fontSize: 11, color: colors.muted2, textAlign: 'center' }}>
                     Guarda todos los cambios y regenera la póliza
                   </div>
                 </>
@@ -1711,7 +1712,7 @@ export default function FacturaProveedorFormPage() {
                 <Button
                   block icon={<SyncOutlined />} loading={regenerating}
                   onClick={handleRegenerate}
-                  style={{ borderColor: '#ff7f00', color: '#ff7f00' }}
+                  style={{ borderColor: colors.accent, color: colors.accent }}
                 >
                   Regenerar póliza contable
                 </Button>
@@ -1722,7 +1723,7 @@ export default function FacturaProveedorFormPage() {
                   <Divider style={{ margin: '8px 0' }} />
                   <Button
                     block icon={<DollarOutlined />}
-                    style={{ borderColor: '#6b7280', color: '#6b7280' }}
+                    style={{ borderColor: colors.muted, color: colors.muted }}
                     onClick={openAnticipoModal}
                   >
                     Aplicar anticipo
@@ -1731,14 +1732,14 @@ export default function FacturaProveedorFormPage() {
               )}
 
               {billStatus && (
-                <Tag color={
-                  billStatus === 'paid' ? '#2ea172' :
+                <Etiqueta color={
+                  billStatus === 'paid' ? colors.success :
                   billStatus === 'voided' ? 'volcano' :
-                  billStatus === 'pending_approval' ? '#6b7280' :
-                  billStatus === 'open' ? '#ff7f00' : 'default'
+                  billStatus === 'pending_approval' ? colors.muted :
+                  billStatus === 'open' ? colors.accent : 'default'
                 } style={{ width: '100%', textAlign: 'center', marginTop: 4 }}>
                   Estado: {billStatus === 'pending_approval' ? 'Pendiente aprobación' : billStatus}
-                </Tag>
+                </Etiqueta>
               )}
             </div>
           </Card>
@@ -1747,12 +1748,12 @@ export default function FacturaProveedorFormPage() {
 
       {/* ── Anticipo Modal ─────────────────────────────────────────────────── */}
       <Modal
-        title={<><DollarOutlined style={{ color: '#6b7280' }} /> Aplicar anticipo — {billInvoiceNumber}</>}
+        title={<><DollarOutlined style={{ color: colors.muted }} /> Aplicar anticipo — {billInvoiceNumber}</>}
         open={antModal}
         onCancel={() => setAntModal(false)}
         onOk={handleApplyAnticipo}
         okText="Aplicar anticipo"
-        okButtonProps={{ loading: applyingAdv, style: { background: '#6b7280', borderColor: '#6b7280' }, disabled: !selectedAdvId || antAmount <= 0 }}
+        okButtonProps={{ loading: applyingAdv, style: { background: colors.muted, borderColor: colors.muted }, disabled: !selectedAdvId || antAmount <= 0 }}
         width={520}
       >
         {loadingAdv ? (

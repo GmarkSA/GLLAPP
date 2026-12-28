@@ -7,6 +7,7 @@ import type { OrganizationProfile } from '../../../api/configuracion'
 import { getTemplateForFormat } from '../../../components/Print/printFormats'
 import { documentoLlevaIva, tasaDeIvaDelDocumento } from '../../../components/Print/regimenFiscal'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
+import { colors } from '../../../styles/theme'
 
 type Format = 'carta' | 'media-carta' | 'ticket-80' | 'ticket-58'
 
@@ -144,7 +145,7 @@ export default function FacturaImprimirPage() {
         body {
           font-family: '${tpl.fontFamily}', Arial, sans-serif;
           font-size: ${cfg.fontSize}px;
-          background: ${cfg.isTicket ? '#fff' : 'rgba(10,10,10,0.08)'};
+          background: ${cfg.isTicket ? colors.surface : 'rgba(10,10,10,0.08)'};
           margin: 0; padding: 0;
           color: #000;
         }
@@ -311,7 +312,7 @@ export default function FacturaImprimirPage() {
             <tbody>
               {(invoice.items ?? []).map((item, i) => (
                 <tr key={i}>
-                  <td style={{ color: '#aaa', fontSize: cfg.fontSize - 1 }}>{i + 1}</td>
+                  <td style={{ color: colors.muted2, fontSize: cfg.fontSize - 1 }}>{i + 1}</td>
                   <td><div className="td-desc">{item.description}</div></td>
                   {tpl.showUnit   && <td className="r">{item.unit || '—'}</td>}
                   <td className="r">{Number(item.quantity).toFixed(2)}</td>
@@ -330,12 +331,12 @@ export default function FacturaImprimirPage() {
           <div className="totals-box">
             {discount > 0 && (
               <div className="tot-row">
-                <span style={{ color: '#666' }}>Descuento ({invoice.discountPercent}%)</span>
-                <span style={{ color: '#e5484d' }}>− {m(discount)}</span>
+                <span style={{ color: colors.inkSoft }}>Descuento ({invoice.discountPercent}%)</span>
+                <span style={{ color: colors.danger }}>− {m(discount)}</span>
               </div>
             )}
             <div className="tot-row">
-              <span style={{ color: '#666' }}>Subtotal {invoice.facturaExenta ? '(exento)' : '(base sin IVA)'}</span>
+              <span style={{ color: colors.inkSoft }}>Subtotal {invoice.facturaExenta ? '(exento)' : '(base sin IVA)'}</span>
               <span>{m(subtotal)}</span>
             </div>
             {!invoice.facturaExenta && tax >= 0.01 && (
@@ -351,11 +352,11 @@ export default function FacturaImprimirPage() {
             {enMoneda && (
               <>
                 <div className="tot-row" style={{ marginTop: 6 }}>
-                  <span style={{ color: '#666' }}>Tipo de cambio</span>
+                  <span style={{ color: colors.inkSoft }}>Tipo de cambio</span>
                   <span>{Number(invoice.exchangeRate ?? 1).toFixed(6)}</span>
                 </div>
                 <div className="tot-row">
-                  <span style={{ color: '#666' }}>Equivalente en quetzales</span>
+                  <span style={{ color: colors.inkSoft }}>Equivalente en quetzales</span>
                   <span>{fmtQ(enQuetzales(total, invoice))}</span>
                 </div>
               </>
@@ -363,13 +364,13 @@ export default function FacturaImprimirPage() {
             {hasPayments && (
               <>
                 <div className="tot-row" style={{ marginTop: 8 }}>
-                  <span style={{ color: '#666' }}>Pagos aplicados</span>
-                  <span style={{ color: '#2ea172' }}>− {m(paidAmount)}</span>
+                  <span style={{ color: colors.inkSoft }}>Pagos aplicados</span>
+                  <span style={{ color: colors.success }}>− {m(paidAmount)}</span>
                 </div>
                 <div className="tot-row" style={{
                   fontWeight: 700,
                   fontSize: cfg.fontSize + (cfg.isTicket ? 3 : 2),
-                  color: balance <= 0 ? '#2ea172' : '#e5484d',
+                  color: balance <= 0 ? colors.success : colors.danger,
                   borderTop: '1px solid rgba(10,10,10,0.12)',
                   paddingTop: 6,
                   marginTop: 4,

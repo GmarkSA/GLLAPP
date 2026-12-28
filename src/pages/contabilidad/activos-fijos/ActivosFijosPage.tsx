@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Table, Tag, Space, Popconfirm, message, Modal, Form, Input,
+  Button, Table, Space, Popconfirm, message, Modal, Form, Input,
   InputNumber, Select, DatePicker, Typography, Tooltip, Drawer, Alert,
   Upload, Steps, Divider, Result,
 } from 'antd'
@@ -21,6 +21,8 @@ import {
 } from '../../../api/activos-fijos'
 import { getClasesActivoFijo, type ClaseActivoFijo } from '../../../api/clases-activo-fijo'
 import SelectorDimensionesAnaliticas, { type DimensionesValue } from '../../../components/SelectorDimensionesAnaliticas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -229,7 +231,7 @@ export default function ActivosFijosPage() {
       setModalForm(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -242,7 +244,7 @@ export default function ActivosFijosPage() {
       message.success('Activo activado — póliza generada')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al activar')
+      message.error(mensajeDeError(e, 'No se pudo activar'))
     } finally { setActLoading(false) }
   }
 
@@ -261,7 +263,7 @@ export default function ActivosFijosPage() {
       setModalVender(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al registrar venta')
+      message.error(mensajeDeError(e, 'No se pudo registrar la venta'))
     } finally { setActLoading(false) }
   }
 
@@ -279,7 +281,7 @@ export default function ActivosFijosPage() {
       setModalBaja(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al dar de baja')
+      message.error(mensajeDeError(e, 'No se pudo dar de baja'))
     } finally { setActLoading(false) }
   }
 
@@ -317,7 +319,7 @@ export default function ActivosFijosPage() {
           : t))
       } catch (err: any) {
         setDeprecTasks(prev => prev.map(t => t.periodo === task.periodo
-          ? { ...t, status: 'error' as const, detalles: [err?.response?.data?.message ?? 'Error al procesar'] }
+          ? { ...t, status: 'error' as const, detalles: [mensajeDeError(err, 'No se pudo procesar')] }
           : t))
       }
     }
@@ -353,7 +355,7 @@ export default function ActivosFijosPage() {
       setImportStep(2)
       if (result.exitosos > 0) load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error en la importación')
+      message.error(mensajeDeError(e, 'No se pudo importar'))
     } finally { setImportando(false) }
   }
 
@@ -369,7 +371,7 @@ export default function ActivosFijosPage() {
     {
       title: 'Estado', dataIndex: 'estado', width: 110,
       render: (v: EstadoActivoFijo) => (
-        <Tag color={ESTADO_COLOR[v]}>{ESTADO_LABEL[v]}</Tag>
+        <Etiqueta color={ESTADO_COLOR[v]}>{ESTADO_LABEL[v]}</Etiqueta>
       ),
     },
     {
@@ -408,8 +410,7 @@ export default function ActivosFijosPage() {
                 }
                 onConfirm={() => handleActivar(r.id)}
               >
-                <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                  style={{ background: '#1faec2' }} loading={actLoading} />
+                <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={actLoading} />
               </Popconfirm>
             </Tooltip>
           )}
@@ -465,7 +466,7 @@ export default function ActivosFijosPage() {
   return (
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Activos Fijos</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Activos Fijos</Title>
         <Space>
           <Button icon={<ThunderboltOutlined />} onClick={openDeprecModal}>
             Depreciar períodos
@@ -473,8 +474,7 @@ export default function ActivosFijosPage() {
           <Button icon={<ImportOutlined />} onClick={abrirImport}>
             Importar saldos iniciales
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={openNew}
-            style={{ background: '#1faec2' }}>Nuevo Activo</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openNew}>Nuevo Activo</Button>
         </Space>
       </div>
 
@@ -526,7 +526,7 @@ export default function ActivosFijosPage() {
             /** Lo que se mira primero de un activo es lo que vale hoy. */
             amount={`Q ${Number(r.currentBookValue ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`}
             amountSub={`Costo Q ${Number(r.originalCost ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`}
-            status={<Tag color={ESTADO_COLOR[r.estado]}>{ESTADO_LABEL[r.estado]}</Tag>}
+            status={<Etiqueta color={ESTADO_COLOR[r.estado]}>{ESTADO_LABEL[r.estado]}</Etiqueta>}
             extra={
               <Space size={4} wrap>
                 <Button size="small" icon={<EyeOutlined />}
@@ -543,8 +543,7 @@ export default function ActivosFijosPage() {
                     }
                     onConfirm={() => handleActivar(r.id)}
                   >
-                    <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                      style={{ background: '#1faec2' }} loading={actLoading}>Activar</Button>
+                    <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={actLoading}>Activar</Button>
                   </Popconfirm>
                 )}
                 {r.estado === 'ACTIVO' && (
@@ -566,7 +565,7 @@ export default function ActivosFijosPage() {
         title={editing ? `Editar ${editing.assetNumber}` : 'Nuevo Activo Fijo'}
         open={modalForm} onCancel={() => setModalForm(false)}
         onOk={handleSave} okText="Guardar" confirmLoading={saving}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={660}
       >
         <Form form={form} layout="vertical" size="small" style={{ marginTop: 16 }}>
@@ -604,13 +603,13 @@ export default function ActivosFijosPage() {
                 tooltip="Solo para traslado de saldos iniciales. Dejar vacío para activos nuevos."
                 extra={
                   depAcum > 0 && costo > 0
-                    ? <span style={{ fontSize: 11, color: '#1faec2' }}>
+                    ? <span style={{ fontSize: 11, color: colors.action }}>
                         Valor en libros al ingresar: <strong>Q {valorEnLibros.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</strong>
                         {residual > 0 && depAcum >= costo - residual
-                          ? <span style={{ color: '#e5484d' }}> — excede el valor depreciable</span>
+                          ? <span style={{ color: colors.danger }}> — excede el valor depreciable</span>
                           : null}
                       </span>
-                    : <span style={{ fontSize: 11, color: '#6b7280' }}>Solo para migración desde otro sistema</span>
+                    : <span style={{ fontSize: 11, color: colors.muted }}>Solo para migración desde otro sistema</span>
                 }
               >
                 <InputNumber style={{ width: 200 }} min={0} precision={2}
@@ -643,7 +642,7 @@ export default function ActivosFijosPage() {
         open={modalVender} onCancel={() => setModalVender(false)}
         onOk={handleVender} okText="Registrar venta"
         confirmLoading={actLoading}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
       >
         <Form form={formVender} layout="vertical" size="small" style={{ marginTop: 16 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -687,7 +686,7 @@ export default function ActivosFijosPage() {
           deprecTasks.length === 0 ? (
             <Space>
               <Button onClick={() => setModalDeprec(false)}>Cancelar</Button>
-              <Button type="primary" style={{ background: '#1faec2' }}
+              <Button type="primary"
                 disabled={!deprecRange}
                 onClick={handlePreviewDeprec}>
                 Previsualizar períodos
@@ -696,7 +695,7 @@ export default function ActivosFijosPage() {
           ) : deprecTasks.every(t => t.status === 'pending') ? (
             <Space>
               <Button onClick={() => { setDeprecTasks([]); }}>Volver</Button>
-              <Button type="primary" style={{ background: '#1faec2' }}
+              <Button type="primary"
                 onClick={handleDepreciarPeriodos}>
                 Ejecutar {deprecTasks.length} período{deprecTasks.length !== 1 ? 's' : ''}
               </Button>
@@ -704,7 +703,7 @@ export default function ActivosFijosPage() {
           ) : deprecRunning ? (
             <Button loading disabled>Ejecutando...</Button>
           ) : (
-            <Button type="primary" style={{ background: '#1faec2' }}
+            <Button type="primary"
               onClick={() => setModalDeprec(false)}>
               Cerrar
             </Button>
@@ -719,7 +718,7 @@ export default function ActivosFijosPage() {
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'end' }}>
               <div>
-                <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>Rango de períodos</div>
+                <div style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>Rango de períodos</div>
                 <DatePicker.RangePicker
                   picker="month"
                   format="MM/YYYY"
@@ -753,15 +752,15 @@ export default function ActivosFijosPage() {
               {
                 title: 'Estado', dataIndex: 'status', width: 130,
                 render: (v: DeprecTask['status']) => {
-                  if (v === 'pending') return <Tag>Pendiente</Tag>
-                  if (v === 'running') return <Tag color="processing">Ejecutando...</Tag>
-                  if (v === 'ok')      return <Tag color="success">Listo</Tag>
-                  return <Tag color="error">Error</Tag>
+                  if (v === 'pending') return <Etiqueta>Pendiente</Etiqueta>
+                  if (v === 'running') return <Etiqueta color="processing">Ejecutando...</Etiqueta>
+                  if (v === 'ok')      return <Etiqueta color="success">Listo</Etiqueta>
+                  return <Etiqueta color="error">Error</Etiqueta>
                 },
               },
               {
                 title: 'Procesados', dataIndex: 'procesados', width: 105, align: 'center' as const,
-                render: (v?: number) => v != null ? <span style={{ color: '#389e0d' }}>{v}</span> : <Text type="secondary">—</Text>,
+                render: (v?: number) => v != null ? <span style={{ color: colors.success }}>{v}</span> : <Text type="secondary">—</Text>,
               },
               {
                 title: 'Omitidos', dataIndex: 'omitidos', width: 90, align: 'center' as const,
@@ -772,7 +771,7 @@ export default function ActivosFijosPage() {
                 render: (v?: number, r?: DeprecTask) => {
                   if (v == null) return <Text type="secondary">—</Text>
                   return v > 0
-                    ? <Tooltip title={r?.detalles?.join('\n')}><span style={{ color: '#e5484d', cursor: 'help' }}>{v}</span></Tooltip>
+                    ? <Tooltip title={r?.detalles?.join('\n')}><span style={{ color: colors.danger, cursor: 'help' }}>{v}</span></Tooltip>
                     : <span>{v}</span>
                 },
               },
@@ -781,12 +780,12 @@ export default function ActivosFijosPage() {
         )}
 
         {deprecTasks.length > 0 && !deprecRunning && deprecTasks.some(t => t.status === 'ok' || t.status === 'error') && (
-          <div style={{ marginTop: 12, padding: '8px 12px', background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
+          <div style={{ marginTop: 12, padding: '8px 12px', background: colors.successSoft, border: '1px solid #b7eb8f', borderRadius: 6 }}>
             <Text style={{ fontSize: 12 }}>
-              <strong style={{ color: '#389e0d' }}>{deprecTasks.filter(t => t.status === 'ok').reduce((s, t) => s + (t.procesados ?? 0), 0)}</strong> activos depreciados en total ·{' '}
+              <strong style={{ color: colors.success }}>{deprecTasks.filter(t => t.status === 'ok').reduce((s, t) => s + (t.procesados ?? 0), 0)}</strong> activos depreciados en total ·{' '}
               <strong>{deprecTasks.filter(t => t.status === 'ok').reduce((s, t) => s + (t.omitidos ?? 0), 0)}</strong> omisiones ·{' '}
               {deprecTasks.some(t => t.status === 'error') && (
-                <strong style={{ color: '#e5484d' }}>{deprecTasks.filter(t => t.status === 'error').length} período(s) con error</strong>
+                <strong style={{ color: colors.danger }}>{deprecTasks.filter(t => t.status === 'error').length} período(s) con error</strong>
               )}
             </Text>
           </div>
@@ -804,7 +803,6 @@ export default function ActivosFijosPage() {
             <Space>
               <Button onClick={() => setImportStep(0)}>Volver</Button>
               <Button type="primary" loading={importando}
-                style={{ background: '#1faec2' }}
                 onClick={handleConfirmarImport}>
                 Importar {csvFilas.length} activos
               </Button>
@@ -841,7 +839,7 @@ export default function ActivosFijosPage() {
                 Descargar plantilla CSV
               </Button>
               <Upload accept=".csv" beforeUpload={handleCSVFile} showUploadList={false}>
-                <Button icon={<UploadOutlined />} type="primary" style={{ background: '#1faec2' }}>
+                <Button icon={<UploadOutlined />} type="primary">
                   Seleccionar archivo CSV
                 </Button>
               </Upload>
@@ -897,7 +895,7 @@ export default function ActivosFijosPage() {
                 { title: 'N.º Activo', dataIndex: 'assetNumber', width: 110 },
                 {
                   title: 'Estado', dataIndex: 'estado', width: 80,
-                  render: (v: string) => <Tag color={v === 'ok' ? 'success' : 'error'}>{v === 'ok' ? 'OK' : 'Error'}</Tag>,
+                  render: (v: string) => <Etiqueta color={v === 'ok' ? 'success' : 'error'}>{v === 'ok' ? 'OK' : 'Error'}</Etiqueta>,
                 },
                 { title: 'Detalle', dataIndex: 'mensaje', render: (v: string) => v ?? '—' },
               ]}

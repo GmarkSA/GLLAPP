@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   Button, Form, Input, DatePicker, Select, Typography, Divider,
-  Table, InputNumber, Space, Tooltip, Tag, message, Popconfirm, Radio,
+  Table, InputNumber, Space, Tooltip, message, Popconfirm, Radio,
 } from 'antd'
 import {
   PlusOutlined, DeleteOutlined, CheckCircleOutlined, StopOutlined,
@@ -21,6 +21,8 @@ import { getActivosFijos, type ActivoFijo } from '../../../api/activos-fijos'
 import { getApiError } from '../../../api/axios'
 import { getExchangeRateForDate } from '../../../api/monedas'
 import SelectorDimensionesAnaliticas, { useCentrosOptions } from '../../../components/SelectorDimensionesAnaliticas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -155,7 +157,7 @@ export default function DiarioManualFormPage() {
         exchangeRate:   a.exchangeRate,
       })
       setLines(detailToLines(a.lines))
-    } catch { message.error('Error al cargar el asiento') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el asiento')) }
   }, [id, isNew, form])
 
   useEffect(() => { loadMeta() }, [loadMeta])
@@ -394,7 +396,7 @@ export default function DiarioManualFormPage() {
             options={assets.map(a => ({ label: `${a.assetNumber} - ${a.name}`, value: a.id }))}
             onChange={v => updateLine(r.key, { auxiliarId: v ?? '' })} />
         )
-        return <span style={{ color: '#ccc', fontSize: 11, paddingLeft: 8 }}>—</span>
+        return <span style={{ color: colors.muted2, fontSize: 11, paddingLeft: 8 }}>—</span>
       },
     },
     {
@@ -452,9 +454,9 @@ export default function DiarioManualFormPage() {
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(volverA || '/contabilidad/diarios-manuales')}>
           Volver
         </Button>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{pageTitle}</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>{pageTitle}</Title>
         {asiento?.status && (
-          <Tag color={STATUS_COLOR[asiento.status]}>{STATUS_LABEL[asiento.status]}</Tag>
+          <Etiqueta color={STATUS_COLOR[asiento.status]}>{STATUS_LABEL[asiento.status]}</Etiqueta>
         )}
       </div>
 
@@ -522,7 +524,7 @@ export default function DiarioManualFormPage() {
                     addonAfter={
                       <Tooltip title="Recargar tasa desde configuración">
                         <ReloadOutlined spin={loadingRate} onClick={() => fetchRate(currency)}
-                          style={{ cursor: 'pointer', color: '#1faec2' }} />
+                          style={{ cursor: 'pointer', color: colors.action }} />
                       </Tooltip>
                     } />
                 </Form.Item>
@@ -540,8 +542,8 @@ export default function DiarioManualFormPage() {
             showExpandColumn: false,
             expandedRowKeys: lines.map(l => l.key),
             expandedRowRender: (r: LineState) => (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px 6px', background: '#fafbfc' }}>
-                <span style={{ fontSize: 11, color: '#6b7280', whiteSpace: 'nowrap' }}>Dimensiones:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px 6px', background: colors.neutralSoft }}>
+                <span style={{ fontSize: 11, color: colors.muted, whiteSpace: 'nowrap' }}>Dimensiones:</span>
                 <SelectorDimensionesAnaliticas
                   layout="compact" size="small" disabled={isReadonly}
                   centrosCosto={centrosCosto} centrosBeneficio={centrosBeneficio}
@@ -564,7 +566,7 @@ export default function DiarioManualFormPage() {
           <table style={{ borderCollapse: 'collapse', fontSize: 13, minWidth: 420 }}>
             <tbody>
               <tr>
-                <td style={{ padding: '4px 20px', color: '#666' }}>Subtotal</td>
+                <td style={{ padding: '4px 20px', color: colors.inkSoft }}>Subtotal</td>
                 <td style={{ padding: '4px 20px', textAlign: 'right' }}>{fmtCur(totalDebit)}</td>
                 <td style={{ padding: '4px 20px', textAlign: 'right' }}>{fmtCur(totalCredit)}</td>
               </tr>
@@ -574,10 +576,10 @@ export default function DiarioManualFormPage() {
                 <td style={{ padding: '4px 20px', textAlign: 'right', borderTop: '1px solid rgba(10,10,10,0.08)' }}>{fmtCur(totalCredit)}</td>
               </tr>
               <tr>
-                <td style={{ padding: '4px 20px', color: diferencia !== 0 ? '#e5484d' : '#2ea172' }}>Diferencia</td>
+                <td style={{ padding: '4px 20px', color: diferencia !== 0 ? colors.danger : colors.success }}>Diferencia</td>
                 <td colSpan={2} style={{
                   padding: '4px 20px', textAlign: 'right',
-                  color: diferencia !== 0 ? '#e5484d' : '#2ea172', fontWeight: 600,
+                  color: diferencia !== 0 ? colors.danger : colors.success, fontWeight: 600,
                 }}>{fmtCur(Math.abs(diferencia))}</td>
               </tr>
             </tbody>
@@ -587,7 +589,7 @@ export default function DiarioManualFormPage() {
         {/* ── Acciones ─────────────────────────────────────────── */}
         <Divider style={{ margin: '16px 0' }} />
         {!isReadonly && Math.abs(diferencia) > 0.01 && (
-          <div style={{ color: '#e5484d', fontSize: 13, marginBottom: 10 }}>
+          <div style={{ color: colors.danger, fontSize: 13, marginBottom: 10 }}>
             ⚠ La póliza no cuadra: el débito y el crédito deben ser iguales para poder guardar
             (diferencia actual {fmtCur(Math.abs(diferencia))}).
           </div>
@@ -596,7 +598,7 @@ export default function DiarioManualFormPage() {
           {!isReadonly && (
             <>
               <Button type="primary" icon={<CheckCircleOutlined />}
-                style={{ background: correctionMode ? '#f59e0b' : '#1faec2' }} loading={saving}
+                loading={saving}
                 onClick={() => handleSave(true)}>
                 {correctionMode ? 'Guardar corrección' : 'Guardar y publicar'}
               </Button>

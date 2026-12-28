@@ -16,6 +16,7 @@ import { getEmisor } from '../../api/emisor'
 import type { OrganizationProfile } from '../../api/configuracion'
 import { useAuthStore } from '../../store/authStore'
 import { simboloDeMoneda } from './bancosShared'
+import { colors } from '../../styles/theme'
 
 dayjs.locale('es')
 
@@ -107,7 +108,7 @@ export default function ConciliacionImprimirPage() {
 
   if (loading || !account) {
     return (
-      <div style={{ display: 'grid', placeItems: 'center', height: '100vh', fontFamily: 'sans-serif', color: '#6b7280' }}>
+      <div style={{ display: 'grid', placeItems: 'center', height: '100vh', fontFamily: 'sans-serif', color: colors.muted }}>
         Generando conciliación…
       </div>
     )
@@ -148,14 +149,14 @@ export default function ConciliacionImprimirPage() {
 
   const renderTxRows = (list: BankTransaction[]) =>
     list.map((r, i) => (
-      <tr key={r.id} style={{ background: i % 2 === 0 ? '#fff' : '#f9fafb' }}>
+      <tr key={r.id} style={{ background: i % 2 === 0 ? colors.surface : colors.neutralSoft }}>
         <td style={td}>{dayjs(r.transactionDate).format('DD/MM/YYYY')}</td>
         <td style={{ ...td, maxWidth: 260 }}>{r.description}</td>
-        <td style={{ ...td, color: '#6b7280' }}>{r.reference || '—'}</td>
-        <td style={{ ...td, textAlign: 'right', color: '#2ea172' }}>
+        <td style={{ ...td, color: colors.muted }}>{r.reference || '—'}</td>
+        <td style={{ ...td, textAlign: 'right', color: colors.success }}>
           {r.type === 'credit' ? fmt(Number(r.amount)) : ''}
         </td>
-        <td style={{ ...td, textAlign: 'right', color: '#e5484d' }}>
+        <td style={{ ...td, textAlign: 'right', color: colors.danger }}>
           {r.type === 'debit' ? fmt(Number(r.amount)) : ''}
         </td>
         <td style={{ ...td, textAlign: 'center', fontSize: 11 }}>
@@ -180,17 +181,17 @@ export default function ConciliacionImprimirPage() {
       {/* Barra de acciones — solo pantalla */}
       <div className="no-print" style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        background: '#1B3A6B', padding: '8px 20px',
+        background: colors.ink, padding: '8px 20px',
         display: 'flex', alignItems: 'center', gap: 10,
       }}>
-        <span style={{ color: '#fff', fontFamily: 'sans-serif', fontSize: 14, fontWeight: 600, flex: 1 }}>
+        <span style={{ color: colors.surface, fontFamily: 'sans-serif', fontSize: 14, fontWeight: 600, flex: 1 }}>
           Conciliación Bancaria — {account.name} — {periodoLabel}
         </span>
         <button
           onClick={handleDownloadPdf}
           disabled={downloading}
           style={{
-            background: '#fff', color: '#1B3A6B',
+            background: colors.surface, color: colors.ink,
             border: 'none', borderRadius: 6, padding: '6px 18px', cursor: downloading ? 'wait' : 'pointer',
             fontWeight: 700, fontSize: 13, opacity: downloading ? 0.7 : 1,
           }}
@@ -198,7 +199,7 @@ export default function ConciliacionImprimirPage() {
           {downloading ? 'Generando…' : 'Descargar PDF'}
         </button>
         <button onClick={() => window.print()} style={{
-          background: 'transparent', color: '#fff',
+          background: 'transparent', color: colors.surface,
           border: '1px solid rgba(255,255,255,0.5)', borderRadius: 6, padding: '6px 18px',
           cursor: 'pointer', fontSize: 13,
         }}>Imprimir</button>
@@ -208,7 +209,7 @@ export default function ConciliacionImprimirPage() {
       <div style={{
         fontFamily: 'Arial, sans-serif',
         fontSize: 11,
-        color: '#0a0a0a',
+        color: colors.ink,
         padding: '52px 0 0',
         maxWidth: 780,
         margin: '0 auto',
@@ -216,28 +217,28 @@ export default function ConciliacionImprimirPage() {
       }}>
 
         {/* ══ ENCABEZADO ══════════════════════════════════════════════════ */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: '3px solid #1B3A6B', paddingBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, borderBottom: `3px solid ${colors.ink}`, paddingBottom: 12 }}>
           <div>
             {/* La conciliación se archiva y se le entrega al auditor. */}
             {emisor?.logoUrl && (
               <img src={emisor.logoUrl} alt=""
                 style={{ maxHeight: 44, maxWidth: 170, objectFit: 'contain', display: 'block', marginBottom: 6 }} />
             )}
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#1B3A6B', letterSpacing: 0.5 }}>{companyName}</div>
-            {companyNit && <div style={{ fontSize: 11, color: '#6b7280' }}>{companyNit}</div>}
+            <div style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: 0.5 }}>{companyName}</div>
+            {companyNit && <div style={{ fontSize: 11, color: colors.muted }}>{companyNit}</div>}
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#1B3A6B', textTransform: 'uppercase', letterSpacing: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: colors.ink, textTransform: 'uppercase', letterSpacing: 1 }}>
               Conciliación Bancaria
             </div>
-            <div style={{ fontSize: 13, color: '#374151', fontWeight: 600 }}>Período: {periodoLabel}</div>
-            <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>Impreso: {printedAt}</div>
+            <div style={{ fontSize: 13, color: colors.inkSoft, fontWeight: 600 }}>Período: {periodoLabel}</div>
+            <div style={{ fontSize: 10, color: colors.muted2, marginTop: 2 }}>Impreso: {printedAt}</div>
           </div>
         </div>
 
         {/* ══ DATOS DE LA CUENTA ══════════════════════════════════════════ */}
-        <div style={{ background: '#f0f4ff', border: '1px solid #c7d2fe', borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, color: '#1B3A6B', fontSize: 12, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+        <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, color: colors.ink, fontSize: 12, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
             Datos de la cuenta bancaria
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.2fr 0.9fr 0.4fr 2fr', gap: '6px 12px' }}>
@@ -256,12 +257,12 @@ export default function ConciliacionImprimirPage() {
 
         {/* ══ RESUMEN DE CONCILIACIÓN ══════════════════════════════════════ */}
         <div style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #e5e7eb', paddingBottom: 4, marginBottom: 8 }}>
-            <div style={{ fontWeight: 700, color: '#1B3A6B', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `2px solid ${colors.borderStrong}`, paddingBottom: 4, marginBottom: 8 }}>
+            <div style={{ fontWeight: 700, color: colors.ink, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
               Resumen de conciliación
             </div>
             {period && (
-              <span style={{ fontSize: 9, background: '#dcfce7', color: '#15803d', padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>
+              <span style={{ fontSize: 9, background: colors.neutralSoft, color: colors.ink, padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>
                 Período cerrado {period.closedByName ? `· ${period.closedByName}` : ''}
               </span>
             )}
@@ -273,9 +274,9 @@ export default function ConciliacionImprimirPage() {
                 <SummaryRow label="Saldo según banco" value={fmt(saldoBanco)} bold />
                 <SummaryRow label="  (+) Total ingresos del período" value={fmt(totalCredito)} indent />
                 <SummaryRow label="  (−) Total egresos del período" value={fmt(totalDebito)} indent />
-                <tr><td colSpan={2} style={{ borderTop: '1px solid #e5e7eb', paddingTop: 4 }} /></tr>
+                <tr><td colSpan={2} style={{ borderTop: `1px solid ${colors.borderStrong}`, paddingTop: 4 }} /></tr>
                 <SummaryRow label="Saldo según sistema" value={fmt(saldoSistema)} bold />
-                <tr><td colSpan={2} style={{ borderTop: '2px solid #1B3A6B', paddingTop: 4 }} /></tr>
+                <tr><td colSpan={2} style={{ borderTop: `2px solid ${colors.ink}`, paddingTop: 4 }} /></tr>
                 <SummaryRow
                   label="Diferencia"
                   value={fmt(diferencia)}
@@ -285,7 +286,7 @@ export default function ConciliacionImprimirPage() {
                 {cuadra && (
                   <tr>
                     <td colSpan={2} style={{ paddingTop: 4 }}>
-                      <span style={{ background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
+                      <span style={{ background: colors.neutralSoft, color: colors.ink, padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
                         ✓ CUADRADO
                       </span>
                     </td>
@@ -294,7 +295,7 @@ export default function ConciliacionImprimirPage() {
                 {!cuadra && (
                   <tr>
                     <td colSpan={2} style={{ paddingTop: 4 }}>
-                      <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
+                      <span style={{ background: colors.neutralSoft, color: colors.ink, padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
                         ✗ DIFERENCIA — REVISAR
                       </span>
                     </td>
@@ -306,7 +307,7 @@ export default function ConciliacionImprimirPage() {
             {/* Columna derecha: conteo por estado */}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
               <thead>
-                <tr style={{ background: '#f3f4f6' }}>
+                <tr style={{ background: colors.neutralSoft }}>
                   <th style={{ ...th, textAlign: 'left' }}>Estado</th>
                   <th style={{ ...th, textAlign: 'right' }}>Movimientos</th>
                   <th style={{ ...th, textAlign: 'right' }}>Total</th>
@@ -327,13 +328,13 @@ export default function ConciliacionImprimirPage() {
                     <tr key={status}>
                       <td style={td}>{STATUS_SYMBOL[status]} {label}</td>
                       <td style={{ ...td, textAlign: 'right' }}>{list.length}</td>
-                      <td style={{ ...td, textAlign: 'right', color: total >= 0 ? '#2ea172' : '#e5484d' }}>
+                      <td style={{ ...td, textAlign: 'right', color: total >= 0 ? colors.success : colors.danger }}>
                         {fmt(Math.abs(total))}
                       </td>
                     </tr>
                   )
                 })}
-                <tr style={{ fontWeight: 700, borderTop: '2px solid #1B3A6B' }}>
+                <tr style={{ fontWeight: 700, borderTop: `2px solid ${colors.ink}` }}>
                   <td style={td}>TOTAL</td>
                   <td style={{ ...td, textAlign: 'right' }}>{rows.length}</td>
                   <td style={{ ...td, textAlign: 'right' }}>{fmt(totalCredito - totalDebito)}</td>
@@ -345,13 +346,13 @@ export default function ConciliacionImprimirPage() {
 
         {/* ══ DETALLE DE MOVIMIENTOS ══════════════════════════════════════ */}
         <div style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, color: '#1B3A6B', fontSize: 12, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5, borderBottom: '2px solid #e5e7eb', paddingBottom: 4 }}>
+          <div style={{ fontWeight: 700, color: colors.ink, fontSize: 12, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5, borderBottom: `2px solid ${colors.borderStrong}`, paddingBottom: 4 }}>
             Detalle de movimientos — {periodoLabel}
           </div>
 
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
             <thead>
-              <tr style={{ background: '#1B3A6B', color: '#fff' }}>
+              <tr style={{ background: colors.ink, color: colors.surface }}>
                 <th style={{ ...th, width: 80 }}>Fecha</th>
                 <th style={{ ...th, textAlign: 'left' }}>Descripción</th>
                 <th style={{ ...th, width: 80 }}>Referencia</th>
@@ -364,7 +365,7 @@ export default function ConciliacionImprimirPage() {
               {reconciledRows.length > 0 && (
                 <>
                   <tr>
-                    <td colSpan={6} style={{ background: '#dcfce7', color: '#15803d', fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
+                    <td colSpan={6} style={{ background: colors.neutralSoft, color: colors.ink, fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
                       ✓ MOVIMIENTOS CONCILIADOS ({reconciledRows.length})
                     </td>
                   </tr>
@@ -374,7 +375,7 @@ export default function ConciliacionImprimirPage() {
               {otherRows.length > 0 && (
                 <>
                   <tr>
-                    <td colSpan={6} style={{ background: '#fef9c3', color: '#854d0e', fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
+                    <td colSpan={6} style={{ background: colors.neutralSoft, color: colors.ink, fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
                       ◈ CATEGORIZADAS / EN PROCESO ({otherRows.length})
                     </td>
                   </tr>
@@ -384,7 +385,7 @@ export default function ConciliacionImprimirPage() {
               {pendingRows.length > 0 && (
                 <>
                   <tr>
-                    <td colSpan={6} style={{ background: '#fee2e2', color: '#b91c1c', fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
+                    <td colSpan={6} style={{ background: colors.neutralSoft, color: colors.ink, fontWeight: 700, fontSize: 10, padding: '4px 8px', letterSpacing: 0.4 }}>
                       ○ PENDIENTES DE CATEGORIZAR ({pendingRows.length})
                     </td>
                   </tr>
@@ -393,17 +394,17 @@ export default function ConciliacionImprimirPage() {
               )}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ ...td, textAlign: 'center', color: '#9ca3af', padding: 16 }}>
+                  <td colSpan={6} style={{ ...td, textAlign: 'center', color: colors.muted2, padding: 16 }}>
                     Sin movimientos en el período seleccionado
                   </td>
                 </tr>
               )}
               {/* Fila totales */}
               {rows.length > 0 && (
-                <tr style={{ background: '#f0f4ff', fontWeight: 700, borderTop: '2px solid #1B3A6B' }}>
+                <tr style={{ background: colors.neutralSoft, fontWeight: 700, borderTop: `2px solid ${colors.ink}` }}>
                   <td colSpan={3} style={{ ...td, textAlign: 'right', fontWeight: 700 }}>TOTALES DEL PERÍODO</td>
-                  <td style={{ ...td, textAlign: 'right', color: '#2ea172' }}>{fmt(totalCredito)}</td>
-                  <td style={{ ...td, textAlign: 'right', color: '#e5484d' }}>{fmt(totalDebito)}</td>
+                  <td style={{ ...td, textAlign: 'right', color: colors.success }}>{fmt(totalCredito)}</td>
+                  <td style={{ ...td, textAlign: 'right', color: colors.danger }}>{fmt(totalDebito)}</td>
                   <td style={{ ...td, textAlign: 'center' }}>{rows.length} mov.</td>
                 </tr>
               )}
@@ -412,11 +413,11 @@ export default function ConciliacionImprimirPage() {
         </div>
 
         {/* ══ OBSERVACIONES ═══════════════════════════════════════════════ */}
-        <div style={{ border: '1px solid #e5e7eb', borderRadius: 6, padding: '10px 14px', marginBottom: 20 }}>
-          <div style={{ fontWeight: 700, fontSize: 11, color: '#374151', marginBottom: 8 }}>OBSERVACIONES Y NOTAS:</div>
-          <div style={{ borderBottom: '1px solid #d1d5db', marginBottom: 10, paddingBottom: 14 }} />
-          <div style={{ borderBottom: '1px solid #d1d5db', marginBottom: 10, paddingBottom: 14 }} />
-          <div style={{ borderBottom: '1px solid #d1d5db', paddingBottom: 14 }} />
+        <div style={{ border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 14px', marginBottom: 20 }}>
+          <div style={{ fontWeight: 700, fontSize: 11, color: colors.inkSoft, marginBottom: 8 }}>OBSERVACIONES Y NOTAS:</div>
+          <div style={{ borderBottom: `1px solid ${colors.borderStrong}`, marginBottom: 10, paddingBottom: 14 }} />
+          <div style={{ borderBottom: `1px solid ${colors.borderStrong}`, marginBottom: 10, paddingBottom: 14 }} />
+          <div style={{ borderBottom: `1px solid ${colors.borderStrong}`, paddingBottom: 14 }} />
         </div>
 
         {/* ══ FIRMAS ══════════════════════════════════════════════════════ */}
@@ -437,7 +438,7 @@ export default function ConciliacionImprimirPage() {
         </div>
 
         {/* Footer */}
-        <div style={{ marginTop: 20, borderTop: '1px solid #e5e7eb', paddingTop: 6, display: 'flex', justifyContent: 'space-between', fontSize: 9, color: '#9ca3af' }}>
+        <div style={{ marginTop: 20, borderTop: `1px solid ${colors.borderStrong}`, paddingTop: 6, display: 'flex', justifyContent: 'space-between', fontSize: 9, color: colors.muted2 }}>
           <span>{companyName} — Conciliación Bancaria {periodoLabel}</span>
           <span>Generado por Lucía · {printedAt}</span>
         </div>
@@ -451,7 +452,7 @@ export default function ConciliacionImprimirPage() {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div style={{ fontSize: 9, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</div>
+      <div style={{ fontSize: 9, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</div>
       <div style={{ fontWeight: 600, fontSize: 11 }}>{value}</div>
     </div>
   )
@@ -462,13 +463,13 @@ function SummaryRow({ label, value, bold, indent, highlight }: {
 }) {
   return (
     <tr>
-      <td style={{ padding: '3px 0', paddingLeft: indent ? 12 : 0, color: indent ? '#6b7280' : undefined, fontWeight: bold ? 700 : undefined }}>
+      <td style={{ padding: '3px 0', paddingLeft: indent ? 12 : 0, color: indent ? colors.muted : undefined, fontWeight: bold ? 700 : undefined }}>
         {label}
       </td>
       <td style={{
         padding: '3px 0', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
         fontWeight: bold ? 700 : undefined,
-        color: highlight === 'green' ? '#15803d' : highlight === 'red' ? '#b91c1c' : undefined,
+        color: highlight === 'green' ? colors.ink : highlight === 'red' ? colors.ink : undefined,
       }}>
         {value}
       </td>
@@ -478,15 +479,15 @@ function SummaryRow({ label, value, bold, indent, highlight }: {
 
 function SignatureBox({ title, name, subtitle }: { title: string; name?: string; subtitle?: string }) {
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 6, padding: '10px 12px' }}>
-      <div style={{ fontWeight: 700, fontSize: 10, color: '#1B3A6B', marginBottom: 24, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+    <div style={{ border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 12px' }}>
+      <div style={{ fontWeight: 700, fontSize: 10, color: colors.ink, marginBottom: 24, textTransform: 'uppercase', letterSpacing: 0.5 }}>
         {title}
       </div>
-      <div style={{ borderBottom: '1.5px solid #374151', marginBottom: 6 }} />
-      {name && <div style={{ fontSize: 10, color: '#374151', fontWeight: 600 }}>{name}</div>}
-      {!name && <div style={{ fontSize: 9, color: '#9ca3af' }}>Nombre: ___________________</div>}
-      <div style={{ fontSize: 9, color: '#9ca3af', marginTop: 2 }}>{subtitle}</div>
-      <div style={{ fontSize: 9, color: '#9ca3af', marginTop: 4 }}>Fecha: ___________________</div>
+      <div style={{ borderBottom: `1.5px solid ${colors.inkSoft}`, marginBottom: 6 }} />
+      {name && <div style={{ fontSize: 10, color: colors.inkSoft, fontWeight: 600 }}>{name}</div>}
+      {!name && <div style={{ fontSize: 9, color: colors.muted2 }}>Nombre: ___________________</div>}
+      <div style={{ fontSize: 9, color: colors.muted2, marginTop: 2 }}>{subtitle}</div>
+      <div style={{ fontSize: 9, color: colors.muted2, marginTop: 4 }}>Fecha: ___________________</div>
     </div>
   )
 }
@@ -503,7 +504,7 @@ const th: React.CSSProperties = {
 
 const td: React.CSSProperties = {
   padding: '4px 8px',
-  border: '1px solid #e5e7eb',
+  border: `1px solid ${colors.borderStrong}`,
   fontSize: 10,
   verticalAlign: 'middle',
 }

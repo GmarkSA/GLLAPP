@@ -2,8 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, Input, InputNumber, Button,
-  Card, Breadcrumb, Spin, Space, message, Tag,
-  Divider, Popconfirm, Modal,
+  Card, Breadcrumb, Spin, Space, message, Divider, Popconfirm, Modal,
 } from 'antd'
 import {
   SaveOutlined, ShoppingCartOutlined, HomeOutlined, SendOutlined,
@@ -26,6 +25,8 @@ import LineItemsEditor, {
 } from '../../../components/DocumentForm/LineItemsEditor'
 import DocumentTotals from '../../../components/DocumentForm/DocumentTotals'
 import PaymentTermsSelect, { getPaymentTermDays } from '../../../components/PaymentTermsSelect'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 interface VendorOption {
   value: string
@@ -265,7 +266,7 @@ export default function OrdenCompraFormPage() {
       message.success(asDraft ? 'Borrador guardado' : 'Orden guardada')
       navigate(`/compras/ordenes/${result.id}`)
     } catch (err: any) {
-      message.error(err?.response?.data?.message ?? 'Error al guardar la orden de compra')
+      message.error(mensajeDeError(err, 'No se pudo guardar la orden de compra'))
     } finally {
       setSaving(false)
     }
@@ -279,7 +280,7 @@ export default function OrdenCompraFormPage() {
       setPoStatus('sent')
       message.success('Orden marcada como Enviada al proveedor')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al marcar como enviada')
+      message.error(mensajeDeError(e, 'No se pudo marcar como enviada'))
     } finally { setSending(false) }
   }
 
@@ -293,7 +294,7 @@ export default function OrdenCompraFormPage() {
       setEmailTo('')
       message.success('Orden enviada y marcada como Enviada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al enviar')
+      message.error(mensajeDeError(e, 'No se pudo enviar'))
     } finally { setSendingEmail(false) }
   }
 
@@ -324,7 +325,7 @@ export default function OrdenCompraFormPage() {
         },
       })
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo convertir la orden')
+      message.error(mensajeDeError(e, 'No se pudo convertir la orden'))
     } finally { setConverting(false) }
   }
 
@@ -336,7 +337,7 @@ export default function OrdenCompraFormPage() {
       message.success('Orden de compra eliminada')
       navigate('/compras/ordenes')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo eliminar')
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     } finally { setDeleting(false) }
   }
 
@@ -354,7 +355,7 @@ export default function OrdenCompraFormPage() {
   )
 
   return (
-    <div style={{ padding: '24px', background: '#fafbfc', minHeight: '100vh' }}>
+    <div style={{ padding: '24px', background: colors.neutralSoft, minHeight: '100vh' }}>
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
@@ -368,7 +369,7 @@ export default function OrdenCompraFormPage() {
 
         {/* ── LEFT COLUMN ─────────────────────────────────────────────────── */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Card title={<span style={{ color: '#1faec2', fontWeight: 600 }}>{id ? 'Editar Orden de Compra' : 'Nueva Orden de Compra'}</span>}>
+          <Card title={<span style={{ color: colors.action, fontWeight: 600 }}>{id ? 'Editar Orden de Compra' : 'Nueva Orden de Compra'}</span>}>
             <Form form={form} layout="vertical" size="small">
               {/* Fila 1: NIT | Proveedor | Términos de pago */}
               <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr 220px', gap: '0 12px' }}>
@@ -403,7 +404,7 @@ export default function OrdenCompraFormPage() {
                         <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                           <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
                           {v?.commercialName && v.commercialName !== opt.label?.toString() && (
-                            <div style={{ fontSize: 11, color: '#6b7280' }}>{v.commercialName}</div>
+                            <div style={{ fontSize: 11, color: colors.muted }}>{v.commercialName}</div>
                           )}
                         </div>
                       )
@@ -455,9 +456,9 @@ export default function OrdenCompraFormPage() {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '6px 12px', marginBottom: 12,
-                  background: '#f0f9ff', borderRadius: 6, border: '1px solid #bae6fd',
+                  background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd',
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {watchCurr} =
                   </span>
                   {editingRate ? (
@@ -470,7 +471,7 @@ export default function OrdenCompraFormPage() {
                       onPressEnter={() => setEditingRate(false)}
                     />
                   ) : (
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: colors.inkSoft, fontVariantNumeric: 'tabular-nums' }}>
                       {loadingExchangeRate ? '...' : exchangeRate.toFixed(6)} GTQ
                     </span>
                   )}
@@ -478,10 +479,10 @@ export default function OrdenCompraFormPage() {
                     size="small" type="text" icon={<EditOutlined />}
                     onClick={() => setEditingRate(!editingRate)}
                     title="Editar tipo de cambio manualmente"
-                    style={{ color: '#374151' }}
+                    style={{ color: colors.inkSoft }}
                     disabled={loadingExchangeRate || !isEditable}
                   />
-                  <span style={{ fontSize: 11, color: '#9aa1ab', marginLeft: 4 }}>
+                  <span style={{ fontSize: 11, color: colors.muted2, marginLeft: 4 }}>
                     {loadingExchangeRate
                       ? 'Consultando Banguat...'
                       : exchangeRateMeta
@@ -532,7 +533,7 @@ export default function OrdenCompraFormPage() {
             title={
               <Space>
                 Acciones
-                {statusCfg && <Tag color={statusCfg.color}>{statusCfg.label}</Tag>}
+                {statusCfg && <Etiqueta color={statusCfg.color}>{statusCfg.label}</Etiqueta>}
               </Space>
             }
           >
@@ -543,7 +544,7 @@ export default function OrdenCompraFormPage() {
                 <Button
                   block icon={<SaveOutlined />} loading={saving}
                   onClick={() => handleSave(true)}
-                  style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ borderColor: colors.action, color: colors.action }}
                 >
                   Guardar borrador
                 </Button>
@@ -564,7 +565,7 @@ export default function OrdenCompraFormPage() {
                 <Button
                   block icon={<SendOutlined />} loading={sending}
                   onClick={handleSend}
-                  style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                  style={{ borderColor: colors.action, color: colors.action }}
                 >
                   Marcar como enviada
                 </Button>
@@ -580,9 +581,9 @@ export default function OrdenCompraFormPage() {
                       await approvePurchaseOrder(id)
                       setPoStatus('received')
                       message.success('Orden marcada como Recibida')
-                    } catch { message.error('Error') } finally { setSending(false) }
+                    } catch (e) { message.error(mensajeDeError(e, 'Error')) } finally { setSending(false) }
                   }}
-                  style={{ borderColor: '#2ea172', color: '#2ea172' }}
+                  style={{ borderColor: colors.success, color: colors.success }}
                 >
                   Marcar como recibida
                 </Button>
@@ -593,7 +594,7 @@ export default function OrdenCompraFormPage() {
                 <Button
                   block icon={<FilePdfOutlined />}
                   onClick={handlePrint}
-                  style={{ borderColor: '#ff7f00', color: '#ff7f00' }}
+                  style={{ borderColor: colors.accent, color: colors.accent }}
                 >
                   Imprimir / PDF
                 </Button>
@@ -604,7 +605,7 @@ export default function OrdenCompraFormPage() {
                 <Button
                   block icon={<MailOutlined />}
                   onClick={() => setEmailModal(true)}
-                  style={{ borderColor: '#2ea172', color: '#2ea172' }}
+                  style={{ borderColor: colors.success, color: colors.success }}
                 >
                   Enviar por correo
                 </Button>
@@ -615,7 +616,7 @@ export default function OrdenCompraFormPage() {
                 <Button
                   block icon={<SwapOutlined />} loading={converting}
                   onClick={handleConvert}
-                  style={{ borderColor: '#2ea172', color: '#2ea172' }}
+                  style={{ borderColor: colors.success, color: colors.success }}
                 >
                   Convertir a Factura Proveedor
                 </Button>
@@ -649,7 +650,7 @@ export default function OrdenCompraFormPage() {
         onCancel={() => { setEmailModal(false); setEmailTo('') }}
         onOk={handleSendEmail}
         okText="Enviar"
-        okButtonProps={{ loading: sendingEmail, disabled: !emailTo.trim(), style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: sendingEmail, disabled: !emailTo.trim(), style: { background: colors.action } }}
         cancelText="Cancelar"
       >
         <p style={{ marginBottom: 12 }}>

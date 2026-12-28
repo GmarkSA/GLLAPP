@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
 import {
   Form, Select, DatePicker, InputNumber, Input, Button, Checkbox,
-  Card, Breadcrumb, Typography, Spin, Divider, Space, message, Tag, Alert,
+  Card, Breadcrumb, Typography, Spin, Divider, Space, message, Alert,
 } from 'antd'
 import {
   SaveOutlined, SendOutlined, HomeOutlined,
@@ -30,6 +30,8 @@ import LineItemsEditor, { recalc,
 } from '../../../components/DocumentForm/LineItemsEditor'
 import PaymentTermsSelect, { getPaymentTermDays } from '../../../components/PaymentTermsSelect'
 import SelectorDimensionesAnaliticas, { type DimensionesValue } from '../../../components/SelectorDimensionesAnaliticas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text } = Typography
 
@@ -415,7 +417,7 @@ export default function FacturaFormPage() {
         message.error(updated.felMensaje ?? 'Error al certificar')
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.message ?? 'Error de conexión con el certificador'
+      const msg = mensajeDeError(err, 'No se pudo conectar con el certificador')
       setFelCertResult({ success: false, mensaje: msg })
       message.error(msg)
     } finally { setCertifying(false) }
@@ -532,7 +534,7 @@ export default function FacturaFormPage() {
   // (felCollapseItems eliminado — FEL ahora siempre visible como Card)
 
   return (
-    <div style={{ padding: '12px 16px', background: '#fafbfc', minHeight: '100vh' }}>
+    <div style={{ padding: '12px 16px', background: colors.neutralSoft, minHeight: '100vh' }}>
       <PageHeader
         icon={<FileTextOutlined />}
         title={id ? 'Editar Factura' : 'Nueva Factura'}
@@ -553,7 +555,7 @@ export default function FacturaFormPage() {
           )}
           <Card
             size="small"
-            title={<span style={{ color: '#1faec2', fontWeight: 600 }}>{id ? 'Editar Factura' : 'Nueva Factura'}</span>}
+            title={<span style={{ color: colors.action, fontWeight: 600 }}>{id ? 'Editar Factura' : 'Nueva Factura'}</span>}
             styles={{ body: { padding: '12px 16px 4px' } }}
           >
             <Form
@@ -581,7 +583,7 @@ export default function FacturaFormPage() {
                         <div style={{ lineHeight: 1.3, padding: '2px 0' }}>
                           <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
                           {c?.commercialName && c.commercialName !== opt.label?.toString() && (
-                            <div style={{ fontSize: 11, color: '#6b7280' }}>{c.commercialName}</div>
+                            <div style={{ fontSize: 11, color: colors.muted }}>{c.commercialName}</div>
                           )}
                         </div>
                       )
@@ -609,7 +611,7 @@ export default function FacturaFormPage() {
                 <Form.Item name="dueDate" style={{ marginBottom: 8 }}
                   label={
                     <span>Vencimiento{customerTermsLabel && (
-                      <Tag color="#1faec2" style={{ fontSize: 10, marginLeft: 4 }}>{customerTermsLabel}</Tag>
+                      <Etiqueta color={colors.action} style={{ fontSize: 10, marginLeft: 4 }}>{customerTermsLabel}</Etiqueta>
                     )}</span>
                   }
                 >
@@ -649,7 +651,7 @@ export default function FacturaFormPage() {
                       style={{ width: '100%' }}
                     />
                   </Form.Item>
-                  <div style={{ marginBottom: 11, fontSize: 12, color: '#6b7280' }}>
+                  <div style={{ marginBottom: 11, fontSize: 12, color: colors.muted }}>
                     {loadingExchangeRate
                       ? 'Consultando historial...'
                       : exchangeRateMeta
@@ -664,15 +666,15 @@ export default function FacturaFormPage() {
           {/* ── 2. FEL — siempre visible ───────────────────────────────────── */}
           <Card
             size="small"
-            style={{ borderColor: '#d6e4ff' }}
-            styles={{ header: { background: '#fafbfc', borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
+            style={{ borderColor: colors.borderStrong }}
+            styles={{ header: { background: colors.neutralSoft, borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
             title={
               <Space>
-                <SafetyCertificateOutlined style={{ color: '#1faec2', fontSize: 13 }} />
-                <span style={{ color: '#1faec2', fontWeight: 600, fontSize: 13 }}>
+                <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 13 }} />
+                <span style={{ color: colors.action, fontWeight: 600, fontSize: 13 }}>
                   Datos FEL — Factura Electrónica SAT Guatemala
                 </span>
-                <Tag color="#1faec2" style={{ fontSize: 10 }}>SAT</Tag>
+                <Etiqueta color={colors.action} style={{ fontSize: 10 }}>SAT</Etiqueta>
               </Space>
             }
           >
@@ -696,7 +698,7 @@ export default function FacturaFormPage() {
                   <Input placeholder="UUID SAT" style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11 }} />
                 </Form.Item>
                 <Form.Item name="felUrl" label="URL Verificación" style={{ marginBottom: 8 }}>
-                  <Input placeholder="https://report.feel.com.gt/..." prefix={<GlobalOutlined style={{ color: '#6b7280' }} />} />
+                  <Input placeholder="https://report.feel.com.gt/..." prefix={<GlobalOutlined style={{ color: colors.muted }} />} />
                 </Form.Item>
                 <Form.Item name="felAutorizacion" label="Autorización" style={{ marginBottom: 8 }}>
                   <Input placeholder="No. autorización SAT" />
@@ -715,20 +717,20 @@ export default function FacturaFormPage() {
                 {FEL_TIPOS_FRASE.map((f) => {
                   const active = felFrases.some(x => x.tipoFrase === f.tipoFrase && x.codigoEscenario === f.codigoEscenario)
                   return (
-                    <Tag key={`${f.tipoFrase}-${f.codigoEscenario}`}
-                      color={active ? '#1faec2' : 'default'}
+                    <Etiqueta key={`${f.tipoFrase}-${f.codigoEscenario}`}
+                      color={active ? colors.action : 'default'}
                       style={{ cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}
                       onClick={() => toggleFrase(f.tipoFrase, f.codigoEscenario)}
                     >
                       {active ? '✓ ' : ''}{f.label}
-                    </Tag>
+                    </Etiqueta>
                   )
                 })}
               </div>
 
               {/* Exportación — solo para facturas de exportación */}
               <div style={{ borderTop: '1px dashed rgba(10,10,10,0.08)', paddingTop: 8, marginTop: 2 }}>
-                <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 6, fontWeight: 500, letterSpacing: '.02em' }}>
+                <div style={{ fontSize: 11, color: colors.muted, marginBottom: 6, fontWeight: 500, letterSpacing: '.02em' }}>
                   EXPORTACIÓN / CONSIGNACIÓN
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 2fr', gap: '0 12px' }}>
@@ -752,7 +754,7 @@ export default function FacturaFormPage() {
           {/* ── 3. Líneas de factura ────────────────────────────────────────── */}
           <Card
             size="small"
-            title={<span style={{ color: '#1faec2', fontWeight: 600 }}>Líneas de Factura</span>}
+            title={<span style={{ color: colors.action, fontWeight: 600 }}>Líneas de Factura</span>}
             styles={{ body: { padding: '8px 12px' } }}
           >
             <LineItemsEditor
@@ -775,19 +777,19 @@ export default function FacturaFormPage() {
                       {customerIsrTax ? (
                         <>
                           <Space size={6} style={{ marginBottom: 2 }}>
-                            <Tag color="#6b7280" style={{ margin: 0, fontSize: 11 }}>{customerIsrTax.code}</Tag>
-                            <Text style={{ fontSize: 12, color: '#0a0a0a', fontWeight: 500 }}>{customerIsrTax.name}</Text>
+                            <Etiqueta color={colors.muted} style={{ margin: 0, fontSize: 11 }}>{customerIsrTax.code}</Etiqueta>
+                            <Text style={{ fontSize: 12, color: colors.ink, fontWeight: 500 }}>{customerIsrTax.name}</Text>
                           </Space>
-                          <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block', marginTop: 2 }}>
+                          <Text style={{ fontSize: 11, color: colors.muted2, display: 'block', marginTop: 2 }}>
                             Base {simboloDoc} {fmt(calcTotals(items).subtotal)} × {customerIsrTax.rate}%
                           </Text>
                         </>
                       ) : (
-                        <Text style={{ fontSize: 12, color: '#6b7280' }}>Retención ISR</Text>
+                        <Text style={{ fontSize: 12, color: colors.muted }}>Retención ISR</Text>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Text style={{ fontSize: 13, color: '#0a0a0a', fontWeight: 600 }}>−</Text>
+                      <Text style={{ fontSize: 13, color: colors.ink, fontWeight: 600 }}>−</Text>
                       {editingIsr ? (
                         <>
                           <InputNumber
@@ -797,21 +799,21 @@ export default function FacturaFormPage() {
                             formatter={v => { const p = `${v ?? ''}`.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.') }}
                             parser={v => parseFloat((v ?? '').replace(/,/g, '')) || 0}
                           />
-                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: '#2ea172' }} />
+                          <Button size="small" type="text" icon={<CheckOutlined />} onClick={() => setEditingIsr(false)} style={{ color: colors.success }} />
                         </>
                       ) : (
                         <>
-                          <Text style={{ fontSize: 14, fontWeight: 700, color: '#0a0a0a', fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
+                          <Text style={{ fontSize: 14, fontWeight: 700, color: colors.ink, fontVariantNumeric: 'tabular-nums', minWidth: 80, textAlign: 'right' }}>
                             {simboloDoc} {fmt(isrAmount)}
                           </Text>
-                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: '#9aa1ab' }} />
+                          <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setEditingIsr(true)} style={{ color: colors.muted2 }} />
                         </>
                       )}
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
-                    <Text style={{ fontSize: 12, color: '#374151', fontWeight: 600 }}>Neto a Cobrar</Text>
-                    <Text style={{ fontSize: 15, fontWeight: 700, color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>
+                    <Text style={{ fontSize: 12, color: colors.inkSoft, fontWeight: 600 }}>Neto a Cobrar</Text>
+                    <Text style={{ fontSize: 15, fontWeight: 700, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>
                       {simboloDoc} {fmt(Math.max(0, calcTotals(items).total - isrAmount))}
                     </Text>
                   </div>
@@ -825,13 +827,13 @@ export default function FacturaFormPage() {
                 <div style={{ maxWidth: 520, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {/* Header */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <Tag color="#d97706" style={{ margin: 0, fontWeight: 700, fontSize: 11 }}>FESP</Tag>
-                    <Text style={{ fontSize: 12, color: '#92400e', fontWeight: 600 }}>Factura Especial — Retenciones obligatorias</Text>
+                    <Etiqueta color={colors.accent} style={{ margin: 0, fontWeight: 700, fontSize: 11 }}>FESP</Etiqueta>
+                    <Text style={{ fontSize: 12, color: colors.ink, fontWeight: 600 }}>Factura Especial — Retenciones obligatorias</Text>
                   </div>
 
                   {/* Selector de frase obligatoria */}
-                  <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px' }}>
-                    <Text style={{ fontSize: 11, color: '#6b7280', display: 'block', marginBottom: 6 }}>Motivo de emisión (obligatorio SAT)</Text>
+                  <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px' }}>
+                    <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 6 }}>Motivo de emisión (obligatorio SAT)</Text>
                     {FEL_FRASES_FESP.map(f => (
                       <div
                         key={f.codigoEscenario}
@@ -846,10 +848,10 @@ export default function FacturaFormPage() {
                       >
                         <div style={{
                           width: 14, height: 14, borderRadius: '50%', flexShrink: 0, marginTop: 2,
-                          border: `2px solid ${fespFraseSelected === f.codigoEscenario ? '#d97706' : '#d1d5db'}`,
-                          background: fespFraseSelected === f.codigoEscenario ? '#d97706' : 'transparent',
+                          border: `2px solid ${fespFraseSelected === f.codigoEscenario ? colors.accent : colors.borderStrong}`,
+                          background: fespFraseSelected === f.codigoEscenario ? colors.accent : 'transparent',
                         }} />
-                        <Text style={{ fontSize: 12, color: fespFraseSelected === f.codigoEscenario ? '#92400e' : '#4b5563' }}>{f.label}</Text>
+                        <Text style={{ fontSize: 12, color: fespFraseSelected === f.codigoEscenario ? colors.ink : colors.inkSoft }}>{f.label}</Text>
                       </div>
                     ))}
                   </div>
@@ -857,28 +859,28 @@ export default function FacturaFormPage() {
                   {/* Retención ISR */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <Text style={{ fontSize: 12, color: '#e5484d', fontWeight: 500 }}>ISR Retenido (5% de base)</Text>
-                      <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block' }}>Base Q {fmt(fespBase)} × 5%</Text>
+                      <Text style={{ fontSize: 12, color: colors.danger, fontWeight: 500 }}>ISR Retenido (5% de base)</Text>
+                      <Text style={{ fontSize: 11, color: colors.muted2, display: 'block' }}>Base Q {fmt(fespBase)} × 5%</Text>
                     </div>
-                    <Text style={{ fontSize: 13, color: '#e5484d', fontWeight: 600 }}>− Q {fmt(fespIsrAmount)}</Text>
+                    <Text style={{ fontSize: 13, color: colors.danger, fontWeight: 600 }}>− Q {fmt(fespIsrAmount)}</Text>
                   </div>
 
                   {/* Retención IVA */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <Text style={{ fontSize: 12, color: '#e5484d', fontWeight: 500 }}>IVA Retenido (100% del IVA)</Text>
-                      <Text style={{ fontSize: 11, color: '#9aa1ab', display: 'block' }}>IVA Q {fmt(fespIva)} retenido y pagado al SAT</Text>
+                      <Text style={{ fontSize: 12, color: colors.danger, fontWeight: 500 }}>IVA Retenido (100% del IVA)</Text>
+                      <Text style={{ fontSize: 11, color: colors.muted2, display: 'block' }}>IVA Q {fmt(fespIva)} retenido y pagado al SAT</Text>
                     </div>
-                    <Text style={{ fontSize: 13, color: '#e5484d', fontWeight: 600 }}>− Q {fmt(fespIvaAmount)}</Text>
+                    <Text style={{ fontSize: 13, color: colors.danger, fontWeight: 600 }}>− Q {fmt(fespIvaAmount)}</Text>
                   </div>
 
                   {/* Neto a pagar al vendedor */}
                   <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    background: '#d97706', borderRadius: 8, padding: '10px 16px',
+                    background: colors.accent, borderRadius: 8, padding: '10px 16px',
                   }}>
-                    <Text style={{ fontSize: 13, fontWeight: 600, color: '#fffbeb' }}>Neto a Pagar al Vendedor</Text>
-                    <Text style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>Q {fmt(fespNeto)}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 600, color: colors.accentSoft }}>Neto a Pagar al Vendedor</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 800, color: colors.surface }}>Q {fmt(fespNeto)}</Text>
                   </div>
                 </div>
               </div>
@@ -890,12 +892,12 @@ export default function FacturaFormPage() {
         <div style={{ width: 270, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
 
           {/* Acciones */}
-          <Card size="small" title={<span style={{ color: '#1faec2', fontWeight: 600 }}>Acciones</span>}>
+          <Card size="small" title={<span style={{ color: colors.action, fontWeight: 600 }}>Acciones</span>}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {isSentEdit ? (
                 <Button block type="primary" icon={<SaveOutlined />} loading={saving}
                   onClick={() => handleSave('sent')}
-                  style={{ background: '#1faec2', borderColor: '#1faec2' }}
+                 
                 >
                   Guardar cambios
                 </Button>
@@ -903,13 +905,13 @@ export default function FacturaFormPage() {
                 <>
                   <Button block icon={<SaveOutlined />} loading={saving}
                     onClick={() => handleSave('draft')}
-                    style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                    style={{ borderColor: colors.action, color: colors.action }}
                   >
                     Guardar borrador
                   </Button>
                   <Button block icon={<SendOutlined />} loading={saving}
                     onClick={() => handleSave('sent')}
-                    style={{ borderColor: '#1faec2', color: '#1faec2' }}
+                    style={{ borderColor: colors.action, color: colors.action }}
                   >
                     Guardar y marcar enviada
                   </Button>
@@ -919,7 +921,6 @@ export default function FacturaFormPage() {
                 <Button block type="primary" icon={<SafetyCertificateOutlined />}
                   loading={certifying}
                   onClick={handleCertify}
-                  style={{ background: '#096dd9' }}
                   disabled={!!watchSerie}
                 >
                   {watchSerie ? 'Ya certificada' : 'Certificar ante SAT'}
@@ -930,19 +931,19 @@ export default function FacturaFormPage() {
 
           {/* FEL — estado de certificación */}
           <Card size="small"
-            style={{ borderColor: felCertResult?.success ? '#c3e5d8' : watchSerie ? '#c3e5d8' : '#91d5ff' }}
-            styles={{ header: { background: watchSerie || felCertResult?.success ? '#e8f5ef' : '#e6fafd', borderBottom: '1px solid', minHeight: 36 } }}
+            style={{ borderColor: felCertResult?.success ? colors.successSoft : watchSerie ? colors.successSoft : colors.borderStrong }}
+            styles={{ header: { background: watchSerie || felCertResult?.success ? colors.successSoft : colors.actionSoft, borderBottom: '1px solid', minHeight: 36 } }}
             title={
               <Space style={{ fontSize: 12 }}>
                 {watchSerie
-                  ? <CheckCircleFilled style={{ color: '#2ea172', fontSize: 13 }} />
+                  ? <CheckCircleFilled style={{ color: colors.success, fontSize: 13 }} />
                   : felCertResult?.success === false
-                    ? <CloseCircleFilled style={{ color: '#e5484d', fontSize: 13 }} />
+                    ? <CloseCircleFilled style={{ color: colors.danger, fontSize: 13 }} />
                     : certifying
-                      ? <LoadingOutlined style={{ color: '#1faec2', fontSize: 13 }} />
-                      : <SafetyCertificateOutlined style={{ color: '#1faec2', fontSize: 13 }} />
+                      ? <LoadingOutlined style={{ color: colors.action, fontSize: 13 }} />
+                      : <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 13 }} />
                 }
-                <span style={{ color: watchSerie ? '#2ea172' : '#1faec2', fontWeight: 600 }}>
+                <span style={{ color: watchSerie ? colors.success : colors.action, fontWeight: 600 }}>
                   FEL Guatemala
                 </span>
               </Space>
@@ -951,7 +952,7 @@ export default function FacturaFormPage() {
             <div style={{ fontSize: 12, lineHeight: 1.9 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Text type="secondary">Tipo doc.</Text>
-                <Tag color="#1faec2" style={{ fontSize: 10 }}>{watchTipoDoc || 'FACT'}</Tag>
+                <Etiqueta color={colors.action} style={{ fontSize: 10 }}>{watchTipoDoc || 'FACT'}</Etiqueta>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Text type="secondary">Exenta IVA</Text>
@@ -965,15 +966,15 @@ export default function FacturaFormPage() {
                 <>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Text type="secondary">ISR Retenido</Text>
-                    <Text strong style={{ fontSize: 12, color: '#e5484d' }}>Q {fmt(fespIsrAmount)}</Text>
+                    <Text strong style={{ fontSize: 12, color: colors.danger }}>Q {fmt(fespIsrAmount)}</Text>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Text type="secondary">IVA Retenido</Text>
-                    <Text strong style={{ fontSize: 12, color: '#e5484d' }}>Q {fmt(fespIvaAmount)}</Text>
+                    <Text strong style={{ fontSize: 12, color: colors.danger }}>Q {fmt(fespIvaAmount)}</Text>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Text type="secondary">Neto vendedor</Text>
-                    <Text strong style={{ fontSize: 12, color: '#d97706' }}>Q {fmt(fespNeto)}</Text>
+                    <Text strong style={{ fontSize: 12, color: colors.accent }}>Q {fmt(fespNeto)}</Text>
                   </div>
                 </>
               )}
@@ -1005,7 +1006,7 @@ export default function FacturaFormPage() {
                 </div>
               )}
               {felCertResult?.success === false && (
-                <div style={{ marginTop: 6, color: '#e5484d', fontSize: 11 }}>
+                <div style={{ marginTop: 6, color: colors.danger, fontSize: 11 }}>
                   {felCertResult.mensaje}
                 </div>
               )}
@@ -1013,7 +1014,7 @@ export default function FacturaFormPage() {
           </Card>
 
           {/* Notas y Términos — compacto */}
-          <Card size="small" title={<span style={{ color: '#1faec2', fontWeight: 600 }}>Notas y Términos</span>}
+          <Card size="small" title={<span style={{ color: colors.action, fontWeight: 600 }}>Notas y Términos</span>}
             styles={{ body: { padding: '8px 12px' } }}
           >
             <Form form={form} layout="vertical" size="small">

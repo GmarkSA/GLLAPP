@@ -16,6 +16,8 @@ import {
   type TransactionType,
 } from '../../api/bancos'
 import { formGrid, NAVY, pageHeaderStyle, panelStyle } from './bancosShared'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -309,8 +311,8 @@ export default function ImportarEstadoPage() {
       form.resetFields()
       const updated = await getImportHistory(selectedAccountId, { limit: 20 })
       setHistory(updated.data || [])
-    } catch {
-      message.error('No se pudo importar el estado de cuenta')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo importar el estado de cuenta'))
     } finally {
       setLoading(false)
     }
@@ -335,7 +337,7 @@ export default function ImportarEstadoPage() {
       width: 120,
       render: (v, _, index) => (
         <Tag
-          color={v === 'credit' ? '#2ea172' : '#e5484d'}
+          color={v === 'credit' ? colors.success : colors.danger}
           style={{ cursor: 'pointer', userSelect: 'none' }}
           title="Clic para cambiar entre Ingreso / Egreso"
           onClick={() => toggleType(index)}
@@ -354,7 +356,7 @@ export default function ImportarEstadoPage() {
         <div>
           <Space>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/bancos')} />
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Importar estado de cuenta</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Importar estado de cuenta</Title>
           </Space>
           <div><Text type="secondary">Carga Excel, CSV o PDF del banco — asigna columnas y revisa la vista previa antes de importar.</Text></div>
         </div>
@@ -380,8 +382,8 @@ export default function ImportarEstadoPage() {
             >
               <p className="ant-upload-drag-icon">
                 {isPdf
-                  ? <FilePdfOutlined style={{ color: '#e5484d' }} />
-                  : <FileExcelOutlined style={{ color: NAVY }} />
+                  ? <FilePdfOutlined style={{ color: colors.danger }} />
+                  : <FileExcelOutlined style={{ color: colors.muted }} />
                 }
               </p>
               <p className="ant-upload-text">Arrastra o selecciona archivo</p>
@@ -398,7 +400,7 @@ export default function ImportarEstadoPage() {
                   description="El texto se extrae automáticamente. Revisa la vista previa antes de importar."
                 />
                 <div style={{ marginTop: 10 }}>
-                  <Text style={{ fontSize: 11, color: '#6b7280', display: 'block', marginBottom: 4 }}>
+                  <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 4 }}>
                     Período del estado — requerido si el PDF muestra solo el día (formato correo Bi)
                   </Text>
                   <Space>
@@ -451,7 +453,7 @@ export default function ImportarEstadoPage() {
                 </div>
                 <Space>
                   <Button icon={<FileExcelOutlined />} onClick={handlePreview}>Vista previa</Button>
-                  <Button type="primary" icon={<UploadOutlined />} disabled={!rows.length} loading={loading} onClick={handleImport} style={{ background: NAVY }}>
+                  <Button type="primary" icon={<UploadOutlined />} disabled={!rows.length} loading={loading} onClick={handleImport}>
                     Importar
                   </Button>
                 </Space>
@@ -469,8 +471,8 @@ export default function ImportarEstadoPage() {
               <Text style={{ fontSize: 12 }}>
                 Vista previa — <strong>{rows.length}</strong> registros
               </Text>
-              <Tag color="#2ea172">▲ {creditCount} Ingresos</Tag>
-              <Tag color="#e5484d">▼ {rows.length - creditCount} Egresos</Tag>
+              <Etiqueta color={colors.success}>▲ {creditCount} Ingresos</Etiqueta>
+              <Etiqueta color={colors.danger}>▼ {rows.length - creditCount} Egresos</Etiqueta>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 Haz clic en el tipo para corregir filas incorrectas
               </Text>
@@ -502,7 +504,7 @@ export default function ImportarEstadoPage() {
             { title: 'Filas', dataIndex: 'totalRows', width: 90, align: 'right' },
             { title: 'Importadas', dataIndex: 'importedCount', width: 110, align: 'right' },
             { title: 'Omitidas', dataIndex: 'skippedCount', width: 100, align: 'right' },
-            { title: 'Estado', dataIndex: 'status', width: 110, render: v => <Tag color={v === 'completed' ? '#2ea172' : '#e5484d'}>{v === 'completed' ? 'Completado' : 'Fallido'}</Tag> },
+            { title: 'Estado', dataIndex: 'status', width: 110, render: v => <Etiqueta color={v === 'completed' ? colors.success : colors.danger}>{v === 'completed' ? 'Completado' : 'Fallido'}</Etiqueta> },
           ]}
         />
       </Card>

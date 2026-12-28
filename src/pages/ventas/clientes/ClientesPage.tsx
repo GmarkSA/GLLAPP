@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Input, Tag, Space, Typography, Card,
+  Table, Button, Input, Space, Typography, Card,
   Avatar, Badge, Tooltip, Popconfirm, message,
   Select, Popover, Drawer, InputNumber, Divider,
 } from 'antd'
@@ -23,6 +23,8 @@ import { esLocal, fmtQ } from '../../../utils/moneda'
 import CargaMasivaContactos from '../../../components/CargaMasiva/CargaMasivaContactos'
 import ExportarContactos from '../../../components/contactos/ExportarContactos'
 import ActualizarContactosEnLote from '../../../components/contactos/ActualizarContactosEnLote'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -34,10 +36,10 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 }
 
 const TAX_TREATMENT_CONFIG: Record<string, { label: string; color: string }> = {
-  taxable:               { label: 'Contribuyente',  color: '#1faec2'    },
+  taxable:               { label: 'Contribuyente',  color: colors.action    },
   exempt:                { label: 'Exento',         color: 'default' },
-  contribuyente_especial:{ label: 'C. Especial',    color: '#ff7f00'  },
-  gobierno:              { label: 'Gobierno',       color: '#6b7280'  },
+  contribuyente_especial:{ label: 'C. Especial',    color: colors.accent  },
+  gobierno:              { label: 'Gobierno',       color: colors.muted  },
   exportador:            { label: 'Exportador',     color: 'cyan'    },
 }
 
@@ -147,18 +149,18 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
         render: (_: any, r: Customer) => (
           <Space>
             <Avatar
-              style={{ background: r.type === 'individual' ? '#ff7f00' : '#1faec2', flexShrink: 0 }}
+              style={{ background: r.type === 'individual' ? colors.accent : colors.action, flexShrink: 0 }}
               size={36}
               icon={r.type === 'individual' ? <UserOutlined /> : <BankOutlined />}
             >
               {!r.name ? 'C' : r.name[0]}
             </Avatar>
             <div style={{ cursor: 'pointer' }} onClick={() => navigate(`/ventas/clientes/${r.id}`)}>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#1faec2', lineHeight: 1.3 }}>{r.name}</div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: colors.action, lineHeight: 1.3 }}>{r.name}</div>
               {r.legalName && r.legalName !== r.name && (
                 <Text type="secondary" style={{ fontSize: 11 }}>{r.legalName}</Text>
               )}
-              <div style={{ fontSize: 11, color: '#6b7280' }}>
+              <div style={{ fontSize: 11, color: colors.muted }}>
                 {r.customerNumber}{r.taxId && ` · NIT: ${r.taxId}`}
               </div>
             </div>
@@ -171,7 +173,7 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
     case 'type':
       return { ...base, title: 'Tipo', dataIndex: 'type', width: 130,
         sorter: (a: Customer, b: Customer) => String(a.type ?? '').localeCompare(String(b.type ?? '')),
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{TYPE_LABELS[v] ?? v}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{TYPE_LABELS[v] ?? v}</Etiqueta> }
     case 'legalName':
       return { ...base, title: 'Razón Social SAT', dataIndex: 'legalName', width: 200, ellipsis: true,
         sorter: (a: Customer, b: Customer) => String(a.legalName ?? '').localeCompare(String(b.legalName ?? '')),
@@ -184,8 +186,8 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
       return { ...base, title: 'Contacto', width: 200,
         render: (_: any, r: Customer) => (
           <div style={{ fontSize: 12 }}>
-            {r.email && <div><MailOutlined style={{ color: '#6b7280', marginRight: 4 }} />{r.email}</div>}
-            {r.phone && <div style={{ marginTop: 2 }}><PhoneOutlined style={{ color: '#6b7280', marginRight: 4 }} />{r.phone}</div>}
+            {r.email && <div><MailOutlined style={{ color: colors.muted, marginRight: 4 }} />{r.email}</div>}
+            {r.phone && <div style={{ marginTop: 2 }}><PhoneOutlined style={{ color: colors.muted, marginRight: 4 }} />{r.phone}</div>}
           </div>
         ) }
     case 'email':
@@ -203,7 +205,7 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
         render: (v: string) => v ? <Text style={{ fontSize: 12 }} ellipsis={{ tooltip: v }}>{v}</Text> : <Text type="secondary">—</Text> }
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
-        render: (v: string) => v ? <Tag style={{ fontSize: 11 }}>{v}</Tag> : <Text type="secondary">—</Text> }
+        render: (v: string) => v ? <Etiqueta style={{ fontSize: 11 }}>{v}</Etiqueta> : <Text type="secondary">—</Text> }
     case 'paymentTerms':
       return { ...base, title: 'Términos pago', dataIndex: 'paymentTerms', width: 140,
         render: (v: string) => v ? <Text style={{ fontSize: 12 }}>{getPaymentTermLabel(v)}</Text> : <Text type="secondary">—</Text> }
@@ -216,20 +218,20 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
         sorter: (a: Customer, b: Customer) => String(a.taxTreatment ?? '').localeCompare(String(b.taxTreatment ?? '')),
         render: (v: string) => {
           const c = TAX_TREATMENT_CONFIG[v]
-          return c ? <Tag color={c.color}>{c.label}</Tag> : <Tag>{v}</Tag>
+          return c ? <Etiqueta color={c.color}>{c.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
         } }
     case 'impuesto':
       return { ...base, title: 'Impuesto', width: 120,
         render: (_: any, r: Customer) => (
           <Space size={4} direction="vertical" style={{ gap: 2 }}>
-            {r.taxCode        && <Tag color="#1faec2"   style={{ fontSize: 11 }}>{r.taxCode}</Tag>}
-            {r.tdsEnabled && r.tdsTaxCode && <Tag color="#6b7280" style={{ fontSize: 11 }}>ISR: {r.tdsTaxCode}</Tag>}
-            {r.ivaRetentionCode && <Tag color="#ff7f00" style={{ fontSize: 11 }}>{r.ivaRetentionCode}</Tag>}
+            {r.taxCode        && <Etiqueta color={colors.action}   style={{ fontSize: 11 }}>{r.taxCode}</Etiqueta>}
+            {r.tdsEnabled && r.tdsTaxCode && <Etiqueta color={colors.muted} style={{ fontSize: 11 }}>ISR: {r.tdsTaxCode}</Etiqueta>}
+            {r.ivaRetentionCode && <Etiqueta color={colors.accent} style={{ fontSize: 11 }}>{r.ivaRetentionCode}</Etiqueta>}
           </Space>
         ) }
     case 'taxCode':
       return { ...base, title: 'Código IVA', dataIndex: 'taxCode', width: 110,
-        render: (v: string) => v ? <Tag color="#1faec2" style={{ fontSize: 11 }}>{v}</Tag> : <Text type="secondary">—</Text> }
+        render: (v: string) => v ? <Etiqueta color={colors.action} style={{ fontSize: 11 }}>{v}</Etiqueta> : <Text type="secondary">—</Text> }
     case 'balance':
       /**
        * El saldo viene YA convertido a quetzales desde el servidor —suma
@@ -241,10 +243,10 @@ function buildColDef(key: string, navigate: (p: string) => void, handleDelete: (
       return { ...base, title: 'Saldo (Q)', dataIndex: 'balance', width: 110, align: 'right' as const,
         sorter: (a: Customer, b: Customer) => Number(a.balance ?? 0) - Number(b.balance ?? 0),
         render: (v: number, r: Customer) => (
-          <Text strong style={{ color: Number(v) > 0 ? '#1faec2' : '#6b7280' }}>
+          <Text strong style={{ color: Number(v) > 0 ? colors.action : colors.muted }}>
             {Number(v) > 0 ? fmtQ(v) : '—'}
             {Number(v) > 0 && !esLocal(r.currency) && (
-              <Tag style={{ fontSize: 10, marginLeft: 4 }}>{String(r.currency).toUpperCase()}</Tag>
+              <Etiqueta style={{ fontSize: 10, marginLeft: 4 }}>{String(r.currency).toUpperCase()}</Etiqueta>
             )}
           </Text>
         ) }
@@ -334,7 +336,7 @@ export default function ClientesPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteCustomer(id); message.success('Cliente eliminado'); fetchCustomers() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   // ── Scroll horizontal dinámico según columnas visibles ──────────────────────
@@ -390,41 +392,41 @@ export default function ClientesPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <UserOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Clientes</Title>
-            <Text type="secondary">Datos maestros de clientes vinculados a impuestos y contabilidad</Text>
-          </div>
-        </div>
-        {can('ventas:clientes:create') && (
-          <Space>
-            {/* Ver ProveedoresPage: la plantilla baja los clientes actuales. */}
-            <CargaMasivaContactos tipo="clientes" onImportado={fetchCustomers} />
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/ventas/clientes/nuevo')} style={{ background: '#1faec2' }}>
-              <span data-tour="ventas-cliente-nuevo">Nuevo cliente</span>
-            </Button>
-          </Space>
+      <PageHeader
+        icon={<UserOutlined />}
+        title="Clientes"
+        subtitle="Datos maestros de clientes vinculados a impuestos y contabilidad"
+        actions={(
+          <>
+          {can('ventas:clientes:create') && (
+            <Space>
+              {/* Ver ProveedoresPage: la plantilla baja los clientes actuales. */}
+              <CargaMasivaContactos tipo="clientes" onImportado={fetchCustomers} />
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/ventas/clientes/nuevo')}>
+                <span data-tour="ventas-cliente-nuevo">Nuevo cliente</span>
+              </Button>
+            </Space>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/* Filtros */}
       <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: 16 }} bodyStyle={{ padding: '12px 16px' }}>
         <Space wrap>
           <Input
             placeholder="Buscar por nombre, NIT, correo..."
-            prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+            prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
             style={{ width: 280 }}
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1) }}
             allowClear
           />
-          <Badge count={activeCount} size="small" color="#1faec2" offset={[-4, 4]}>
+          <Badge count={activeCount} size="small" color={colors.action} offset={[-4, 4]}>
             <Button
               icon={<FilterOutlined />}
               onClick={openFilters}
-              style={activeCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+              style={activeCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
             >
               Filtros
             </Button>
@@ -449,7 +451,7 @@ export default function ClientesPage() {
               <Button
                 size="small"
                 icon={<SettingOutlined />}
-                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? '#1faec2' : undefined }}
+                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}
               >
                 Columnas
               </Button>
@@ -513,7 +515,7 @@ export default function ClientesPage() {
                   </span>
                 }
                 amount={Number(r.balance) > 0 ? fmtQ(Number(r.balance)) : undefined}
-                status={st ? <Tag color={st.color} style={{ margin: 0 }}>{st.label}</Tag> : undefined}
+                status={st ? <Etiqueta color={st.color} style={{ margin: 0 }}>{st.label}</Etiqueta> : undefined}
                 onClick={() => navigate(`/ventas/clientes/${r.id}`)}
               />
             )
@@ -523,14 +525,14 @@ export default function ClientesPage() {
 
       {/* ── Drawer filtros avanzados ─────────────────────────────────────────── */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados</span></Space>}
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
         width={540}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyFilters}>
+            <Button type="primary" onClick={applyFilters}>
               Aplicar filtros{activeCount > 0 ? ` (${activeCount})` : ''}
             </Button>
           </div>
@@ -611,7 +613,7 @@ export default function ClientesPage() {
               value={draft.filterTaxTreatment ?? []}
               onChange={v => setDraft(d => ({ ...d, filterTaxTreatment: v.length ? v : undefined }))}>
               {Object.entries(TAX_TREATMENT_CONFIG).map(([k, v]) => (
-                <Option key={k} value={k}><Tag color={v.color} style={{ margin: 0 }}>{v.label}</Tag></Option>
+                <Option key={k} value={k}><Etiqueta color={v.color} style={{ margin: 0 }}>{v.label}</Etiqueta></Option>
               ))}
             </Select>
           </div>

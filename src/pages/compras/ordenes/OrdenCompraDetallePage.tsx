@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Button, Typography, Tag, Table, Divider, Spin, message,
+  Button, Typography, Table, Divider, Spin, message,
   Modal, Form, Input, Alert, Popconfirm, Select,
 } from 'antd'
 import {
@@ -20,6 +20,8 @@ import { getEmailTemplates, getDefaultEmailTemplate, replaceVars, type EmailTemp
 import { useCan } from '../../../auth/can'
 import { esLocal, fmtQ, fmtMoneda, enQuetzales } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -54,7 +56,7 @@ export default function OrdenCompraDetallePage() {
       ])
       setPo(data)
       setCompany(org)
-    } catch { message.error('No se pudo cargar la orden de compra') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar la orden de compra')) }
     finally { setLoading(false) }
   }, [id])
 
@@ -84,7 +86,7 @@ export default function OrdenCompraDetallePage() {
       await sendPurchaseOrder(po!.id, { to, subject, message: msg })
       message.success(`Orden enviada a ${to}`)
       setShowSend(false); sendForm.resetFields(); loadPO()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al enviar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo enviar')) }
     finally { setSending(false) }
   }
 
@@ -96,7 +98,7 @@ export default function OrdenCompraDetallePage() {
       await attachPoFile(po.id, file, po)
       message.success(`Archivo "${file.name}" adjuntado`)
       loadPO()
-    } catch { message.error('Error al cargar el archivo') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo cargar el archivo')) }
     finally { setUploadingFile(false); if (fileInputRef.current) fileInputRef.current.value = '' }
   }
 
@@ -106,7 +108,7 @@ export default function OrdenCompraDetallePage() {
       await approvePurchaseOrder(po!.id)
       message.success('Orden de compra aprobada')
       loadPO()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al aprobar') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo aprobar')) }
     finally { setApproving(false) }
   }
 
@@ -117,13 +119,13 @@ export default function OrdenCompraDetallePage() {
       message.success(`Mercadería recibida: ${res.lineas} artículo(s) ingresado(s) a inventario`)
       setShowReceive(false)
       loadPO()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al recibir la mercadería') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo recibir la mercadería')) }
     finally { setReceiving(false) }
   }
 
   const handleDelete = async () => {
     try { await deletePurchaseOrder(po!.id); message.success('Orden eliminada'); navigate('/compras/ordenes') }
-    catch (e: any) { message.error(e?.response?.data?.message || 'Error al eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleConvert = () => {
@@ -164,10 +166,10 @@ export default function OrdenCompraDetallePage() {
   const canConvert = ['sent', 'received'].includes(po.status)
 
   const ribbonColors: Record<string, string> = {
-    draft: '#6b7280', sent: '#1faec2', received: '#06b6d4',
-    billed: '#6b7280', cancelled: '#e5484d',
+    draft: colors.muted, sent: colors.action, received: colors.action,
+    billed: colors.muted, cancelled: colors.danger,
   }
-  const ribbonColor = ribbonColors[po.status] ?? '#6b7280'
+  const ribbonColor = ribbonColors[po.status] ?? colors.muted
 
   const itemColumns = [
     { title: '#', width: 36, render: (_: any, __: any, i: number) => <Text type="secondary" style={{ fontSize: 12 }}>{i + 1}</Text> },
@@ -186,10 +188,10 @@ export default function OrdenCompraDetallePage() {
     // compra el IVA es el que cobra el proveedor, y nuestro régimen no lo decide.
     // Y no se supone 12% donde no hay tasa: una línea sin impuesto decía «12%».
     { title: 'IVA%', dataIndex: 'taxPercent', width: 70, align: 'center' as const,
-      render: (v: number) => <Tag>{v == null ? '—' : `${Number(v)}%`}</Tag> },
+      render: (v: number) => <Etiqueta>{v == null ? '—' : `${Number(v)}%`}</Etiqueta> },
     {
       title: 'Total línea', dataIndex: 'lineTotal', width: 140, align: 'right' as const,
-      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 13 }}>{m(v)}</Text>,
+      render: (v: number) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 13 }}>{m(v)}</Text>,
     },
   ]
 
@@ -211,7 +213,7 @@ export default function OrdenCompraDetallePage() {
           Órdenes de compra
         </Button>
         <Divider type="vertical" />
-        <Tag color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Tag>
+        <Etiqueta color={statusCfg.color} style={{ margin: 0, fontSize: 12 }}>{statusCfg.label}</Etiqueta>
         <Divider type="vertical" />
         {canEdit && can('compras:oc:update') && (
           <Button icon={<EditOutlined />} onClick={() => navigate(`/compras/ordenes/${po.id}/editar`)}>
@@ -233,20 +235,20 @@ export default function OrdenCompraDetallePage() {
         )}
         {canApprove && can('compras:oc:approve') && (
           <Button type="primary" icon={<CheckCircleOutlined />} loading={approving} onClick={handleApprove}
-            style={{ background: '#06b6d4', borderColor: '#06b6d4' }}>
+           >
             Aprobar OC
           </Button>
         )}
         {canReceive && can('inventario:movimientos:create') && (
           <Button icon={<InboxOutlined />} loading={receiving}
             onClick={() => { setDestino(undefined); setShowReceive(true) }}
-            style={{ background: '#2ea172', borderColor: '#2ea172', color: '#fff' }}>
+            style={{ background: colors.success, borderColor: colors.success, color: colors.surface }}>
             Recibir mercadería
           </Button>
         )}
         {canConvert && can('compras:facturas:create') && (
           <Button type="primary" icon={<FileTextOutlined />} onClick={handleConvert}
-            style={{ background: '#1faec2', borderColor: '#1faec2' }}>
+           >
             Convertir a factura proveedor
           </Button>
         )}
@@ -272,12 +274,12 @@ export default function OrdenCompraDetallePage() {
       )}
 
       {/* ── Documento ─────────────────────────────────────────────────────── */}
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ background: colors.surface, borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', position: 'relative' }}>
 
         {/* Ribbon */}
         <div style={{
           position: 'absolute', top: 18, left: -28, width: 120, textAlign: 'center',
-          background: ribbonColor, color: '#fff', fontSize: 11, fontWeight: 700,
+          background: ribbonColor, color: colors.surface, fontSize: 11, fontWeight: 700,
           padding: '3px 0', transform: 'rotate(-45deg)', letterSpacing: 1,
           boxShadow: '0 2px 4px rgba(0,0,0,0.2)', zIndex: 1, textTransform: 'uppercase',
         }}>
@@ -290,7 +292,7 @@ export default function OrdenCompraDetallePage() {
             {company.logoUrl && (
               <img src={company.logoUrl} alt="logo" style={{ maxHeight: 56, maxWidth: 160, objectFit: 'contain', marginBottom: 12 }} />
             )}
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{company.name}</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>{company.name}</Title>
             {company.address && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{company.address}</Text>}
             {(company.city || company.country) && (
               <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
@@ -300,12 +302,12 @@ export default function OrdenCompraDetallePage() {
             {company.taxId && <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>NIT: {company.taxId}</Text>}
           </div>
           <div style={{ textAlign: 'right', minWidth: 240 }}>
-            <Title level={3} style={{ margin: '0 0 12px', color: '#0a0a0a' }}>Orden de Compra</Title>
+            <Title level={3} style={{ margin: '0 0 12px', color: colors.ink }}>Orden de Compra</Title>
             <div>
               <Text type="secondary" style={{ fontSize: 11, display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>
                 Total estimado
               </Text>
-              <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>
+              <Text style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: colors.action }}>
                 {m(Number(po.total) || calcTotal)}
               </Text>
               {enMoneda && Number(po.exchangeRate) > 1 && (
@@ -325,7 +327,7 @@ export default function OrdenCompraDetallePage() {
             <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 8 }}>
               Orden a
             </Text>
-            <Text strong style={{ fontSize: 15, color: '#1faec2', display: 'block' }}>{po.vendorName}</Text>
+            <Text strong style={{ fontSize: 15, color: colors.action, display: 'block' }}>{po.vendorName}</Text>
             {po.notes && (
               <div style={{ marginTop: 10 }}>
                 <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 2 }}>Notas</Text>
@@ -337,32 +339,32 @@ export default function OrdenCompraDetallePage() {
             <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
               <tbody>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6, width: '50%' }}>Número OC</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6, width: '50%' }}>Número OC</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}>
-                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{po.orderNumber}</Text>
+                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{po.orderNumber}</Text>
                   </td>
                 </tr>
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6 }}>Fecha</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6 }}>Fecha</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}>
                     <Text strong>{dayjs(po.orderDate).format('DD MMM YYYY')}</Text>
                   </td>
                 </tr>
                 {po.expectedDeliveryDate && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Entrega esperada</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Entrega esperada</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}>
                       <Text strong>{dayjs(po.expectedDeliveryDate).format('DD MMM YYYY')}</Text>
                     </td>
                   </tr>
                 )}
                 <tr>
-                  <td style={{ color: '#6b7280', paddingBottom: 6 }}>Moneda</td>
+                  <td style={{ color: colors.muted, paddingBottom: 6 }}>Moneda</td>
                   <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text strong>{po.currency}</Text></td>
                 </tr>
                 {po.paymentTerms && (
                   <tr>
-                    <td style={{ color: '#6b7280', paddingBottom: 6 }}>Términos de pago</td>
+                    <td style={{ color: colors.muted, paddingBottom: 6 }}>Términos de pago</td>
                     <td style={{ textAlign: 'right', paddingBottom: 6 }}><Text>{po.paymentTerms}</Text></td>
                   </tr>
                 )}
@@ -385,7 +387,7 @@ export default function OrdenCompraDetallePage() {
               <Divider style={{ margin: '8px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
                 <Text strong style={{ fontSize: 14 }}>Total</Text>
-                <Text strong style={{ fontSize: 14, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>{m(Number(po.total) || calcTotal)}</Text>
+                <Text strong style={{ fontSize: 14, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>{m(Number(po.total) || calcTotal)}</Text>
               </div>
               {enMoneda && Number(po.exchangeRate) > 1 && (
                 <>
@@ -408,13 +410,13 @@ export default function OrdenCompraDetallePage() {
 
         {/* ── Más información ─────────────────────────────────────────────── */}
         <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '20px 40px 28px', background: '#fafbfc' }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
+        <div style={{ padding: '20px 40px 28px', background: colors.neutralSoft }}>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 14 }}>
             Más información
           </Text>
           <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '10px 0', fontSize: 13 }}>
             <Text type="secondary">N° Orden de compra</Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{po.orderNumber}</Text>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{po.orderNumber}</Text>
             {company.name && <><Text type="secondary">Empresa</Text><Text>{company.name}</Text></>}
             <Text type="secondary">Moneda</Text><Text>{po.currency}</Text>
             <Text type="secondary">Creada</Text><Text>{dayjs(po.createdAt).format('DD/MM/YYYY HH:mm')}</Text>
@@ -426,7 +428,7 @@ export default function OrdenCompraDetallePage() {
       <Modal title={<><SendOutlined /> Enviar OC {po.orderNumber} al proveedor</>} open={showSend}
         onCancel={() => { setShowSend(false); sendForm.resetFields() }}
         onOk={handleSend} confirmLoading={sending} okText="Enviar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        okButtonProps={{ style: { background: colors.action } }}
         width={520}
       >
         <Form form={sendForm} layout="vertical" style={{ marginTop: 8 }}>
@@ -460,7 +462,7 @@ export default function OrdenCompraDetallePage() {
         onOk={handleReceive}
         okText="Recibir" cancelText="Cancelar"
         confirmLoading={receiving}
-        okButtonProps={{ style: { background: '#2ea172', borderColor: '#2ea172' } }}
+        okButtonProps={{ style: { background: colors.success, borderColor: colors.success } }}
       >
         <p style={{ marginTop: 0 }}>
           Se ingresarán los artículos inventariables al stock y se recalculará el costo promedio.
@@ -474,7 +476,7 @@ export default function OrdenCompraDetallePage() {
           onChange={setDestino}
           options={ubicaciones.map(u => ({ value: u.id, label: u.name }))}
         />
-        <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: 6 }}>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
           Si no eliges ubicación, entra al stock general. Elegir el almacén permite monitorear el movimiento por almacén.
         </div>
       </Modal>

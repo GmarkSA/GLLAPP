@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Card, Table, Button, Space, Typography, Tag, Input,
+  Card, Table, Button, Space, Typography, Input,
   DatePicker, Tooltip, Popconfirm, message, Row, Col, Statistic,
   Modal, Form, Popover, Drawer, InputNumber, Divider, Badge, Select, Alert,
 } from 'antd'
@@ -24,6 +24,8 @@ import MontoDual from '../../../components/Moneda/MontoDual'
 import { fmtQ, enQuetzales, esLocal, fmtMoneda } from '../../../utils/moneda'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
 const { RangePicker } = DatePicker
@@ -75,7 +77,7 @@ function buildColDef(key: string): ColumnsType<NotaCredito>[number] | null {
     case 'invoiceNumber':
       return { ...base, title: 'N° NC', dataIndex: 'invoiceNumber', width: 155, fixed: 'left' as const,
         sorter: (a: NotaCredito, b: NotaCredito) => String(a.invoiceNumber ?? '').localeCompare(String(b.invoiceNumber ?? '')),
-        render: (v: string) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 12 }}>{v}</Text> }
+        render: (v: string) => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 12 }}>{v}</Text> }
     case 'invoiceDate':
       return { ...base, title: 'Fecha', dataIndex: 'invoiceDate', width: 105,
         sorter: (a: NotaCredito, b: NotaCredito) => String(a.invoiceDate ?? '').localeCompare(String(b.invoiceDate ?? '')),
@@ -103,7 +105,7 @@ function buildColDef(key: string): ColumnsType<NotaCredito>[number] | null {
         render: (v: string) => <Text type="secondary" style={{ fontSize: 12 }}>{v ?? '—'}</Text> }
     case 'currency':
       return { ...base, title: 'Moneda', dataIndex: 'currency', width: 80,
-        render: (v: string) => <Tag style={{ fontSize: 11 }}>{v || 'GTQ'}</Tag> }
+        render: (v: string) => <Etiqueta style={{ fontSize: 11 }}>{v || 'GTQ'}</Etiqueta> }
     case 'subtotal':
       return { ...base, title: 'Subtotal', dataIndex: 'subtotal', width: 110, align: 'right' as const,
         sorter: (a: NotaCredito, b: NotaCredito) => Number(a.subtotal ?? 0) - Number(b.subtotal ?? 0),
@@ -120,24 +122,24 @@ function buildColDef(key: string): ColumnsType<NotaCredito>[number] | null {
         sorter: (a: NotaCredito, b: NotaCredito) => Number(a.creditBalance ?? 0) - Number(b.creditBalance ?? 0),
         render: (v: number, r: NotaCredito) => (
           <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate}
-                     fuerte color={Number(v) > 0 ? '#2ea172' : '#bbb'} />
+                     fuerte color={Number(v) > 0 ? colors.success : colors.muted2} />
         ) }
     case 'appliedCreditAmount':
       return { ...base, title: 'Crédito aplicado', dataIndex: 'appliedCreditAmount', width: 130, align: 'right' as const,
         render: (v: number, r: NotaCredito) => Number(v) > 0
-          ? <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} tamano={12} color="#1faec2" />
+          ? <MontoDual monto={v} currency={r.currency} exchangeRate={r.exchangeRate} tamano={12} color={colors.action} />
           : <Text type="secondary">—</Text> }
     case 'status':
       return { ...base, title: 'Estado', dataIndex: 'status', width: 130,
         sorter: (a: NotaCredito, b: NotaCredito) => String(a.status ?? '').localeCompare(String(b.status ?? '')),
         render: (v: string) => {
           const cfg = NC_STATUS_CONFIG[v as keyof typeof NC_STATUS_CONFIG]
-          return <Tag color={cfg?.color ?? 'default'}>{cfg?.label ?? v}</Tag>
+          return <Etiqueta color={cfg?.color ?? 'default'}>{cfg?.label ?? v}</Etiqueta>
         } }
     case 'felStatus':
       return { ...base, title: 'FEL', dataIndex: 'felStatus', width: 100,
         render: (v: string) => v
-          ? <Tag color={v === 'certificada' ? '#2ea172' : v === 'error' ? '#e5484d' : 'default'}>{v}</Tag>
+          ? <Etiqueta color={v === 'certificada' ? colors.success : v === 'error' ? colors.danger : 'default'}>{v}</Etiqueta>
           : <Text type="secondary">—</Text> }
     case 'felSerie':
       return { ...base, title: 'Serie FEL', dataIndex: 'felSerie', width: 80,
@@ -152,7 +154,7 @@ function buildColDef(key: string): ColumnsType<NotaCredito>[number] | null {
           : <Text type="secondary">—</Text> }
     case 'itemsCount':
       return { ...base, title: '# Líneas', width: 80, align: 'center' as const,
-        render: (_: any, r: NotaCredito) => <Tag style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Tag> }
+        render: (_: any, r: NotaCredito) => <Etiqueta style={{ fontSize: 11 }}>{r.items?.length ?? 0}</Etiqueta> }
     default: return null
   }
 }
@@ -263,13 +265,13 @@ export default function NotasCreditoPage() {
   const handleEmitir = async (id: string) => {
     setEmitting(id)
     try { await emitirNotaCredito(id); message.success('Nota de crédito emitida'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'Error al emitir') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo emitir')) }
     finally { setEmitting(null) }
   }
 
   const handleDelete = async (id: string) => {
     try { await deleteNotaCredito(id); message.success('Nota de crédito eliminada'); load() }
-    catch (e: any) { message.error(e?.response?.data?.message || 'Error al eliminar') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const handleVoid = async () => {
@@ -281,7 +283,7 @@ export default function NotasCreditoPage() {
       await anularNotaCredito(voidTarget.id, reason)
       message.success(`${voidTarget.invoiceNumber} anulada correctamente`)
       setVoidTarget(null); voidForm.resetFields(); load()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'Error al anular') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo anular')) }
     finally { setVoiding(false) }
   }
 
@@ -319,20 +321,20 @@ export default function NotasCreditoPage() {
           </Tooltip>
           {r.status === 'draft' && can('ventas:notas-credito:update') && (
             <Tooltip title="Editar">
-              <Button size="small" type="text" icon={<EditOutlined style={{ color: '#1faec2' }} />}
+              <Button size="small" type="text" icon={<EditOutlined style={{ color: colors.action }} />}
                 onClick={() => navigate(`/ventas/notas-credito/${r.id}/editar`)} />
             </Tooltip>
           )}
           {r.status === 'draft' && can('ventas:notas-credito:update') && (
             <Tooltip title="Emitir FEL">
-              <Button size="small" type="text" icon={<SendOutlined style={{ color: '#2ea172' }} />}
+              <Button size="small" type="text" icon={<SendOutlined style={{ color: colors.success }} />}
                 loading={emitting === r.id}
                 onClick={() => handleEmitir(r.id)} />
             </Tooltip>
           )}
           {(r.status === 'sent' || r.status === 'partial') && can('ventas:notas-credito:update') && (
             <Tooltip title="Anular">
-              <Button size="small" type="text" icon={<StopOutlined style={{ color: '#fa541c' }} />}
+              <Button size="small" type="text" icon={<StopOutlined style={{ color: colors.accent }} />}
                 onClick={() => setVoidTarget(r)} />
             </Tooltip>
           )}
@@ -356,21 +358,21 @@ export default function NotasCreditoPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FileTextOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Notas de Crédito</Title>
-            <Text type="secondary">Gestión de devoluciones y ajustes a clientes</Text>
-          </div>
-        </div>
-        {can('ventas:notas-credito:create') && (
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }}
-            onClick={() => navigate('/ventas/notas-credito/nueva')}>
-            Nueva Nota de Crédito
-          </Button>
+      <PageHeader
+        icon={<FileTextOutlined />}
+        title="Notas de Crédito"
+        subtitle="Gestión de devoluciones y ajustes a clientes"
+        actions={(
+          <>
+          {can('ventas:notas-credito:create') && (
+            <Button type="primary" icon={<PlusOutlined />}
+              onClick={() => navigate('/ventas/notas-credito/nueva')}>
+              Nueva Nota de Crédito
+            </Button>
+          )}
+          </>
         )}
-      </div>
+      />
 
       {/*
         Si la consulta falló, se dice. Antes la tabla quedaba vacía y era
@@ -444,14 +446,14 @@ export default function NotasCreditoPage() {
           >
             <Tooltip title="Configurar columnas">
               <Button size="small" icon={<SettingOutlined />}
-                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? '#1faec2' : undefined }}>
+                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}>
                 Columnas
               </Button>
             </Tooltip>
           </Popover>
-          <Badge count={ncActiveCount} size="small" color="#1faec2" offset={[-4, 4]}>
+          <Badge count={ncActiveCount} size="small" color={colors.action} offset={[-4, 4]}>
             <Button size="small" icon={<FilterOutlined />} onClick={openNcFilters}
-              style={ncActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}>
+              style={ncActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}>
               Filtros
             </Button>
           </Badge>
@@ -467,7 +469,7 @@ export default function NotasCreditoPage() {
         ].map(s => (
           <Col span={8} key={s.title}>
             <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-              <Statistic title={s.title} value={s.value} formatter={v => s.fmt(Number(v))} valueStyle={{ fontSize: 16, color: '#0a0a0a' }} />
+              <Statistic title={s.title} value={s.value} formatter={v => s.fmt(Number(v))} valueStyle={{ fontSize: 16, color: colors.ink }} />
             </Card>
           </Col>
         ))}
@@ -498,7 +500,7 @@ export default function NotasCreditoPage() {
                 }
                 amount={fmtMoneda(r.total, r.currency)}
                 amountSub={esLocal(r.currency) ? undefined : fmtQ(enQuetzales(r.total, r))}
-                status={cfg ? <Tag color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Tag> : undefined}
+                status={cfg ? <Etiqueta color={cfg.color} style={{ margin: 0 }}>{cfg.label}</Etiqueta> : undefined}
                 onClick={() => navigate(`/ventas/notas-credito/${r.id}`)}
               />
             )
@@ -528,14 +530,14 @@ export default function NotasCreditoPage() {
 
       {/* Drawer filtros avanzados */}
       <Drawer
-        title={<Space><FilterOutlined style={{ color: '#1faec2' }} /><span>Filtros avanzados</span></Space>}
+        title={<Space><FilterOutlined style={{ color: colors.action }} /><span>Filtros avanzados</span></Space>}
         open={ncFilterOpen}
         onClose={() => setNcFilterOpen(false)}
         width={480}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={clearNcFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyNcFilters2}>
+            <Button type="primary" onClick={applyNcFilters2}>
               Aplicar{ncActiveCount > 0 ? ` (${ncActiveCount})` : ''}
             </Button>
           </div>

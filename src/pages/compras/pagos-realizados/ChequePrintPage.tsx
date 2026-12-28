@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { getPagoRealizado, getBankPaymentConfigByAccount, type VendorPayment, type PrinterType } from '../../../api/pagosRealizados'
 import type { CheckLayoutPositions } from '../../../components/CheckLayoutEditor'
+import { colors } from '../../../styles/theme'
 
 // CPI → font-size pt mapping (monospace chars per inch)
 const CPI_FONT: Record<number, string> = {
@@ -197,7 +198,7 @@ export default function ChequePrintPage() {
   }, [payment, loading, isPreview])
 
   if (loading) return <div style={{ padding: 40 }}>Cargando...</div>
-  if (error || !payment) return <div style={{ padding: 40, color: '#e5484d' }}>{error ?? 'Error'}</div>
+  if (error || !payment) return <div style={{ padding: 40, color: colors.danger }}>{error ?? 'Error'}</div>
 
   const formatKey  = detectFormat(payment.bankName)
   const baseFmt    = CHECK_FORMATS[formatKey]
@@ -400,7 +401,7 @@ export default function ChequePrintPage() {
       </div>
 
       {/* Metadata de referencia — solo pantalla */}
-      <div style={{ padding: '0 16px 16px', fontFamily: 'Arial', fontSize: 12, color: '#555', display: 'none' }}
+      <div style={{ padding: '0 16px 16px', fontFamily: 'Arial', fontSize: 12, color: colors.inkSoft, display: 'none' }}
            className="screen-only">
         <p>
           <strong>Pago:</strong> {payment.paymentNumber} &nbsp;|&nbsp;
