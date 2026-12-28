@@ -63,7 +63,7 @@ describe('la tabla de la revaluación', () => {
       const desde = FUENTE.indexOf("title: 'Valor Libro GTQ'")
       const hasta = FUENTE.indexOf("title: 'TC Cierre'")
       const bloque = FUENTE.slice(desde, hasta)
-      expect(bloque).toContain('#e5484d')
+      expect(bloque).toMatch(/colors\.danger|#e5484d/)
       expect(bloque).toContain('⚠')
     })
   })

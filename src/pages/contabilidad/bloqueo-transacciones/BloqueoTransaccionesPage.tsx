@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import {
-  Button, message, Typography, Alert, Tooltip, Tag,
-} from 'antd'
+  Button, message, Typography, Alert, Tooltip, } from 'antd'
 import {
   LockOutlined, UnlockOutlined, WarningOutlined,
   LeftOutlined, RightOutlined,
@@ -12,6 +11,8 @@ import {
   getBloqueos, getBloqueoVigente, bloquearMasivo, desbloquear,
   type BloqueoContable, type ModuloBloqueable,
 } from '../../../api/bloqueo-contable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 dayjs.locale('es')
 
@@ -20,12 +21,12 @@ const { Title, Text } = Typography
 // ─── Constantes ──────────────────────────────────────────────────────────────
 
 const MODULOS: { label: string; value: ModuloBloqueable; color: string }[] = [
-  { label: 'Todos los módulos', value: 'TODOS',         color: '#e5484d'     },
-  { label: 'Ventas',            value: 'VENTAS',         color: '#1faec2'    },
-  { label: 'Compras',           value: 'COMPRAS',        color: '#ff7f00'  },
+  { label: 'Todos los módulos', value: 'TODOS',         color: colors.danger     },
+  { label: 'Ventas',            value: 'VENTAS',         color: colors.action    },
+  { label: 'Compras',           value: 'COMPRAS',        color: colors.accent  },
   { label: 'Bancos',            value: 'BANCOS',         color: 'cyan'    },
-  { label: 'Contabilidad',      value: 'CONTABILIDAD',   color: '#6b7280'  },
-  { label: 'Inventario',        value: 'INVENTARIO',     color: '#2ea172'   },
+  { label: 'Contabilidad',      value: 'CONTABILIDAD',   color: colors.muted  },
+  { label: 'Inventario',        value: 'INVENTARIO',     color: colors.success   },
   { label: 'Proyectos',         value: 'PROYECTOS',      color: 'lime'    },
   { label: 'Reportes',          value: 'REPORTES',       color: 'gold'    },
   { label: 'Automatización',    value: 'AUTOMATIZACION', color: 'volcano' },
@@ -58,8 +59,8 @@ function CeldaBloqueo({
   let border    = '1px solid rgba(10,10,10,0.08)'
   let iconColor = 'rgba(10,10,10,0.08)'
 
-  if (isBlocked && inherited) { bg = '#fff1f0'; border = '1px solid #f8c9cb'; iconColor = '#e5484d' }
-  else if (isBlocked)         { bg = '#1faec2'; border = '1px solid #1faec2'; iconColor = '#fff' }
+  if (isBlocked && inherited) { bg = colors.dangerSoft; border = `1px solid ${colors.dangerSoft}`; iconColor = colors.danger }
+  else if (isBlocked)         { bg = colors.action; border = `1px solid ${colors.action}`; iconColor = colors.surface }
 
   const box = (
     <div
@@ -170,7 +171,7 @@ export default function BloqueoTransaccionesPage() {
       }
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setSavingCell(null) }
   }
 
@@ -185,7 +186,7 @@ export default function BloqueoTransaccionesPage() {
   const thStyle: React.CSSProperties = {
     padding: '8px 4px',
     fontSize: 11, fontWeight: 700,
-    color: '#6b7280',
+    color: colors.muted,
     borderBottom: '2px solid rgba(10,10,10,0.08)',
     textAlign: 'center',
     minWidth: 42,
@@ -196,7 +197,7 @@ export default function BloqueoTransaccionesPage() {
     <div style={{ padding: 24 }}>
       {/* Cabecera */}
       <div style={{ marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>
           <LockOutlined style={{ marginRight: 8 }} />
           Bloqueo de Transacciones
         </Title>
@@ -213,7 +214,7 @@ export default function BloqueoTransaccionesPage() {
             <span>
               <strong>Período bloqueado</strong>
               {` hasta ${dayjs(vigente.periodoFin + 'T00:00:00').format('DD MMMM YYYY')} — `}
-              <Tag color="#e5484d">{vigente.modulo}</Tag>
+              <Etiqueta color={colors.danger}>{vigente.modulo}</Etiqueta>
             </span>
           }
           description={`Motivo: ${vigente.motivo}`}
@@ -239,15 +240,15 @@ export default function BloqueoTransaccionesPage() {
             {mesKeys.map(k => <col key={k} />)}
           </colgroup>
           <thead>
-            <tr style={{ background: '#fafbfc' }}>
+            <tr style={{ background: colors.neutralSoft }}>
               <th style={{ ...thStyle, textAlign: 'left', paddingLeft: 12 }}>Módulo</th>
               {mesKeys.map((k, i) => {
                 const isCurrent = k === curMes
                 return (
                   <th key={k} style={{
                     ...thStyle,
-                    color: isCurrent ? '#1faec2' : '#6b7280',
-                    background: isCurrent ? '#e6f0ff' : 'transparent',
+                    color: isCurrent ? colors.action : colors.muted,
+                    background: isCurrent ? colors.actionSoft : 'transparent',
                     borderRadius: isCurrent ? '4px 4px 0 0' : 0,
                   }}>
                     {MESES_ES[i]}
@@ -260,7 +261,7 @@ export default function BloqueoTransaccionesPage() {
             {MODULOS.map((mod, rowIdx) => (
               <tr
                 key={mod.value}
-                style={{ background: rowIdx === 0 ? '#fff8f8' : rowIdx % 2 === 0 ? '#fafbfc' : '#fff' }}
+                style={{ background: rowIdx === 0 ? colors.dangerSoft : rowIdx % 2 === 0 ? colors.neutralSoft : colors.surface }}
               >
                 {/* Columna módulo */}
                 <td style={{
@@ -268,7 +269,7 @@ export default function BloqueoTransaccionesPage() {
                   borderBottom: '1px solid rgba(10,10,10,0.08)',
                   borderRight: '1px solid rgba(10,10,10,0.08)',
                 }}>
-                  <Tag color={mod.color} style={{ margin: 0, fontSize: 11 }}>{mod.label}</Tag>
+                  <Etiqueta color={mod.color} style={{ margin: 0, fontSize: 11 }}>{mod.label}</Etiqueta>
                 </td>
 
                 {/* Columna por mes */}
@@ -281,7 +282,7 @@ export default function BloqueoTransaccionesPage() {
                   return (
                     <td key={mesKey} style={{
                       ...cellBase,
-                      background: isCurrent ? '#fafbfc' : undefined,
+                      background: isCurrent ? colors.neutralSoft : undefined,
                     }}>
                       <CeldaBloqueo
                         bloqueo={bloqueo}
@@ -307,8 +308,8 @@ export default function BloqueoTransaccionesPage() {
       {/* Leyenda */}
       <div style={{ display: 'flex', gap: 20, marginTop: 16, flexWrap: 'wrap' }}>
         {[
-          { icon: <LockOutlined style={{ color: '#fff', fontSize: 11 }} />, bg: '#1faec2', label: 'Bloqueado' },
-          { icon: null, bg: '#fff1f0', border: '#f8c9cb', label: 'Heredado (Todos los módulos)' },
+          { icon: <LockOutlined style={{ color: colors.surface, fontSize: 11 }} />, bg: colors.action, label: 'Bloqueado' },
+          { icon: null, bg: colors.dangerSoft, border: colors.dangerSoft, label: 'Heredado (Todos los módulos)' },
           { icon: null, bg: 'transparent', border: 'rgba(10,10,10,0.08)', label: 'Abierto' },
         ].map(l => (
           <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

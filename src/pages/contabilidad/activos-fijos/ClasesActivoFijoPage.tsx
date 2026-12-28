@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, memo } from 'react'
 import {
-  Button, Table, Tag, Space, message, InputNumber,
+  Button, Table, Space, message, InputNumber,
   Switch, Typography, Alert, Popconfirm, Select, Modal, Form, Input, Collapse,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -20,6 +20,8 @@ import {
   type ClaseActivoFijo,
 } from '../../../api/clases-activo-fijo'
 import { getAccounts, type Account } from '../../../api/catalogo'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -94,12 +96,12 @@ const AccountCellSelect = memo(function AccountCellSelect({
       notFoundContent="Sin cuentas"
       labelRender={opt => {
         const acct = accounts.find(a => a.id === opt.value)
-        if (!acct) return <span style={{ color: '#bbb' }}>—</span>
+        if (!acct) return <span style={{ color: colors.muted2 }}>—</span>
         return (
           <span style={{ display: 'flex', alignItems: 'center', gap: 4, overflow: 'hidden' }}>
-            <BookOutlined style={{ color: '#1faec2', fontSize: 11, flexShrink: 0 }} />
-            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#1faec2', flexShrink: 0 }}>{acct.code}</span>
-            <span style={{ fontSize: 11, color: '#555', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <BookOutlined style={{ color: colors.action, fontSize: 11, flexShrink: 0 }} />
+            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.action, flexShrink: 0 }}>{acct.code}</span>
+            <span style={{ fontSize: 11, color: colors.inkSoft, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {acct.name}
             </span>
           </span>
@@ -107,10 +109,10 @@ const AccountCellSelect = memo(function AccountCellSelect({
       }}
       optionRender={opt => (
         <span style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-          <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#1faec2', flexShrink: 0 }}>
+          <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.action, flexShrink: 0 }}>
             {(opt.data as any).code}
           </span>
-          <span style={{ fontSize: 12, color: '#333' }}>{(opt.data as any).name}</span>
+          <span style={{ fontSize: 12, color: colors.ink }}>{(opt.data as any).name}</span>
         </span>
       )}
     />
@@ -180,7 +182,7 @@ export default function ClasesActivoFijoPage() {
       message.success(`${r.codigo} guardado`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(s => ({ ...s, [r.id!]: false })) }
   }
 
@@ -190,7 +192,7 @@ export default function ClasesActivoFijoPage() {
       await actualizarClaseActivoFijo(r.id, { activo: !r.activo })
       message.success(r.activo ? 'Clase bloqueada' : 'Clase desbloqueada')
       load()
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
   }
 
   const handleEliminar = async (r: ClaseActivoFijo) => {
@@ -199,7 +201,7 @@ export default function ClasesActivoFijoPage() {
       await eliminarClaseActivoFijo(r.id)
       message.success('Clase eliminada')
       load()
-    } catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
   }
 
   // ── Editar nombre ─────────────────────────────────────────────────────────
@@ -218,7 +220,7 @@ export default function ClasesActivoFijoPage() {
       setEditTarget(null)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setEditSaving(false) }
   }
 
@@ -256,14 +258,14 @@ export default function ClasesActivoFijoPage() {
       setNuevaModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al crear')
+      message.error(mensajeDeError(e, 'No se pudo crear'))
     } finally { setNuevaSaving(false) }
   }
 
   const handleSeed = async () => {
     setSeeding(true)
     try { await seedGuatemalaClases(); message.success('Clases Guatemala generadas'); load(); if (fromSetup) await confirmarPasoClases(false) }
-    catch (e: any) { message.error(e?.response?.data?.message ?? 'Error') }
+    catch (e: any) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
     finally { setSeeding(false) }
   }
 
@@ -290,7 +292,7 @@ export default function ClasesActivoFijoPage() {
       message.success(`Catálogo sugerido aplicado en ${saved} clase${saved !== 1 ? 's' : ''}.`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al aplicar sugerencias')
+      message.error(mensajeDeError(e, 'No se pudieron aplicar las sugerencias'))
     } finally {
       setSugeriendo(false)
     }
@@ -300,7 +302,7 @@ export default function ClasesActivoFijoPage() {
   const acctCol = (field: keyof Pending, title: string): ColumnsType<ClaseActivoFijo>[number] => ({
     title: <span style={{ fontSize: 11 }}>{title}</span>,
     width: 140,
-    render: (_: unknown, r: ClaseActivoFijo) => !r.id ? <span style={{ color: '#9aa1ab' }}>—</span> : (
+    render: (_: unknown, r: ClaseActivoFijo) => !r.id ? <span style={{ color: colors.muted2 }}>—</span> : (
       <AccountCellSelect
         accounts={accounts}
         value={val(r, field as keyof ClaseActivoFijo) as string | null}
@@ -313,9 +315,9 @@ export default function ClasesActivoFijoPage() {
     {
       title: 'Código', dataIndex: 'codigo', width: 80, fixed: 'left',
       render: (v: string, r: ClaseActivoFijo) => (
-        <span style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 700, fontSize: 13 }}>
+        <span style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 700, fontSize: 13 }}>
           {v}
-          {!r.id && <Tag color="#1faec2" style={{ marginLeft: 4, fontSize: 10 }}>plantilla</Tag>}
+          {!r.id && <Etiqueta color={colors.action} style={{ marginLeft: 4, fontSize: 10 }}>plantilla</Etiqueta>}
         </span>
       ),
     },
@@ -363,8 +365,8 @@ export default function ClasesActivoFijoPage() {
     {
       title: <span style={{ fontSize: 11 }}>Estado</span>, width: 90,
       render: (_: unknown, r: ClaseActivoFijo) => r.id
-        ? <Tag color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activo' : 'Bloqueado'}</Tag>
-        : <Tag color="#1faec2">Plantilla</Tag>,
+        ? <Etiqueta color={r.activo ? 'success' : 'default'}>{r.activo ? 'Activo' : 'Bloqueado'}</Etiqueta>
+        : <Etiqueta color={colors.action}>Plantilla</Etiqueta>,
     },
     {
       title: 'Acciones', width: 175, fixed: 'right',
@@ -375,7 +377,7 @@ export default function ClasesActivoFijoPage() {
             disabled={!isDirty(r.id!)}
             onClick={() => handleSave(r)}
             style={isDirty(r.id!)
-              ? { background: '#2ea172', borderColor: '#2ea172', color: '#fff', padding: '0 6px' }
+              ? { background: colors.success, borderColor: colors.success, color: colors.surface, padding: '0 6px' }
               : { padding: '0 6px' }} />
           <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
           <Button size="small" icon={<CopyOutlined />} title="Copiar como" onClick={() => openCopiar(r)} />
@@ -383,7 +385,7 @@ export default function ClasesActivoFijoPage() {
             <Button size="small"
               icon={r.activo ? <LockOutlined /> : <UnlockOutlined />}
               danger={r.activo}
-              style={!r.activo ? { color: '#2ea172', borderColor: '#2ea172' } : undefined}
+              style={!r.activo ? { color: colors.success, borderColor: colors.success } : undefined}
             />
           </Popconfirm>
           <Popconfirm title="¿Eliminar esta clase?" onConfirm={() => handleEliminar(r)} okButtonProps={{ danger: true }}>
@@ -398,10 +400,10 @@ export default function ClasesActivoFijoPage() {
   const setupBanner = fromSetup && (
     <div style={{
       marginBottom: 12, padding: '10px 16px', borderRadius: 10,
-      border: `1.5px solid ${setupDone ? '#bbf7d0' : '#b2e6f0'}`, background: setupDone ? '#f0fdf4' : '#f0fafe',
+      border: `1.5px solid ${setupDone ? colors.successSoft : colors.border}`, background: setupDone ? colors.successSoft : colors.neutralSoft,
       display: 'flex', alignItems: 'center', gap: 12,
     }}>
-      <Tag color={setupDone ? '#2ea172' : '#1faec2'} style={{ margin: 0 }}>Paso 5 de 9</Tag>
+      <Etiqueta color={setupDone ? colors.success : colors.action} style={{ margin: 0 }}>Paso 5 de 9</Etiqueta>
       <span style={{ flex: 1, fontSize: 13 }}>
         {setupDone
           ? <b>Clases de activo fijo generadas ✓ — ya puedes continuar.</b>
@@ -410,9 +412,9 @@ export default function ClasesActivoFijoPage() {
             : <><b>Genera las clases ISR Guatemala</b> con el botón resaltado «Cargar clases de AF»; luego «Cargar catálogo sugerido» vincula sus cuentas.</>}
       </span>
       {setupDone
-        ? <Button type="primary" style={{ background: '#2ea172', borderColor: '#2ea172' }} onClick={() => navigate(SETUP_ROUTES.impuestos)}>Continuar al paso 6 →</Button>
+        ? <Button type="primary" onClick={() => navigate(SETUP_ROUTES.impuestos)}>Continuar al paso 6 →</Button>
         : guardadas > 0
-          ? <Button type="primary" style={{ background: '#1faec2' }} onClick={() => confirmarPasoClases(true)}>Confirmar y continuar →</Button>
+          ? <Button type="primary" onClick={() => confirmarPasoClases(true)}>Confirmar y continuar →</Button>
           : <Button onClick={() => navigate(SETUP_ROUTES.guide)}>Volver a la guía</Button>}
     </div>
   )
@@ -421,10 +423,9 @@ export default function ClasesActivoFijoPage() {
     <div style={{ padding: 24 }}>
       {setupBanner}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Clases de Activo Fijo (ISR Guatemala)</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Clases de Activo Fijo (ISR Guatemala)</Title>
         <Space>
-          <Button type="primary" icon={<PlusOutlined />} onClick={openNueva}
-            style={{ background: '#1faec2' }}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openNueva}>
             Agregar
           </Button>
           <Popconfirm
@@ -433,10 +434,10 @@ export default function ClasesActivoFijoPage() {
             onConfirm={handleSugerir}
             okText="Aplicar"
             cancelText="Cancelar"
-            okButtonProps={{ style: { background: '#1faec2' } }}
+            
           >
             <Button icon={<ThunderboltOutlined />} loading={sugeriendo}
-              style={{ color: '#1faec2', borderColor: '#1faec2', ...(fromSetup && !setupDone && guardadas > 0 ? guideHighlight : {}) }}>
+              style={{ color: colors.action, borderColor: colors.action, ...(fromSetup && !setupDone && guardadas > 0 ? guideHighlight : {}) }}>
               Cargar catálogo sugerido
             </Button>
           </Popconfirm>
@@ -486,8 +487,8 @@ export default function ClasesActivoFijoPage() {
                 </span>
               }
               status={plantilla
-                ? <Tag color="#1faec2" style={{ margin: 0 }}>Plantilla</Tag>
-                : <Tag color={r.activo ? 'success' : 'default'} style={{ margin: 0 }}>{r.activo ? 'Activo' : 'Bloqueado'}</Tag>}
+                ? <Etiqueta color={colors.action} style={{ margin: 0 }}>Plantilla</Etiqueta>
+                : <Etiqueta color={r.activo ? 'success' : 'default'} style={{ margin: 0 }}>{r.activo ? 'Activo' : 'Bloqueado'}</Etiqueta>}
               extra={
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {/*
@@ -498,7 +499,7 @@ export default function ClasesActivoFijoPage() {
                     vuelven a mirar.
                   */}
                   <label style={{ display: 'block' }}>
-                    <span style={{ fontSize: 11, color: '#6b7280' }}>Tasa anual</span>
+                    <span style={{ fontSize: 11, color: colors.muted }}>Tasa anual</span>
                     <InputNumber
                       size="small" style={{ width: '100%' }} min={0} max={1} precision={4} step={0.05}
                       value={val(r, 'tasaDepreciacionAnual') as number}
@@ -509,7 +510,7 @@ export default function ClasesActivoFijoPage() {
                     />
                   </label>
                   <label style={{ display: 'block' }}>
-                    <span style={{ fontSize: 11, color: '#6b7280' }}>Vida útil (meses)</span>
+                    <span style={{ fontSize: 11, color: colors.muted }}>Vida útil (meses)</span>
                     <InputNumber
                       size="small" style={{ width: '100%' }} min={0}
                       value={val(r, 'vidaUtilMeses') as number ?? undefined}
@@ -537,7 +538,7 @@ export default function ClasesActivoFijoPage() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                           {CUENTAS_DE_LA_CLASE.map(c => (
                             <label key={c.campo as string} style={{ display: 'block' }}>
-                              <span style={{ fontSize: 11, color: '#6b7280' }}>{c.titulo}</span>
+                              <span style={{ fontSize: 11, color: colors.muted }}>{c.titulo}</span>
                               <AccountCellSelect
                                 accounts={accounts}
                                 value={val(r, c.campo as keyof ClaseActivoFijo) as string | null}
@@ -556,7 +557,7 @@ export default function ClasesActivoFijoPage() {
                       <Button size="small" icon={<SaveOutlined />}
                         loading={saving[r.id!]} disabled={!sucia}
                         onClick={() => handleSave(r)}
-                        style={sucia ? { background: '#2ea172', borderColor: '#2ea172', color: '#fff' } : undefined}>
+                        style={sucia ? { background: colors.success, borderColor: colors.success, color: colors.surface } : undefined}>
                         Guardar
                       </Button>
                       <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)}>Nombre</Button>
@@ -564,7 +565,7 @@ export default function ClasesActivoFijoPage() {
                       <Popconfirm title={r.activo ? '¿Bloquear?' : '¿Desbloquear?'} onConfirm={() => handleBloquear(r)}>
                         <Button size="small" icon={r.activo ? <LockOutlined /> : <UnlockOutlined />}
                           danger={r.activo}
-                          style={!r.activo ? { color: '#2ea172', borderColor: '#2ea172' } : undefined}>
+                          style={!r.activo ? { color: colors.success, borderColor: colors.success } : undefined}>
                           {r.activo ? 'Bloquear' : 'Desbloquear'}
                         </Button>
                       </Popconfirm>
@@ -593,7 +594,7 @@ export default function ClasesActivoFijoPage() {
         onOk={handleEditSave}
         okText="Guardar"
         confirmLoading={editSaving}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={420}
       >
         <Form form={editForm} layout="vertical" size="small" style={{ marginTop: 12 }}>
@@ -611,7 +612,7 @@ export default function ClasesActivoFijoPage() {
         onOk={handleNuevaSave}
         okText="Crear"
         confirmLoading={nuevaSaving}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={460}
       >
         <Form form={nuevaForm} layout="vertical" size="small" style={{ marginTop: 12 }}

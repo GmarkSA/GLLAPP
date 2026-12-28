@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Button, Modal, Tag, Typography, message } from 'antd'
+import { Button, Modal, Typography, message } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import {
   getTrasladosDetectados, confirmarTraslado, type TrasladoDetectado,
 } from '../../api/bancos'
 import type { BankTransaction } from '../../api/bancos'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const numeros = { fontVariantNumeric: 'tabular-nums' } as const
 
 const fmt = (n: number) =>
@@ -82,7 +84,7 @@ export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: 
             {otraCuenta.nombre}— y las dos quedan conciliadas con{' '}
             <strong>una sola póliza</strong>:
           </p>
-          <div style={{ background: '#f6f8fa', padding: 10, borderRadius: 6, ...numeros }}>
+          <div style={{ background: colors.neutralSoft, padding: 10, borderRadius: 6, ...numeros }}>
             <div>Debe &nbsp;<strong>{par.cuentaDestino.nombre}</strong> &nbsp; Q {fmt(par.montoEnQuetzales)}</div>
             <div>Haber <strong>{par.cuentaOrigen.nombre}</strong> &nbsp; Q {fmt(par.montoEnQuetzales)}</div>
           </div>
@@ -98,7 +100,6 @@ export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: 
       ),
       okText: 'Registrar traslado',
       cancelText: 'Cancelar',
-      okButtonProps: { style: { background: NAVY } },
       onOk: async () => {
         setGuardando(true)
         try {
@@ -106,7 +107,7 @@ export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: 
           message.success('Traslado registrado — las dos líneas quedaron conciliadas')
           onRegistrado()
         } catch (e: any) {
-          message.error(e?.response?.data?.message ?? 'No se pudo registrar el traslado')
+          message.error(mensajeDeError(e, 'No se pudo registrar el traslado'))
         } finally { setGuardando(false) }
       },
     })
@@ -116,16 +117,16 @@ export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: 
     <div
       data-traslado-detectado
       style={{
-        border: '1px solid #1faec2', borderRadius: 8, padding: 12,
-        background: '#f0fbfd', marginBottom: 14,
+        border: `1px solid ${colors.action}`, borderRadius: 8, padding: 12,
+        background: colors.neutralSoft, marginBottom: 14,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <SwapOutlined style={{ color: '#1faec2' }} />
+        <SwapOutlined style={{ color: colors.action }} />
         <Text strong style={{ fontSize: 13 }}>
           Esto es un traslado {esLaSalida ? 'hacia' : 'desde'} {otraCuenta.nombre}
         </Text>
-        <Tag style={{ ...numeros, fontSize: 11, marginLeft: 'auto' }}>Ref. {par.referencia}</Tag>
+        <Etiqueta style={{ ...numeros, fontSize: 11, marginLeft: 'auto' }}>Ref. {par.referencia}</Etiqueta>
       </div>
 
       <div style={{ fontSize: 12, marginBottom: 8, lineHeight: 1.6 }}>
@@ -148,8 +149,7 @@ export default function TrasladoEnCategorizacion({ transaction, onRegistrado }: 
       </div>
 
       <Button
-        type="primary" block icon={<SwapOutlined />} loading={guardando}
-        style={{ background: NAVY }} onClick={registrar}
+        type="primary" block icon={<SwapOutlined />} loading={guardando} onClick={registrar}
       >
         Registrar como traslado
       </Button>
