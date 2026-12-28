@@ -24,6 +24,13 @@ const TODO = {
   prioridad: 1, fechaLimite: '2027-01-29', clienteTenantId: 'luum', clienteNombre: 'Luum, S.A.',
   estado: 'abierto', hechoAt: null, rockId: null, issueId: null,
 }
+const issue = (id: string, titulo: string, posicion: number, prioridad: 1 | 2 | 3) => ({
+  id, titulo, descripcion: null, responsables: ['c'], posicion, origenRef: null, creadoPor: 'c',
+  createdAt: '2026-12-23T00:00:00Z', updatedAt: '2026-12-23T00:00:00Z', plazo: 'corto', prioridad,
+  fechaLimite: '2027-01-29', clienteTenantId: null, clienteNombre: null, estado: 'abierto', solucion: null, resueltoAt: null,
+})
+// El equipo puso primero un issue de prioridad media: manda el orden del equipo.
+const ISSUES = [issue('i2', 'Precio de Lucía', 2, 1), issue('i1', 'Contratar contador', 1, 2)]
 const PUESTOS = [
   { id: 'p1', nombre: 'Integrador', responsabilidades: ['Dirigir al equipo'], personas: ['l'], padreId: null, posicion: 1 },
   { id: 'p2', nombre: 'Contabilidades', responsabilidades: [], personas: [], padreId: 'p1', posicion: 2 },
@@ -52,7 +59,7 @@ vi.mock('../../../api/opsEos', () => ({
     personas: vi.fn(async () => PERSONAS),
     importar: vi.fn(),
     rocks:  { listar: vi.fn(async () => [ROCK]), crear: vi.fn(), editar: (id: string, d: any) => editar(id, d), eliminar: vi.fn() },
-    issues: { listar: vi.fn(async () => []), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
+    issues: { listar: vi.fn(async () => ISSUES), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
     todos:  { listar: vi.fn(async () => [TODO]), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
   },
 }))
@@ -60,6 +67,8 @@ vi.mock('../../../api/opsEos', () => ({
 import OpsResumenPage from './OpsResumenPage'
 import RocksPage from './RocksPage'
 import TodosPage from './TodosPage'
+import IssuesPage from './IssuesPage'
+import { useAuthStore } from '../../../store/authStore'
 import CalendarioPage from './CalendarioPage'
 import OrganigramaPage, { arbol } from './OrganigramaPage'
 
@@ -69,6 +78,7 @@ describe('pantallas del EOS', () => {
 
   beforeEach(() => {
     editar.mockClear()
+    localStorage.clear()
     div = document.createElement('div')
     document.body.appendChild(div)
     root = createRoot(div)
@@ -157,5 +167,46 @@ describe('pantallas del EOS', () => {
     const { raices, hijos } = arbol(PUESTOS)
     expect(raices.map(p => p.id)).toEqual(['p1'])
     expect(hijos.get('p1')?.map(p => p.id)).toEqual(['p2'])
+  })
+
+  it('los issues abiertos van numerados en el orden del equipo, no por prioridad', async () => {
+    await dibujar('/admin/ops/issues', <IssuesPage />)
+    const filas = [...div.querySelectorAll('tbody tr.ant-table-row')].map(f => f.textContent ?? '')
+    expect(filas[0]).toContain('1')
+    expect(filas[0]).toContain('Contratar contador')
+    expect(filas[1]).toContain('2')
+    expect(filas[1]).toContain('Precio de Lucía')
+  })
+
+  it('al resolver un issue se puede dejar el to-do que sigue', async () => {
+    await dibujar('/admin/ops/issues', <IssuesPage />)
+    const boton = [...div.querySelectorAll('button')].find(b => b.textContent === 'Resolver') as HTMLElement
+    await act(async () => { boton.click() })
+    await act(async () => { await new Promise(r => setTimeout(r, 0)) })
+    const panel = document.querySelector('.ant-drawer') as HTMLElement
+    expect(panel.textContent).toContain('Resolver issue')
+    expect(panel.textContent).toContain('Siguiente paso')
+  })
+
+  it('los filtros se quedan como la persona los dejó y se ven como chips', async () => {
+    localStorage.setItem('lucia.eos.anonimo.issues.persona', JSON.stringify('l'))
+    await dibujar('/admin/ops/issues', <IssuesPage />)
+    expect(div.textContent).toContain('Responsable: Luis Chajón')
+    expect(div.textContent).toContain('No hay issues con estos filtros')
+    expect(div.textContent).toContain('Quitar filtros')
+  })
+
+  it('la portada abre con la semana de quien entra', async () => {
+    useAuthStore.setState({ user: { id: 'c' } } as never)
+    try {
+      await dibujar('/admin/ops', <OpsResumenPage />)
+      const t = div.textContent ?? ''
+      expect(t).toContain('Mi semana')
+      expect(t).toContain('Mis rocks de Q1-2027')
+      expect(t).toContain('Rock de ejemplo')
+      expect(t).toContain('Mis issues abiertos (2)')
+    } finally {
+      useAuthStore.setState({ user: null } as never)
+    }
   })
 })
