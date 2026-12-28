@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Layout, Menu, Button, Tag, Avatar, Dropdown, Tooltip } from 'antd'
+import { useState, type ReactNode } from 'react'
+import { Layout, Menu, Button, Avatar, Dropdown, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import {
   ArrowLeftOutlined, HomeOutlined, DashboardOutlined, LineChartOutlined, FlagOutlined,
@@ -13,11 +13,10 @@ import { useMenuColapsable } from '../hooks/useMediaQuery'
 import { SECCIONES_EOS, nivelAdmin, tieneCapAdmin } from '../auth/accesoAdmin'
 import ForcePasswordChangeModal from '../components/ForcePasswordChangeModal'
 import { colors } from '../styles/theme'
+import { EtiquetaNeutra } from '../components/ui'
 
 const { Header, Sider, Content } = Layout
 
-/** Admin GLL conserva su navy: es su color propio, nunca el del cliente. */
-const NAVY = colors.admin
 const ANCHO = 248
 
 const ICONOS: Record<string, ReactNode> = {
@@ -111,16 +110,11 @@ export default function AdminLayout() {
 
   const visible = !esMovil || abierto
 
-  // Los modales y confirmaciones de Ant Design se dibujan en <body>, fuera de
-  // este layout: marcar también el body hace que sus botones principales tomen
-  // el navy de Admin y no el cian del cliente.
-  useEffect(() => {
-    document.body.dataset.espacio = 'admin'
-    return () => { delete document.body.dataset.espacio }
-  }, [])
-
+  // Admin GLL usa el mismo estilo que el espacio de los clientes (menú claro,
+  // selección en cian y botón principal en cian oscuro). Lo que lo distingue es
+  // la etiqueta ADMIN y el aviso de arriba, no un color propio.
   return (
-    <Layout style={{ minHeight: '100vh' }} data-espacio="admin">
+    <Layout style={{ minHeight: '100vh' }}>
       {esMovil && abierto && (
         <div onClick={() => setAbierto(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1050 }} />
       )}
@@ -129,7 +123,8 @@ export default function AdminLayout() {
         trigger={null}
         width={ANCHO}
         style={{
-          background: NAVY,
+          background: colors.surface,
+          borderRight: `1px solid ${colors.border}`,
           position: 'fixed',
           height: '100vh',
           left: 0,
@@ -139,26 +134,26 @@ export default function AdminLayout() {
           transition: 'transform 0.3s ease',
         }}
       >
-        <div style={{ height: 72, display: 'flex', alignItems: 'center', gap: 10, padding: '0 20px', borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
-          <SafetyCertificateOutlined style={{ fontSize: 26, color: colors.adminAccent }} />
+        <div style={{ height: 72, display: 'flex', alignItems: 'center', gap: 10, padding: '0 20px', borderBottom: `1px solid ${colors.border}` }}>
+          <SafetyCertificateOutlined style={{ fontSize: 26, color: colors.actionText }} />
           <div style={{ lineHeight: 1.2 }}>
-            <div style={{ color: colors.surface, fontWeight: 700, fontSize: 16 }}>Admin GLL</div>
-            <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11 }}>Espacio interno del equipo</div>
+            <div style={{ color: colors.ink, fontWeight: 700, fontSize: 16 }}>Admin GLL</div>
+            <div style={{ color: colors.muted, fontSize: 11 }}>Espacio interno del equipo</div>
           </div>
         </div>
 
         <div style={{ height: 'calc(100vh - 72px - 64px)', overflowY: 'auto', paddingTop: 8 }}>
           <Menu
-            theme="dark"
+            theme="light"
             mode="inline"
             selectedKeys={[claveActiva(pathname)]}
             items={menuAdmin(user)}
             onClick={({ key }) => { navigate(key); if (esMovil) setAbierto(false) }}
-            style={{ background: 'transparent', borderRight: 'none' }}
+            style={{ background: 'transparent', borderRight: 'none', padding: '0 8px' }}
           />
         </div>
 
-        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 16px', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 16px', borderTop: `1px solid ${colors.border}` }}>
           <Button block icon={<ArrowLeftOutlined />} onClick={volver} data-testid="volver-clientes-menu">
             Volver a clientes
           </Button>
@@ -176,7 +171,7 @@ export default function AdminLayout() {
             {esMovil && (
               <Button type="text" icon={abierto ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />} onClick={() => setAbierto(o => !o)} />
             )}
-            <Tag color={NAVY} style={{ margin: 0, fontWeight: 700 }}>ADMIN</Tag>
+            <EtiquetaNeutra>ADMIN</EtiquetaNeutra>
             {!esMovil && <span style={{ color: colors.muted, fontSize: 13 }}>Estás en el espacio interno de GLL, separado de los clientes</span>}
           </div>
 
@@ -188,7 +183,7 @@ export default function AdminLayout() {
             </Tooltip>
             <Dropdown menu={menuUsuario} placement="bottomRight" trigger={['click']}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '4px 10px 4px 4px', borderRadius: 30, background: 'rgba(0,0,0,0.04)' }}>
-                <Avatar size={30} style={{ background: NAVY, fontSize: 12, fontWeight: 700 }}>{iniciales || 'A'}</Avatar>
+                <Avatar size={30} style={{ background: colors.neutralSoft, color: colors.ink, fontSize: 12, fontWeight: 700 }}>{iniciales || 'A'}</Avatar>
                 {!esMovil && (
                   <div style={{ lineHeight: 1.25 }}>
                     <div style={{ fontSize: 12, fontWeight: 600 }}>{nombre}</div>

@@ -92,12 +92,12 @@ describe('Espacio Admin', () => {
       }
     })
 
-    it('marca el body como Admin para que los modales tomen su navy, y lo quita al salir', async () => {
+    it('usa el mismo estilo que los clientes: menú claro y la etiqueta ADMIN en gris', async () => {
       await dibujar('/admin/ops')
-      expect(document.body.dataset.espacio).toBe('admin')
-      act(() => { root.unmount() })
+      expect(div.querySelector('.ant-menu-light')).not.toBeNull()
+      expect(div.querySelector('.ant-menu-dark')).toBeNull()
+      expect(texto()).toContain('ADMIN')
       expect(document.body.dataset.espacio).toBeUndefined()
-      root = createRoot(div)
     })
 
     it('el enlace para volver lleva al espacio de clientes', async () => {

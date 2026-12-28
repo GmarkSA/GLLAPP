@@ -22,12 +22,12 @@ export default function BotonAdmin({ compacto = false }: { compacto?: boolean })
       <Button
         type="text"
         data-testid="boton-admin"
-        icon={<SafetyCertificateOutlined style={{ fontSize: 16, color: activo ? colors.action : colors.admin }} />}
+        icon={<SafetyCertificateOutlined style={{ fontSize: 16, color: activo ? colors.actionText : colors.muted }} />}
         onClick={() => navigate('/admin')}
         style={{
           borderRadius: 10,
           fontWeight: 600,
-          color: colors.admin,
+          color: colors.ink,
           background: activo ? 'rgba(31,174,194,0.1)' : undefined,
         }}
       >

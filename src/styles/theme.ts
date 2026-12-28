@@ -43,12 +43,6 @@ export const colors = {
 
   /* Texto de encabezado de tabla y etiquetas de campo, un paso más claro que ink */
   inkSoft:      '#374151',
-
-  /* Solo Admin GLL: su color propio. Nunca en el espacio del cliente. */
-  admin:        '#1b3a6b',
-  adminSoft:    '#eef2f8',
-  /* Ícono claro sobre el panel navy de Admin */
-  adminAccent:  '#7dd3fc',
 } as const
 
 /**

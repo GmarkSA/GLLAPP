@@ -13,7 +13,8 @@ import { EstadoPunto, TablaLista, TarjetaResumen, FilaResumen, mensajeDeError } 
 import { colors, type Tono } from '../../styles/theme'
 
 const { Text } = Typography
-const NAVY = colors.admin
+/** Color de lo que escribe GLL en el chat de soporte: el mismo cian oscuro de las acciones. */
+const GLL = colors.actionText
 
 const STATUS: Record<SupportTicketStatus, { tono: Tono; label: string }> = {
   open:     { tono: 'atencion', label: 'Abierto' },
@@ -122,7 +123,7 @@ export default function AdminSupportPanel() {
       dataIndex: 'asunto',
       render: (v, r) => (
         <Space>
-          {r.unreadForAdmin && <Badge color={NAVY} />}
+          {r.unreadForAdmin && <Badge color={GLL} />}
           <Text style={{ fontSize: 13 }}>{v}</Text>
         </Space>
       ),
@@ -192,7 +193,7 @@ export default function AdminSupportPanel() {
         width={560}
         title={conv ? (
           <Space>
-            <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: NAVY }}>{codigoTicket(conv.ticket.numero)}</Text>
+            <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: GLL }}>{codigoTicket(conv.ticket.numero)}</Text>
             <Text strong>{conv.ticket.asunto}</Text>
             <EstadoPunto tono={STATUS[conv.ticket.status].tono}>{STATUS[conv.ticket.status].label}</EstadoPunto>
           </Space>
@@ -209,7 +210,7 @@ export default function AdminSupportPanel() {
                   <div key={m.id} style={{
                     alignSelf: m.sender === 'admin' ? 'flex-end' : 'flex-start',
                     maxWidth: '85%', marginLeft: m.sender === 'admin' ? 'auto' : 0,
-                    background: m.sender === 'admin' ? NAVY : colors.neutralSoft,
+                    background: m.sender === 'admin' ? GLL : colors.neutralSoft,
                     color: m.sender === 'admin' ? colors.surface : colors.ink,
                     borderRadius: 10, padding: '8px 12px',
                   }}>
@@ -228,7 +229,7 @@ export default function AdminSupportPanel() {
               <>
                 <PendingStrip pendientes={respAdj} onQuitar={i => setRespAdj(prev => prev.filter((_, j) => j !== i))} />
                 <Space.Compact style={{ width: '100%' }}>
-                  <AdjuntarButton uploader={adminSubirAdjunto} onUploaded={ref => setRespAdj(prev => [...prev, ref])} color={NAVY} />
+                  <AdjuntarButton uploader={adminSubirAdjunto} onUploaded={ref => setRespAdj(prev => [...prev, ref])} color={GLL} />
                   <Input.TextArea
                     placeholder="Escribí tu respuesta..."
                     value={respuesta}

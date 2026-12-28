@@ -61,7 +61,7 @@ function Tarjeta({ p, personas, onEditar, onEliminar, onSubpuesto }: {
   return (
     <Card
       size="small"
-      style={{ width: 240, borderTop: `3px solid ${colors.admin}` }}
+      style={{ width: 240, borderTop: `3px solid ${colors.border}` }}
       title={<span style={{ whiteSpace: 'normal' }}>{p.nombre}</span>}
       extra={(
         <Dropdown
