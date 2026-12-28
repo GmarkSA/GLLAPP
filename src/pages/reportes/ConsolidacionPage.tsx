@@ -8,7 +8,7 @@ import {
 } from './ivaDelPeriodo'
 import {
   Alert, Breadcrumb, Button, Card, Checkbox, Col, DatePicker, Empty, Modal,
-  Row, Segmented, Space, Spin, Statistic, Table, Tabs, Tag, Tooltip, Typography,
+  Row, Segmented, Space, Spin, Statistic, Table, Tabs, Tooltip, Typography,
 } from 'antd'
 import { ToolOutlined } from '@ant-design/icons'
 import {
@@ -27,13 +27,15 @@ import {
   type PlanificacionFiscal, type Recomendacion,
   type FlujoCaja, type MovimientoCapital, type EliminacionIntercompany,
 } from '../../api/consolidacion'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
 const Q = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 const qStyle = { fontVariantNumeric: 'tabular-nums' as const }
-const neg = (v: number) => v < 0 ? '#e5484d' : undefined
-const posneg = (v: number) => v < 0 ? '#e5484d' : '#2ea172'
+const neg = (v: number) => v < 0 ? colors.danger : undefined
+const posneg = (v: number) => v < 0 ? colors.danger : colors.success
 
 type PeriodMode = 'mes' | 'trimestre' | 'año'
 
@@ -89,7 +91,7 @@ function TablaConsolidada({ data, companyNames }: { data: ResultadoConsolidado; 
       dataIndex: 'accountName',
       width: 260,
       render: (v: string, r: any) => {
-        if (r._kind === 'hdr') return <span style={{ fontWeight: 700, fontSize: 12, color: '#374151' }}>{v}</span>
+        if (r._kind === 'hdr') return <span style={{ fontWeight: 700, fontSize: 12, color: colors.inkSoft }}>{v}</span>
         if (r._kind === 'sub') return <span style={{ fontWeight: 600, fontSize: 12 }}>{v}</span>
         return (
           <span>
@@ -120,7 +122,7 @@ function TablaConsolidada({ data, companyNames }: { data: ResultadoConsolidado; 
       render: (_: any, r: any) => {
         if (r._kind === 'hdr') return null
         const v = r.normalBalance === 'credit' ? -r.total : r.total
-        return <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: neg(v) ?? '#374151' }}>{Q(v)}</span>
+        return <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: neg(v) ?? colors.inkSoft }}>{Q(v)}</span>
       },
     },
   ]
@@ -135,7 +137,7 @@ function TablaConsolidada({ data, companyNames }: { data: ResultadoConsolidado; 
       scroll={{ x: 'max-content' }}
       onRow={(r: any) => ({
         style: {
-          background: r._kind === 'hdr' ? '#f8fafc' : r._kind === 'sub' ? '#fafbfc' : undefined,
+          background: r._kind === 'hdr' ? colors.neutralSoft : r._kind === 'sub' ? colors.neutralSoft : undefined,
           borderTop: r._kind === 'sub' ? '1px solid #e5e7eb' : undefined,
         },
       })}
@@ -188,9 +190,9 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
         <>
           <Row gutter={12} style={{ marginBottom: 14 }}>
             {[
-              { t: 'IVA débito (ventas)',  v: detalle.resumen.ivaDebito,  c: '#d46b08' },
-              { t: 'IVA crédito (compras)', v: detalle.resumen.ivaCredito, c: '#2ea172' },
-              { t: detalle.resumen.ivaNeto >= 0 ? 'IVA pagado' : 'IVA a favor', v: Math.abs(detalle.resumen.ivaNeto), c: detalle.resumen.ivaNeto >= 0 ? '#d46b08' : '#2ea172' },
+              { t: 'IVA débito (ventas)',  v: detalle.resumen.ivaDebito,  c: colors.accent },
+              { t: 'IVA crédito (compras)', v: detalle.resumen.ivaCredito, c: colors.success },
+              { t: detalle.resumen.ivaNeto >= 0 ? 'IVA pagado' : 'IVA a favor', v: Math.abs(detalle.resumen.ivaNeto), c: detalle.resumen.ivaNeto >= 0 ? colors.accent : colors.success },
             ].map(x => (
               <Col span={8} key={x.t}>
                 <Card size="small"><Statistic title={<span style={{ fontSize: 12 }}>{x.t}</span>} value={x.v}
@@ -210,7 +212,7 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
                   { title: 'Período', render: (_, r) => `${String(r.mes).padStart(2, '0')}/${r.anio}` },
                   { title: 'Estado', render: (_, r) => {
                       const e = estadoDeclaracion[r.status] ?? { color: 'default', texto: r.status }
-                      return <Tag color={e.color}>{e.texto}</Tag>
+                      return <Etiqueta color={e.color}>{e.texto}</Etiqueta>
                     } },
                   { title: 'Débito declarado', align: 'right', render: (_, r) => <span style={qStyle}>{Q(r.ivaDebitoDeclarado)}</span> },
                   { title: 'Crédito declarado', align: 'right', render: (_, r) => <span style={qStyle}>{Q(r.ivaCreditoDeclarado)}</span> },
@@ -225,12 +227,12 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
               {detalle.resumen.documentos} documentos
             </Text>
             {detalle.resumen.conIncidencias > 0 && (
-              <Tag color="orange" style={{ cursor: 'pointer' }} onClick={() => setSoloIncidencias(v => !v)}>
+              <Etiqueta color="orange" style={{ cursor: 'pointer' }} onClick={() => setSoloIncidencias(v => !v)}>
                 {detalle.resumen.conIncidencias} con incidencias {soloIncidencias ? '(mostrando solo estos)' : '— ver solo estos'}
-              </Tag>
+              </Etiqueta>
             )}
             {detalle.resumen.sinContabilizar > 0 && (
-              <Tag color="red">{detalle.resumen.sinContabilizar} sin póliza</Tag>
+              <Etiqueta color="red">{detalle.resumen.sinContabilizar} sin póliza</Etiqueta>
             )}
           </div>
 
@@ -240,8 +242,8 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
               { title: 'Documento', render: (_, r) => (
                   <div>
                     <span style={{ fontSize: 12, fontWeight: 600 }}>{r.numero}</span>
-                    {r.esNotaCredito && <Tag color="purple" style={{ marginLeft: 6, fontSize: 10 }}>N/C</Tag>}
-                    <div style={{ fontSize: 11, color: '#6b7280' }}>
+                    {r.esNotaCredito && <Etiqueta color="purple" style={{ marginLeft: 6, fontSize: 10 }}>N/C</Etiqueta>}
+                    <div style={{ fontSize: 11, color: colors.muted }}>
                       {r.lado === 'venta' ? 'Venta' : 'Compra'} · {r.contraparte ?? '—'}{r.nit ? ` · NIT ${r.nit}` : ''}
                     </div>
                   </div>
@@ -250,7 +252,7 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
                   <div style={{ fontSize: 12 }}>
                     {dayjs(v).format('DD/MM/YYYY')}
                     {r.fechaContable && r.fechaContable.slice(0, 7) !== v.slice(0, 7) && (
-                      <div style={{ fontSize: 10, color: '#d46b08' }}>contab. {dayjs(r.fechaContable).format('DD/MM/YYYY')}</div>
+                      <div style={{ fontSize: 10, color: colors.accent }}>contab. {dayjs(r.fechaContable).format('DD/MM/YYYY')}</div>
                     )}
                   </div>
                 ) },
@@ -258,14 +260,14 @@ function DetalleIvaModal({ empresa, periodo, onClose }: {
                   <span style={{ ...qStyle, fontSize: 12 }}>{Q(r.esNotaCredito ? -v : v)}</span>
                 ) },
               { title: 'IVA', dataIndex: 'iva', align: 'right', render: (v: number, r) => (
-                  <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: r.lado === 'venta' ? '#d46b08' : '#2ea172' }}>
+                  <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: r.lado === 'venta' ? colors.accent : colors.success }}>
                     {Q(r.esNotaCredito ? -v : v)}
                   </span>
                 ) },
               { title: 'Revisar', render: (_, r) => r.incidencias.length === 0
-                  ? <span style={{ fontSize: 11, color: '#9aa1ab' }}>—</span>
+                  ? <span style={{ fontSize: 11, color: colors.muted2 }}>—</span>
                   : <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      {r.incidencias.map((i, k) => <Tag key={k} color="orange" style={{ fontSize: 10, whiteSpace: 'normal' }}>{i}</Tag>)}
+                      {r.incidencias.map((i, k) => <Etiqueta key={k} color="orange" style={{ fontSize: 10, whiteSpace: 'normal' }}>{i}</Etiqueta>)}
                     </div> },
             ]}
           />
@@ -302,10 +304,10 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
     <div>
       <Row gutter={16} style={{ marginBottom: 20 }}>
         {[
-          { title: 'Ingresos consolidados', value: data.totalIngresos, color: '#2ea172' },
-          { title: 'Compras realizadas',    value: data.totalGastos,   color: '#e5484d' },
+          { title: 'Ingresos consolidados', value: data.totalIngresos, color: colors.success },
+          { title: 'Compras realizadas',    value: data.totalGastos,   color: colors.danger },
           { title: 'Resultado consolidado', value: data.utilidadConsolidada, color: posneg(data.utilidadConsolidada) },
-          { title: `ISR determinado${tituloIsr}`, value: data.isrDeterminadoTotal, color: '#d46b08' },
+          { title: `ISR determinado${tituloIsr}`, value: data.isrDeterminadoTotal, color: colors.accent },
         ].map(s => (
           <Col span={6} key={s.title}>
             <Card size="small" style={{ borderRadius: 8 }}>
@@ -323,15 +325,15 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
         pagination={false}
         style={{ marginBottom: 20 }}
         columns={[
-          { title: 'Empresa', dataIndex: 'legalName', render: (v, r: any) => <><span style={{ fontSize: 12, fontWeight: 600 }}>{v}</span><div style={{ fontSize: 11, color: '#6b7280' }}>{r.regNombre} · NIT {r.taxId}</div></> },
+          { title: 'Empresa', dataIndex: 'legalName', render: (v, r: any) => <><span style={{ fontSize: 12, fontWeight: 600 }}>{v}</span><div style={{ fontSize: 11, color: colors.muted }}>{r.regNombre} · NIT {r.taxId}</div></> },
           { title: <span title="Base del ISR del régimen de cada empresa: los ingresos facturados afectos (Opcional Simplificado) o la utilidad del período (Sobre las Utilidades).">Renta imponible</span>, dataIndex: 'rentaImponible', align: 'right',
             render: (v: number, r: any) => r.aplicaIsr
               ? <Tooltip title={r.isrRegla === 'sobre_utilidades'
                   ? 'Utilidad del período: ingresos y otros ingresos, menos costos, gastos y otros gastos.'
                   : 'Ingresos facturados afectos del período: sin exentas y menos notas de crédito.'}>
-                  <span style={{ ...qStyle, fontSize: 12, color: '#2ea172' }}>{Q(v ?? 0)}</span></Tooltip>
-              : <Tooltip title={`Ingresos contables del período: ${Q(r.ingresos ?? 0)}`}><span style={{ ...qStyle, fontSize: 12, color: '#9aa1ab' }}>{Q(v ?? 0)}</span></Tooltip> },
-          { title: 'Compras realizadas', dataIndex: 'gastos', align: 'right', render: (v: number) => <span style={{ ...qStyle, fontSize: 12, color: '#e5484d' }}>{Q(v)}</span> },
+                  <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(v ?? 0)}</span></Tooltip>
+              : <Tooltip title={`Ingresos contables del período: ${Q(r.ingresos ?? 0)}`}><span style={{ ...qStyle, fontSize: 12, color: colors.muted2 }}>{Q(v ?? 0)}</span></Tooltip> },
+          { title: 'Compras realizadas', dataIndex: 'gastos', align: 'right', render: (v: number) => <span style={{ ...qStyle, fontSize: 12, color: colors.danger }}>{Q(v)}</span> },
           { title: <span title="Resultado contable del período: ingresos menos gastos según la contabilidad. No se calcula con la renta imponible, que es una base fiscal.">Resultado del período</span>,
             dataIndex: 'utilidad', align: 'right',
             render: (v: number, r: any) => (
@@ -346,14 +348,14 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
           // incidencias y si el período ya se declaró.
           { title: <span title="IVA débito fiscal de las ventas del período. Clic para ver los documentos.">IVA por Pagar (débito)</span>, dataIndex: 'ivaDebito', align: 'right',
             render: (v: number, r: any) => <a onClick={() => setDetalleDe({ companyId: r.companyId, legalName: r.legalName })}
-              style={{ ...qStyle, fontSize: 12, color: '#d46b08' }}>{Q(v ?? 0)}</a> },
+              style={{ ...qStyle, fontSize: 12, color: colors.accent }}>{Q(v ?? 0)}</a> },
           { title: <span title="IVA crédito fiscal de las compras del período. Clic para ver los documentos.">IVA Crédito Fiscal</span>, dataIndex: 'ivaCredito', align: 'right',
             render: (v: number, r: any) => <a onClick={() => setDetalleDe({ companyId: r.companyId, legalName: r.legalName })}
-              style={{ ...qStyle, fontSize: 12, color: '#2ea172' }}>{Q(v ?? 0)}</a> },
+              style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(v ?? 0)}</a> },
           { title: <span title="Saldo a favor que viene de la declaración del mes anterior al período. Reduce el IVA por pagar de este mes y ya está considerado en las recomendaciones.">Remanente mes anterior</span>, dataIndex: 'remanenteMesAnterior', align: 'right',
             render: (v: number) => (v ?? 0) > 0.005
-              ? <span style={{ ...qStyle, fontSize: 12, color: '#2ea172' }}>{Q(v)}</span>
-              : <span style={{ fontSize: 12, color: '#9aa1ab' }}>—</span> },
+              ? <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(v)}</span>
+              : <span style={{ fontSize: 12, color: colors.muted2 }}>—</span> },
           /*
            * Entre paréntesis lo que queda POR PAGAR y con signo más el crédito
            * a favor, como en la columna de crédito fiscal. Antes decía
@@ -380,19 +382,19 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
               ? <Tooltip title={r.isrRegla === 'sobre_utilidades'
                   ? `${r.isrTasa ?? 25}% sobre la utilidad del período. Es un impuesto anual: se paga en cuatro trimestres y se liquida al cierre.`
                   : '5% sobre los primeros Q30,000 de cada mes y 7% sobre el excedente (SAT-1311).'}>
-                  <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: '#d46b08' }}>{Q(v ?? 0)}</span></Tooltip>
-              : <Tooltip title="Este régimen no determina ISR"><span style={{ fontSize: 12, color: '#9aa1ab' }}>No aplica</span></Tooltip> },
+                  <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: colors.accent }}>{Q(v ?? 0)}</span></Tooltip>
+              : <Tooltip title="Este régimen no determina ISR"><span style={{ fontSize: 12, color: colors.muted2 }}>No aplica</span></Tooltip> },
           { title: <span title="Retenciones de ISR que ya le practicaron sus clientes en el período">ISR retenido</span>, dataIndex: 'isrRetenido', align: 'right',
             render: (v: number, r: any) => r.aplicaIsr
-              ? <span style={{ ...qStyle, fontSize: 12, color: '#2ea172' }}>{Q(v ?? 0)}</span>
-              : <span style={{ fontSize: 12, color: '#9aa1ab' }}>—</span> },
+              ? <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(v ?? 0)}</span>
+              : <span style={{ fontSize: 12, color: colors.muted2 }}>—</span> },
           // El ISR de este régimen es definitivo: lo retenido no queda a favor para otro
           // período, se paga el excedente y ese pago es gasto del período.
           { title: <span title="Determinado menos lo ya retenido: es lo que se paga. En este régimen el ISR es definitivo, no queda saldo a favor.">Excedente ISR pagado</span>, dataIndex: 'isrPorPagar', align: 'right',
             render: (v: number, r: any) => {
-              if (!r.aplicaIsr) return <span style={{ fontSize: 12, color: '#9aa1ab' }}>—</span>
+              if (!r.aplicaIsr) return <span style={{ fontSize: 12, color: colors.muted2 }}>—</span>
               const retenidoDeMas = (r.isrRetenido ?? 0) - (r.isrDeterminado ?? 0)
-              const monto = <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: '#d46b08' }}>{Q(v ?? 0)}</span>
+              const monto = <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: colors.accent }}>{Q(v ?? 0)}</span>
               if (retenidoDeMas <= 0.005) return monto
               return <Tooltip title={r.isrRegla === 'sobre_utilidades'
                 ? `Le retuvieron ${Q(retenidoDeMas)} más que el impuesto determinado. En este régimen el ISR es anual: ese exceso se acredita en la liquidación del cierre.`
@@ -413,29 +415,29 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
             <Table.Summary>
               {sims.map((sim: SimulacionDeFactura, i: number) => [
                 /* Lo que pasa si la factura se emite dentro del grupo. */
-                <Table.Summary.Row key={`sim-${i}`} style={{ background: '#f0fdf4' }}>
+                <Table.Summary.Row key={`sim-${i}`} style={{ background: colors.successSoft }}>
                   <Table.Summary.Cell index={0}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: '#15803d' }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: colors.success }}>
                       Si {sim.emisor} factura a {sim.receptor}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right">
-                    <span style={{ ...qStyle, fontSize: 12, color: '#15803d' }}>{Q(sim.base)}</span>
+                    <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(sim.base)}</span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right">
                     <Tooltip title={`Factura: ${Q(sim.base)} + IVA ${Q(sim.iva)} = ${Q(sim.total)}`}>
-                      <span style={{ ...qStyle, fontSize: 12, color: '#15803d' }}>{Q(sim.total)}</span>
+                      <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>{Q(sim.total)}</span>
                     </Tooltip>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={3} />
                   <Table.Summary.Cell index={4} />
                   <Table.Summary.Cell index={5} align="right">
-                    <span style={{ ...qStyle, fontSize: 12, color: '#15803d' }}>+{Q(sim.iva)}</span>
+                    <span style={{ ...qStyle, fontSize: 12, color: colors.success }}>+{Q(sim.iva)}</span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={6} />
                   <Table.Summary.Cell index={7} align="right">
                     <Tooltip title={`Antes: ${ivaDelPeriodo(sim.ivaAntes).texto}`}>
-                      <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: '#15803d' }}>
+                      <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: colors.success }}>
                         {ivaDelPeriodo(sim.ivaDespues).texto}
                       </span>
                     </Tooltip>
@@ -455,19 +457,19 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
                   const g = gastoParaIvaCero(sim)
                   if (!g) return null
                   return (
-                    <Table.Summary.Row key={`ref-${i}`} style={{ background: '#fffbeb' }}>
+                    <Table.Summary.Row key={`ref-${i}`} style={{ background: colors.accentSoft }}>
                       <Table.Summary.Cell index={0}>
-                        <span style={{ fontSize: 11, color: '#92400e' }}>
+                        <span style={{ fontSize: 11, color: colors.ink }}>
                           Referencia — para dejar el IVA en cero, {sim.receptor} tendría
                           que comprarle a un tercero
                         </span>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={1} align="right">
-                        <span style={{ ...qStyle, fontSize: 12, color: '#92400e' }}>{Q(g.base)}</span>
+                        <span style={{ ...qStyle, fontSize: 12, color: colors.ink }}>{Q(g.base)}</span>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={2} align="right">
                         <Tooltip title={`${Q(g.base)} + IVA ${Q(g.iva)}. Para no pagar ${Q(g.iva)} de impuesto hay que desembolsar ${Q(g.total)}, y ese dinero sale del grupo.`}>
-                          <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: '#92400e' }}>
+                          <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: colors.ink }}>
                             {Q(g.total)}
                           </span>
                         </Tooltip>
@@ -475,11 +477,11 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
                       <Table.Summary.Cell index={3} />
                       <Table.Summary.Cell index={4} />
                       <Table.Summary.Cell index={5} align="right">
-                        <span style={{ ...qStyle, fontSize: 12, color: '#92400e' }}>+{Q(g.iva)}</span>
+                        <span style={{ ...qStyle, fontSize: 12, color: colors.ink }}>+{Q(g.iva)}</span>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={6} />
                       <Table.Summary.Cell index={7} align="right">
-                        <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: '#92400e' }}>
+                        <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: colors.ink }}>
                           {ivaDelPeriodo(0).texto}
                         </span>
                       </Table.Summary.Cell>
@@ -506,7 +508,7 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
           message="Sin oportunidades de optimización fiscal identificadas para este período." />
       ) : (
         <Space direction="vertical" size={10} style={{ width: '100%' }}>
-          <Text strong style={{ color: '#374151' }}>Recomendaciones de planificación fiscal</Text>
+          <Text strong style={{ color: colors.inkSoft }}>Recomendaciones de planificación fiscal</Text>
           {data.recomendaciones.map((r: Recomendacion, i) => (
             <Alert key={i}
               type={r.prioridad === 'alta' ? 'error' : r.prioridad === 'media' ? 'warning' : 'info'}
@@ -514,9 +516,9 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
               showIcon style={{ borderRadius: 8 }}
               message={
                 <Space>
-                  <Tag color={prioridadColor(r.prioridad)} style={{ fontSize: 10 }}>Prioridad {r.prioridad}</Tag>
-                  {r.ahorroEstimadoIsr && <Tag color="green" style={{ fontSize: 10 }}>Ahorro ISR estimado: {Q(r.ahorroEstimadoIsr)}</Tag>}
-                  {r.ahorroEstimadoIva && <Tag color="cyan" style={{ fontSize: 10 }}>Reduce IVA por pagar: {Q(r.ahorroEstimadoIva)}</Tag>}
+                  <Etiqueta color={prioridadColor(r.prioridad)} style={{ fontSize: 10 }}>Prioridad {r.prioridad}</Etiqueta>
+                  {r.ahorroEstimadoIsr && <Etiqueta color="green" style={{ fontSize: 10 }}>Ahorro ISR estimado: {Q(r.ahorroEstimadoIsr)}</Etiqueta>}
+                  {r.ahorroEstimadoIva && <Etiqueta color="cyan" style={{ fontSize: 10 }}>Reduce IVA por pagar: {Q(r.ahorroEstimadoIva)}</Etiqueta>}
                 </Space>
               }
               description={
@@ -527,7 +529,7 @@ function PanelFiscal({ data }: { data: PlanificacionFiscal }) {
               }
               action={r.tipo.startsWith('intercompany_billing') && r.emisor && r.montoSugerido ? (
                 activeCompany?.id === r.emisor.id ? (
-                  <Button size="small" type="primary" style={{ background: '#1B3A6B' }} onClick={() => crearFactura(r)}>
+                  <Button size="small" type="primary" onClick={() => crearFactura(r)}>
                     Crear factura
                   </Button>
                 ) : (
@@ -573,7 +575,7 @@ function PanelFlujoCaja({ data, companyNames }: { data: FlujoCaja; companyNames:
     {
       title: 'Concepto', dataIndex: 'label', width: 280,
       render: (v: string, r: any) => {
-        if (r._kind === 'hdr') return <span style={{ fontWeight: 700, fontSize: 12, color: '#374151' }}>{v}</span>
+        if (r._kind === 'hdr') return <span style={{ fontWeight: 700, fontSize: 12, color: colors.inkSoft }}>{v}</span>
         return <span style={{ fontSize: 12, fontWeight: r._kind !== 'acct' ? 600 : 400, paddingLeft: r._kind === 'acct' ? 12 : 0 }}>{v}</span>
       },
     },
@@ -606,7 +608,7 @@ function PanelFlujoCaja({ data, companyNames }: { data: FlujoCaja; companyNames:
       scroll={{ x: 'max-content' }}
       onRow={(r: any) => ({
         style: {
-          background: r._kind === 'hdr' ? '#f8fafc' : r._kind === 'grand' ? '#eff6ff' : r._kind === 'sub' ? '#fafbfc' : undefined,
+          background: r._kind === 'hdr' ? colors.neutralSoft : r._kind === 'grand' ? colors.actionSoft : r._kind === 'sub' ? colors.neutralSoft : undefined,
           borderTop: r._kind === 'sub' || r._kind === 'grand' ? '1px solid #e5e7eb' : undefined,
           fontWeight: r._kind === 'grand' ? 700 : undefined,
         },
@@ -657,7 +659,7 @@ function PanelMovimientoCapital({ data, companyNames }: { data: MovimientoCapita
         scroll={{ x: 'max-content' }}
         onRow={(r: any) => ({
           style: {
-            background: r.kind === 'grand' ? '#eff6ff' : undefined,
+            background: r.kind === 'grand' ? colors.actionSoft : undefined,
             borderTop: r.kind === 'grand' ? '2px solid #1B3A6B' : undefined,
           },
         })}
@@ -665,7 +667,7 @@ function PanelMovimientoCapital({ data, companyNames }: { data: MovimientoCapita
 
       {data.porEmpresa.some(e => e.movimientos.length > 0) && (
         <div style={{ marginTop: 20 }}>
-          <Text strong style={{ display: 'block', marginBottom: 12, fontSize: 12, color: '#374151' }}>
+          <Text strong style={{ display: 'block', marginBottom: 12, fontSize: 12, color: colors.inkSoft }}>
             Detalle de movimientos de capital por empresa
           </Text>
           <Row gutter={[16, 16]}>
@@ -702,14 +704,14 @@ function PanelIntercompany({ data, companyNames }: { data: EliminacionIntercompa
         <Col span={8}>
           <Card size="small" style={{ borderRadius: 8 }}>
             <Statistic title={<span style={{ fontSize: 12 }}>Transacciones intercompany</span>}
-              value={data.transacciones.length} valueStyle={{ color: '#374151', fontSize: 24 }} />
+              value={data.transacciones.length} valueStyle={{ color: colors.inkSoft, fontSize: 24 }} />
           </Card>
         </Col>
         <Col span={8}>
           <Card size="small" style={{ borderRadius: 8 }}>
             <Statistic title={<span style={{ fontSize: 12 }}>Total a eliminar</span>}
               value={data.totalEliminado} prefix="Q" precision={2}
-              valueStyle={{ color: data.totalEliminado > 0 ? '#d46b08' : '#6b7280', fontSize: 18, ...qStyle }} />
+              valueStyle={{ color: data.totalEliminado > 0 ? colors.accent : colors.muted, fontSize: 18, ...qStyle }} />
           </Card>
         </Col>
       </Row>
@@ -735,7 +737,7 @@ function PanelIntercompany({ data, companyNames }: { data: EliminacionIntercompa
               { title: 'NIT',      dataIndex: 'receptorNit',          width: 110, render: (v: string) => <Text type="secondary" style={{ fontSize: 11 }}>{v}</Text> },
               { title: 'Moneda',   dataIndex: 'currency',             width: 80, align: 'center', render: (v: string) => <span style={{ fontSize: 12 }}>{v}</span> },
               { title: 'Total',    dataIndex: 'total',                align: 'right', width: 140,
-                render: (v: number) => <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: '#d46b08' }}>{Q(v)}</span> },
+                render: (v: number) => <span style={{ ...qStyle, fontSize: 12, fontWeight: 600, color: colors.accent }}>{Q(v)}</span> },
             ]}
           />
         </>
@@ -938,7 +940,7 @@ export default function ConsolidacionPage() {
         }
       }
     } catch (e: any) {
-      setError(e?.response?.data?.message ?? 'Error al generar el reporte consolidado')
+      setError(mensajeDeError(e, 'No se pudo generar el reporte consolidado'))
     } finally {
       setLoading(false)
     }
@@ -947,15 +949,15 @@ export default function ConsolidacionPage() {
   const hayResultados = bgData || erData || pfData
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+    <div style={{ background: colors.surface, borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
 
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <Space align="start">
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <span style={{ fontSize: 22, color: '#1faec2', lineHeight: 1, display: 'flex', alignItems: 'center' }}><ApartmentOutlined /></span>
+          <span style={{ fontSize: 22, color: colors.action, lineHeight: 1, display: 'flex', alignItems: 'center' }}><ApartmentOutlined /></span>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#0a0a0a' }}>Consolidación Financiera</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: colors.ink }}>Consolidación Financiera</div>
             <Text type="secondary" style={{ fontSize: 12 }}>Reportes consolidados multi-empresa: balance, resultados, fiscal, flujo y capital</Text>
           </div>
         </Space>
@@ -978,10 +980,10 @@ export default function ConsolidacionPage() {
                 return (
                   <div key={c.id} onClick={() => !disabled && toggleEmpresa(c.id)}
                     style={{
-                      border: `2px solid ${checked ? '#1faec2' : '#e5e7eb'}`,
+                      border: `2px solid ${checked ? colors.action : colors.borderStrong}`,
                       borderRadius: 8, padding: '6px 12px',
                       cursor: disabled ? 'not-allowed' : 'pointer',
-                      background: checked ? '#e6f9fc' : '#fafbfc',
+                      background: checked ? colors.actionSoft : colors.neutralSoft,
                       opacity: disabled ? 0.5 : 1,
                       transition: 'all 0.15s',
                       display: 'flex', alignItems: 'center', gap: 8,
@@ -990,7 +992,7 @@ export default function ConsolidacionPage() {
                     <Checkbox checked={checked} disabled={disabled} />
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 12 }}>{c.tradeName || c.legalName}</div>
-                      <div style={{ fontSize: 11, color: '#6b7280' }}>{(c as any).taxId ?? ''}</div>
+                      <div style={{ fontSize: 11, color: colors.muted }}>{(c as any).taxId ?? ''}</div>
                     </div>
                   </div>
                 )
@@ -1031,7 +1033,7 @@ export default function ConsolidacionPage() {
           <Col xs={24} md={4}>
             <Button type="primary" block size="middle" icon={<FileTextOutlined />}
               disabled={selectedIds.length < 2} loading={loading || migrando} onClick={generar}
-              style={{ background: '#1faec2', borderColor: '#1faec2', marginTop: 22 }}>
+              style={{ marginTop: 22 }}>
               Generar
             </Button>
             {selectedIds.length < 2 && (
@@ -1048,7 +1050,7 @@ export default function ConsolidacionPage() {
       {(loading || migrando) && (
         <div style={{ textAlign: 'center', padding: '60px 0' }}>
           <Spin size="large" />
-          <div style={{ marginTop: 12, color: '#6b7280', fontSize: 12 }}>
+          <div style={{ marginTop: 12, color: colors.muted, fontSize: 12 }}>
             {migrando ? 'Migrando datos legados y consolidando…' : 'Consolidando datos…'}
           </div>
         </div>
@@ -1085,7 +1087,7 @@ export default function ConsolidacionPage() {
                 <span style={{ fontSize: 13 }}>
                   <ExclamationCircleOutlined /> Planificación Fiscal
                   {pfData?.recomendaciones?.length
-                    ? <Tag color="orange" style={{ marginLeft: 6, fontSize: 10 }}>{pfData.recomendaciones.length}</Tag>
+                    ? <Etiqueta color="orange" style={{ marginLeft: 6, fontSize: 10 }}>{pfData.recomendaciones.length}</Etiqueta>
                     : null}
                 </span>
               ),
@@ -1107,7 +1109,7 @@ export default function ConsolidacionPage() {
                 <span style={{ fontSize: 13 }}>
                   <SwapOutlined /> Intercompany
                   {icData && icData.transacciones.length > 0
-                    ? <Tag color="orange" style={{ marginLeft: 6, fontSize: 10 }}>{icData.transacciones.length}</Tag>
+                    ? <Etiqueta color="orange" style={{ marginLeft: 6, fontSize: 10 }}>{icData.transacciones.length}</Etiqueta>
                     : null}
                 </span>
               ),
@@ -1118,7 +1120,7 @@ export default function ConsolidacionPage() {
       )}
 
       {!loading && !migrando && !hayResultados && (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#9ca3af' }}>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: colors.muted2 }}>
           <ApartmentOutlined style={{ fontSize: 56, display: 'block', marginBottom: 16 }} />
           <Text type="secondary" style={{ fontSize: 13 }}>Selecciona al menos 2 empresas y el período, luego haz clic en Generar.</Text>
           {companies.length > 0 && selectedIds.length === 1 && (

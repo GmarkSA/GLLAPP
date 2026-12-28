@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import {
-  Card, Select, Button, Space, Tag, Typography,
+  Card, Select, Button, Space, Typography,
   InputNumber, Tooltip, message, Spin, Divider, Input,
 } from 'antd'
 import {
@@ -17,6 +17,8 @@ import {
   generarPolizaBorradorIsr, marcarIsrPresentada, actualizarDeclaracionIsr,
   sincronizarEstadoIsr,
 } from '../../api/reportes'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -24,17 +26,17 @@ const { Option } = Select
 const BD    = '1px solid #d0d5dd'
 const CELL: CSSProperties = { padding: '4px 10px', borderBottom: BD, fontSize: 12, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 130, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
-const SEC:  CSSProperties = { padding: '5px 10px', background: '#1B3A6B', color: '#fff', fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD, textAlign: 'center' }
-const SEC2: CSSProperties = { ...SEC, background: '#3b5998', fontSize: 10.5 }
-const SUB:  CSSProperties = { ...CELL, background: '#eef2fb', fontWeight: 700 }
-const SNUM: CSSProperties = { ...NUM,  background: '#eef2fb', fontWeight: 700 }
-const ECELL:CSSProperties = { ...CELL, background: '#fffbe6' }
-const ENUM: CSSProperties = { ...NUM,  background: '#fffbe6' }
-const PCELL:CSSProperties = { ...CELL, background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const PNUM: CSSProperties = { ...NUM,  background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const GCELL:CSSProperties = { ...CELL, background: '#f0fdf4', fontWeight: 700, color: '#16a34a' }
-const GNUM: CSSProperties = { ...NUM,  background: '#f0fdf4', fontWeight: 700, color: '#16a34a' }
-const ZERO: CSSProperties = { ...NUM,  color: '#9ca3af' }
+const SEC:  CSSProperties = { padding: '5px 10px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD, textAlign: 'center' }
+const SEC2: CSSProperties = { ...SEC, background: colors.ink, fontSize: 10.5 }
+const SUB:  CSSProperties = { ...CELL, background: colors.neutralSoft, fontWeight: 700 }
+const SNUM: CSSProperties = { ...NUM,  background: colors.neutralSoft, fontWeight: 700 }
+const ECELL:CSSProperties = { ...CELL, background: colors.accentSoft }
+const ENUM: CSSProperties = { ...NUM,  background: colors.accentSoft }
+const PCELL:CSSProperties = { ...CELL, background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const PNUM: CSSProperties = { ...NUM,  background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const GCELL:CSSProperties = { ...CELL, background: colors.successSoft, fontWeight: 700, color: colors.success }
+const GNUM: CSSProperties = { ...NUM,  background: colors.successSoft, fontWeight: 700, color: colors.success }
+const ZERO: CSSProperties = { ...NUM,  color: colors.muted2 }
 
 const STATUS_TAG: Record<string, { color: string; label: string }> = {
   borrador:        { color: 'default', label: 'Borrador' },
@@ -197,7 +199,7 @@ export default function Declaracion1311Page() {
   const tramo1Saved = tramos?.[0] ?? { base: Math.min(imponibleBase, 30000), tasa: 0.05, impuesto: r2(Math.min(imponibleBase, 30000) * 0.05) }
   const tramo2Saved = tramos?.[1] ?? (imponibleBase > 30000 ? { base: imponibleBase - 30000, tasa: 0.07, impuesto: r2((imponibleBase - 30000) * 0.07) } : null)
 
-  const editMark = editing ? <span style={{ color: '#d48806', fontSize: 10, marginLeft: 4 }}>✎</span> : null
+  const editMark = editing ? <span style={{ color: colors.accent, fontSize: 10, marginLeft: 4 }}>✎</span> : null
 
   const fechaLimite = selected
     ? addBusinessDays(dayjs(`${selected.anio}-${String(selected.mes).padStart(2, '0')}-01`).endOf('month'), 10)
@@ -213,7 +215,7 @@ export default function Declaracion1311Page() {
       await cargarLista(); selectDecl(d)
       message.success('Borrador ISR calculado')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al generar borrador')
+      message.error(mensajeDeError(e, 'No se pudo generar el borrador'))
     } finally { setActing(false) }
   }
 
@@ -230,7 +232,7 @@ export default function Declaracion1311Page() {
       await cargarLista(); selectDecl(d); setEditing(false)
       message.success('Declaración actualizada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setActing(false) }
   }
 
@@ -242,7 +244,7 @@ export default function Declaracion1311Page() {
       await cargarLista(); selectDecl(d)
       message.success('Póliza borrador generada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al generar póliza')
+      message.error(mensajeDeError(e, 'No se pudo generar la póliza'))
     } finally { setActing(false) }
   }
 
@@ -262,7 +264,7 @@ export default function Declaracion1311Page() {
       await cargarLista(); selectDecl(d)
       message.success('Declaración marcada como presentada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setActing(false) }
   }
 
@@ -274,7 +276,7 @@ export default function Declaracion1311Page() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <Button icon={<ArrowLeftOutlined />} size="small" onClick={() => navigate('/reportes')} />
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>ISR Opcional Mensual — SAT-1311</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>ISR Opcional Mensual — SAT-1311</Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
             Declaración mensual del Impuesto Sobre la Renta. Plazo: 10 días hábiles.
           </Text>
@@ -296,7 +298,7 @@ export default function Declaracion1311Page() {
                 </Select>
               </div>
               <Button type="primary" icon={<CalculatorOutlined />} size="small"
-                style={{ background: '#1B3A6B', width: '100%' }}
+                style={{ background: colors.ink, width: '100%' }}
                 loading={acting} onClick={handleGenerarBorrador}>
                 Calcular borrador
               </Button>
@@ -313,14 +315,14 @@ export default function Declaracion1311Page() {
                   <div key={r.id} onClick={() => selectDecl(r)}
                     style={{
                       padding: '6px 8px', borderRadius: 6, cursor: 'pointer', marginBottom: 4,
-                      background: selected?.id === r.id ? '#e6f4ff' : 'transparent',
+                      background: selected?.id === r.id ? colors.actionSoft : 'transparent',
                       border: selected?.id === r.id ? '1px solid #91caff' : '1px solid transparent',
                     }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <Text strong style={{ fontSize: 12 }}>{mesLabel(r.mes)} {r.anio}</Text>
-                      <Tag color={STATUS_TAG[r.status]?.color ?? 'default'} style={{ fontSize: 10, margin: '0 0 0 4px', flexShrink: 0 }}>
+                      <Etiqueta color={STATUS_TAG[r.status]?.color ?? 'default'} style={{ fontSize: 10, margin: '0 0 0 4px', flexShrink: 0 }}>
                         {STATUS_TAG[r.status]?.label ?? r.status}
-                      </Tag>
+                      </Etiqueta>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
                       <Text type="secondary" style={{ fontSize: 11 }}>ISR det.</Text>
@@ -331,7 +333,7 @@ export default function Declaracion1311Page() {
                     {Number(r.saldoAPagar) > 0 && (
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Text type="secondary" style={{ fontSize: 11 }}>A pagar</Text>
-                        <Text style={{ fontSize: 11, color: '#b91c1c', fontVariantNumeric: 'tabular-nums' }}>
+                        <Text style={{ fontSize: 11, color: colors.danger, fontVariantNumeric: 'tabular-nums' }}>
                           Q {fmt(Number(r.saldoAPagar))}
                         </Text>
                       </div>
@@ -339,7 +341,7 @@ export default function Declaracion1311Page() {
                     {Number(r.excedenteParaSiguiente) > 0 && (
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Text type="secondary" style={{ fontSize: 11 }}>Excedente</Text>
-                        <Text style={{ fontSize: 11, color: '#16a34a', fontVariantNumeric: 'tabular-nums' }}>
+                        <Text style={{ fontSize: 11, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>
                           Q {fmt(Number(r.excedenteParaSiguiente))}
                         </Text>
                       </div>
@@ -361,10 +363,10 @@ export default function Declaracion1311Page() {
             <Card size="small" style={{ borderRadius: 8 }}
               title={
                 <Space>
-                  <Text strong style={{ color: '#1B3A6B' }}>{mesLabel(selected.mes)} {selected.anio}</Text>
-                  <Tag color={STATUS_TAG[selected.status]?.color ?? 'default'}>
+                  <Text strong style={{ color: colors.ink }}>{mesLabel(selected.mes)} {selected.anio}</Text>
+                  <Etiqueta color={STATUS_TAG[selected.status]?.color ?? 'default'}>
                     {STATUS_TAG[selected.status]?.label ?? selected.status}
-                  </Tag>
+                  </Etiqueta>
                   {fechaLimite && (
                     <Text type="secondary" style={{ fontSize: 11 }}>
                       Plazo: {fechaLimite.format('DD/MM/YYYY')}
@@ -382,8 +384,7 @@ export default function Declaracion1311Page() {
                   {editing && (
                     <>
                       <Button size="small" icon={<CloseOutlined />} onClick={cancelEdit}>Cancelar</Button>
-                      <Button size="small" type="primary" icon={<SaveOutlined />}
-                        style={{ background: '#1B3A6B' }} loading={acting} onClick={handleGuardar}>
+                      <Button size="small" type="primary" icon={<SaveOutlined />} loading={acting} onClick={handleGuardar}>
                         Guardar
                       </Button>
                     </>
@@ -399,13 +400,12 @@ export default function Declaracion1311Page() {
                     </Button>
                   )}
                   {!editing && selected.status !== 'borrador' && selected.status !== 'presentada' && (
-                    <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                      style={{ background: '#2ea172' }} loading={acting} onClick={handlePresentada}>
+                    <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={acting} onClick={handlePresentada}>
                       Presentada
                     </Button>
                   )}
                   {selected.status === 'presentada' && (
-                    <FileDoneOutlined style={{ fontSize: 16, color: '#2ea172' }} />
+                    <FileDoneOutlined style={{ fontSize: 16, color: colors.success }} />
                   )}
                 </Space>
               }
@@ -418,7 +418,7 @@ export default function Declaracion1311Page() {
                   <tr>
                     <td colSpan={2} style={{ ...CELL, textAlign: 'center', padding: '8px' }}>
                       <div style={{ fontSize: 14, fontWeight: 700 }}>{activeCompany?.taxId ?? '—'}</div>
-                      <div style={{ fontWeight: 600, textTransform: 'uppercase', color: '#374151' }}>
+                      <div style={{ fontWeight: 600, textTransform: 'uppercase', color: colors.inkSoft }}>
                         {activeCompany?.legalName ?? ''}
                       </div>
                     </td>
@@ -466,11 +466,11 @@ export default function Declaracion1311Page() {
                     : [tramo1Saved, ...(tramo2Saved ? [tramo2Saved] : [])]
                        .map(t => ({ base: t.base, tasa: t.tasa, imp: (t as any).imp ?? (t as any).impuesto ?? 0 }))
                   ).map((t, i) => (
-                    <tr key={i} style={{ background: '#fafafa' }}>
-                      <td style={{ ...CELL, paddingLeft: 20, color: '#6b7280', fontSize: 11 }}>
+                    <tr key={i} style={{ background: colors.neutralSoft }}>
+                      <td style={{ ...CELL, paddingLeft: 20, color: colors.muted, fontSize: 11 }}>
                         Base Q {fmt(t.base)} × {(t.tasa * 100).toFixed(0)}%
                       </td>
-                      <td style={{ ...NUM, color: '#6b7280', fontSize: 11 }}>{fmt(t.imp)}</td>
+                      <td style={{ ...NUM, color: colors.muted, fontSize: 11 }}>{fmt(t.imp)}</td>
                     </tr>
                   ))}
 
@@ -484,7 +484,7 @@ export default function Declaracion1311Page() {
                   <tr>
                     <td style={editing ? ECELL : CELL}>
                       (–) Valor de las retenciones que le practicaron en este período{editMark}
-                      <div style={{ fontSize: 10, color: '#6b7280' }}>Cuenta 125003 — débitos del período</div>
+                      <div style={{ fontSize: 10, color: colors.muted }}>Cuenta 125003 — débitos del período</div>
                     </td>
                     <td style={editing ? ENUM : NUM}>
                       {editing ? <NI val={liveRet} onChange={setLiveRet} /> : fmt(retBase)}
@@ -508,19 +508,19 @@ export default function Declaracion1311Page() {
                   {/* ── 3.1 INFORMACIÓN COMPLEMENTARIA ───────────────── */}
                   <tr><td colSpan={2} style={SEC2}>3.1 INFORMACIÓN COMPLEMENTARIA A RENTAS DE ACTIVIDADES LUCRATIVAS</td></tr>
                   <tr>
-                    <td style={{ ...CELL, color: '#6b7280', fontSize: 11 }}>
+                    <td style={{ ...CELL, color: colors.muted, fontSize: 11 }}>
                       Rentas de capital, facturas con retención definitiva
                     </td>
                     <td style={ZERO}>—</td>
                   </tr>
                   <tr>
-                    <td style={{ ...CELL, color: '#6b7280', fontSize: 11 }}>
+                    <td style={{ ...CELL, color: colors.muted, fontSize: 11 }}>
                       Rentas de capital, facturas con pago directo del impuesto
                     </td>
                     <td style={ZERO}>—</td>
                   </tr>
                   <tr>
-                    <td style={{ ...CELL, color: '#6b7280', fontSize: 11 }}>
+                    <td style={{ ...CELL, color: colors.muted, fontSize: 11 }}>
                       Otras rentas de capital sujetas a retención definitiva
                     </td>
                     <td style={ZERO}>—</td>
@@ -572,7 +572,7 @@ export default function Declaracion1311Page() {
                         </div>
                       )}
                       {!editing && numResBase && (
-                        <div style={{ fontSize: 10, color: '#6b7280' }}>Resolución: {numResBase}</div>
+                        <div style={{ fontSize: 10, color: colors.muted }}>Resolución: {numResBase}</div>
                       )}
                     </td>
                     <td style={editing ? ENUM : NUM}>
@@ -617,10 +617,10 @@ export default function Declaracion1311Page() {
 
               {selected.polizaId && (
                 <div style={{
-                  marginTop: 10, padding: '8px 12px', background: '#f0f5ff',
+                  marginTop: 10, padding: '8px 12px', background: colors.neutralSoft,
                   borderRadius: 6, border: '1px solid #adc6ff', fontSize: 12,
                 }}>
-                  <div style={{ fontWeight: 700, color: '#1d4ed8', marginBottom: 4 }}>
+                  <div style={{ fontWeight: 700, color: colors.actionText, marginBottom: 4 }}>
                     Póliza contable — {STATUS_TAG[selected.status]?.label}
                   </div>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -642,8 +642,8 @@ export default function Declaracion1311Page() {
 
               {saldoBase > 0 && (
                 <div style={{
-                  marginTop: 8, padding: '6px 10px', background: '#fff7e6',
-                  borderRadius: 4, border: '1px solid #ffe58f', fontSize: 11, color: '#92400e',
+                  marginTop: 8, padding: '6px 10px', background: colors.accentSoft,
+                  borderRadius: 4, border: '1px solid #ffe58f', fontSize: 11, color: colors.ink,
                 }}>
                   <strong>Impuesto a pagar:</strong> Q {fmt(saldoBase)} — registrar pago bancario a SAT el día 10 del siguiente mes.
                 </div>

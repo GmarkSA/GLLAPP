@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Col, DatePicker, Row, Space, Statistic, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Col, DatePicker, Row, Space, Statistic, Table, Typography, message } from 'antd'
 import { ArrowLeftOutlined, DollarOutlined, FileExcelOutlined, HistoryOutlined, SyncOutlined } from '@ant-design/icons'
 import type { RangePickerProps } from 'antd/es/date-picker'
 import * as XLSX from 'xlsx'
@@ -8,6 +8,8 @@ import dayjs from 'dayjs'
 import { getExchangeRateHistory, importarHistorialBanguat, syncBanguatRate, type CurrencyExchangeRate } from '../../api/monedas'
 import { getApiError } from '../../api/axios'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -116,9 +118,9 @@ export default function TiposCambioPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <DollarOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <DollarOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Tipos de cambio</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Tipos de cambio</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               USD / GTQ · tasa oficial del Banco de Guatemala, registrada diariamente desde que se activa la moneda USD
             </Text>
@@ -131,29 +133,29 @@ export default function TiposCambioPage() {
             title="Trae de Banguat las tasas del rango seleccionado (o del año en curso) y llena los días que falten">
             Traer historial
           </Button>
-          <Button icon={<FileExcelOutlined />} style={{ color: '#2ea172', borderColor: '#2ea172' }} onClick={handleExcel}>Excel</Button>
+          <Button icon={<FileExcelOutlined />} style={{ color: colors.success, borderColor: colors.success }} onClick={handleExcel}>Excel</Button>
         </Space>
       </div>
 
       <Row gutter={[14, 14]} style={{ marginBottom: 16 }}>
         <Col xs={12} md={8}>
           <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
-            <Statistic title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Último tipo de cambio · {kpi.fecha}</Text>}
-              value={fmt6(kpi.ultimo)} valueStyle={{ fontSize: 18, color: '#1faec2' }} />
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>1 USD en quetzales</Text>
+            <Statistic title={<Text style={{ fontSize: 11, color: colors.muted }}>Último tipo de cambio · {kpi.fecha}</Text>}
+              value={fmt6(kpi.ultimo)} valueStyle={{ fontSize: 18, color: colors.action }} />
+            <Text style={{ fontSize: 11, color: colors.muted }}>1 USD en quetzales</Text>
           </Card>
         </Col>
         <Col xs={12} md={8}>
-          <Card size="small" style={{ borderLeft: `4px solid ${(kpi.variacion ?? 0) >= 0 ? '#2ea172' : '#e5484d'}` }}>
-            <Statistic title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Variación vs día anterior</Text>}
+          <Card size="small" style={{ borderLeft: `4px solid ${(kpi.variacion ?? 0) >= 0 ? colors.success : colors.danger}` }}>
+            <Statistic title={<Text style={{ fontSize: 11, color: colors.muted }}>Variación vs día anterior</Text>}
               value={kpi.variacion == null ? '—' : `${kpi.variacion >= 0 ? '+' : ''}${kpi.variacion.toFixed(6)}`}
-              valueStyle={{ fontSize: 18, color: (kpi.variacion ?? 0) >= 0 ? '#2ea172' : '#e5484d' }} />
+              valueStyle={{ fontSize: 18, color: (kpi.variacion ?? 0) >= 0 ? colors.success : colors.danger }} />
           </Card>
         </Col>
         <Col xs={24} md={8}>
           <Card size="small" style={{ borderLeft: '4px solid #1B3A6B' }}>
-            <Statistic title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Promedio últimos 30 registros</Text>}
-              value={fmt6(kpi.promedio)} valueStyle={{ fontSize: 18, color: '#1B3A6B' }} />
+            <Statistic title={<Text style={{ fontSize: 11, color: colors.muted }}>Promedio últimos 30 registros</Text>}
+              value={fmt6(kpi.promedio)} valueStyle={{ fontSize: 18, color: colors.ink }} />
           </Card>
         </Col>
       </Row>
@@ -174,7 +176,7 @@ export default function TiposCambioPage() {
           { title: 'Oficial Banguat', dataIndex: 'officialRate',
             render: (v?: number) => v ? <Text style={{ fontVariantNumeric: 'tabular-nums' }}>1 USD = {Number(v).toFixed(6)} GTQ</Text> : <Text type="secondary">Manual</Text> },
           { title: 'Fuente', dataIndex: 'source', width: 110,
-            render: (v: string) => <Tag color={v === 'banguat' ? '#1faec2' : 'default'}>{v}</Tag> },
+            render: (v: string) => <Etiqueta color={v === 'banguat' ? colors.action : 'default'}>{v}</Etiqueta> },
         ]}
       />
     </div>

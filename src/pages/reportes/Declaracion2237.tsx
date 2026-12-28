@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, createContext, useContext, type CSSProperties } from 'react'
 import {
-  Card, Select, Button, Space, Tag, Typography, Table,
+  Card, Select, Button, Space, Typography, Table,
   InputNumber, Tooltip, message, Spin, Badge, Divider,
 } from 'antd'
 import {
@@ -18,6 +18,8 @@ import {
   sincronizarEstadoIva,
 } from '../../api/reportes'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -25,16 +27,16 @@ const { Option } = Select
 const BD    = '1px solid #d0d5dd'
 const CELL: CSSProperties = { padding: '3px 8px', borderBottom: BD, fontSize: 12, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 112, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
-const SEC:  CSSProperties = { padding: '4px 8px', background: '#1B3A6B', color: '#fff', fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD }
-const CHD:  CSSProperties = { ...NUM, background: '#1B3A6B', color: '#fff', fontWeight: 700, textAlign: 'center', borderBottom: BD }
-const SUB:  CSSProperties = { ...CELL, background: '#eef2fb', fontWeight: 700 }
-const SNUM: CSSProperties = { ...NUM,  background: '#eef2fb', fontWeight: 700 }
-const ECELL:CSSProperties = { ...CELL, background: '#fffbe6' }
-const ENUM: CSSProperties = { ...NUM,  background: '#fffbe6' }
-const PCELL:CSSProperties = { ...CELL, background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const PNUM: CSSProperties = { ...NUM,  background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const CCELL:CSSProperties = { ...CELL, fontSize: 10.5, color: '#6b7280' }
-const CODE: CSSProperties = { fontSize: 9, color: '#9ca3af', fontFamily: 'monospace', marginLeft: 5, letterSpacing: 0.5 }
+const SEC:  CSSProperties = { padding: '4px 8px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD }
+const CHD:  CSSProperties = { ...NUM, background: colors.ink, color: colors.surface, fontWeight: 700, textAlign: 'center', borderBottom: BD }
+const SUB:  CSSProperties = { ...CELL, background: colors.neutralSoft, fontWeight: 700 }
+const SNUM: CSSProperties = { ...NUM,  background: colors.neutralSoft, fontWeight: 700 }
+const ECELL:CSSProperties = { ...CELL, background: colors.accentSoft }
+const ENUM: CSSProperties = { ...NUM,  background: colors.accentSoft }
+const PCELL:CSSProperties = { ...CELL, background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const PNUM: CSSProperties = { ...NUM,  background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const CCELL:CSSProperties = { ...CELL, fontSize: 10.5, color: colors.muted }
+const CODE: CSSProperties = { fontSize: 9, color: colors.muted2, fontFamily: 'monospace', marginLeft: 5, letterSpacing: 0.5 }
 
 const STATUS_TAG: Record<string, { color: string; label: string }> = {
   borrador:        { color: 'default', label: 'Borrador' },
@@ -69,7 +71,7 @@ const businessDaysForMonth = (mes: number) => (mes === 7 ? 20 : 30)
 // contexto para no repetirlo en las cuarenta filas.
 export const ModoEdicion = createContext(false)
 
-const MARCA_EDICION = <span style={{ fontSize: 10, color: '#d97706', marginLeft: 6 }}>▼</span>
+const MARCA_EDICION = <span style={{ fontSize: 10, color: colors.accent, marginLeft: 6 }}>▼</span>
 
 /** Importe con dos decimales: casilla de captura en edición, texto en lectura. */
 export function NI({ val, onChange }: { val: number; onChange: (v: number) => void }) {
@@ -374,8 +376,8 @@ export default function Declaracion2237() {
     if (!decl) return
     try {
       await actualizarDeclaracionIva(decl.id, { realizaExportaciones: valor })
-    } catch {
-      message.error('No se pudo guardar la casilla de exportación')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo guardar la casilla de exportación'))
     }
   }
 
@@ -615,21 +617,21 @@ export default function Declaracion2237() {
             {anioOptions.map(y => <Option key={y} value={y}>{y}</Option>)}
           </Select>
           <Button type="primary" icon={<CalculatorOutlined />} loading={calcLoading}
-            onClick={handleCalcular} style={{ background: '#1B3A6B' }}>
+            onClick={handleCalcular}>
             Calcular del sistema
           </Button>
           {decl && (
             <Tooltip title="Abre el diálogo de impresión: elegí «Guardar como PDF» para descargarlo">
               <Button icon={<FilePdfOutlined />} onClick={() => window.print()}
-                style={{ color: '#c0392b', borderColor: '#c0392b' }}>
+                style={{ color: colors.danger, borderColor: colors.danger }}>
                 Descargar PDF
               </Button>
             </Tooltip>
           )}
           {decl && (
-            <Tag color={STATUS_TAG[decl.status]?.color} style={{ fontSize: 13, padding: '2px 10px' }}>
+            <Etiqueta color={STATUS_TAG[decl.status]?.color} style={{ fontSize: 13, padding: '2px 10px' }}>
               {STATUS_TAG[decl.status]?.label}
-            </Tag>
+            </Etiqueta>
           )}
         </Space>
       </Card>
@@ -638,7 +640,7 @@ export default function Declaracion2237() {
         <Spin spinning={loading || saveLoading}>
 
           {/* ═══ FORMULARIO SAT-2237 ══════════════════════════════════════════ */}
-          <div id="formulario-2237" style={{ border: BD, background: '#fff', marginBottom: 16 }}>
+          <div id="formulario-2237" style={{ border: BD, background: colors.surface, marginBottom: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <colgroup>
                 <col /><col style={{ width: 112 }} /><col style={{ width: 112 }} />
@@ -647,18 +649,18 @@ export default function Declaracion2237() {
 
                 {/* Encabezado */}
                 <tr>
-                  <td colSpan={3} style={{ padding: '10px 16px', background: '#f5f7ff', borderBottom: BD }}>
+                  <td colSpan={3} style={{ padding: '10px 16px', background: colors.neutralSoft, borderBottom: BD }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <div style={{ fontSize: 16, fontWeight: 800, color: '#1B3A6B' }}>IVA GENERAL</div>
-                        <div style={{ fontSize: 11, color: '#555' }}>
+                        <div style={{ fontSize: 16, fontWeight: 800, color: colors.ink }}>IVA GENERAL</div>
+                        <div style={{ fontSize: 11, color: colors.inkSoft }}>
                           Impuesto al Valor Agregado · Régimen General<br />
                           Declaración jurada y pago mensual
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: '#1B3A6B' }}>SAT-2237</div>
-                        <Tag color={STATUS_TAG[decl.status]?.color}>{STATUS_TAG[decl.status]?.label}</Tag>
+                        <div style={{ fontSize: 20, fontWeight: 900, color: colors.ink }}>SAT-2237</div>
+                        <Etiqueta color={STATUS_TAG[decl.status]?.color}>{STATUS_TAG[decl.status]?.label}</Etiqueta>
                       </div>
                     </div>
                   </td>
@@ -715,9 +717,9 @@ export default function Declaracion2237() {
                         style={{ width: 14, height: 14, cursor: 'pointer' }}
                       />
                       <strong>¿Realiza operaciones de exportación y/o transferencia?</strong>
-                      <span style={{ fontSize: 11, color: '#374151' }}>{exporta ? 'Sí' : 'No'}</span>
+                      <span style={{ fontSize: 11, color: colors.inkSoft }}>{exporta ? 'Sí' : 'No'}</span>
                     </label>
-                    <div style={{ fontSize: 10, color: '#6b7280', marginTop: 3, marginLeft: 22 }}>
+                    <div style={{ fontSize: 10, color: colors.muted, marginTop: 3, marginLeft: 22 }}>
                       {exporta
                         ? 'Se habilitan los cuadros 4 y 6, que contienen las casillas para operaciones de exportación y/o transferencia.'
                         : 'Los cuadros 4 y 6 no se presentan.'}
@@ -923,7 +925,7 @@ export default function Declaracion2237() {
                 <tr>
                   <td style={CELL}>
                     Factor de proporcionalidad — base de exportación ÷ base total de ventas
-                    <span style={{ fontSize: 10, color: '#6b7280', marginLeft: 6 }}>
+                    <span style={{ fontSize: 10, color: colors.muted, marginLeft: 6 }}>
                       ({fmt(v.exportacion.base)} ÷ {fmt(liveBaseV)})
                     </span>
                   </td>
@@ -1019,7 +1021,7 @@ export default function Declaracion2237() {
                 <tr>
                   <td colSpan={2} style={CELL}>
                     Saldo de retenciones para el período siguiente
-                    <span style={{ fontSize: 10, color: '#6b7280', marginLeft: 6 }}>
+                    <span style={{ fontSize: 10, color: colors.muted, marginLeft: 6 }}>
                       (si hay crédito se acumulan; si hay débito se aplican para rebajar el débito)
                     </span>
                   </td>
@@ -1097,7 +1099,7 @@ export default function Declaracion2237() {
                 <tr>
                   <td colSpan={2} style={CELL}>
                     <span style={{ fontWeight: 600 }}>Fecha máxima de pago sin accesorios</span>
-                    <br /><span style={{ fontSize: 11, color: '#666' }}>Según calendario tributario SAT</span>
+                    <br /><span style={{ fontSize: 11, color: colors.inkSoft }}>Según calendario tributario SAT</span>
                   </td>
                   <td style={{ ...NUM, fontWeight: 600 }}>{fechaVenc}</td>
                 </tr>
@@ -1126,8 +1128,7 @@ export default function Declaracion2237() {
                   <Button icon={<EditOutlined />} onClick={handleEditar}>Editar valores</Button>
                 )}
                 {decl.status !== 'presentada' && (
-                  <Button type="primary" icon={<FileDoneOutlined />} onClick={handlePoliza}
-                    style={{ background: '#1B3A6B' }}>
+                  <Button type="primary" icon={<FileDoneOutlined />} onClick={handlePoliza}>
                     {decl.status === 'poliza_generada' ? 'Regenerar Póliza Borrador' : 'Generar Póliza Borrador'}
                   </Button>
                 )}
@@ -1139,7 +1140,7 @@ export default function Declaracion2237() {
                 */}
                 {(decl.status === 'poliza_generada' || polizaNoRequerida) && (
                   <Button icon={<CheckCircleOutlined />} onClick={handlePresentada}
-                    style={{ borderColor: '#059669', color: '#059669' }}>
+                    style={{ borderColor: colors.success, color: colors.success }}>
                     {polizaNoRequerida ? 'Cerrar mes sin póliza' : 'Marcar como Presentada'}
                   </Button>
                 )}
@@ -1161,8 +1162,7 @@ export default function Declaracion2237() {
               </>
             ) : (
               <>
-                <Button type="primary" icon={<SaveOutlined />} loading={saveLoading} onClick={handleGuardar}
-                  style={{ background: '#059669', borderColor: '#059669' }}>
+                <Button type="primary" icon={<SaveOutlined />} loading={saveLoading} onClick={handleGuardar}>
                   Guardar ajustes{decl.polizaId ? ' y regenerar póliza' : ''}
                 </Button>
                 <Button icon={<CloseOutlined />} onClick={handleCancelar}>Cancelar</Button>
@@ -1176,8 +1176,8 @@ export default function Declaracion2237() {
         </Spin>
       ) : (
         <Card style={{ textAlign: 'center', padding: 40 }}>
-          <FileProtectOutlined style={{ fontSize: 48, color: '#d1d5db' }} />
-          <div style={{ marginTop: 12, color: '#6b7280' }}>
+          <FileProtectOutlined style={{ fontSize: 48, color: colors.borderStrong }} />
+          <div style={{ marginTop: 12, color: colors.muted }}>
             Seleccione el período y presione <strong>Calcular del sistema</strong> para generar el borrador.
           </div>
         </Card>
@@ -1193,7 +1193,7 @@ export default function Declaracion2237() {
               { title: 'Período', key: 'periodo', width: 130,
                 render: (_, r) => `${MESES.find(m => m.value === r.mes)?.label} ${r.anio}` },
               { title: 'Estado', dataIndex: 'status', width: 140,
-                render: val => <Tag color={STATUS_TAG[val]?.color}>{STATUS_TAG[val]?.label}</Tag> },
+                render: val => <Etiqueta color={STATUS_TAG[val]?.color}>{STATUS_TAG[val]?.label}</Etiqueta> },
               { title: 'Débito Fiscal', dataIndex: 'ivaDebitoFiscal', align: 'right',
                 render: val => fmt(Number(val)) },
               { title: 'Crédito Fiscal', dataIndex: 'ivaCreditoFiscal', align: 'right',
@@ -1201,7 +1201,7 @@ export default function Declaracion2237() {
               { title: 'IVA Neto', dataIndex: 'ivaNeto', align: 'right',
                 render: val => {
                   const n = Number(val)
-                  return <Text strong style={{ color: n < 0 ? '#059669' : '#dc2626' }}>{fmt(Math.abs(n))}</Text>
+                  return <Text strong style={{ color: n < 0 ? colors.success : colors.danger }}>{fmt(Math.abs(n))}</Text>
                 } },
               { title: 'Póliza', dataIndex: 'polizaId', width: 70, align: 'center',
                 render: val => val ? <Badge status="success" text="Sí" /> : <Badge status="default" text="No" /> },

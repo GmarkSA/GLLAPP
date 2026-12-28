@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Card, Button, Table, Typography, Breadcrumb, Select, Space,
-  Tag, InputNumber, message,
+  InputNumber, message,
 } from 'antd'
 import { HomeOutlined, SearchOutlined, PrinterOutlined, FileExcelOutlined, ShopOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -22,6 +22,8 @@ import {
   type LibroColumn, type LibroSATConfig,
 } from '../../api/libros-sat'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -66,13 +68,13 @@ const TIPO_DOC_SAT: Record<string, string> = {
 }
 
 const CATEGORIA_COLOR: Record<string, string> = {
-  bienes:               '#1faec2',
-  servicios:            '#1faec2',
-  combustibles:         '#ff7f00',
-  importacion:          '#ff7f00',
-  pequenoContribuyente: '#059669',
-  exento:               '#6b7280',
-  activosFijos:         '#7c3aed',
+  bienes:               colors.action,
+  servicios:            colors.action,
+  combustibles:         colors.accent,
+  importacion:          colors.accent,
+  pequenoContribuyente: colors.success,
+  exento:               colors.muted,
+  activosFijos:         colors.ink,
 }
 
 const ROWS_PER_PAGE = 20
@@ -85,7 +87,7 @@ const FIXED_HEADER_COLS = [
     width: 48,
     align: 'center' as const,
     sorter: (a: any, b: any) => (a.folio ?? 0) - (b.folio ?? 0),
-    render: (v: number) => <Text style={{ fontSize: 11, color: '#6b7280' }}>{v}</Text>,
+    render: (v: number) => <Text style={{ fontSize: 11, color: colors.muted }}>{v}</Text>,
   },
   {
     title: 'Tipo Doc.',
@@ -93,8 +95,8 @@ const FIXED_HEADER_COLS = [
     width: 80,
     sorter: (a: any, b: any) => (a.tipoDocumento || '').localeCompare(b.tipoDocumento || ''),
     render: (v: string, r: any) => r.status === 'voided'
-      ? <Tag color="error" style={{ fontSize: 10, padding: '0 4px' }}>ANULADA</Tag>
-      : <Tag style={{ fontSize: 10, padding: '0 4px' }}>{TIPO_DOC_SAT[v] ?? v?.toUpperCase() ?? 'FACT'}</Tag>,
+      ? <Etiqueta color="error" style={{ fontSize: 10, padding: '0 4px' }}>ANULADA</Etiqueta>
+      : <Etiqueta style={{ fontSize: 10, padding: '0 4px' }}>{TIPO_DOC_SAT[v] ?? v?.toUpperCase() ?? 'FACT'}</Etiqueta>,
   },
   {
     title: 'Fecha Factura',
@@ -111,7 +113,7 @@ const FIXED_HEADER_COLS = [
     render: (v: string, r: any) => {
       const isDiff = v && r.fecha && new Date(v).toDateString() !== new Date(r.fecha).toDateString()
       return (
-        <span style={{ fontSize: 11, color: isDiff ? '#ff7f00' : undefined, fontWeight: isDiff ? 600 : undefined }}>
+        <span style={{ fontSize: 11, color: isDiff ? colors.accent : undefined, fontWeight: isDiff ? 600 : undefined }}>
           {fmtD(v)}
         </span>
       )
@@ -132,8 +134,8 @@ const FIXED_TAIL_COLS = [
     align: 'right' as const,
     sorter: (a: any, b: any) => (a.idp ?? 0) - (b.idp ?? 0),
     render: (v: number) => v > 0
-      ? <span style={{ fontSize: 11, color: '#ff7f00' }}>{fmt(v)}</span>
-      : <span style={{ fontSize: 11, color: '#d1d5db' }}>—</span>,
+      ? <span style={{ fontSize: 11, color: colors.accent }}>{fmt(v)}</span>
+      : <span style={{ fontSize: 11, color: colors.borderStrong }}>—</span>,
   },
   {
     title: 'Turismo',
@@ -142,8 +144,8 @@ const FIXED_TAIL_COLS = [
     align: 'right' as const,
     sorter: (a: any, b: any) => (a.turismo ?? 0) - (b.turismo ?? 0),
     render: (v: number) => v > 0
-      ? <span style={{ fontSize: 11, color: '#7c3aed' }}>{fmt(v)}</span>
-      : <span style={{ fontSize: 11, color: '#d1d5db' }}>—</span>,
+      ? <span style={{ fontSize: 11, color: colors.ink }}>{fmt(v)}</span>
+      : <span style={{ fontSize: 11, color: colors.borderStrong }}>—</span>,
   },
   {
     title: 'IVA',
@@ -187,15 +189,15 @@ function TotalsRow({ data, colsConfig }: { data: LibroComprasReport; colsConfig:
   const vals     = [...catVals, t.idp, t.turismo, t.iva, t.total]
 
   return (
-    <Table.Summary.Row style={{ background: '#f0f4ff', fontWeight: 700 }}>
+    <Table.Summary.Row style={{ background: colors.neutralSoft, fontWeight: 700 }}>
       <Table.Summary.Cell index={0} colSpan={8}>
-        <Text strong style={{ fontSize: 11, color: '#1faec2' }}>
+        <Text strong style={{ fontSize: 11, color: colors.action }}>
           TOTALES — {data.count} documentos
         </Text>
       </Table.Summary.Cell>
       {vals.map((v, i) => (
         <Table.Summary.Cell key={i} index={8 + i} align="right">
-          <Text strong style={{ fontSize: 11, color: v > 0 ? '#1faec2' : '#d1d5db' }}>
+          <Text strong style={{ fontSize: 11, color: v > 0 ? colors.action : colors.borderStrong }}>
             {v > 0 ? fmt(v) : '—'}
           </Text>
         </Table.Summary.Cell>
@@ -216,14 +218,14 @@ function ResumenIVA({
 
   return (
     <Card
-      title={<span style={{ color: '#374151', fontWeight: 700, fontSize: 13 }}>Resumen por Categoría — Insumo Formulario IVA (SAT)</span>}
+      title={<span style={{ color: colors.inkSoft, fontWeight: 700, fontSize: 13 }}>Resumen por Categoría — Insumo Formulario IVA (SAT)</span>}
       style={{ marginTop: 16 }}
       styles={{ body: { padding: '12px 16px' } }}
     >
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
-            <tr style={{ background: '#f8f9fc', borderBottom: '2px solid #e5e7eb' }}>
+            <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid #e5e7eb' }}>
               <th style={{ textAlign: 'left',   padding: '8px 12px', fontWeight: 600 }}>Categoría</th>
               <th style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 600, width: 80 }}>Docs.</th>
               <th style={{ textAlign: 'right',  padding: '8px 12px', fontWeight: 600, width: 130 }}>Base (sin IVA)</th>
@@ -240,22 +242,22 @@ function ResumenIVA({
                   <td style={{ padding: '7px 12px' }}>
                     <span style={{
                       display: 'inline-block', width: 10, height: 10, borderRadius: 2,
-                      background: CATEGORIA_COLOR[col.key] ?? '#9aa1ab', marginRight: 8,
+                      background: CATEGORIA_COLOR[col.key] ?? colors.muted2, marginRight: 8,
                     }} />
-                    <span style={{ fontWeight: cantidad > 0 ? 600 : 400, color: CATEGORIA_COLOR[col.key] ?? '#6b7280' }}>
+                    <span style={{ fontWeight: cantidad > 0 ? 600 : 400, color: CATEGORIA_COLOR[col.key] ?? colors.muted }}>
                       {col.label}
                     </span>
                   </td>
-                  <td style={{ textAlign: 'center', padding: '7px 12px', color: '#6b7280' }}>{cantidad > 0 ? cantidad : '—'}</td>
+                  <td style={{ textAlign: 'center', padding: '7px 12px', color: colors.muted }}>{cantidad > 0 ? cantidad : '—'}</td>
                   <td style={{ textAlign: 'right',  padding: '7px 12px', fontVariantNumeric: 'tabular-nums' }}>{base  > 0 ? fmtQ(base)  : '—'}</td>
-                  <td style={{ textAlign: 'right',  padding: '7px 12px', fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{iva > 0 ? fmtQ(iva) : '—'}</td>
+                  <td style={{ textAlign: 'right',  padding: '7px 12px', fontVariantNumeric: 'tabular-nums', color: colors.action }}>{iva > 0 ? fmtQ(iva) : '—'}</td>
                   <td style={{ textAlign: 'right',  padding: '7px 12px', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{total > 0 ? fmtQ(total) : '—'}</td>
                 </tr>
               )
             })}
           </tbody>
           <tfoot>
-            <tr style={{ background: '#1faec2', color: '#fff' }}>
+            <tr style={{ background: colors.action, color: colors.surface }}>
               <td style={{ padding: '8px 12px', fontWeight: 700 }}>TOTAL PERÍODO</td>
               <td style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 700 }}>
                 {resumen.reduce((s, r) => s + (r.cantidad ?? 0), 0)}
@@ -275,22 +277,22 @@ function ResumenIVA({
       </div>
 
       {totals.idp > 0 && (
-        <div style={{ marginTop: 10, padding: '8px 12px', background: '#fffbeb', borderRadius: 6, border: '1px solid #fde68a', fontSize: 12 }}>
-          <Text style={{ color: '#92400e' }}>
+        <div style={{ marginTop: 10, padding: '8px 12px', background: colors.accentSoft, borderRadius: 6, border: '1px solid #fde68a', fontSize: 12 }}>
+          <Text style={{ color: colors.ink }}>
             <strong>IDP Combustibles:</strong> {fmtQ(totals.idp)} — no forma parte de la base IVA
           </Text>
         </div>
       )}
       {totals.turismo > 0 && (
-        <div style={{ marginTop: 8, padding: '8px 12px', background: '#f5f3ff', borderRadius: 6, border: '1px solid #ddd6fe', fontSize: 12 }}>
-          <Text style={{ color: '#5b21b6' }}>
+        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.neutralSoft, borderRadius: 6, border: '1px solid #ddd6fe', fontSize: 12 }}>
+          <Text style={{ color: colors.ink }}>
             <strong>Turismo INGUAT:</strong> {fmtQ(totals.turismo)} — no forma parte de la base IVA
           </Text>
         </div>
       )}
       {(totals.retencionIsr + totals.retencionIva) > 0 && (
-        <div style={{ marginTop: 8, padding: '8px 12px', background: '#fef2f2', borderRadius: 6, border: '1px solid #fca5a5', fontSize: 12 }}>
-          <Text style={{ color: '#991b1b' }}>
+        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.dangerSoft, borderRadius: 6, border: '1px solid #fca5a5', fontSize: 12 }}>
+          <Text style={{ color: colors.danger }}>
             <strong>Retenciones del período:</strong>&nbsp;
             ISR: {fmtQ(totals.retencionIsr)} &nbsp;|&nbsp;
             IVA FE: {fmtQ(totals.retencionIva)}
@@ -352,7 +354,7 @@ export default function LibroComprasPage() {
         toDate.format('YYYY-MM-DD'),
         `libro-compras-${fromDate.format('YYYY-MM')}.xlsx`,
       )
-    } catch { message.error('Error al descargar Excel') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo descargar el Excel')) }
     finally { setDownloading(false) }
   }
 
@@ -418,7 +420,7 @@ export default function LibroComprasPage() {
     onHeaderCell: () => ({
       draggable: true,
       style: {
-        background:  overCol === displayIdx ? '#dbeafe' : undefined,
+        background:  overCol === displayIdx ? colors.neutralSoft : undefined,
         cursor:      'grab',
         transition:  'background 0.15s',
         userSelect:  'none' as const,
@@ -448,7 +450,7 @@ export default function LibroComprasPage() {
   }))
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+    <div style={{ background: colors.surface, borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
@@ -461,14 +463,14 @@ export default function LibroComprasPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <ShopOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <ShopOutlined style={{ fontSize: 22, color: colors.action }} />
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             Libro de Compras y Servicios — SAT Guatemala
           </Title>
         </div>
         <Space>
           <Space size={4}>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>Folio inicial:</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Folio inicial:</Text>
             <InputNumber min={1} value={folioInicio} size="small" style={{ width: 72 }} onChange={v => setFolioInicio(v ?? 1)} />
           </Space>
           <Select
@@ -488,7 +490,7 @@ export default function LibroComprasPage() {
           <Button type="primary" icon={<SearchOutlined />} loading={loading} onClick={load}>Generar</Button>
           {data && (
             <>
-              <Button icon={<FileExcelOutlined />} loading={downloading} onClick={handleExcel} style={{ color: '#2ea172', borderColor: '#2ea172' }}>Excel</Button>
+              <Button icon={<FileExcelOutlined />} loading={downloading} onClick={handleExcel} style={{ color: colors.success, borderColor: colors.success }}>Excel</Button>
               <Button icon={<PrinterOutlined />} onClick={handlePrint}>Imprimir / PDF</Button>
             </>
           )}
@@ -499,13 +501,13 @@ export default function LibroComprasPage() {
         <div id="report-print-area">
           <ReportHeader empresa={empresa} reportName="Libro de Compras y Servicios" period={period} folioInicio={folioInicio} folioFin={folioFin} />
 
-          <div style={{ marginBottom: 8, fontSize: 11, color: '#6b7280' }}>
+          <div style={{ marginBottom: 8, fontSize: 11, color: colors.muted }}>
             {pages} hoja{pages !== 1 ? 's' : ''} carta estimada{pages !== 1 ? 's' : ''}
-            &nbsp;·&nbsp; Folios asignados: <strong style={{ color: '#1faec2' }}>{folioInicio} al {folioFin}</strong>
+            &nbsp;·&nbsp; Folios asignados: <strong style={{ color: colors.action }}>{folioInicio} al {folioFin}</strong>
             &nbsp;·&nbsp; Próximo reporte iniciará en folio <strong>{folioFin + 1}</strong>
           </div>
 
-          <div style={{ background: '#1faec2', color: '#fff', fontSize: 10, fontWeight: 600, padding: '4px 8px', borderRadius: '6px 6px 0 0' }}>
+          <div style={{ background: colors.action, color: colors.surface, fontSize: 10, fontWeight: 600, padding: '4px 8px', borderRadius: '6px 6px 0 0' }}>
             VALOR BASE (sin IVA) — por categoría SAT
           </div>
 
@@ -529,7 +531,7 @@ export default function LibroComprasPage() {
 
       {!data && !loading && (
         <Card>
-          <div style={{ textAlign: 'center', padding: 40, color: '#9aa1ab' }}>
+          <div style={{ textAlign: 'center', padding: 40, color: colors.muted2 }}>
             Seleccione un período y presione <strong>Generar</strong> para ver el Libro de Compras.
           </div>
         </Card>

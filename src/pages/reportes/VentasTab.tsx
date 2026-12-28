@@ -1,14 +1,15 @@
 import { useState, useCallback } from 'react'
 import {
   Table, DatePicker, Button, Space, Segmented, Card, Statistic,
-  Row, Col, Empty, message, Typography, Tag,
-} from 'antd'
+  Row, Col, Empty, message, Typography, } from 'antd'
 import { SearchOutlined, FileExcelOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import * as XLSX from 'xlsx'
 import {
   getReporteVentas, type VistaDeVentas, type FilaDeVentas, type ReporteDeVentas,
 } from '../../api/inventario'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -86,7 +87,7 @@ export default function VentasTab() {
         hasta: rango[1].format('YYYY-MM-DD'),
       }))
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo generar el reporte')
+      message.error(mensajeDeError(e, 'No se pudo generar el reporte'))
       setData(null)
     } finally { setLoading(false) }
   }, [rango, vista])
@@ -122,7 +123,7 @@ export default function VentasTab() {
         <div>
           <Text style={{ fontSize: 12, fontWeight: 600 }}>{etiquetaDeFila(f, vista)}</Text>
           {vista === 'articulo' && f.sku && (
-            <div style={{ fontSize: 11, color: '#6b7280' }}>{f.sku}</div>
+            <div style={{ fontSize: 11, color: colors.muted }}>{f.sku}</div>
           )}
         </div>
       ),
@@ -137,15 +138,15 @@ export default function VentasTab() {
       ) },
     { title: 'Impuesto', align: 'right' as const, width: 120,
       render: (_: any, f: FilaDeVentas) => (
-        <span style={{ ...qStyle, fontSize: 12, color: '#6b7280' }}>{Q(f.impuesto)}</span>
+        <span style={{ ...qStyle, fontSize: 12, color: colors.muted }}>{Q(f.impuesto)}</span>
       ) },
     { title: 'Total', align: 'right' as const, width: 140,
       render: (_: any, f: FilaDeVentas) => (
-        <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: '#1B3A6B' }}>{Q(f.total)}</span>
+        <span style={{ ...qStyle, fontSize: 12, fontWeight: 700, color: colors.ink }}>{Q(f.total)}</span>
       ) },
     { title: 'Docs', align: 'right' as const, width: 80,
       render: (_: any, f: FilaDeVentas) => (
-        <span style={{ fontSize: 12, color: '#6b7280' }}>{f.documentos}</span>
+        <span style={{ fontSize: 12, color: colors.muted }}>{f.documentos}</span>
       ) },
   ]
 
@@ -159,12 +160,12 @@ export default function VentasTab() {
           allowClear={false}
         />
         <Button type="primary" icon={<SearchOutlined />} loading={loading}
-          onClick={() => buscar()} style={{ background: '#1B3A6B' }}>
+          onClick={() => buscar()}>
           Generar
         </Button>
         {data && data.filas.length > 0 && (
           <Button icon={<FileExcelOutlined />} onClick={exportar}
-            style={{ background: '#217346', borderColor: '#217346', color: '#fff' }}>
+            style={{ background: colors.muted, borderColor: colors.muted, color: colors.surface }}>
             Excel
           </Button>
         )}
@@ -182,9 +183,9 @@ export default function VentasTab() {
         <>
           <Row gutter={12} style={{ marginBottom: 16 }}>
             {[
-              { title: 'Base',     value: data.totales.base,     color: '#1faec2' },
-              { title: 'Impuesto', value: data.totales.impuesto, color: '#6b7280' },
-              { title: 'Total vendido', value: data.totales.total, color: '#1B3A6B' },
+              { title: 'Base',     value: data.totales.base,     color: colors.action },
+              { title: 'Impuesto', value: data.totales.impuesto, color: colors.muted },
+              { title: 'Total vendido', value: data.totales.total, color: colors.ink },
             ].map(s => (
               <Col span={8} key={s.title}>
                 <Card size="small">
@@ -210,7 +211,7 @@ export default function VentasTab() {
               scroll={{ x: 'max-content' }}
               summary={() => (
                 <Table.Summary fixed="bottom">
-                  <Table.Summary.Row style={{ background: '#f0fdf4', fontWeight: 700 }}>
+                  <Table.Summary.Row style={{ background: colors.successSoft, fontWeight: 700 }}>
                     <Table.Summary.Cell index={0}>
                       <Text strong style={{ fontSize: 12 }}>
                         TOTAL — {data.totales.filas} {data.totales.filas === 1 ? 'fila' : 'filas'}
@@ -226,7 +227,7 @@ export default function VentasTab() {
                       <span style={{ ...qStyle, fontSize: 12 }}>{Q(data.totales.impuesto)}</span>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={4} align="right">
-                      <span style={{ ...qStyle, fontSize: 12, color: '#1B3A6B' }}>
+                      <span style={{ ...qStyle, fontSize: 12, color: colors.ink }}>
                         {Q(data.totales.total)}
                       </span>
                     </Table.Summary.Cell>
@@ -241,10 +242,10 @@ export default function VentasTab() {
             * Las cuatro vistas suman lo mismo porque parten del mismo filtro.
             * Decirlo evita que alguien compare dos pestañas y dude del dato.
             */}
-          <Tag color="default" style={{ marginTop: 12, fontSize: 11, whiteSpace: 'normal' }}>
+          <Etiqueta color="default" style={{ marginTop: 12, fontSize: 11, whiteSpace: 'normal' }}>
             Las cuatro vistas son el mismo período y suman el mismo total. No incluyen
             borradores, facturas anuladas ni anticipos.
-          </Tag>
+          </Etiqueta>
         </>
       )}
     </div>
