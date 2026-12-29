@@ -87,16 +87,20 @@ export function inicioAdmin(u: IdentidadAdmin | null | undefined): string | null
   return '/admin/inicio'
 }
 
-/** Secciones del Ops System (EOS), en el orden del menú de Admin. */
-export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'semana' | 'planeacion' }> = [
-  { clave: 'resumen',      titulo: 'Resumen',      grupo: 'semana' },
-  { clave: 'scorecard',    titulo: 'Scorecard',    grupo: 'semana' },
-  { clave: 'rocks',        titulo: 'Rocks',        grupo: 'semana' },
-  { clave: 'todos',        titulo: 'To-Dos',       grupo: 'semana' },
-  { clave: 'issues',       titulo: 'Issues',       grupo: 'semana' },
-  { clave: 'calendario',   titulo: 'Calendario',   grupo: 'semana' },
-  { clave: 'reuniones',    titulo: 'Reuniones',    grupo: 'semana' },
-  { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana' },
-  { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion' },
-  { clave: 'organigrama',  titulo: 'Organigrama',  grupo: 'planeacion' },
+/**
+ * Secciones del Ops System (EOS), en el orden del menú de Admin. Las que
+ * todavía no están construidas (`listo: false`) no salen en el menú, para no
+ * llevar a una página vacía; su ruta sigue abriendo la portada «Próximamente».
+ */
+export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'semana' | 'planeacion'; listo: boolean }> = [
+  { clave: 'resumen',      titulo: 'Resumen',      grupo: 'semana',     listo: true },
+  { clave: 'scorecard',    titulo: 'Scorecard',    grupo: 'semana',     listo: false },
+  { clave: 'rocks',        titulo: 'Rocks',        grupo: 'semana',     listo: true },
+  { clave: 'todos',        titulo: 'To-Dos',       grupo: 'semana',     listo: true },
+  { clave: 'issues',       titulo: 'Issues',       grupo: 'semana',     listo: true },
+  { clave: 'calendario',   titulo: 'Calendario',   grupo: 'semana',     listo: true },
+  { clave: 'reuniones',    titulo: 'Reuniones',    grupo: 'semana',     listo: false },
+  { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana',     listo: false },
+  { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion', listo: true },
+  { clave: 'organigrama',  titulo: 'Organigrama',  grupo: 'planeacion', listo: true },
 ]

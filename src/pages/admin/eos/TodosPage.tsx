@@ -1,33 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Radio, Segmented, Select, Typography, message } from 'antd'
+import { Alert, Button, Checkbox, DatePicker, Dropdown, Segmented, Typography, message } from 'antd'
+import type { MenuProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { CheckSquareOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons'
-import dayjs, { type Dayjs } from 'dayjs'
-import { opsEosApi, type Issue, type Prioridad, type Rock, type Todo } from '../../../api/opsEos'
-import { getApiError } from '../../../api/axios'
+import { CheckSquareOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons'
+import dayjs from 'dayjs'
+import { opsEosApi, type Issue, type Rock, type Todo } from '../../../api/opsEos'
 import { useAuthStore } from '../../../store/authStore'
-import {
-  CampoCliente, EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, OPCIONES_PRIORIDAD, Responsables,
-  SelectorResponsables, clienteParaGuardar, fechaCorta, useClientes, usePersonas,
-} from './comunes'
-import { TablaLista, EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
+import { BarraFiltros, EstadoPunto, EtiquetaNeutra, TablaLista, mensajeDeError, type FiltroActivo } from '../../../components/ui'
 import { colors } from '../../../styles/theme'
+import {
+  EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, Responsables, SIN_CLIENTE, TarjetaEos, coincide, deCliente,
+  fechaCorta, nombreDe, useClientes, usePersonas,
+} from './comunes'
+import { FormularioTodo } from './formularios'
+import { useCrearEos } from './estadoCrear'
+import { useFiltroGuardado } from './useFiltroGuardado'
+import { avisoConDeshacer, useBorradoConDeshacer } from './deshacer'
 
 const { Text } = Typography
 const { RangePicker } = DatePicker
 
 type Vista = 'abierto' | 'hecho' | 'todos'
-
-interface Formulario {
-  titulo: string
-  descripcion?: string
-  responsables: string[]
-  fechaLimite?: Dayjs | null
-  prioridad: Prioridad
-  cliente?: string | null
-  rockId?: string | null
-  issueId?: string | null
-}
+/** Rango de fechas guardado: «los próximos 7 días» se calcula cada vez, un rango fijo va como texto. */
+type Rango = 'semana' | [string, string] | null
 
 /** ¿Pasó su fecha y sigue abierto? `hoy` en AAAA-MM-DD. */
 export const estaVencido = (t: Pick<Todo, 'estado' | 'fechaLimite'>, hoy: string) =>
@@ -36,132 +31,127 @@ export const estaVencido = (t: Pick<Todo, 'estado' | 'fechaLimite'>, hoy: string
 /**
  * Admin › EOS › To-Dos: acciones concretas con responsable, fecha de
  * vencimiento (siempre) y prioridad. Pueden ser de un cliente y venir de un
- * rock o de un issue. Se filtran por persona, cliente y fechas.
+ * rock o de un issue. Los filtros se quedan como cada quien los dejó.
  */
 export default function TodosPage() {
   const yo = useAuthStore(s => s.user?.id)
   const { personas } = usePersonas()
+  const abrir = useCrearEos(s => s.abrir)
+  const version = useCrearEos(s => s.version)
+  const { clientes, recargar: recargarClientes } = useClientes()
   const [todos, setTodos] = useState<Todo[]>([])
   const [rocks, setRocks] = useState<Rock[]>([])
   const [issues, setIssues] = useState<Issue[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [vista, setVista] = useState<Vista>('abierto')
-  const [persona, setPersona] = useState<string | undefined>()
-  const [cliente, setCliente] = useState<string | undefined>()
-  const [rango, setRango] = useState<[Dayjs, Dayjs] | null>(null)
-  const { clientes, recargar: recargarClientes } = useClientes()
-  const [editando, setEditando] = useState<Todo | 'nuevo' | null>(null)
-  const [guardando, setGuardando] = useState(false)
+  const [vista, setVista] = useFiltroGuardado<Vista>('todos.vista', 'abierto')
+  const [persona, setPersona] = useFiltroGuardado<string | undefined>('todos.persona', undefined)
+  const [cliente, setCliente] = useFiltroGuardado<string | undefined>('todos.cliente', undefined)
+  const [rango, setRango] = useFiltroGuardado<Rango>('todos.rango', null)
+  const [busqueda, setBusqueda] = useState('')
+  const [editando, setEditando] = useState<Todo | null>(null)
   const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
-  const [form] = Form.useForm<Formulario>()
+  const borrar = useBorradoConDeshacer()
 
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
     try {
-      const [t, r, i] = await Promise.all([
-        opsEosApi.todos.listar({
-          responsable: persona,
-          cliente,
-          desde: rango?.[0].format('YYYY-MM-DD'),
-          hasta: rango?.[1].format('YYYY-MM-DD'),
-        }),
-        opsEosApi.rocks.listar(),
-        opsEosApi.issues.listar(),
-      ])
+      const [t, r, i] = await Promise.all([opsEosApi.todos.listar(), opsEosApi.rocks.listar(), opsEosApi.issues.listar()])
       setTodos(t); setRocks(r); setIssues(i)
     } catch (e) {
-      setError(getApiError(e, 'No se pudieron cargar los to-dos'))
+      setError(mensajeDeError(e, 'No se pudieron cargar los to-dos'))
     } finally {
       setCargando(false)
     }
-  }, [persona, cliente, rango])
+  }, [])
 
-  useEffect(() => { void cargar() }, [cargar])
+  useEffect(() => { void cargar() }, [cargar, version])
 
-  const visibles = useMemo(() => (vista === 'todos' ? todos : todos.filter(t => t.estado === vista)), [todos, vista])
-  const vencidos = useMemo(() => todos.filter(t => estaVencido(t, hoy)).length, [todos, hoy])
+  const [desde, hasta] = rango === 'semana'
+    ? [hoy, dayjs().add(6, 'day').format('YYYY-MM-DD')]
+    : rango ?? [null, null]
+
+  const filtrados = useMemo(() => todos.filter(t =>
+    (!persona || t.responsables.includes(persona))
+    && deCliente(t, cliente)
+    && (!desde || t.fechaLimite >= desde)
+    && (!hasta || t.fechaLimite <= hasta)
+    && coincide(busqueda, t),
+  ), [todos, persona, cliente, desde, hasta, busqueda])
+  const visibles = useMemo(() => (vista === 'todos' ? filtrados : filtrados.filter(t => t.estado === vista)), [filtrados, vista])
+  const vencidos = useMemo(() => filtrados.filter(t => estaVencido(t, hoy)).length, [filtrados, hoy])
   const clientesEnUso = useMemo(() => todos.map(t => t.clienteNombre).filter((n): n is string => !!n), [todos])
-  const semana = () => setRango([dayjs().startOf('day'), dayjs().add(6, 'day').endOf('day')])
 
-  const abrir = (t: Todo | 'nuevo') => {
-    setEditando(t)
-    form.setFieldsValue(t === 'nuevo'
-      ? {
-          titulo: '', descripcion: '', responsables: yo ? [yo] : [], fechaLimite: dayjs().add(7, 'day'), prioridad: 2,
-          cliente: cliente && cliente !== '__sin_cliente__' ? cliente : '', rockId: null, issueId: null,
-        }
-      : {
-          titulo: t.titulo, descripcion: t.descripcion ?? '', responsables: t.responsables,
-          fechaLimite: t.fechaLimite ? dayjs(t.fechaLimite) : null, prioridad: t.prioridad ?? 2,
-          cliente: t.clienteNombre ?? '', rockId: t.rockId, issueId: t.issueId,
-        })
-  }
-
-  const guardar = async () => {
-    const v = await form.validateFields()
-    setGuardando(true)
+  const cambiar = async (t: Todo, datos: Partial<Todo>) => {
+    setTodos(prev => prev.map(x => (x.id === t.id ? { ...x, ...datos } : x)))
     try {
-      const datos = {
-        titulo: v.titulo,
-        descripcion: v.descripcion ?? '',
-        responsables: v.responsables ?? [],
-        // El formulario no deja guardar sin fecha.
-        fechaLimite: (v.fechaLimite as Dayjs).format('YYYY-MM-DD'),
-        prioridad: v.prioridad ?? 2,
-        ...clienteParaGuardar(v.cliente, clientes),
-        rockId: v.rockId ?? null,
-        issueId: v.issueId ?? null,
-      }
-      if (editando === 'nuevo') await opsEosApi.todos.crear(datos)
-      else if (editando) await opsEosApi.todos.editar(editando.id, datos)
-      message.success('To-do guardado')
-      setEditando(null)
-      void cargar()
-      void recargarClientes()
+      const nuevo = await opsEosApi.todos.editar(t.id, datos)
+      setTodos(prev => prev.map(x => (x.id === t.id ? nuevo : x)))
+      return true
     } catch (e) {
-      message.error(getApiError(e, 'No se pudo guardar el to-do'))
-    } finally {
-      setGuardando(false)
+      setTodos(prev => prev.map(x => (x.id === t.id ? t : x)))
+      message.error(mensajeDeError(e, 'No se pudo actualizar el to-do'))
+      return false
     }
   }
 
   const marcar = async (t: Todo, hecho: boolean) => {
-    try {
-      const nuevo = await opsEosApi.todos.editar(t.id, { estado: hecho ? 'hecho' : 'abierto' })
-      setTodos(prev => prev.map(x => (x.id === t.id ? nuevo : x)))
-    } catch (e) {
-      message.error(getApiError(e, 'No se pudo actualizar el to-do'))
+    if (await cambiar(t, { estado: hecho ? 'hecho' : 'abierto' }) && hecho) {
+      avisoConDeshacer('To-do hecho', () => { void cambiar({ ...t, estado: 'hecho' }, { estado: 'abierto' }) })
     }
   }
 
-  const eliminar = (t: Todo) => Modal.confirm({
-    title: '¿Eliminar este to-do?',
-    okText: 'Eliminar', okButtonProps: { danger: true }, cancelText: 'Cancelar',
-    onOk: async () => {
-      try { await opsEosApi.todos.eliminar(t.id); void cargar() } catch (e) { message.error(getApiError(e, 'No se pudo eliminar')) }
-    },
+  const eliminar = (t: Todo) => borrar({
+    id: t.id,
+    texto: 'To-do eliminado',
+    ocultar: () => setTodos(prev => prev.filter(x => x.id !== t.id)),
+    restaurar: () => setTodos(prev => (prev.some(x => x.id === t.id) ? prev : [...prev, t])),
+    ejecutar: () => opsEosApi.todos.eliminar(t.id),
+    alFallar: e => message.error(mensajeDeError(e, 'No se pudo eliminar el to-do')),
   })
 
   const origen = (t: Todo) => {
     const r = t.rockId ? rocks.find(x => x.id === t.rockId) : undefined
     const i = t.issueId ? issues.find(x => x.id === t.issueId) : undefined
+    if (!r && !i) return null
     return (
-      <>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
         {r && <EtiquetaNeutra><span style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>Rock: {r.titulo}</span></EtiquetaNeutra>}
         {i && <EtiquetaNeutra><span style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>Issue: {i.titulo}</span></EtiquetaNeutra>}
-      </>
+      </div>
     )
   }
 
+  const menu = (t: Todo): MenuProps => ({
+    items: [
+      { key: 'editar', icon: <EditOutlined />, label: 'Editar' },
+      { type: 'divider' },
+      { key: 'eliminar', icon: <DeleteOutlined />, label: 'Eliminar', danger: true },
+    ],
+    onClick: ({ key }) => { if (key === 'editar') setEditando(t); if (key === 'eliminar') eliminar(t) },
+  })
+
+  const botonMenu = (t: Todo) => (
+    <Dropdown trigger={['click']} menu={menu(t)}>
+      <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Acciones" />
+    </Dropdown>
+  )
+
+  const casilla = (t: Todo) => (
+    <Checkbox checked={t.estado === 'hecho'} onChange={e => void marcar(t, e.target.checked)} aria-label={`Marcar ${t.titulo}`} />
+  )
+
+  const vence = (t: Todo) => (estaVencido(t, hoy)
+    ? <EstadoPunto tono="alerta">{fechaCorta(t.fechaLimite)}</EstadoPunto>
+    : <span>{fechaCorta(t.fechaLimite)}</span>)
+
+  const nombreCliente = (t: Todo) => (t.clienteNombre
+    ? <a onClick={() => setCliente(t.clienteNombre ?? undefined)} title="Ver solo este cliente">{t.clienteNombre}</a>
+    : <Text type="secondary">GLL</Text>)
+
   const columnas: ColumnsType<Todo> = [
-    {
-      title: '', key: 'hecho', width: 44,
-      render: (_, t) => (
-        <Checkbox checked={t.estado === 'hecho'} onChange={e => void marcar(t, e.target.checked)} aria-label={`Marcar ${t.titulo}`} />
-      ),
-    },
+    { title: '', key: 'hecho', width: 44, render: (_, t) => casilla(t) },
     {
       title: 'To-do', key: 'titulo',
       render: (_, t) => (
@@ -170,140 +160,124 @@ export default function TodosPage() {
             {t.titulo}
           </div>
           {t.descripcion && <Text type="secondary" style={{ fontSize: 12 }}>{t.descripcion}</Text>}
-          <div>{origen(t)}</div>
+          {origen(t)}
         </div>
       ),
     },
     { title: 'Prioridad', key: 'prioridad', width: 90, render: (_, t) => <EtiquetaPrioridad valor={t.prioridad} /> },
-    {
-      title: 'Cliente', key: 'cliente', width: 160,
-      render: (_, t) => t.clienteNombre
-        ? <a onClick={() => setCliente(t.clienteNombre ?? undefined)} title="Ver solo este cliente">{t.clienteNombre}</a>
-        : <Text type="secondary">GLL</Text>,
-    },
+    { title: 'Cliente', key: 'cliente', width: 160, render: (_, t) => nombreCliente(t) },
     { title: 'Responsables', key: 'resp', width: 130, render: (_, t) => <Responsables ids={t.responsables} personas={personas} /> },
-    {
-      title: 'Vence', key: 'fecha', width: 110,
-      render: (_, t) => estaVencido(t, hoy)
-        ? <EstadoPunto tono="alerta">{fechaCorta(t.fechaLimite)}</EstadoPunto>
-        : <span>{fechaCorta(t.fechaLimite)}</span>,
-    },
-    {
-      title: '', key: 'acciones', width: 48,
-      render: (_, t) => (
-        <Dropdown
-          trigger={['click']}
-          menu={{
-            items: [
-              { key: 'editar', icon: <EditOutlined />, label: 'Editar' },
-              { type: 'divider' },
-              { key: 'eliminar', icon: <DeleteOutlined />, label: 'Eliminar', danger: true },
-            ],
-            onClick: ({ key }) => { if (key === 'editar') abrir(t); if (key === 'eliminar') eliminar(t) },
-          }}
-        >
-          <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Acciones" />
-        </Dropdown>
-      ),
-    },
+    { title: 'Vence', key: 'fecha', width: 110, render: (_, t) => vence(t) },
+    { title: '', key: 'acciones', width: 48, render: (_, t) => botonMenu(t) },
   ]
 
+  const tarjeta = (t: Todo) => (
+    <TarjetaEos
+      izquierda={casilla(t)}
+      titulo={t.titulo}
+      tachado={t.estado === 'hecho'}
+      detalle={t.descripcion}
+      pie={(
+        <>
+          {vence(t)}
+          <EtiquetaPrioridad valor={t.prioridad} />
+          {nombreCliente(t)}
+          <Responsables ids={t.responsables} personas={personas} />
+        </>
+      )}
+      acciones={botonMenu(t)}
+    />
+  )
+
+  const textoRango = rango === 'semana'
+    ? 'Próximos 7 días'
+    : rango ? `Vence: ${fechaCorta(rango[0])} a ${fechaCorta(rango[1])}` : ''
+  const activos: FiltroActivo[] = [
+    ...(persona
+      ? [{ clave: 'persona', etiqueta: persona === yo ? 'Mis to-dos' : `Responsable: ${nombreDe(personas, persona)}`, onQuitar: () => setPersona(undefined) }]
+      : []),
+    ...(cliente
+      ? [{ clave: 'cliente', etiqueta: `Cliente: ${cliente === SIN_CLIENTE ? 'GLL' : cliente}`, onQuitar: () => setCliente(undefined) }]
+      : []),
+    ...(rango ? [{ clave: 'rango', etiqueta: textoRango, onQuitar: () => setRango(null) }] : []),
+  ]
+  const hayFiltros = activos.length > 0 || !!busqueda.trim()
+  const quitarFiltros = () => { setPersona(undefined); setCliente(undefined); setRango(null); setBusqueda('') }
+  const nuevo = () => abrir('todo', {
+    ...(yo ? { responsables: [yo] } : {}),
+    ...(cliente && cliente !== SIN_CLIENTE ? { cliente } : {}),
+  })
+
+  const vacio = hayFiltros
+    ? { titulo: 'No hay to-dos con estos filtros', accion: <Button onClick={quitarFiltros}>Quitar filtros</Button> }
+    : vista === 'abierto'
+      ? { titulo: 'Todo al día', descripcion: 'No hay to-dos abiertos.', accion: <Button icon={<PlusOutlined />} onClick={nuevo}>Nuevo to-do</Button> }
+      : { titulo: 'No hay to-dos en esta lista' }
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div>
       <EncabezadoEos
         icono={<CheckSquareOutlined />}
         titulo="To-Dos"
         ayuda="Acciones de una o dos semanas, cada una con responsable y fecha."
-        acciones={<Button type="primary" icon={<PlusOutlined />} onClick={() => abrir('nuevo')}>Nuevo to-do</Button>}
+        acciones={<Button type="primary" icon={<PlusOutlined />} onClick={nuevo}>Nuevo to-do</Button>}
       />
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+      <BarraFiltros
+        busqueda={{ valor: busqueda, onCambio: setBusqueda, placeholder: 'Buscar to-do' }}
+        activos={activos}
+        acciones={vencidos > 0 ? <EstadoPunto tono="alerta">{vencidos} vencido{vencidos === 1 ? '' : 's'}</EstadoPunto> : undefined}
+      >
         <Segmented
           value={vista}
           onChange={v => setVista(v as Vista)}
           options={[{ value: 'abierto', label: 'Abiertos' }, { value: 'hecho', label: 'Hechos' }, { value: 'todos', label: 'Todos' }]}
         />
-        <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
-        <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
-        <RangePicker
-          value={rango}
-          onChange={v => setRango(v && v[0] && v[1] ? [v[0], v[1]] : null)}
-          format="DD/MM/YYYY"
-          placeholder={['Vence desde', 'hasta']}
-          allowClear
-        />
-        <Button onClick={semana}>Próximos 7 días</Button>
         {yo && (
           <Button icon={<UserOutlined />} type={persona === yo ? 'primary' : 'default'} onClick={() => setPersona(persona === yo ? undefined : yo)}>
             Mis to-dos
           </Button>
         )}
-        <Button icon={<ReloadOutlined />} onClick={() => void cargar()} loading={cargando}>Actualizar</Button>
-        {vencidos > 0 && <EstadoPunto tono="alerta">{vencidos} vencido{vencidos === 1 ? '' : 's'}</EstadoPunto>}
-      </div>
+        <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
+        <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
+        <RangePicker
+          value={rango && rango !== 'semana' ? [dayjs(rango[0]), dayjs(rango[1])] : null}
+          onChange={v => setRango(v && v[0] && v[1] ? [v[0].format('YYYY-MM-DD'), v[1].format('YYYY-MM-DD')] : null)}
+          format="DD/MM/YYYY"
+          placeholder={['Vence desde', 'hasta']}
+          allowClear
+          presets={[
+            { label: 'Esta semana', value: [dayjs().startOf('week'), dayjs().endOf('week')] },
+            { label: 'Este mes', value: [dayjs().startOf('month'), dayjs().endOf('month')] },
+          ]}
+        />
+        <Button type={rango === 'semana' ? 'primary' : 'default'} onClick={() => setRango(rango === 'semana' ? null : 'semana')}>
+          Próximos 7 días
+        </Button>
+      </BarraFiltros>
 
-      {error && <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
+      {error && <Alert type="error" showIcon style={{ marginBottom: 16 }} message={error} action={<Button size="small" onClick={() => void cargar()}>Reintentar</Button>} />}
 
       <TablaLista<Todo>
-        vacio={{ titulo: 'No hay to-dos con estos filtros' }}
+        vacio={vacio}
         rowKey="id"
-        loading={cargando}
+        loading={cargando && !todos.length}
         dataSource={visibles}
         columns={columnas}
+        renderMobileCard={tarjeta}
         pagination={{ pageSize: 50, hideOnSinglePage: true }}
         scroll={{ x: 900 }}
-        locale={{ emptyText: vista === 'abierto' ? 'Todo al día.' : 'No hay to-dos en esta lista.' }}
       />
 
-      <Modal
-        open={editando !== null}
-        title={editando === 'nuevo' ? 'Nuevo to-do' : 'Editar to-do'}
-        okText="Guardar"
-        cancelText="Cancelar"
-        confirmLoading={guardando}
-        onOk={() => void guardar()}
-        onCancel={() => setEditando(null)}
-        destroyOnHidden
-      >
-        <Form form={form} layout="vertical" preserve={false}>
-          <Form.Item name="titulo" label="To-do" rules={[{ required: true, whitespace: true, message: 'Escribe el to-do' }]}>
-            <Input maxLength={300} placeholder="Una acción concreta" />
-          </Form.Item>
-          <Form.Item name="descripcion" label="Detalle">
-            <Input.TextArea rows={2} maxLength={8000} />
-          </Form.Item>
-          <Form.Item name="responsables" label="Responsables">
-            <SelectorResponsables personas={personas} />
-          </Form.Item>
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-            <Form.Item name="fechaLimite" label="Fecha de vencimiento" rules={[{ required: true, message: 'Elige la fecha de vencimiento' }]} style={{ flex: 1, minWidth: 180 }}>
-              <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
-            </Form.Item>
-            <Form.Item name="prioridad" label="Prioridad">
-              <Radio.Group options={OPCIONES_PRIORIDAD} optionType="button" />
-            </Form.Item>
-          </div>
-          <Form.Item name="cliente" label="Cliente">
-            <CampoCliente clientes={clientes} />
-          </Form.Item>
-          <Form.Item name="rockId" label="Viene de un rock (opcional)">
-            <Select
-              allowClear
-              showSearch
-              optionFilterProp="label"
-              options={rocks.filter(r => r.estado !== 'descartada').map(r => ({ value: r.id, label: r.titulo }))}
-            />
-          </Form.Item>
-          <Form.Item name="issueId" label="Viene de un issue (opcional)">
-            <Select
-              allowClear
-              showSearch
-              optionFilterProp="label"
-              options={issues.filter(i => i.estado === 'abierto').map(i => ({ value: i.id, label: i.titulo }))}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <FormularioTodo
+        abierto={editando}
+        personas={personas}
+        clientes={clientes}
+        rocks={rocks}
+        issues={issues}
+        onCerrar={() => setEditando(null)}
+        onGuardado={t => { setEditando(null); setTodos(prev => prev.map(x => (x.id === t.id ? t : x))); void recargarClientes() }}
+      />
     </div>
   )
 }

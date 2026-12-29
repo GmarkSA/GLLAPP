@@ -12,6 +12,7 @@ import { useAuthStore } from '../store/authStore'
 import { useMenuColapsable } from '../hooks/useMediaQuery'
 import { SECCIONES_EOS, nivelAdmin, tieneCapAdmin } from '../auth/accesoAdmin'
 import ForcePasswordChangeModal from '../components/ForcePasswordChangeModal'
+import { BotonCrearEos, CrearEosHost } from '../pages/admin/eos/CrearEos'
 import { colors } from '../styles/theme'
 import { EtiquetaNeutra } from '../components/ui'
 
@@ -43,7 +44,7 @@ export function menuAdmin(user: Parameters<typeof nivelAdmin>[0]): MenuProps['it
 
   if (tieneCapAdmin(user, 'admin.operaciones')) {
     const de = (grupo: 'semana' | 'planeacion') => SECCIONES_EOS
-      .filter(s => s.grupo === grupo)
+      .filter(s => s.grupo === grupo && s.listo)
       .map(s => ({ key: rutaEos(s.clave), icon: ICONOS[s.clave], label: s.titulo }))
     items.push(
       { type: 'group', key: 'g-eos', label: 'Ops System (EOS)', children: de('semana') },
@@ -92,6 +93,7 @@ export default function AdminLayout() {
   const [abierto, setAbierto] = useState(false)
 
   const nivel = nivelAdmin(user)
+  const usaEos = tieneCapAdmin(user, 'admin.operaciones')
   const nombre = user ? (user.fullName || `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email) : ''
   const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase()).join('')
   const volver = () => navigate('/dashboard')
@@ -176,6 +178,7 @@ export default function AdminLayout() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {usaEos && <BotonCrearEos compacto={esMovil} />}
             <Tooltip title="Volver al espacio de clientes">
               <Button icon={<ArrowLeftOutlined />} onClick={volver} data-testid="volver-clientes">
                 {!esMovil && 'Volver a clientes'}
@@ -199,6 +202,9 @@ export default function AdminLayout() {
           <Outlet />
         </Content>
       </Layout>
+
+      {/* Crear un rock, issue o to-do desde cualquier pantalla de Admin */}
+      {usaEos && <CrearEosHost />}
 
       {/* Clave temporal: el mismo bloqueo que en el espacio de clientes, también aquí */}
       <ForcePasswordChangeModal />

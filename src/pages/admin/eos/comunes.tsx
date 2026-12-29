@@ -181,3 +181,49 @@ export function FiltroCliente({ clientes, enUso, value, onChange }: {
     />
   )
 }
+
+// ── Tarjeta para teléfono ────────────────────────────────────────────────────
+
+/**
+ * Cómo se ve una fila del EOS en el teléfono: una tarjeta con el título
+ * arriba, los datos en una línea y el menú de acciones a la derecha, en vez
+ * de una tabla que hay que correr de lado.
+ */
+export function TarjetaEos({ izquierda, titulo, tachado, detalle, pie, acciones }: {
+  izquierda?: ReactNode
+  titulo: ReactNode
+  tachado?: boolean
+  detalle?: ReactNode
+  pie?: ReactNode
+  acciones?: ReactNode
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 10, padding: 12 }}>
+      {izquierda && <div style={{ paddingTop: 2 }}>{izquierda}</div>}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 600, color: tachado ? colors.muted2 : colors.ink, textDecoration: tachado ? 'line-through' : undefined, overflowWrap: 'anywhere' }}>
+          {titulo}
+        </div>
+        {detalle && <div style={{ color: colors.muted, fontSize: 13, marginTop: 2, overflowWrap: 'anywhere' }}>{detalle}</div>}
+        {pie && <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 13 }}>{pie}</div>}
+      </div>
+      {acciones}
+    </div>
+  )
+}
+
+/** Nombre de una persona por id, para los chips de filtro. */
+export const nombreDe = (personas: PersonaEos[], id?: string) => {
+  const p = personas.find(x => x.id === id)
+  return p ? nombrePersona(p) : 'Otra persona'
+}
+
+/** Busca en el título y el detalle, sin importar tildes ni mayúsculas. */
+export const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const coincide = (texto: string, item: { titulo: string; descripcion?: string | null }) =>
+  !texto.trim() || sinTildes(`${item.titulo} ${item.descripcion ?? ''}`).includes(sinTildes(texto.trim()))
+
+/** ¿Es de este cliente? `SIN_CLIENTE` pide los de GLL; sin filtro, todos. */
+export const deCliente = (i: { clienteNombre: string | null }, cliente?: string) =>
+  !cliente
+  || (cliente === SIN_CLIENTE ? !i.clienteNombre : (i.clienteNombre ?? '').trim().toLowerCase() === cliente.trim().toLowerCase())
