@@ -166,6 +166,71 @@ export interface RespuestaVision {
 /** Contenido para llenar el editor; vive en el backend y solo se guarda al presionar Guardar. */
 export interface PlantillaVision { clave: string; titulo: string; vision: VisionGll }
 
+
+// ── Scorecard, hitos y reunión semanal ──────────────────────────────────────
+
+export type UnidadMedible = 'numero' | 'porcentaje' | 'quetzales'
+export type ReglaMedible  = 'mayor_igual' | 'menor_igual' | 'igual'
+
+export interface Medible {
+  id:          string
+  titulo:      string
+  descripcion: string | null
+  responsable: string | null
+  unidad:      UnidadMedible
+  regla:       ReglaMedible
+  meta:        number
+  posicion:    number
+  activo:      boolean
+  /** Valor de cada semana, por su lunes (AAAA-MM-DD). */
+  valores?:    Record<string, number>
+}
+
+export interface Scorecard {
+  semanaActual: string
+  /** De la más vieja a la actual. */
+  semanas:      string[]
+  medibles:     Medible[]
+}
+
+export interface Hito {
+  id:          string
+  rockId:      string
+  titulo:      string
+  fechaLimite: string | null
+  hecho:       boolean
+  hechoAt:     string | null
+  posicion:    number
+}
+
+export interface SeccionAgenda { clave: string; titulo: string; minutos: number; activa: boolean }
+export interface NotaReunion { id?: string; personaId: string | null; texto: string }
+export type ListaNotas = 'buenasNoticias' | 'avisos'
+
+export interface ResumenReunion {
+  minutos:         number
+  promedio:        number | null
+  issuesResueltos: Array<{ id: string; titulo: string; solucion: string | null }>
+  todosCreados:    Array<{ id: string; titulo: string; responsables: string[]; fechaLimite: string }>
+  buenasNoticias:  number
+}
+
+export interface Reunion {
+  id:              string
+  fecha:           string
+  estado:          'en_curso' | 'terminada'
+  inicioAt:        string
+  finAt:           string | null
+  agenda:          SeccionAgenda[]
+  seccionActual:   number
+  seccionInicioAt: string
+  buenasNoticias:  NotaReunion[]
+  avisos:          NotaReunion[]
+  calificaciones:  Record<string, number>
+  notas:           string | null
+  resumen:         ResumenReunion | null
+}
+
 type Seccion = 'rocks' | 'issues' | 'todos'
 
 const crud = <T,>(seccion: Seccion) => ({
@@ -205,6 +270,38 @@ export const opsEosApi = {
     ver:        () => api.get('/admin/ops/vision').then(unwrap) as Promise<RespuestaVision>,
     guardar:    (vision: VisionGll) => api.put('/admin/ops/vision', vision).then(unwrap) as Promise<RespuestaVision>,
     plantillas: () => api.get('/admin/ops/vision/plantillas').then(unwrap) as Promise<PlantillaVision[]>,
+  },
+  scorecard: (semanas?: number, inactivos?: boolean) =>
+    api.get('/admin/ops/scorecard', { params: { semanas, inactivos: inactivos ? '1' : undefined } }).then(unwrap) as Promise<Scorecard>,
+  medibles: {
+    crear:    (datos: Partial<Medible>) => api.post('/admin/ops/medibles', datos).then(unwrap) as Promise<Medible>,
+    editar:   (id: string, datos: Partial<Medible>) => api.patch(`/admin/ops/medibles/${id}`, datos).then(unwrap) as Promise<Medible>,
+    eliminar: (id: string) => api.delete(`/admin/ops/medibles/${id}`).then(unwrap) as Promise<{ id: string }>,
+    valor:    (id: string, semana: string, valor: number | null) =>
+      api.put(`/admin/ops/medibles/${id}/valores/${semana}`, { valor }).then(unwrap) as Promise<{ semana: string; valor: number | null }>,
+  },
+  hitos: {
+    listar:   (rockId?: string) => api.get('/admin/ops/hitos', { params: { rockId } }).then(unwrap) as Promise<Hito[]>,
+    crear:    (datos: Partial<Hito>) => api.post('/admin/ops/hitos', datos).then(unwrap) as Promise<Hito>,
+    editar:   (id: string, datos: Partial<Hito>) => api.patch(`/admin/ops/hitos/${id}`, datos).then(unwrap) as Promise<Hito>,
+    eliminar: (id: string) => api.delete(`/admin/ops/hitos/${id}`).then(unwrap) as Promise<{ id: string }>,
+  },
+  agenda: {
+    ver:     () => api.get('/admin/ops/agenda').then(unwrap) as Promise<SeccionAgenda[]>,
+    guardar: (agenda: SeccionAgenda[]) => api.put('/admin/ops/agenda', agenda).then(unwrap) as Promise<SeccionAgenda[]>,
+  },
+  reuniones: {
+    listar:   () => api.get('/admin/ops/reuniones').then(unwrap) as Promise<Reunion[]>,
+    ver:      (id: string) => api.get(`/admin/ops/reuniones/${id}`).then(unwrap) as Promise<Reunion>,
+    empezar:  () => api.post('/admin/ops/reuniones').then(unwrap) as Promise<Reunion>,
+    /** Calificaciones, notas agregadas y quitadas se combinan en el servidor: cada quien manda solo lo suyo. */
+    editar:   (id: string, datos: Partial<Pick<Reunion, 'seccionActual' | 'calificaciones' | 'notas'>> & {
+      agregarNota?: { lista: ListaNotas; nota: NotaReunion }
+      quitarNota?: { lista: ListaNotas; id: string }
+    }) =>
+      api.patch(`/admin/ops/reuniones/${id}`, datos).then(unwrap) as Promise<Reunion>,
+    terminar: (id: string) => api.post(`/admin/ops/reuniones/${id}/terminar`).then(unwrap) as Promise<Reunion>,
+    cancelar: (id: string) => api.delete(`/admin/ops/reuniones/${id}`).then(unwrap) as Promise<{ id: string }>,
   },
   rocks:  crud<Rock>('rocks'),
   issues: crud<Issue>('issues'),
