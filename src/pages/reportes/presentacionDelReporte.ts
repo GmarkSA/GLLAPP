@@ -1,3 +1,4 @@
+import { colors } from '../../styles/theme'
 /**
  * Cómo se ve un estado financiero mensualizado.
  *
@@ -32,10 +33,10 @@ export const PRESENTACION = {
   /** El encabezado de cada columna. */
   encabezado: 11,
   /** El gris de los encabezados y del código. */
-  grisEtiqueta: '#6c718a',
+  grisEtiqueta: colors.muted,
   /** El color de una cifra normal y el de una en negativo. */
-  cifraNormal: '#21263c',
-  cifraNegativa: '#e5484d',
+  cifraNormal: colors.ink,
+  cifraNegativa: colors.danger,
 } as const
 
 /**

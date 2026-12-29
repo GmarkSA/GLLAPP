@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Select, Table, Tag, Typography, Statistic, Card,
+  Button, Select, Table, Typography, Statistic, Card,
   Divider, Row, Col, Modal, Form, Input, message, Space, Tabs,
 } from 'antd'
 import {
@@ -14,6 +14,8 @@ import { getActivosFijos, getHistorialDepreciacionTodos, type ActivoFijo, type E
 import { getClasesActivoFijo, type ClaseActivoFijo } from '../../api/clases-activo-fijo'
 import { useCentrosOptions } from '../../components/SelectorDimensionesAnaliticas'
 import CedulaDepreciacion from './CedulaDepreciacion'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -209,8 +211,8 @@ export default function ReporteActivosFijosPage() {
       const wb = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(wb, ws, 'Activos Fijos')
       XLSX.writeFile(wb, `reporte-activos-fijos-${dayjs().format('YYYY-MM-DD')}.xlsx`)
-    } catch {
-      message.error('Error al generar el archivo Excel')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo generar el archivo Excel'))
     }
   }
 
@@ -246,7 +248,7 @@ export default function ReporteActivosFijosPage() {
       title: 'Nombre / Descripción', dataIndex: 'name',
       render: (_: any, r: TableRow) => {
         if (r.isGroup) return (
-          <Text strong style={{ color: '#1faec2', fontSize: 12 }}>
+          <Text strong style={{ color: colors.action, fontSize: 12 }}>
             {r.claseNombre}
             <Text type="secondary" style={{ fontWeight: 400, marginLeft: 8 }}>
               ({r.groupCount} {r.groupCount === 1 ? 'activo' : 'activos'})
@@ -280,7 +282,7 @@ export default function ReporteActivosFijosPage() {
     {
       title: 'Estado', dataIndex: 'estado', width: 100,
       render: (_: any, r: TableRow) => r.isGroup ? null
-        : <Tag color={ESTADO_COLOR[r.estado!]} style={{ fontSize: 11 }}>{ESTADO_LABEL[r.estado!]}</Tag>,
+        : <Etiqueta color={ESTADO_COLOR[r.estado!]} style={{ fontSize: 11 }}>{ESTADO_LABEL[r.estado!]}</Etiqueta>,
     },
     {
       title: 'Fecha Adq.', dataIndex: 'acquisitionDate', width: 95,
@@ -290,27 +292,27 @@ export default function ReporteActivosFijosPage() {
     {
       title: 'Costo Original', dataIndex: 'originalCost', width: 130, align: 'right' as const,
       render: (_: any, r: TableRow) => r.isGroup
-        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{Q(r.groupCosto)}</Text>
+        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{Q(r.groupCosto)}</Text>
         : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{Q(r.originalCost)}</Text>,
     },
     {
       title: 'Dep. Acumulada', dataIndex: 'accumulatedDepreciation', width: 130, align: 'right' as const,
       render: (_: any, r: TableRow) => r.isGroup
-        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#ff7f00' }}>{Q(r.groupDepAcum)}</Text>
-        : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#ff7f00' }}>{Q(r.accumulatedDepreciation)}</Text>,
+        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.accent }}>{Q(r.groupDepAcum)}</Text>
+        : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.accent }}>{Q(r.accumulatedDepreciation)}</Text>,
     },
     {
       title: 'Valor en Libros', dataIndex: 'currentBookValue', width: 130, align: 'right' as const,
       render: (_: any, r: TableRow) => r.isGroup
-        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{Q(r.groupValLib)}</Text>
-        : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{Q(r.currentBookValue)}</Text>,
+        ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{Q(r.groupValLib)}</Text>
+        : <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{Q(r.currentBookValue)}</Text>,
     },
     {
       title: '% Amort.', dataIndex: 'pctAmortizado', width: 78, align: 'center' as const,
       render: (_: any, r: TableRow) => {
         if (r.isGroup) return null
         const pct = r.pctAmortizado ?? 0
-        const color = pct >= 90 ? '#e5484d' : pct >= 50 ? '#ff7f00' : '#2ea172'
+        const color = pct >= 90 ? colors.danger : pct >= 50 ? colors.accent : colors.success
         return <Text style={{ fontSize: 12, color, fontWeight: 600 }}>{pct}%</Text>
       },
     },
@@ -325,15 +327,15 @@ export default function ReporteActivosFijosPage() {
       title: 'Fecha de Baja', dataIndex: 'disposedAt', width: 105,
       render: (_: any, r: TableRow) => r.isGroup ? null
         : r.disposedAt
-          ? <Text style={{ fontSize: 12, color: '#e5484d' }}>{dayjs(r.disposedAt).format('DD/MM/YYYY')}</Text>
+          ? <Text style={{ fontSize: 12, color: colors.danger }}>{dayjs(r.disposedAt).format('DD/MM/YYYY')}</Text>
           : <Text type="secondary" style={{ fontSize: 11 }}>—</Text>,
     },
     {
       title: 'Valor de Baja/Venta', dataIndex: 'disposalValue', width: 140, align: 'right' as const,
       render: (_: any, r: TableRow) => r.isGroup
-        ? (r.groupBajaValor ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#e5484d' }}>{Q(r.groupBajaValor)}</Text> : null)
+        ? (r.groupBajaValor ? <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.danger }}>{Q(r.groupBajaValor)}</Text> : null)
         : r.disposalValue
-          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#e5484d' }}>{Q(r.disposalValue)}</Text>
+          ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.danger }}>{Q(r.disposalValue)}</Text>
           : <Text type="secondary" style={{ fontSize: 11 }}>—</Text>,
     },
   ]
@@ -353,20 +355,20 @@ export default function ReporteActivosFijosPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <AppstoreOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <AppstoreOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Reporte de Activos Fijos</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Reporte de Activos Fijos</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               Generado el {dayjs().format('DD/MM/YYYY HH:mm')} · {filtered.length} activos
             </Text>
           </div>
         </div>
         <Space className="no-print" wrap>
-          <Button icon={<FileExcelOutlined />} style={{ color: '#2ea172', borderColor: '#2ea172' }}
+          <Button icon={<FileExcelOutlined />} style={{ color: colors.success, borderColor: colors.success }}
             onClick={handleExcel}>
             Excel
           </Button>
-          <Button icon={<FilePdfOutlined />} style={{ color: '#e5484d', borderColor: '#e5484d' }}
+          <Button icon={<FilePdfOutlined />} style={{ color: colors.danger, borderColor: colors.danger }}
             onClick={() => window.print()}>
             PDF
           </Button>
@@ -381,52 +383,52 @@ export default function ReporteActivosFijosPage() {
         <Col xs={12} sm={8} lg={4}>
           <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
             <Statistic
-              title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Total activos</Text>}
+              title={<Text style={{ fontSize: 11, color: colors.muted }}>Total activos</Text>}
               value={kpi.totalActivos}
-              valueStyle={{ fontSize: 20, color: '#1faec2' }}
+              valueStyle={{ fontSize: 20, color: colors.action }}
             />
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>{kpi.countActivos} en operación</Text>
+            <Text style={{ fontSize: 11, color: colors.muted }}>{kpi.countActivos} en operación</Text>
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
           <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
             <Statistic
-              title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Costo original</Text>}
+              title={<Text style={{ fontSize: 11, color: colors.muted }}>Costo original</Text>}
               value={kpi.totalCosto} precision={2} prefix="Q"
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
-              valueStyle={{ fontSize: 16, color: '#1faec2' }}
+              valueStyle={{ fontSize: 16, color: colors.action }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
           <Card size="small" style={{ borderLeft: '4px solid #ff7f00' }}>
             <Statistic
-              title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Dep. acumulada</Text>}
+              title={<Text style={{ fontSize: 11, color: colors.muted }}>Dep. acumulada</Text>}
               value={kpi.totalDepAcum} precision={2} prefix="Q"
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
-              valueStyle={{ fontSize: 16, color: '#ff7f00' }}
+              valueStyle={{ fontSize: 16, color: colors.accent }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
           <Card size="small" style={{ borderLeft: '4px solid #2ea172' }}>
             <Statistic
-              title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Valor en libros</Text>}
+              title={<Text style={{ fontSize: 11, color: colors.muted }}>Valor en libros</Text>}
               value={kpi.totalValLib} precision={2} prefix="Q"
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
-              valueStyle={{ fontSize: 16, color: '#2ea172' }}
+              valueStyle={{ fontSize: 16, color: colors.success }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
           <Card size="small" style={{ borderLeft: '4px solid #2f54eb' }}>
             <Statistic
-              title={<Text style={{ fontSize: 11, color: '#6b7280' }}>Dep. mensual en curso</Text>}
+              title={<Text style={{ fontSize: 11, color: colors.muted }}>Dep. mensual en curso</Text>}
               value={kpi.depMensual} precision={2} prefix="Q"
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
-              valueStyle={{ fontSize: 16, color: '#2f54eb' }}
+              valueStyle={{ fontSize: 16, color: colors.ink }}
             />
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>
+            <Text style={{ fontSize: 11, color: colors.muted }}>
               Anual: Q {(kpi.depMensual * 12).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
             </Text>
           </Card>
@@ -436,14 +438,14 @@ export default function ReporteActivosFijosPage() {
       {/* Baja card (sólo si hay bajas) */}
       {kpi.totalBajas > 0 && (
         <div style={{
-          background: '#fff1f0', border: '1px solid #f8c9cb', borderRadius: 8,
+          background: colors.dangerSoft, border: '1px solid #f8c9cb', borderRadius: 8,
           padding: '10px 16px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16,
         }}>
-          <Text style={{ fontSize: 12, color: '#e5484d', fontWeight: 600 }}>
+          <Text style={{ fontSize: 12, color: colors.danger, fontWeight: 600 }}>
             Bajas / Ventas: {kpi.totalBajas} activos
           </Text>
           <Divider type="vertical" />
-          <Text style={{ fontSize: 12, color: '#e5484d' }}>
+          <Text style={{ fontSize: 12, color: colors.danger }}>
             Valor recuperado: <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{Q(kpi.totalBajaValor)}</Text>
           </Text>
         </div>
@@ -453,9 +455,9 @@ export default function ReporteActivosFijosPage() {
       <div className="no-print" style={{
         display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center',
         marginBottom: 16, padding: '10px 14px',
-        background: '#fafbfc', border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8,
+        background: colors.neutralSoft, border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8,
       }}>
-        <FilterOutlined style={{ color: '#6b7280' }} />
+        <FilterOutlined style={{ color: colors.muted }} />
         <Select allowClear placeholder="Estado" size="small" style={{ width: 130 }}
           value={filtroEstado} onChange={setFiltroEstado}
           options={[
@@ -505,27 +507,27 @@ export default function ReporteActivosFijosPage() {
         style={{ border: '1px solid rgba(10,10,10,0.08)', borderRadius: 8, overflow: 'hidden' }}
         summary={() => (
           <Table.Summary fixed>
-            <Table.Summary.Row style={{ background: '#fafbfc' }}>
+            <Table.Summary.Row style={{ background: colors.neutralSoft }}>
               {/* cols 0-6: N.º | Nombre | Clase | C.Costo | C.Beneficio | Estado | Fecha Adq. */}
               <Table.Summary.Cell index={0} colSpan={7}>
-                <Text strong style={{ color: '#1faec2', fontSize: 12 }}>
+                <Text strong style={{ color: colors.action, fontSize: 12 }}>
                   TOTAL GENERAL — {filtered.length} activos
                 </Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={7} align="right">
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{Q(grandTotal.costo)}</Text>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{Q(grandTotal.costo)}</Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={8} align="right">
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#ff7f00' }}>{Q(grandTotal.depAcum)}</Text>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.accent }}>{Q(grandTotal.depAcum)}</Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={9} align="right">
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>{Q(grandTotal.valLib)}</Text>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success }}>{Q(grandTotal.valLib)}</Text>
               </Table.Summary.Cell>
               {/* cols 10-12: % Amort | Dep. Mensual | Fecha de Baja */}
               <Table.Summary.Cell index={10} colSpan={3} />
               <Table.Summary.Cell index={13} align="right">
                 {grandTotal.bajaValor > 0 && (
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#e5484d' }}>{Q(grandTotal.bajaValor)}</Text>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.danger }}>{Q(grandTotal.bajaValor)}</Text>
                 )}
               </Table.Summary.Cell>
             </Table.Summary.Row>
@@ -564,8 +566,7 @@ export default function ReporteActivosFijosPage() {
           </Form.Item>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <Button onClick={() => { setShowEmail(false); emailForm.resetFields() }}>Cancelar</Button>
-            <Button type="primary" htmlType="submit" icon={<MailOutlined />}
-              style={{ background: '#1faec2' }}>
+            <Button type="primary" htmlType="submit" icon={<MailOutlined />}>
               Abrir correo
             </Button>
           </div>

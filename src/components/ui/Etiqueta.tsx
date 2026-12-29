@@ -28,7 +28,7 @@ export function Etiqueta({ color, icon, onClick, style, children }: {
   color?: string
   icon?: ReactNode
   onClick?: MouseEventHandler<HTMLSpanElement>
-  /** Solo se respetan el cursor y los márgenes; el color lo pone el estándar. */
+  /** Solo se respetan el cursor, los márgenes y el ajuste de línea; el color lo pone el estándar. */
   style?: CSSProperties
   children?: ReactNode
 }) {
@@ -36,14 +36,17 @@ export function Etiqueta({ color, icon, onClick, style, children }: {
   const conservar: CSSProperties = {
     cursor: style?.cursor ?? (onClick ? 'pointer' : undefined),
     marginLeft: style?.marginLeft, marginRight: style?.marginRight, marginInlineEnd: style?.marginInlineEnd,
-    maxWidth: style?.maxWidth, verticalAlign: style?.verticalAlign,
+    maxWidth: style?.maxWidth ?? (style?.whiteSpace ? '100%' : undefined), verticalAlign: style?.verticalAlign,
   }
   // El ícono (por ejemplo el <Spin /> de «Procesando») se conserva en gris en los dos casos.
   const icono = icon ? <span aria-hidden="true" style={{ color: colors.muted, display: 'inline-flex' }}>{icon}</span> : null
+  // Las etiquetas no se parten; si la pantalla pide que el texto se acomode
+  // (avisos largos, incidencias), se respeta para que no se salga de la tarjeta.
+  const texto = style?.whiteSpace ? <span style={{ whiteSpace: style.whiteSpace, minWidth: 0 }}>{children}</span> : children
   if (tono) {
     return (
       <span onClick={onClick} style={{ display: 'inline-flex', ...conservar }}>
-        <EstadoPunto tono={tono}>{icono}{children}</EstadoPunto>
+        <EstadoPunto tono={tono}>{icono}{texto}</EstadoPunto>
       </span>
     )
   }
@@ -51,7 +54,7 @@ export function Etiqueta({ color, icon, onClick, style, children }: {
     <span onClick={onClick} style={{ display: 'inline-flex', ...conservar }}>
       <EtiquetaNeutra>
         {icono}
-        {children}
+        {texto}
       </EtiquetaNeutra>
     </span>
   )

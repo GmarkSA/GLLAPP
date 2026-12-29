@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Card, Table, Select, Space, Typography, Tag, Input,
+  Card, Table, Select, Space, Typography, Input,
   Button, InputNumber, message, Popconfirm, Pagination,
 } from 'antd'
 import {
@@ -15,6 +15,8 @@ import {
 } from '../../api/reportes'
 import { postAsiento, deleteAsiento } from '../../api/asientos'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -38,7 +40,7 @@ const fmtQ = (n: number) =>
   n === 0 ? '—' : `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const STATUS_COLOR: Record<string, string> = {
-  posted: '#2ea172',
+  posted: colors.success,
   draft:  'orange',
   void:   'red',
 }
@@ -145,10 +147,10 @@ export default function LibroDiarioPage() {
           return (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <Text strong style={{ color: '#1faec2', fontVariantNumeric: 'tabular-nums', fontSize: 12, whiteSpace: 'nowrap' }}>
+                <Text strong style={{ color: colors.action, fontVariantNumeric: 'tabular-nums', fontSize: 12, whiteSpace: 'nowrap' }}>
                   {e.entryNumber}
                 </Text>
-                <Text style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>
+                <Text style={{ fontSize: 12, color: colors.muted, whiteSpace: 'nowrap' }}>
                   {dayjs(e.entryDate).format('DD/MM/YYYY')}
                 </Text>
                 <Text style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -159,8 +161,8 @@ export default function LibroDiarioPage() {
                 )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                <Tag style={{ margin: 0 }}>{TYPE_LABEL[e.type] ?? e.type}</Tag>
-                <Tag color={STATUS_COLOR[e.status] ?? 'default'} style={{ margin: 0 }}>{e.status}</Tag>
+                <Etiqueta style={{ margin: 0 }}>{TYPE_LABEL[e.type] ?? e.type}</Etiqueta>
+                <Etiqueta color={STATUS_COLOR[e.status] ?? 'default'} style={{ margin: 0 }}>{e.status}</Etiqueta>
                 {e.status === 'draft' && (
                   <Button size="small" type="primary" ghost icon={<CheckCircleOutlined />}
                     loading={posting === e.id} onClick={() => handlePost(e.id)}>
@@ -185,12 +187,12 @@ export default function LibroDiarioPage() {
           )
         }
         if (row._type === 'total') {
-          return <Text strong style={{ fontSize: 11, color: '#374151' }}>Totales</Text>
+          return <Text strong style={{ fontSize: 11, color: colors.inkSoft }}>Totales</Text>
         }
         const l = row.line
         return (
           <span>
-            <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280', marginRight: 6 }}>{l.accountCode}</Text>
+            <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted, marginRight: 6 }}>{l.accountCode}</Text>
             <Text style={{ fontSize: 12 }}>{l.accountName}</Text>
           </span>
         )
@@ -212,7 +214,7 @@ export default function LibroDiarioPage() {
         const v = row._type === 'total' ? row.entry.totalDebit : row.line.debit
         return (
           <Text strong={row._type === 'total'}
-            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#1faec2' : '#bbb' }}>
+            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.action : colors.muted2 }}>
             {fmtQ(v)}
           </Text>
         )
@@ -226,7 +228,7 @@ export default function LibroDiarioPage() {
         const v = row._type === 'total' ? row.entry.totalCredit : row.line.credit
         return (
           <Text strong={row._type === 'total'}
-            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#2ea172' : '#bbb' }}>
+            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.success : colors.muted2 }}>
             {fmtQ(v)}
           </Text>
         )
@@ -240,14 +242,14 @@ export default function LibroDiarioPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <FileTextOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <FileTextOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Libro Diario</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Libro Diario</Title>
             <Text type="secondary">Registro cronológico de asientos contables</Text>
           </div>
         </div>
         <Space align="center">
-          <Text style={{ fontSize: 12, color: '#555' }}>Folio:</Text>
+          <Text style={{ fontSize: 12, color: colors.inkSoft }}>Folio:</Text>
           <InputNumber
             min={1}
             value={folio}
@@ -266,7 +268,7 @@ export default function LibroDiarioPage() {
             icon={<FilePdfOutlined />}
             loading={exporting === 'pdf'}
             onClick={() => handleExport('pdf')}
-            style={{ color: '#e5484d', borderColor: '#e5484d' }}
+            style={{ color: colors.danger, borderColor: colors.danger }}
           >
             Exportar PDF
           </Button>
@@ -307,20 +309,20 @@ export default function LibroDiarioPage() {
               Actualizar
             </Button>
           </Space>
-          <Space split={<span style={{ color: '#e2e8f0' }}>|</span>} size={16}>
+          <Space split={<span style={{ color: colors.borderStrong }}>|</span>} size={16}>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Asientos </Text>
-              <Text strong style={{ fontSize: 13, color: '#374151' }}>{total}</Text>
+              <Text strong style={{ fontSize: 13, color: colors.inkSoft }}>{total}</Text>
             </span>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Debe </Text>
-              <Text strong style={{ fontSize: 13, color: '#1faec2' }}>
+              <Text strong style={{ fontSize: 13, color: colors.action }}>
                 Q {totalDebit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </span>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Haber </Text>
-              <Text strong style={{ fontSize: 13, color: '#2ea172' }}>
+              <Text strong style={{ fontSize: 13, color: colors.success }}>
                 Q {totalCredit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </span>
