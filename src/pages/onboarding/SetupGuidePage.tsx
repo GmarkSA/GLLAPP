@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, Progress, Spin, Tag, Typography } from 'antd'
+import { Button, Progress, Spin, Typography } from 'antd'
 import {
   CheckCircleFilled,
   BankOutlined,
@@ -23,6 +23,8 @@ import { useAuthStore } from '../../store/authStore'
 import { getBillingState } from '../../api/billing'
 import { useEffect, useState } from 'react'
 import { useDispositivo } from '../../hooks/useMediaQuery'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -90,7 +92,7 @@ export default function SetupGuidePage() {
 
       {/* Header */}
       <div style={{ marginBottom: 32 }}>
-        <Title level={3} style={{ margin: 0, color: '#0a0a0a' }}>
+        <Title level={3} style={{ margin: 0, color: colors.ink }}>
           Configura tu empresa
         </Title>
         <Text type="secondary" style={{ fontSize: 14 }}>
@@ -99,16 +101,16 @@ export default function SetupGuidePage() {
 
         <div style={{ marginTop: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-            <Text style={{ fontSize: 13, fontWeight: 600, color: '#0a0a0a' }}>
+            <Text style={{ fontSize: 13, fontWeight: 600, color: colors.ink }}>
               Progreso de configuración
             </Text>
-            <Text style={{ fontSize: 13, color: '#6b7280' }}>
+            <Text style={{ fontSize: 13, color: colors.muted }}>
               {completedCount} de {steps.length} pasos
             </Text>
           </div>
           <Progress
             percent={completionPercent}
-            strokeColor="#1faec2"
+            strokeColor={colors.action}
             trailColor="rgba(10,10,10,0.08)"
             showInfo={false}
             strokeWidth={8}
@@ -119,7 +121,7 @@ export default function SetupGuidePage() {
 
       {/* Sección: Configuración base */}
       <div style={{ marginBottom: 8 }}>
-        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#9aa1ab', textTransform: 'uppercase' }}>
+        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: colors.muted2, textTransform: 'uppercase' }}>
           Configuración base
         </Text>
       </div>
@@ -134,7 +136,7 @@ export default function SetupGuidePage() {
 
       {/* Sección: Conoce Lucía — tours por módulo (no cuentan para el progreso; se repiten cuando se quiera) */}
       <div style={{ marginBottom: 8 }}>
-        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#9aa1ab', textTransform: 'uppercase' }}>
+        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: colors.muted2, textTransform: 'uppercase' }}>
           Conoce Lucía — recorridos de menos de un minuto
         </Text>
       </div>
@@ -142,17 +144,17 @@ export default function SetupGuidePage() {
         {MODULE_TOURS.map(t => {
           const visto = isTourSeen(userId, t.key)
           return (
-            <div key={t.key} style={{ padding: '16px 20px', borderRadius: 10, border: `2px solid ${visto ? '#bbf7d0' : 'rgba(10,10,10,0.08)'}`, background: visto ? '#f0fdf4' : '#fff', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: visto ? '#2ea172' : '#1faec2' }}>
+            <div key={t.key} style={{ padding: '16px 20px', borderRadius: 10, border: `2px solid ${visto ? colors.successSoft : 'rgba(10,10,10,0.08)'}`, background: visto ? colors.successSoft : colors.surface, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: visto ? colors.success : colors.action }}>
                 <PlayCircleOutlined style={{ fontSize: 20 }} />
-                <span style={{ fontWeight: 700, fontSize: 13, color: '#0a0a0a' }}>Tour de {t.name}</span>
-                <span style={{ marginLeft: 'auto', fontSize: 11, color: '#6b7280' }}>{t.steps.length} paradas · ~{t.seconds} s</span>
+                <span style={{ fontWeight: 700, fontSize: 13, color: colors.ink }}>Tour de {t.name}</span>
+                <span style={{ marginLeft: 'auto', fontSize: 11, color: colors.muted }}>{t.steps.length} paradas · ~{t.seconds} s</span>
               </div>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>{t.summary}</div>
+              <div style={{ fontSize: 12, color: colors.muted }}>{t.summary}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-                {visto && <Tag style={{ background: '#dcfce7', borderColor: '#bbf7d0', color: '#15803d', fontWeight: 600, fontSize: 11 }}>Visto</Tag>}
+                {visto && <Etiqueta style={{ background: colors.successSoft, borderColor: colors.successSoft, color: colors.success, fontWeight: 600, fontSize: 11 }}>Visto</Etiqueta>}
                 <Button type={visto ? 'link' : 'primary'} size="small" onClick={() => abrirTour(t.key)}
-                  style={visto ? { color: '#2ea172', padding: '0 2px', fontSize: 12 } : { background: '#1faec2', borderColor: '#1faec2', fontWeight: 600 }}>
+                  style={visto ? { color: colors.success, padding: '0 2px', fontSize: 12 } : { fontWeight: 600 }}>
                   {visto ? 'Repetir tour' : 'Iniciar tour →'}
                 </Button>
               </div>
@@ -163,7 +165,7 @@ export default function SetupGuidePage() {
 
       {/* Sección: Datos maestros */}
       <div style={{ marginBottom: 8 }}>
-        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#9aa1ab', textTransform: 'uppercase' }}>
+        <Text style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: colors.muted2, textTransform: 'uppercase' }}>
           Datos maestros
         </Text>
       </div>
@@ -177,7 +179,7 @@ export default function SetupGuidePage() {
         borderTop: '1px solid rgba(10,10,10,0.06)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       }}>
-        <Button type="link" style={{ color: '#9aa1ab', padding: 0 }} onClick={() => navigate('/dashboard')}>
+        <Button type="link" style={{ color: colors.muted2, padding: 0 }} onClick={() => navigate('/dashboard')}>
           {/* Si la configuración base (1-6) ya está completa, lo único pendiente son datos maestros */}
           {steps.slice(0, 6).every(s => s.done) ? 'Continuar sin crear datos maestros' : 'Continuar sin configurar'}
         </Button>
@@ -186,7 +188,6 @@ export default function SetupGuidePage() {
             <Button
               type="primary"
               icon={<CrownOutlined />}
-              style={{ background: '#1faec2', borderColor: '#1faec2' }}
               onClick={() => navigate('/configuracion/suscripcion')}
             >
               ¡Configuración lista! Elegir mi plan →
@@ -194,7 +195,6 @@ export default function SetupGuidePage() {
           ) : (
             <Button
               type="primary"
-              style={{ background: '#2ea172', borderColor: '#2ea172' }}
               onClick={() => navigate('/dashboard')}
             >
               ¡Lista para operar! → Ir al Dashboard
@@ -216,10 +216,10 @@ function renderCard(
 ) {
   const isCurrent = !step.done && step === nextPending
 
-  let borderColor = 'rgba(10,10,10,0.08)'
-  let background  = '#fafbfc'
-  if (step.done)    { borderColor = '#bbf7d0'; background = '#f0fdf4' }
-  if (isCurrent)    { borderColor = '#1faec2'; background = '#fff' }
+  let borderColor: string = 'rgba(10,10,10,0.08)'
+  let background: string = colors.neutralSoft
+  if (step.done)    { borderColor = colors.successSoft; background = colors.successSoft }
+  if (isCurrent)    { borderColor = colors.action; background = colors.surface }
 
   return (
     <div
@@ -240,32 +240,32 @@ function renderCard(
       {step.done ? (
         <CheckCircleFilled style={{
           position: 'absolute', top: 14, right: 14,
-          fontSize: 18, color: '#2ea172',
+          fontSize: 18, color: colors.success,
         }} />
       ) : (
         <div style={{
           position: 'absolute', top: 14, right: 14,
           width: 22, height: 22, borderRadius: '50%',
-          background: isCurrent ? '#1faec2' : 'rgba(10,10,10,0.10)',
+          background: isCurrent ? colors.action : 'rgba(10,10,10,0.10)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 11, fontWeight: 700,
-          color: isCurrent ? '#fff' : '#9aa1ab',
+          color: isCurrent ? colors.surface : colors.muted2,
         }}>
           {step.num}
         </div>
       )}
 
       {/* Ícono */}
-      <div style={{ color: step.done ? '#2ea172' : isCurrent ? '#1faec2' : '#9aa1ab' }}>
+      <div style={{ color: step.done ? colors.success : isCurrent ? colors.action : colors.muted2 }}>
         {STEP_ICONS[step.id]}
       </div>
 
       {/* Título + desc */}
       <div>
-        <div style={{ fontWeight: 700, fontSize: 13, color: '#0a0a0a', marginBottom: 4 }}>
+        <div style={{ fontWeight: 700, fontSize: 13, color: colors.ink, marginBottom: 4 }}>
           {step.label}
         </div>
-        <div style={{ fontSize: 12, color: '#6b7280', lineHeight: '1.5' }}>
+        <div style={{ fontSize: 12, color: colors.muted, lineHeight: '1.5' }}>
           {step.desc}
         </div>
       </div>
@@ -273,22 +273,22 @@ function renderCard(
       {/* Footer */}
       <div style={{ marginTop: 'auto', paddingTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
         {step.done && !step.skipped && (
-          <Tag style={{
-            background: '#dcfce7', borderColor: '#bbf7d0',
-            color: '#15803d', fontWeight: 600, fontSize: 11,
+          <Etiqueta style={{
+            background: colors.successSoft, borderColor: colors.successSoft,
+            color: colors.success, fontWeight: 600, fontSize: 11,
           }}>
             Completado
-          </Tag>
+          </Etiqueta>
         )}
         {step.done && step.skipped && (
-          <Tag style={{ background: '#f3f4f6', borderColor: '#e5e7eb', color: '#6b7280', fontWeight: 600, fontSize: 11 }}>
+          <Etiqueta style={{ background: colors.neutralSoft, borderColor: colors.borderStrong, color: colors.muted, fontWeight: 600, fontSize: 11 }}>
             Omitido por ahora
-          </Tag>
+          </Etiqueta>
         )}
         {!step.done && step.hint && (
-          <Tag style={{ background: '#eff6ff', borderColor: '#bfdbfe', color: '#1d4ed8', fontWeight: 600, fontSize: 11 }}>
+          <Etiqueta style={{ background: colors.actionSoft, borderColor: colors.border, color: colors.actionText, fontWeight: 600, fontSize: 11 }}>
             {step.hint}
-          </Tag>
+          </Etiqueta>
         )}
         {step.route && (
           <Button
@@ -296,8 +296,8 @@ function renderCard(
             size="small"
             icon={!isCurrent ? <ArrowRightOutlined style={{ fontSize: 11 }} /> : undefined}
             style={isCurrent
-              ? { background: '#1faec2', borderColor: '#1faec2', fontWeight: 600 }
-              : { color: step.done ? '#2ea172' : '#9aa1ab', padding: '0 2px', fontSize: 12 }
+              ? { fontWeight: 600 }
+              : { color: step.done ? colors.success : colors.muted2, padding: '0 2px', fontSize: 12 }
             }
             onClick={() => goTo(step)}
           >
@@ -305,12 +305,12 @@ function renderCard(
           </Button>
         )}
         {!step.done && step.confirmable && (
-          <Button size="small" type="link" style={{ color: '#2ea172', padding: '0 2px', fontSize: 12, fontWeight: 600 }} onClick={() => actions.confirm(step)}>
+          <Button size="small" type="link" style={{ color: colors.success, padding: '0 2px', fontSize: 12, fontWeight: 600 }} onClick={() => actions.confirm(step)}>
             Confirmar ✓
           </Button>
         )}
         {!step.done && step.skippable && (
-          <Button size="small" type="text" style={{ color: '#9aa1ab', padding: '0 4px', fontSize: 12, marginLeft: 'auto' }} onClick={() => actions.skip(step)}>
+          <Button size="small" type="text" style={{ color: colors.muted2, padding: '0 4px', fontSize: 12, marginLeft: 'auto' }} onClick={() => actions.skip(step)}>
             Omitir por ahora
           </Button>
         )}

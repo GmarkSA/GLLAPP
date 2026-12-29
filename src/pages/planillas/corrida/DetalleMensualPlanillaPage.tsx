@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, Button, Card, Space, Spin, Table, Tabs, Tag, Tooltip, Typography } from 'antd'
+import { Alert, Button, Card, Space, Spin, Table, Tabs, Tooltip, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { ArrowLeftOutlined, FileTextOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import {
@@ -8,9 +8,11 @@ import {
   type DetalleMensualPlanilla, type EmpleadoDetalleMensual, type NomenclaturaLinea,
 } from '../../../api/planillas-corrida'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const fmtQ = (n: number) => Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -30,7 +32,7 @@ export default function DetalleMensualPlanillaPage() {
     setLoading(true); setError(null)
     getDetalleMensualPlanilla(Number(anio), Number(mes))
       .then(setData)
-      .catch(e => setError(e?.response?.data?.message || 'Error cargando el detalle mensual'))
+      .catch(e => setError(mensajeDeError(e, 'No se pudo cargar el detalle mensual')))
       .finally(() => setLoading(false))
   }, [anio, mes])
 
@@ -47,7 +49,7 @@ export default function DetalleMensualPlanillaPage() {
     { title: 'Empleado', key: 'empleado', fixed: 'left', width: 130, render: (_, e) => (
       <div>
         <Text strong style={{ fontSize: 11, color: NAVY }}>{e.empleadoNombre}</Text>
-        <div style={{ fontSize: 10, color: '#8c8c8c' }}>{e.empleadoCodigo}</div>
+        <div style={{ fontSize: 10, color: colors.muted }}>{e.empleadoCodigo}</div>
       </div>
     ) },
     { title: th('Días', 'Días trabajados en el mes'), dataIndex: 'dias', width: 45, align: 'right', render: v => <span style={{ fontFamily: 'monospace', fontSize: 11 }}>{v}</span> },
@@ -55,20 +57,20 @@ export default function DetalleMensualPlanillaPage() {
     { title: th('Bonif.', 'Bonificación incentivo (Dto. 78-89)'), dataIndex: 'bonificacion', width: 60, align: 'right', render: v => fmtCell(v) },
     { title: th('Comis.', 'Comisiones y otros ingresos'), dataIndex: 'comisiones', width: 65, align: 'right', render: v => fmtCell(v) },
     { title: th('H.Extra', 'Monto de horas extra'), dataIndex: 'montoHorasExtra', width: 65, align: 'right', render: v => fmtCell(v) },
-    { title: th('IGSS-P', 'Cuota patronal IGSS + INTECAP + IRTRA'), dataIndex: 'igssPatronal', width: 65, align: 'right', render: v => fmtCell(v, '#8c8c8c') },
-    { title: th('IGSS-L', 'Cuota laboral IGSS (retenida al empleado)'), dataIndex: 'igssLaboral', width: 65, align: 'right', render: v => fmtCell(v, '#cf1322') },
-    { title: th('ISR', 'Retención ISR'), dataIndex: 'isrEmpleados', width: 60, align: 'right', render: v => fmtCell(v, '#cf1322') },
-    { title: th('Otras', 'Otras deducciones (anticipos, etc.)'), dataIndex: 'otrasDeducciones', width: 60, align: 'right', render: v => fmtCell(v, '#cf1322') },
-    { title: th('P.Agui', 'Provisión mensual de aguinaldo (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionAguinaldo', width: 62, align: 'right', render: v => fmtCell(v, '#8c8c8c') },
-    { title: th('P.B14', 'Provisión mensual de Bono 14 (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionBono14', width: 60, align: 'right', render: v => fmtCell(v, '#8c8c8c') },
-    { title: th('P.Vac', 'Provisión mensual de vacaciones (15 días÷12 meses) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionVacaciones', width: 60, align: 'right', render: v => fmtCell(v, '#8c8c8c') },
-    { title: th('P.Ind', 'Provisión mensual de indemnización (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionIndemnizacion', width: 60, align: 'right', render: v => fmtCell(v, '#8c8c8c') },
+    { title: th('IGSS-P', 'Cuota patronal IGSS + INTECAP + IRTRA'), dataIndex: 'igssPatronal', width: 65, align: 'right', render: v => fmtCell(v, colors.muted) },
+    { title: th('IGSS-L', 'Cuota laboral IGSS (retenida al empleado)'), dataIndex: 'igssLaboral', width: 65, align: 'right', render: v => fmtCell(v, colors.danger) },
+    { title: th('ISR', 'Retención ISR'), dataIndex: 'isrEmpleados', width: 60, align: 'right', render: v => fmtCell(v, colors.danger) },
+    { title: th('Otras', 'Otras deducciones (anticipos, etc.)'), dataIndex: 'otrasDeducciones', width: 60, align: 'right', render: v => fmtCell(v, colors.danger) },
+    { title: th('P.Agui', 'Provisión mensual de aguinaldo (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionAguinaldo', width: 62, align: 'right', render: v => fmtCell(v, colors.muted) },
+    { title: th('P.B14', 'Provisión mensual de Bono 14 (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionBono14', width: 60, align: 'right', render: v => fmtCell(v, colors.muted) },
+    { title: th('P.Vac', 'Provisión mensual de vacaciones (15 días÷12 meses) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionVacaciones', width: 60, align: 'right', render: v => fmtCell(v, colors.muted) },
+    { title: th('P.Ind', 'Provisión mensual de indemnización (salario ÷ 12) — contabilizada en la póliza de la 2da quincena'), dataIndex: 'provisionIndemnizacion', width: 60, align: 'right', render: v => fmtCell(v, colors.muted) },
     { title: th('Deveng.', 'Total devengado del mes'), dataIndex: 'totalDevengado', width: 78, align: 'right', render: v => fmtCell(v, undefined, true) },
-    { title: th('Neto', 'Neto a pagar del mes'), dataIndex: 'netoAPagar', width: 82, align: 'right', render: v => fmtCell(v, '#389e0d', true) },
+    { title: th('Neto', 'Neto a pagar del mes'), dataIndex: 'netoAPagar', width: 82, align: 'right', render: v => fmtCell(v, colors.success, true) },
   ]
 
   const columnasNomenclatura: ColumnsType<NomenclaturaLinea> = [
-    { title: 'Cuenta', key: 'cuenta', width: 260, render: (_, l) => <Text style={{ fontSize: 12 }}><Text style={{ fontFamily: 'monospace', color: '#8c8c8c' }}>{l.accountCode}</Text> {l.accountName}</Text> },
+    { title: 'Cuenta', key: 'cuenta', width: 260, render: (_, l) => <Text style={{ fontSize: 12 }}><Text style={{ fontFamily: 'monospace', color: colors.muted }}>{l.accountCode}</Text> {l.accountName}</Text> },
     { title: 'Centro', key: 'centro', render: (_, l) => (
       <Text type="secondary" style={{ fontSize: 11 }}>
         {[l.centroCostoNombre, l.centroBeneficioNombre].filter(Boolean).join(' · ') || '—'}
@@ -96,11 +98,11 @@ export default function DetalleMensualPlanillaPage() {
         {data && (
           <Space>
             {data.quincena1 ? (
-              <Tag color={ESTADO_COLOR[data.quincena1.estado]} style={{ fontSize: 10 }}>1ra quincena: {data.quincena1.estado}</Tag>
-            ) : <Tag style={{ fontSize: 10 }}>1ra quincena: no creada</Tag>}
+              <Etiqueta color={ESTADO_COLOR[data.quincena1.estado]} style={{ fontSize: 10 }}>1ra quincena: {data.quincena1.estado}</Etiqueta>
+            ) : <Etiqueta style={{ fontSize: 10 }}>1ra quincena: no creada</Etiqueta>}
             {data.quincena2 ? (
-              <Tag color={ESTADO_COLOR[data.quincena2.estado]} style={{ fontSize: 10 }}>2da quincena: {data.quincena2.estado}</Tag>
-            ) : <Tag style={{ fontSize: 10 }}>2da quincena: no creada</Tag>}
+              <Etiqueta color={ESTADO_COLOR[data.quincena2.estado]} style={{ fontSize: 10 }}>2da quincena: {data.quincena2.estado}</Etiqueta>
+            ) : <Etiqueta style={{ fontSize: 10 }}>2da quincena: no creada</Etiqueta>}
           </Space>
         )}
       </div>
@@ -131,23 +133,23 @@ export default function DetalleMensualPlanillaPage() {
                             </Table.Summary.Cell>
                           )
                           return (
-                            <Table.Summary.Row style={{ background: '#fafafa' }}>
+                            <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                               <Table.Summary.Cell index={0}><Text strong style={{ fontSize: 11 }}>Total</Text></Table.Summary.Cell>
                               <Table.Summary.Cell index={0} align="right"><Text strong style={{ fontFamily: 'monospace', fontSize: 11 }}>{data.totales.dias}</Text></Table.Summary.Cell>
                               {cell(data.totales.sueldoBase)}
                               {cell(data.totales.bonificacion)}
                               {cell(data.totales.comisiones)}
                               {cell(data.totales.montoHorasExtra)}
-                              {cell(data.totales.igssPatronal, '#8c8c8c')}
-                              {cell(data.totales.igssLaboral, '#cf1322')}
-                              {cell(data.totales.isrEmpleados, '#cf1322')}
-                              {cell(data.totales.otrasDeducciones, '#cf1322')}
-                              {cell(data.totales.provisionAguinaldo, '#8c8c8c')}
-                              {cell(data.totales.provisionBono14, '#8c8c8c')}
-                              {cell(data.totales.provisionVacaciones, '#8c8c8c')}
-                              {cell(data.totales.provisionIndemnizacion, '#8c8c8c')}
+                              {cell(data.totales.igssPatronal, colors.muted)}
+                              {cell(data.totales.igssLaboral, colors.danger)}
+                              {cell(data.totales.isrEmpleados, colors.danger)}
+                              {cell(data.totales.otrasDeducciones, colors.danger)}
+                              {cell(data.totales.provisionAguinaldo, colors.muted)}
+                              {cell(data.totales.provisionBono14, colors.muted)}
+                              {cell(data.totales.provisionVacaciones, colors.muted)}
+                              {cell(data.totales.provisionIndemnizacion, colors.muted)}
                               {cell(data.totales.totalDevengado)}
-                              {cell(data.totales.netoAPagar, '#389e0d')}
+                              {cell(data.totales.netoAPagar, colors.success)}
                             </Table.Summary.Row>
                           )
                         }}
@@ -166,7 +168,7 @@ export default function DetalleMensualPlanillaPage() {
                           size="small" rowKey={(_, i) => String(i)} pagination={false}
                           dataSource={data.nomenclatura} columns={columnasNomenclatura}
                           summary={() => (
-                            <Table.Summary.Row style={{ background: '#fafafa' }}>
+                            <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                               <Table.Summary.Cell index={0} colSpan={2}>
                                 <Text strong style={{ fontSize: 12 }}>Total {data.cuadra ? '— cuadra' : '— NO CUADRA'}</Text>
                               </Table.Summary.Cell>

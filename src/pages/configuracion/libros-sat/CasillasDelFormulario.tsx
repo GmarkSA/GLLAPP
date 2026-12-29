@@ -1,8 +1,10 @@
-import { Card, Select, Typography, Tag, Tooltip, Alert } from 'antd'
+import { Card, Select, Typography, Tooltip, Alert } from 'antd'
 import { WarningOutlined } from '@ant-design/icons'
 import {
   CASILLAS_COMPRAS, CASILLAS_VENTAS, type LibroColumn,
 } from '../../../api/libros-sat'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text } = Typography
 
@@ -76,7 +78,7 @@ export function CasillasDelFormulario({
       bodyStyle={{ padding: 0 }}
     >
       <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-        <Text strong style={{ color: '#0a0a0a', fontSize: 14 }}>{titulo}</Text>
+        <Text strong style={{ color: colors.ink, fontSize: 14 }}>{titulo}</Text>
         <br />
         <Text type="secondary" style={{ fontSize: 12 }}>
           En qué renglón del 2237 entra cada columna del libro
@@ -103,8 +105,8 @@ export function CasillasDelFormulario({
       {Object.entries(grupos).map(([grupo, filas]) => (
         <div key={grupo}>
           <div style={{
-            padding: '8px 16px', background: '#1B3A6B',
-            fontSize: 11, fontWeight: 600, letterSpacing: 0.4, color: '#fff',
+            padding: '8px 16px', background: colors.ink,
+            fontSize: 11, fontWeight: 600, letterSpacing: 0.4, color: colors.surface,
             textTransform: 'uppercase',
           }}>
             {grupo}
@@ -118,12 +120,12 @@ export function CasillasDelFormulario({
                   display: 'grid', gridTemplateColumns: '1fr 230px',
                   alignItems: 'center', gap: '0 10px',
                   padding: '7px 16px', borderBottom: '1px solid #f8f8f8',
-                  background: puestas.length ? '#fff' : '#fcfcfd',
+                  background: puestas.length ? colors.surface : colors.neutralSoft,
                 }}
               >
                 <Tooltip title={fila.label}>
                   <Text style={{
-                    fontSize: 12.5, color: puestas.length ? '#0a0a0a' : '#8c8c8c',
+                    fontSize: 12.5, color: puestas.length ? colors.ink : colors.muted,
                     display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   }}>
                     {fila.label}
@@ -159,7 +161,7 @@ export function CasillasDelFormulario({
           Una columna entra en un solo renglón. Sin asignar, el sistema la
           coloca por su nombre o por el código del impuesto — y si no reconoce
           ninguno, el monto queda fuera del formulario.
-          {' '}<Tag style={{ fontSize: 10, margin: 0 }}>{columns.length} columnas</Tag>
+          {' '}<Etiqueta style={{ fontSize: 10, margin: 0 }}>{columns.length} columnas</Etiqueta>
         </Text>
       </div>
     </Card>

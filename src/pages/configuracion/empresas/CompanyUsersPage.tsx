@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   Table, Button, Modal, Select, Space, Popconfirm,
-  message, Typography, Tag, Avatar, Tooltip,
+  message, Typography, Avatar, Tooltip,
 } from 'antd'
 import { PlusOutlined, DeleteOutlined, UserOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -11,12 +11,14 @@ import { useParams } from 'react-router-dom'
 import { companiesApi } from '../../../api/companies'
 import { getUsers, type TenantUser } from '../../../api/usuarios'
 import { useCompanyStore } from '../../../store/companyStore'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
 const COMPANY_ROLES = [
-  { value: 'admin',    label: 'Administrador Empresa', color: '#1faec2' },
-  { value: 'contador', label: 'Contador',              color: '#6b7280' },
+  { value: 'admin',    label: 'Administrador Empresa', color: colors.action },
+  { value: 'contador', label: 'Contador',              color: colors.muted },
   { value: 'usuario',  label: 'Usuario',               color: 'default' },
   { value: 'consulta', label: 'Consulta',              color: 'cyan' },
 ]
@@ -60,8 +62,8 @@ export default function CompanyUsersPage() {
       ])
       setAssignments(Array.isArray(users) ? users : [])
       setTenantUsers(Array.isArray(all) ? all : [])
-    } catch {
-      message.error('Error al cargar usuarios')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los usuarios'))
     } finally {
       setLoading(false)
     }
@@ -81,7 +83,7 @@ export default function CompanyUsersPage() {
       setSelectedUser(null)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al asignar usuario')
+      message.error(mensajeDeError(e, 'No se pudo asignar usuario'))
     } finally {
       setSaving(false)
     }
@@ -93,8 +95,8 @@ export default function CompanyUsersPage() {
       await companiesApi.removeCompanyUser(companyId, userId)
       message.success('Acceso revocado')
       load()
-    } catch {
-      message.error('Error al revocar acceso')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo revocar acceso'))
     }
   }
 
@@ -106,7 +108,7 @@ export default function CompanyUsersPage() {
       message.success('Rol actualizado')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al actualizar rol')
+      message.error(mensajeDeError(e, 'No se pudo actualizar rol'))
     } finally {
       setUpdatingRole(null)
     }
@@ -121,14 +123,14 @@ export default function CompanyUsersPage() {
       key: 'user',
       render: (_: any, r: CompanyUser) => {
         const u = getUser(r.userId)
-        if (!u) return <span style={{ color: '#bbb' }}>{r.userId.slice(0, 8)}…</span>
+        if (!u) return <span style={{ color: colors.muted2 }}>{r.userId.slice(0, 8)}…</span>
         const initials = `${u.firstName?.[0] ?? ''}${u.lastName?.[0] ?? ''}`.toUpperCase()
         return (
           <Space>
-            <Avatar size={28} style={{ background: '#1faec2', fontSize: 11 }}>{initials || <UserOutlined />}</Avatar>
+            <Avatar size={28} style={{ background: colors.action, fontSize: 11 }}>{initials || <UserOutlined />}</Avatar>
             <div>
               <div style={{ fontWeight: 500, fontSize: 13 }}>{u.firstName} {u.lastName}</div>
-              <div style={{ fontSize: 11, color: '#6b7280' }}>{u.email}</div>
+              <div style={{ fontSize: 11, color: colors.muted }}>{u.email}</div>
             </div>
           </Space>
         )
@@ -141,7 +143,7 @@ export default function CompanyUsersPage() {
       render: (_: any, r: CompanyUser) => {
         const u = getUser(r.userId)
         return u
-          ? <Tag color={u.status === 'active' ? 'success' : 'default'}>{u.status}</Tag>
+          ? <Etiqueta color={u.status === 'active' ? 'success' : 'default'}>{u.status}</Etiqueta>
           : null
       },
     },
@@ -152,7 +154,7 @@ export default function CompanyUsersPage() {
       render: (_: any, r: CompanyUser) => {
         const u = getUser(r.userId)
         if (u?.isSuperAdmin) {
-          return <Tag color="#e5484d">Super Admin</Tag>
+          return <Etiqueta color={colors.danger}>Super Admin</Etiqueta>
         }
         const current = roleLabel(r.roleIds)
         return (
@@ -166,7 +168,7 @@ export default function CompanyUsersPage() {
               value: role.value,
               label: (
                 <Space size={4}>
-                  <Tag color={role.color} style={{ margin: 0, fontSize: 11 }}>{role.label}</Tag>
+                  <Etiqueta color={role.color} style={{ margin: 0, fontSize: 11 }}>{role.label}</Etiqueta>
                 </Space>
               ),
             }))}
@@ -188,7 +190,7 @@ export default function CompanyUsersPage() {
   ]
 
   if (!companyId) {
-    return <div style={{ padding: 24, color: '#999' }}>Seleccione una empresa para gestionar sus usuarios.</div>
+    return <div style={{ padding: 24, color: colors.muted2 }}>Seleccione una empresa para gestionar sus usuarios.</div>
   }
 
   return (
@@ -196,17 +198,16 @@ export default function CompanyUsersPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <Title level={4} style={{ margin: 0 }}>
-            <UserOutlined style={{ marginRight: 8, color: '#1faec2' }} />
+            <UserOutlined style={{ marginRight: 8, color: colors.action }} />
             Usuarios — {companyName}
           </Title>
-          <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
             {assignments.length} usuario{assignments.length !== 1 ? 's' : ''} con acceso
           </div>
         </div>
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          style={{ background: '#1faec2' }}
           onClick={() => setModal(true)}
           disabled={availableUsers.length === 0}
         >
@@ -232,13 +233,13 @@ export default function CompanyUsersPage() {
               chevron={false}
               title={u ? `${u.firstName} ${u.lastName}` : `${r.userId.slice(0, 8)}…`}
               subtitle={u?.email}
-              status={u ? <Tag color={u.status === 'active' ? 'success' : 'default'}>{u.status}</Tag> : null}
+              status={u ? <Etiqueta color={u.status === 'active' ? 'success' : 'default'}>{u.status}</Etiqueta> : null}
               extra={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {/* El rol se cambia aquí mismo, como en la tabla; un Super
                       Admin no se toca. */}
                   {u?.isSuperAdmin
-                    ? <Tag color="#e5484d" style={{ margin: 0 }}>Super Admin</Tag>
+                    ? <Etiqueta color={colors.danger} style={{ margin: 0 }}>Super Admin</Etiqueta>
                     : (
                       <Select
                         size="small"
@@ -266,7 +267,7 @@ export default function CompanyUsersPage() {
         onOk={handleAssign}
         confirmLoading={saving}
         okText="Asignar"
-        okButtonProps={{ style: { background: '#1faec2' }, disabled: !selectedUser }}
+        okButtonProps={{ disabled: !selectedUser }}
       >
         <div style={{ marginTop: 16 }}>
           <Select
@@ -282,7 +283,7 @@ export default function CompanyUsersPage() {
             }))}
           />
           {availableUsers.length === 0 && (
-            <div style={{ marginTop: 8, color: '#6b7280', fontSize: 12 }}>
+            <div style={{ marginTop: 8, color: colors.muted, fontSize: 12 }}>
               Todos los usuarios del tenant ya tienen acceso a esta empresa.
             </div>
           )}

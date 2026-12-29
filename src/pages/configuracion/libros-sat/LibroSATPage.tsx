@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Card, Button, Input, Switch, Space, Typography, message,
-  Popconfirm, Tag, Divider, Tooltip, Badge,
+  Popconfirm, Divider, Tooltip, Badge,
 } from 'antd'
 import {
   ArrowUpOutlined, ArrowDownOutlined, BookOutlined, DeleteOutlined,
@@ -14,6 +14,8 @@ import {
   type LibroColumn, type LibroSATConfig,
 } from '../../../api/libros-sat'
 import { getTaxes, type Tax } from '../../../api/impuestos'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -68,7 +70,7 @@ function ColumnsEditor({
       {/* Header */}
       <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(10,10,10,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <Text strong style={{ color: '#0a0a0a', fontSize: 14 }}>{title}</Text>
+          <Text strong style={{ color: colors.ink, fontSize: 14 }}>{title}</Text>
           <br />
           <Text type="secondary" style={{ fontSize: 12 }}>{subtitle}</Text>
         </div>
@@ -81,7 +83,7 @@ function ColumnsEditor({
       <div style={{
         display: 'grid', gridTemplateColumns: '44px 150px 1fr 56px 36px',
         alignItems: 'center', gap: '0 8px',
-        padding: '6px 16px', background: '#fafbfc', borderBottom: '1px solid rgba(10,10,10,0.08)',
+        padding: '6px 16px', background: colors.neutralSoft, borderBottom: '1px solid rgba(10,10,10,0.08)',
       }}>
         <div />
         <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Clave</Text>
@@ -98,7 +100,7 @@ function ColumnsEditor({
             display: 'grid', gridTemplateColumns: '44px 150px 1fr 56px 36px',
             alignItems: 'center', gap: '0 8px',
             padding: '9px 16px', borderBottom: '1px solid #f8f8f8',
-            background: col.isActive ? '#fff' : '#fafbfc',
+            background: col.isActive ? colors.surface : colors.neutralSoft,
             opacity: col.isActive ? 1 : 0.55,
             transition: 'opacity 0.2s',
           }}
@@ -132,13 +134,13 @@ function ColumnsEditor({
               : 'Sin impuestos vinculados — revisa que algún impuesto tenga esta clave asignada'
           }>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Tag style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, maxWidth: 104, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+              <Etiqueta style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, maxWidth: 104, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                 {col.key}
-              </Tag>
+              </Etiqueta>
               <Badge
                 count={taxCounts[col.key] ?? 0}
                 showZero
-                style={{ backgroundColor: taxCounts[col.key] ? '#2ea172' : '#d9d9d9', fontSize: 10, boxShadow: 'none' }}
+                style={{ backgroundColor: taxCounts[col.key] ? colors.success : colors.borderStrong, fontSize: 10, boxShadow: 'none' }}
                 size="small"
               />
             </span>
@@ -171,20 +173,20 @@ function ColumnsEditor({
       ))}
 
       {columns.length === 0 && (
-        <div style={{ padding: '24px', textAlign: 'center', color: '#bbb', fontSize: 13 }}>
+        <div style={{ padding: '24px', textAlign: 'center', color: colors.muted2, fontSize: 13 }}>
           Sin columnas — agrega una con el botón de arriba
         </div>
       )}
 
       {/* Formulario agregar nueva columna */}
       {showAdd && (
-        <div style={{ padding: '12px 16px', borderTop: '1px solid rgba(10,10,10,0.08)', background: '#e6fafd' }}>
+        <div style={{ padding: '12px 16px', borderTop: '1px solid rgba(10,10,10,0.08)', background: colors.actionSoft }}>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>
             Nueva columna — la clave es el identificador interno; la etiqueta es lo que ve el usuario
           </Text>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr auto auto', gap: 8, alignItems: 'center' }}>
             <div>
-              <Text style={{ fontSize: 11, color: '#6b7280', display: 'block', marginBottom: 2 }}>Clave (key)</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 2 }}>Clave (key)</Text>
               <Input
                 size="small"
                 placeholder="ej: accesorios"
@@ -194,7 +196,7 @@ function ColumnsEditor({
               />
             </div>
             <div>
-              <Text style={{ fontSize: 11, color: '#6b7280', display: 'block', marginBottom: 2 }}>Etiqueta en el reporte</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 2 }}>Etiqueta en el reporte</Text>
               <Input
                 size="small"
                 placeholder="ej: Compra de Accesorios"
@@ -204,7 +206,7 @@ function ColumnsEditor({
                 autoFocus
               />
             </div>
-            <Button size="small" type="primary" onClick={addColumn} style={{ background: '#1faec2', marginTop: 16 }}>
+            <Button size="small" type="primary" onClick={addColumn} style={{ background: colors.action, marginTop: 16 }}>
               Agregar
             </Button>
             <Button size="small" onClick={() => { setShowAdd(false); setAddingKey(''); setAddingLabel('') }} style={{ marginTop: 16 }}>
@@ -246,8 +248,8 @@ export default function LibroSATPage() {
     try {
       await saveLibroSATConfig(config)
       message.success('Configuración de Libros SAT guardada')
-    } catch {
-      message.error('Error al guardar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -263,9 +265,9 @@ export default function LibroSATPage() {
       {/* Encabezado */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <BookOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <BookOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Columnas de Libros SAT</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Columnas de Libros SAT</Title>
             <Text type="secondary">
               Define las columnas del Libro de Compras y Ventas. Los impuestos se vinculan a estas columnas.
             </Text>
@@ -279,7 +281,6 @@ export default function LibroSATPage() {
             type="primary" icon={<SaveOutlined />}
             loading={saving} disabled={loading}
             onClick={handleSave}
-            style={{ background: '#1faec2' }}
           >
             Guardar cambios
           </Button>
@@ -288,10 +289,10 @@ export default function LibroSATPage() {
 
       {/* Nota explicativa */}
       <div style={{
-        background: '#e6fafd', border: '1px solid rgba(31,174,194,0.2)', borderRadius: 8,
+        background: colors.actionSoft, border: '1px solid rgba(31,174,194,0.2)', borderRadius: 8,
         padding: '10px 16px', marginBottom: 20, display: 'flex', gap: 10, alignItems: 'flex-start',
       }}>
-        <InfoCircleOutlined style={{ color: '#1faec2', marginTop: 2, flexShrink: 0 }} />
+        <InfoCircleOutlined style={{ color: colors.muted, marginTop: 2, flexShrink: 0 }} />
         <Text style={{ fontSize: 12 }}>
           <strong>Clave</strong> = identificador interno estable que se asigna en cada impuesto — no cambia aunque renombres la etiqueta.{' '}
           <strong>Etiqueta</strong> = texto que aparece en el encabezado del reporte SAT.
@@ -300,7 +301,7 @@ export default function LibroSATPage() {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: 64, color: '#bbb' }}>Cargando configuración…</div>
+        <div style={{ textAlign: 'center', padding: 64, color: colors.muted2 }}>Cargando configuración…</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
           <ColumnsEditor
@@ -332,9 +333,9 @@ export default function LibroSATPage() {
         <>
           <Divider style={{ margin: '28px 0 16px' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <FileTextOutlined style={{ fontSize: 18, color: '#1B3A6B' }} />
+            <FileTextOutlined style={{ fontSize: 18, color: colors.ink }} />
             <div>
-              <Text strong style={{ fontSize: 14, color: '#0a0a0a' }}>
+              <Text strong style={{ fontSize: 14, color: colors.ink }}>
                 Casillas del formulario de IVA (SAT-2237)
               </Text>
               <br />

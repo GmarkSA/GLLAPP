@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Card, Form, Modal, Select, Space, Table, Tag, Tooltip, Typography, message,
+  Button, Card, Form, Modal, Select, Space, Table, Tooltip, Typography, message,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -15,9 +15,11 @@ import {
   getPeriodosPlanilla, crearPeriodoPlanilla, crearCorridaEspecial, descargarArchivoIGSS, type PeriodoPlanilla,
 } from '../../../api/planillas-corrida'
 import { getPatrono } from '../../../api/planillas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const fmtQ = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -77,7 +79,7 @@ export default function PeriodosPlanillaPage() {
       navigate(`/planillas/corridas/${periodo.id}`)
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.error?.message || e?.response?.data?.message || 'Error creando la corrida')
+      message.error(mensajeDeError(e, 'No se pudo crear la corrida'))
     } finally {
       setCreando(false)
     }
@@ -89,14 +91,14 @@ export default function PeriodosPlanillaPage() {
       render: (_, p) => p.quincena === 0 ? (
         <div>
           <Text strong style={{ fontSize: 12, color: NAVY }}>{p.tipo === 'BONO14' ? 'Bono 14' : 'Aguinaldo'} {p.anio}</Text>
-          <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+          <div style={{ fontSize: 11, color: colors.muted }}>
             {p.tipo === 'BONO14' ? `jul/${p.anio - 1} → jun/${p.anio}` : `dic/${p.anio - 1} → nov/${p.anio}`} · corrida anual
           </div>
         </div>
       ) : (
         <div>
           <Text strong style={{ fontSize: 12, color: NAVY }}>{MESES[p.mes - 1]} {p.anio}</Text>
-          <div style={{ fontSize: 11, color: '#8c8c8c' }}>{p.periodicidad === 'MENSUAL' ? 'Mensual (mes completo)' : p.quincena === 1 ? '1ra quincena (1-15)' : '2da quincena (16-fin)'}</div>
+          <div style={{ fontSize: 11, color: colors.muted }}>{p.periodicidad === 'MENSUAL' ? 'Mensual (mes completo)' : p.quincena === 1 ? '1ra quincena (1-15)' : '2da quincena (16-fin)'}</div>
         </div>
       ),
       sorter: (a, b) => (a.anio * 10000 + a.mes * 10 + a.quincena) - (b.anio * 10000 + b.mes * 10 + b.quincena),
@@ -109,11 +111,11 @@ export default function PeriodosPlanillaPage() {
     },
     {
       title: 'Deducciones', dataIndex: 'totalDeducciones', width: 130, align: 'right',
-      render: (v: number) => <Text style={{ fontFamily: 'monospace', fontSize: 12, color: '#cf1322' }}>{fmtQ(v)}</Text>,
+      render: (v: number) => <Text style={{ fontFamily: 'monospace', fontSize: 12, color: colors.danger }}>{fmtQ(v)}</Text>,
     },
     {
       title: 'Neto a pagar', dataIndex: 'totalNeto', width: 140, align: 'right',
-      render: (v: number) => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: '#389e0d' }}>{fmtQ(v)}</Text>,
+      render: (v: number) => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text>,
     },
     {
       title: 'Cuota patronal', dataIndex: 'totalCuotaPatronal', width: 130, align: 'right',
@@ -123,7 +125,7 @@ export default function PeriodosPlanillaPage() {
       title: 'Estado', key: 'estado', width: 105,
       render: (_, p) => (
         <Space direction="vertical" size={4}>
-          <Tag color={ESTADO_COLOR[p.estado]} style={{ fontSize: 10, width: 'fit-content' }}>{p.estado}</Tag>
+          <Etiqueta color={ESTADO_COLOR[p.estado]} style={{ fontSize: 10, width: 'fit-content' }}>{p.estado}</Etiqueta>
           <Space size={4}>
             {p.asientoContableId && (
               <Tooltip title="Póliza de planilla">
@@ -166,7 +168,7 @@ export default function PeriodosPlanillaPage() {
                   onClick={e => {
                     e.stopPropagation()
                     descargarArchivoIGSS(p.anio, p.mes)
-                      .catch((err: any) => message.error(err?.response?.data?.message || 'Error al generar el archivo IGSS'))
+                      .catch((err: any) => message.error(mensajeDeError(err, 'No se pudo generar el archivo IGSS')))
                   }} />
               </Tooltip>
             )}
@@ -204,7 +206,7 @@ export default function PeriodosPlanillaPage() {
             }}>
             Planilla Aguinaldo
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }}
+          <Button type="primary" icon={<PlusOutlined />}
             onClick={() => {
               const dia = dayjs().date()
               form.setFieldsValue({ tipo: 'ORDINARIA', anio: anioActual, mes: dayjs().month() + 1, quincena: dia <= 15 ? 1 : 2 })
@@ -247,9 +249,9 @@ export default function PeriodosPlanillaPage() {
                 </span>
               }
               /** De una corrida, lo que se busca es el neto a pagar. */
-              amount={<span style={{ color: '#389e0d' }}>{fmtQ(p.totalNeto)}</span>}
+              amount={<span style={{ color: colors.success }}>{fmtQ(p.totalNeto)}</span>}
               amountSub={`Devengado ${fmtQ(p.totalDevengado)}`}
-              status={<Tag color={ESTADO_COLOR[p.estado]}>{p.estado}</Tag>}
+              status={<Etiqueta color={ESTADO_COLOR[p.estado]}>{p.estado}</Etiqueta>}
               chevron={false}
               extra={
                 /**
@@ -289,7 +291,7 @@ export default function PeriodosPlanillaPage() {
                         onClick={e => {
                           e.stopPropagation()
                           descargarArchivoIGSS(p.anio, p.mes)
-                            .catch((err: any) => message.error(err?.response?.data?.message || 'Error al generar el archivo IGSS'))
+                            .catch((err: any) => message.error(mensajeDeError(err, 'No se pudo generar el archivo IGSS')))
                         }}>IGSS</Button>
                     </>
                   )}

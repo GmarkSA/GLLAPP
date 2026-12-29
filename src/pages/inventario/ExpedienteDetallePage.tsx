@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  Card, Row, Col, Button, Typography, Space, Tag, Table, Modal,
+  Card, Row, Col, Button, Typography, Space, Table, Modal,
   Form, Input, InputNumber, Select, DatePicker, message, Spin,
   Statistic, Divider, Popconfirm, Tooltip, Steps, Badge, Alert,
 } from 'antd'
@@ -28,6 +28,8 @@ import {
   type PurchaseInvoice, type Expense, type PurchaseOrder,
 } from '../../api/compras'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option }      = Select
@@ -108,7 +110,7 @@ function AddDocumentoModal({ expedienteId, open, onClose, onSaved }: {
       onSaved()
       onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al agregar documento')
+      message.error(mensajeDeError(err, 'No se pudo agregar el documento'))
     } finally {
       setSaving(false)
     }
@@ -121,7 +123,7 @@ function AddDocumentoModal({ expedienteId, open, onClose, onSaved }: {
       onOk={handleOk}
       onCancel={() => { form.resetFields(); onClose() }}
       okText="Agregar"
-      okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+      okButtonProps={{ loading: saving, style: { background: colors.action } }}
       width={600}
       destroyOnClose
     >
@@ -133,7 +135,7 @@ function AddDocumentoModal({ expedienteId, open, onClose, onSaved }: {
           <Select placeholder="Seleccionar tipo">
             {Object.entries(DOCUMENT_TYPE_CONFIG).map(([k, v]) => (
               <Option key={k} value={k}>
-                <Tag color={v.color} style={{ fontSize: 11 }}>{v.label}</Tag>
+                <Etiqueta color={v.color} style={{ fontSize: 11 }}>{v.label}</Etiqueta>
               </Option>
             ))}
           </Select>
@@ -143,12 +145,12 @@ function AddDocumentoModal({ expedienteId, open, onClose, onSaved }: {
         {docType && (
           <>
             <div style={{
-              background: '#e6fafd', border: '1px solid rgba(31,174,194,0.2)',
+              background: colors.actionSoft, border: '1px solid rgba(31,174,194,0.2)',
               borderRadius: 8, padding: '12px 16px', marginBottom: 16,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <LinkOutlined style={{ color: '#1faec2' }} />
-                <Text strong style={{ color: '#1faec2', fontSize: 13 }}>
+                <LinkOutlined style={{ color: colors.action }} />
+                <Text strong style={{ color: colors.action, fontSize: 13 }}>
                   {isFob ? 'Vincular a factura de proveedor (módulo Compras)' : 'Vincular a gasto registrado (módulo Compras)'}
                 </Text>
               </div>
@@ -284,7 +286,7 @@ function AddLineaModal({ expedienteId, open, onClose, onSaved }: {
       onSaved()
       onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al agregar artículo')
+      message.error(mensajeDeError(err, 'No se pudo agregar el artículo'))
     } finally {
       setSaving(false)
     }
@@ -297,7 +299,7 @@ function AddLineaModal({ expedienteId, open, onClose, onSaved }: {
       onOk={handleOk}
       onCancel={() => { form.resetFields(); onClose() }}
       okText="Agregar"
-      okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+      okButtonProps={{ loading: saving, style: { background: colors.action } }}
       destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -312,7 +314,7 @@ function AddLineaModal({ expedienteId, open, onClose, onSaved }: {
             {products.map(p => (
               <Option key={p.id} value={p.id}>
                 <Space>
-                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{p.sku}</Text>
+                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{p.sku}</Text>
                   {p.name}
                 </Space>
               </Option>
@@ -381,8 +383,8 @@ export default function ExpedienteDetallePage() {
     try {
       const data = await getExpediente(id)
       setExp(data)
-    } catch {
-      message.error('Expediente no encontrado')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'Expediente no encontrado'))
       navigate('/inventario/expedientes')
     } finally {
       setLoading(false)
@@ -409,7 +411,7 @@ export default function ExpedienteDetallePage() {
       message.success(`Expediente ${created.expedienteNo} creado`)
       navigate(`/inventario/expedientes/${created.id}`)
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al crear expediente')
+      message.error(mensajeDeError(err, 'No se pudo crear el expediente'))
     } finally {
       setCreating(false)
     }
@@ -422,8 +424,8 @@ export default function ExpedienteDetallePage() {
       const updated = await recalcularExpediente(id)
       setExp(updated)
       message.success('Prorrateo recalculado')
-    } catch {
-      message.error('Error al recalcular')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo recalcular'))
     } finally {
       setRecalcing(false)
     }
@@ -495,7 +497,7 @@ export default function ExpedienteDetallePage() {
       message.success('Expediente confirmado — costos promedio actualizados')
       load()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al confirmar')
+      message.error(mensajeDeError(err, 'No se pudo confirmar'))
     } finally {
       setConfirming(false)
     }
@@ -506,8 +508,8 @@ export default function ExpedienteDetallePage() {
     try {
       await removeExpedienteDocumento(id, docId)
       load()
-    } catch {
-      message.error('Error al eliminar documento')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar el documento'))
     }
   }
 
@@ -516,8 +518,8 @@ export default function ExpedienteDetallePage() {
     try {
       await removeExpedienteLinea(id, lineaId)
       load()
-    } catch {
-      message.error('Error al eliminar línea')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar la línea'))
     }
   }
 
@@ -526,8 +528,8 @@ export default function ExpedienteDetallePage() {
     try {
       await updateExpedienteStatus(id, newStatus)
       load()
-    } catch {
-      message.error('Error al cambiar estado')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cambiar el estado'))
     }
   }
 
@@ -538,7 +540,7 @@ export default function ExpedienteDetallePage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/inventario/expedientes')} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Nuevo expediente de importación</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Nuevo expediente de importación</Title>
             <Text type="secondary">Se generará automáticamente el número de expediente (IMP-YYYY-NNN)</Text>
           </div>
         </div>
@@ -589,7 +591,7 @@ export default function ExpedienteDetallePage() {
             </Form.Item>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <Button onClick={() => navigate('/inventario/expedientes')}>Cancelar</Button>
-              <Button type="primary" htmlType="submit" loading={creating} style={{ background: '#1faec2' }}>
+              <Button type="primary" htmlType="submit" loading={creating}>
                 Crear expediente
               </Button>
             </div>
@@ -615,7 +617,7 @@ export default function ExpedienteDetallePage() {
       width: 180,
       render: v => {
         const c = DOCUMENT_TYPE_CONFIG[v as keyof typeof DOCUMENT_TYPE_CONFIG]
-        return c ? <Tag color={c.color} style={{ fontSize: 11 }}>{c.label}</Tag> : <Tag>{v}</Tag>
+        return c ? <Etiqueta color={c.color} style={{ fontSize: 11 }}>{c.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
       },
     },
     { title: 'No. Documento', dataIndex: 'documentNumber', width: 130,
@@ -623,7 +625,7 @@ export default function ExpedienteDetallePage() {
     { title: 'Proveedor/Emisor', dataIndex: 'supplierName', ellipsis: true,
       render: v => v || '—' },
     { title: 'Moneda', dataIndex: 'currency', width: 80,
-      render: (c, r) => <Tooltip title={`Tasa: ${r.exchangeRate}`}><Tag>{c}</Tag></Tooltip> },
+      render: (c, r) => <Tooltip title={`Tasa: ${r.exchangeRate}`}><Etiqueta>{c}</Etiqueta></Tooltip> },
     { title: 'Monto orig.', dataIndex: 'amount', width: 110, align: 'right',
       render: (v, r) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
         {r.currency} {Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
@@ -632,8 +634,8 @@ export default function ExpedienteDetallePage() {
       render: v => <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{fmtQ(v)}</Text> },
     { title: 'Ref. Contable', width: 100,
       render: (_, r) => (r.compraId || r.gastoId)
-        ? <Tag color="#2ea172">Vinculado</Tag>
-        : <Tag color="default">Sin vínculo</Tag> },
+        ? <Etiqueta color={colors.success}>Vinculado</Etiqueta>
+        : <Etiqueta color="default">Sin vínculo</Etiqueta> },
     ...(isEditable ? [{
       title: '', width: 48,
       render: (_: any, row: ExpedienteDocumento) => (
@@ -656,15 +658,15 @@ export default function ExpedienteDetallePage() {
     { title: 'Total FOB', dataIndex: 'totalFob', width: 110, align: 'right',
       render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{fmtQ(v)}</Text> },
     { title: 'Flete', dataIndex: 'proratedFlete', width: 90, align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text> },
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text> },
     { title: 'Seguro', dataIndex: 'proratedSeguro', width: 80, align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text> },
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text> },
     { title: 'DAI', dataIndex: 'proratedDai', width: 80, align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text> },
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text> },
     { title: 'IVA', dataIndex: 'proratedIva', width: 80, align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text> },
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text> },
     { title: 'Costo Aterrizaje/u', dataIndex: 'landedCostPerUnit', width: 150, align: 'right',
-      render: v => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontSize: 13 }}>{fmtQ(v, 4)}</Text> },
+      render: v => <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontSize: 13 }}>{fmtQ(v, 4)}</Text> },
     ...(isEditable ? [{
       title: '', width: 48,
       render: (_: any, row: ExpedienteLinea) => (
@@ -683,7 +685,7 @@ export default function ExpedienteDetallePage() {
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/inventario/expedientes')} />
           <div>
             <Space>
-              <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+              <Title level={4} style={{ margin: 0, color: colors.ink }}>
                 <GlobalOutlined style={{ marginRight: 8 }} />
                 {exp.expedienteNo}
               </Title>
@@ -721,14 +723,13 @@ export default function ExpedienteDetallePage() {
                 description="Se actualizará el costo promedio ponderado (CPP) de cada artículo. Esta acción no se puede deshacer."
                 onConfirm={handleConfirmar}
                 okText="Confirmar" cancelText="Cancelar"
-                okButtonProps={{ style: { background: '#2ea172' }, loading: confirming }}
+                okButtonProps={{ loading: confirming }}
               >
                 <Button
                   type="primary"
                   icon={<CheckCircleOutlined />}
                   loading={confirming}
                   disabled={(exp.lineas?.length || 0) === 0 || (exp.documentos?.length || 0) === 0}
-                  style={{ background: '#1faec2' }}
                 >
                   Confirmar
                 </Button>
@@ -781,7 +782,7 @@ export default function ExpedienteDetallePage() {
           <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }}>
             <Statistic title={<span style={{ fontSize: 11 }}>Total FOB</span>}
               value={exp.totalFob} precision={2} prefix="Q"
-              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: '#0a0a0a' }}
+              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: colors.ink }}
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
           </Card>
         </Col>
@@ -789,7 +790,7 @@ export default function ExpedienteDetallePage() {
           <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }}>
             <Statistic title={<span style={{ fontSize: 11 }}>Costos adicionales</span>}
               value={exp.totalCosts} precision={2} prefix="Q"
-              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: '#ff7f00' }}
+              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: colors.accent }}
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
           </Card>
         </Col>
@@ -797,7 +798,7 @@ export default function ExpedienteDetallePage() {
           <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }}>
             <Statistic title={<span style={{ fontSize: 11 }}>Costo total aterrizaje</span>}
               value={exp.totalLandedCost} precision={2} prefix="Q"
-              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: '#2ea172' }}
+              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: colors.success }}
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
           </Card>
         </Col>
@@ -807,7 +808,7 @@ export default function ExpedienteDetallePage() {
               value={exp.totalFob > 0 ? ((exp.totalLandedCost / exp.totalFob) || 1) : 1}
               precision={6}
               prefix="×"
-              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: '#6b7280' }} />
+              valueStyle={{ fontSize: 15, fontVariantNumeric: 'tabular-nums', color: colors.muted }} />
           </Card>
         </Col>
       </Row>
@@ -849,13 +850,13 @@ export default function ExpedienteDetallePage() {
         style={{ borderRadius: 10, marginBottom: 16 }}
         extra={isEditable && (
           <Button size="small" type="primary" icon={<PlusOutlined />}
-            onClick={() => setAddDocOpen(true)} style={{ background: '#1faec2' }}>
+            onClick={() => setAddDocOpen(true)}>
             Agregar documento
           </Button>
         )}
       >
         {(exp.documentos?.length || 0) === 0 ? (
-          <div style={{ textAlign: 'center', padding: '24px 0', color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: '24px 0', color: colors.muted }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}>📄</div>
             <div>Agrega los documentos de costo vinculados a esta importación</div>
             <div style={{ fontSize: 12, marginTop: 4 }}>Factura del proveedor, flete, seguro, DAI, agente aduanal, etc.</div>
@@ -887,13 +888,13 @@ export default function ExpedienteDetallePage() {
         style={{ borderRadius: 10 }}
         extra={isEditable && (
           <Button size="small" type="primary" icon={<PlusOutlined />}
-            onClick={() => setAddLinOpen(true)} style={{ background: '#1faec2' }}>
+            onClick={() => setAddLinOpen(true)}>
             Agregar artículo
           </Button>
         )}
       >
         {(exp.lineas?.length || 0) === 0 ? (
-          <div style={{ textAlign: 'center', padding: '24px 0', color: '#6b7280' }}>
+          <div style={{ textAlign: 'center', padding: '24px 0', color: colors.muted }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}>📦</div>
             <div>Agrega los artículos que se están importando con sus cantidades y costo FOB</div>
           </div>

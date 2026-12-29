@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Modal, Form, Input, Switch, Space, Popconfirm, message, Typography, Tag,
-} from 'antd'
+  Table, Button, Modal, Form, Input, Switch, Space, Popconfirm, message, Typography, } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import { branchesApi, type Branch } from '../../../api/branches'
 import { useCompanyStore } from '../../../store/companyStore'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -28,7 +29,7 @@ export default function SucursalesPage() {
     if (!companyId) return
     setLoading(true)
     try { setBranches(await branchesApi.getAll(companyId)) }
-    catch { message.error('Error al cargar sucursales') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar las sucursales')) }
     finally { setLoading(false) }
   }
 
@@ -50,8 +51,8 @@ export default function SucursalesPage() {
       }
       setModalOpen(false)
       load()
-    } catch {
-      message.error('Error al guardar sucursal')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo guardar sucursal'))
     } finally {
       setSaving(false)
     }
@@ -59,7 +60,7 @@ export default function SucursalesPage() {
 
   const handleDelete = async (id: string) => {
     try { await branchesApi.remove(id); message.success('Sucursal desactivada'); load() }
-    catch { message.error('Error al desactivar sucursal') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudo desactivar sucursal')) }
   }
 
   const columns: ColumnsType<Branch> = [
@@ -69,7 +70,7 @@ export default function SucursalesPage() {
       render: (v: string, r: Branch) => (
         <Space>
           {v}
-          {r.isDefault && <Tag color="#1faec2">Principal</Tag>}
+          {r.isDefault && <Etiqueta color={colors.action}>Principal</Etiqueta>}
         </Space>
       ),
     },
@@ -99,9 +100,9 @@ export default function SucursalesPage() {
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/configuracion/empresas')} />
         <div>
           <Title level={4} style={{ margin: 0 }}>Sucursales</Title>
-          {activeCompany && <div style={{ fontSize: 12, color: '#6b7280' }}>{activeCompany.legalName}</div>}
+          {activeCompany && <div style={{ fontSize: 12, color: colors.muted }}>{activeCompany.legalName}</div>}
         </div>
-        <Button type="primary" icon={<PlusOutlined />} style={{ marginLeft: 'auto', background: '#1faec2' }}
+        <Button type="primary" icon={<PlusOutlined />} style={{ marginLeft: 'auto' }}
           onClick={openCreate}>Nueva Sucursal</Button>
       </div>
 
@@ -123,7 +124,7 @@ export default function SucursalesPage() {
                 {r.phone ?? ''}
               </span>
             }
-            status={r.isDefault ? <Tag color="#1faec2">Principal</Tag> : null}
+            status={r.isDefault ? <Etiqueta color={colors.action}>Principal</Etiqueta> : null}
             extra={
               <Space size={4}>
                 <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)}>Editar</Button>

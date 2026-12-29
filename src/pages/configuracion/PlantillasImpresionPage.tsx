@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Card, Form, Select, Switch, Input, Button, message,
-  Space, Radio, Tooltip, Row, Col, Tag, Badge,
+  Space, Radio, Tooltip, Row, Col, Badge,
 } from 'antd'
 import {
   SaveOutlined, PrinterOutlined, FontSizeOutlined,
@@ -16,6 +16,8 @@ import {
   getFormatTemplates,
   saveFormatTemplates,
 } from '../../components/Print/printFormats'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const PRESET_COLORS = [
   { label: 'Turquesa',  value: '#1faec2' },
@@ -145,7 +147,7 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-      <Card size="small" title={<Space><FontSizeOutlined style={{ color: '#1faec2' }} /><span>Tipografía</span></Space>}>
+      <Card size="small" title={<Space><FontSizeOutlined style={{ color: colors.muted }} /><span>Tipografía</span></Space>}>
         <Form layout="vertical" size="small">
           <Form.Item label="Fuente" style={{ marginBottom: 0 }}>
             <Select
@@ -161,7 +163,7 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
         </Form>
       </Card>
 
-      <Card size="small" title={<Space><BgColorsOutlined style={{ color: '#1faec2' }} /><span>Color principal</span></Space>}>
+      <Card size="small" title={<Space><BgColorsOutlined style={{ color: colors.muted }} /><span>Color principal</span></Space>}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 10 }}>
           {PRESET_COLORS.map(c => (
             <Tooltip key={c.value} title={c.label}>
@@ -176,15 +178,15 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 12, color: '#6b7280' }}>Personalizado:</span>
+          <span style={{ fontSize: 12, color: colors.muted }}>Personalizado:</span>
           <input type="color" value={tpl.primaryColor} onChange={e => onChange({ primaryColor: e.target.value })}
-            style={{ width: 32, height: 26, border: '1px solid #d9d9d9', borderRadius: 4, cursor: 'pointer', padding: 2 }} />
+            style={{ width: 32, height: 26, border: `1px solid ${colors.borderStrong}`, borderRadius: 4, cursor: 'pointer', padding: 2 }} />
           <Input value={tpl.primaryColor} onChange={e => onChange({ primaryColor: e.target.value })}
             style={{ width: 90, fontFamily: 'monospace', fontSize: 12 }} maxLength={7} />
         </div>
       </Card>
 
-      <Card size="small" title={<Space><LayoutOutlined style={{ color: '#1faec2' }} /><span>Encabezado</span></Space>}>
+      <Card size="small" title={<Space><LayoutOutlined style={{ color: colors.muted }} /><span>Encabezado</span></Space>}>
         <Form layout="vertical" size="small">
           <Form.Item label="Posición empresa / logo" style={{ marginBottom: 10 }}>
             <Radio.Group value={tpl.headerLayout} onChange={e => onChange({ headerLayout: e.target.value })}>
@@ -197,13 +199,13 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
           <Form.Item label="Logo" style={{ marginBottom: 0 }}>
             <Space>
               <Switch checked={tpl.showLogo} onChange={v => onChange({ showLogo: v })} size="small" />
-              <span style={{ fontSize: 12, color: '#6b7280' }}>{tpl.showLogo ? 'Visible' : 'Oculto'}</span>
+              <span style={{ fontSize: 12, color: colors.muted }}>{tpl.showLogo ? 'Visible' : 'Oculto'}</span>
             </Space>
           </Form.Item>
         </Form>
       </Card>
 
-      <Card size="small" title={<Space><FileTextOutlined style={{ color: '#1faec2' }} /><span>Columnas</span></Space>}>
+      <Card size="small" title={<Space><FileTextOutlined style={{ color: colors.muted }} /><span>Columnas</span></Space>}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[
             { key: 'showUnit',     label: 'Columna Unidad' },
@@ -219,7 +221,7 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
         </div>
       </Card>
 
-      <Card size="small" title={<Space><FileTextOutlined style={{ color: '#1faec2' }} /><span>Pie de página</span></Space>}>
+      <Card size="small" title={<Space><FileTextOutlined style={{ color: colors.muted }} /><span>Pie de página</span></Space>}>
         <Form layout="vertical" size="small">
           <Form.Item label="Texto del pie" style={{ marginBottom: 10 }}>
             <Input value={tpl.footerText} onChange={e => onChange({ footerText: e.target.value })} maxLength={80} />
@@ -227,7 +229,7 @@ function DesignEditor({ tpl, onChange }: { tpl: PrintTemplate; onChange: (patch:
           <Form.Item label="Fecha de impresión" style={{ marginBottom: 0 }}>
             <Space>
               <Switch checked={tpl.showPrintDate} onChange={v => onChange({ showPrintDate: v })} size="small" />
-              <span style={{ fontSize: 12, color: '#6b7280' }}>{tpl.showPrintDate ? 'Visible' : 'Oculta'}</span>
+              <span style={{ fontSize: 12, color: colors.muted }}>{tpl.showPrintDate ? 'Visible' : 'Oculta'}</span>
             </Space>
           </Form.Item>
         </Form>
@@ -277,11 +279,11 @@ export default function PlantillasImpresionPage() {
       {/* Encabezado */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: '#111827' }}>
-            <PrinterOutlined style={{ marginRight: 8, color: '#1faec2' }} />
+          <div style={{ fontSize: 20, fontWeight: 700, color: colors.ink }}>
+            <PrinterOutlined style={{ marginRight: 8, color: colors.action }} />
             Plantillas de Impresión
           </div>
-          <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: colors.muted, marginTop: 4 }}>
             Elige el formato predeterminado y personaliza el diseño de cada uno.
             El botón "Imprimir PDF" usará el formato marcado como predeterminado sin preguntar.
           </div>
@@ -289,7 +291,7 @@ export default function PlantillasImpresionPage() {
         <Space>
           <Button onClick={resetTemplate}>Restablecer</Button>
           <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
-            style={{ background: '#1faec2', borderColor: '#1faec2' }}>
+>
             Guardar
           </Button>
         </Space>
@@ -299,7 +301,7 @@ export default function PlantillasImpresionPage() {
 
         {/* ── Selector de formatos ── */}
         <Col xs={24} lg={6}>
-          <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Formatos disponibles
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -315,8 +317,8 @@ export default function PlantillasImpresionPage() {
                   onClick={() => setSelectedId(f.id)}
                   style={{
                     cursor:      'pointer',
-                    border:      isSelected ? '2px solid #1faec2' : '1px solid #e5e7eb',
-                    background:  isSelected ? '#f0fbfd' : '#fff',
+                    border:      isSelected ? `2px solid ${colors.action}` : `1px solid ${colors.borderStrong}`,
+                    background:  isSelected ? colors.neutralSoft : colors.surface,
                     transition:  'all 0.15s',
                   }}
                   styles={{ body: { padding: '10px 12px' } }}
@@ -325,17 +327,17 @@ export default function PlantillasImpresionPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
                         <span style={{ fontWeight: 700, fontSize: 13 }}>{f.label}</span>
-                        {f.isTicket && <Tag color="green" style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>Térmica</Tag>}
+                        {f.isTicket && <Etiqueta color="green" style={{ fontSize: 10, padding: '0 5px', margin: 0 }}>Térmica</Etiqueta>}
                       </div>
-                      <div style={{ fontSize: 11, color: '#6b7280' }}>{f.description}</div>
+                      <div style={{ fontSize: 11, color: colors.muted }}>{f.description}</div>
                     </div>
                     <Tooltip title={isDefault ? 'Predeterminado' : 'Establecer como predeterminado'}>
                       <Button
                         type="text"
                         size="small"
                         icon={isDefault
-                          ? <StarFilled style={{ color: '#f59e0b', fontSize: 16 }} />
-                          : <StarOutlined style={{ color: '#d1d5db', fontSize: 16 }} />
+                          ? <StarFilled style={{ color: colors.accent, fontSize: 16 }} />
+                          : <StarOutlined style={{ color: colors.borderStrong, fontSize: 16 }} />
                         }
                         onClick={e => { e.stopPropagation(); setDefault(f.id) }}
                         style={{ padding: 0, height: 'auto' }}
@@ -345,22 +347,22 @@ export default function PlantillasImpresionPage() {
                   {isDefault && (
                     <Badge
                       count="Predeterminado"
-                      style={{ background: '#1faec2', fontSize: 10, marginTop: 6 }}
+                      style={{ background: colors.action, fontSize: 10, marginTop: 6 }}
                     />
                   )}
                 </Card>
               )
             })}
           </div>
-          <div style={{ marginTop: 12, padding: '8px 10px', background: '#fafbfc', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#6b7280' }}>
-            <StarFilled style={{ color: '#f59e0b', marginRight: 4 }} />
+          <div style={{ marginTop: 12, padding: '8px 10px', background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, fontSize: 11, color: colors.muted }}>
+            <StarFilled style={{ color: colors.accent, marginRight: 4 }} />
             El formato con ★ es el que se usa al presionar "Imprimir PDF" sin seleccionar manualmente.
           </div>
         </Col>
 
         {/* ── Editor de diseño ── */}
         <Col xs={24} lg={9}>
-          <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Diseño — {selectedFormat.label}
           </div>
           <DesignEditor
@@ -373,16 +375,16 @@ export default function PlantillasImpresionPage() {
         <Col xs={24} lg={9}>
           <div style={{ position: 'sticky', top: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Vista previa
               </div>
-              <span style={{ fontSize: 11, color: '#9ca3af' }}>Tiempo real</span>
+              <span style={{ fontSize: 11, color: colors.muted2 }}>Tiempo real</span>
             </div>
             <InvoicePreview
               tpl={selectedEntry.template}
               isTicket={selectedFormat.isTicket}
             />
-            <div style={{ marginTop: 10, fontSize: 11, color: '#9ca3af', textAlign: 'center' }}>
+            <div style={{ marginTop: 10, fontSize: 11, color: colors.muted2, textAlign: 'center' }}>
               Cada formato tiene su propio diseño independiente.
             </div>
           </div>

@@ -45,8 +45,9 @@ export default function RecordatoriosCard() {
       content: (
         <div>
           <Paragraph>
-            Desde mañana, cada día hábil a las {estado?.hora ?? '07:00'}, cada persona recibe un correo con sus to-dos e
-            issues que vencen ese día o ya vencieron. Si no tiene nada, no le llega nada.
+            Desde mañana, cada día hábil a las {estado?.hora ?? '07:00'}, cada persona recibe un correo con sus prioridades:
+            to-dos e issues de hoy o vencidos, formularios de clientes por vencer y las empresas a su cargo que no están al
+            día. Los Super Admin ven además cómo van todos los clientes. Si no tiene nada, no le llega nada.
           </Paragraph>
           <Text strong>Lo recibirían:</Text>
           <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
@@ -88,8 +89,8 @@ export default function RecordatoriosCard() {
             />
             <Text>
               {estado.activo
-                ? `Encendidos: cada día hábil a las ${estado.hora}, a quien tenga to-dos o issues de hoy o vencidos.`
-                : 'Apagados. Al encenderlos, cada persona recibe en la mañana sus to-dos e issues de hoy y vencidos.'}
+                ? `Encendidos: cada día hábil a las ${estado.hora}, a quien tenga to-dos o issues de hoy o vencidos, formularios por vencer o clientes por atender.`
+                : 'Apagados. Al encenderlos, cada persona recibe en la mañana sus prioridades: to-dos, formularios y clientes por atender.'}
             </Text>
           </div>
           <Text type="secondary" style={{ fontSize: 12 }}>

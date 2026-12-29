@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import {
-  Table, Button, Tag, Avatar, Space, Typography, Modal, Form,
+  Table, Button, Avatar, Space, Typography, Modal, Form,
   Input, Select, Tooltip, Badge, Popconfirm, message, Checkbox,
   Tabs, Divider, Empty, Spin, Collapse, Switch, Alert,
 } from 'antd'
@@ -25,6 +25,8 @@ import { getBillingState } from '../../../api/billing'
 import type { Company } from '../../../store/authStore'
 import { useAuthStore } from '../../../store/authStore'
 import SoporteGllCard from './SoporteGllCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const ROLE_ORDER = ['superadmin', 'admin', 'contador', 'ventas', 'compras', 'planillas', 'tesoreria', 'cajero', 'lector', 'inventario']
 const sortRoles = (list: RoleSummary[]) =>
@@ -329,7 +331,7 @@ export default function UsuariosPage() {
       setRoles(Array.isArray(r) ? r : [])
       setAllPerms(Array.isArray(p) ? p : [])
       loadAsignaciones(Array.isArray(c) ? c : []).catch(() => {})
-    } catch { message.error('Error al cargar datos') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los datos')) }
     finally { setLoading(false) }
     getBillingState()
       .then(b => {
@@ -509,7 +511,7 @@ export default function UsuariosPage() {
       await deleteUser(id)
       message.success('Usuario eliminado')
       load()
-    } catch { message.error('Error al eliminar usuario') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo eliminar usuario')) }
   }
 
   const handleToggleCompany = async (companyId: string, assign: boolean) => {
@@ -668,7 +670,7 @@ export default function UsuariosPage() {
       title: 'Usuario',
       render: (_, r) => (
         <Space>
-          <Avatar style={{ background: '#1faec2', fontSize: 12 }} size={34}>
+          <Avatar style={{ background: colors.action, fontSize: 12 }} size={34}>
             {r.firstName?.[0]}{r.lastName?.[0]}
           </Avatar>
           <div>
@@ -686,10 +688,10 @@ export default function UsuariosPage() {
       render: (_, r) => {
         const porEmpresa = asignaciones[r.id] ?? []
         const general = r.roles?.length
-          ? r.roles.map(role => <Tag key={role.id} color="#1faec2" icon={<TeamOutlined />}>{role.name}</Tag>)
+          ? r.roles.map(role => <Etiqueta key={role.id} color={colors.action} icon={<TeamOutlined />}>{role.name}</Etiqueta>)
           : r.isSuperAdmin
-            ? <Tag color="#e5484d" icon={<CrownOutlined />}>Super Admin</Tag>
-            : <Tag color="default">Sin rol</Tag>
+            ? <Etiqueta color={colors.danger} icon={<CrownOutlined />}>Super Admin</Etiqueta>
+            : <Etiqueta color="default">Sin rol</Etiqueta>
         if (porEmpresa.length === 0) return general
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -713,10 +715,10 @@ export default function UsuariosPage() {
       dataIndex: 'status',
       width: 190,
       render: (v: string, r) => {
-        if (v === 'suspended') return <Tag color="error" style={{ fontSize: 11 }}>🚫 Bloqueado por admin</Tag>
+        if (v === 'suspended') return <Etiqueta color="error" style={{ fontSize: 11 }}>🚫 Bloqueado por admin</Etiqueta>
         if (bloqueoTemporal(r)) return (
           <Tooltip title={`${r.failedLoginAttempts ?? 0} intento(s) fallido(s) — se desbloquea solo o con el botón`}>
-            <Tag color="warning" style={{ fontSize: 11 }}>🔒 Bloqueado · {minutosBloqueo(r)} min</Tag>
+            <Etiqueta color="warning" style={{ fontSize: 11 }}>🔒 Bloqueado · {minutosBloqueo(r)} min</Etiqueta>
           </Tooltip>
         )
         return (
@@ -727,7 +729,7 @@ export default function UsuariosPage() {
             />
             {r.mustChangePassword && (
               <Tooltip title="Tiene una clave temporal asignada por el admin; deberá cambiarla al entrar">
-                <Tag color="processing" style={{ fontSize: 10 }}>Clave temporal</Tag>
+                <Etiqueta color="processing" style={{ fontSize: 10 }}>Clave temporal</Etiqueta>
               </Tooltip>
             )}
           </Space>
@@ -770,7 +772,7 @@ export default function UsuariosPage() {
           )}
           {(r.status === 'suspended' || bloqueoTemporal(r)) && (
             <Tooltip title="Desbloquear (no cambia la contraseña)">
-              <Button size="small" style={{ color: '#2ea172', borderColor: '#2ea172' }} icon={<UnlockOutlined />} onClick={() => handleDesbloquear(r.id)} />
+              <Button size="small" style={{ color: colors.success, borderColor: colors.success }} icon={<UnlockOutlined />} onClick={() => handleDesbloquear(r.id)} />
             </Tooltip>
           )}
           <Tooltip title="Eliminar">
@@ -789,7 +791,7 @@ export default function UsuariosPage() {
   if (!esAdmin) {
     return (
       <div style={{ textAlign: 'center', padding: '48px 16px' }}>
-        <LockOutlined style={{ fontSize: 28, color: '#9aa1ab' }} />
+        <LockOutlined style={{ fontSize: 28, color: colors.muted2 }} />
         <Title level={5} style={{ marginTop: 12 }}>Solo un Super Admin puede administrar usuarios</Title>
         <Text type="secondary">Pide a tu administrador que gestione altas, bloqueos y contraseñas.</Text>
       </div>
@@ -799,9 +801,9 @@ export default function UsuariosPage() {
   return (
     <div>
       <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
-        <TeamOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+        <TeamOutlined style={{ fontSize: 22, color: colors.action }} />
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Usuarios y Roles</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Usuarios y Roles</Title>
           <Text type="secondary">Gestiona quién tiene acceso al tenant y qué puede hacer</Text>
         </div>
       </div>
@@ -834,7 +836,7 @@ export default function UsuariosPage() {
                   <Tooltip title={users.length >= maxUsers ? `Límite de ${maxUsers} usuario${maxUsers !== 1 ? 's' : ''} alcanzado` : undefined}>
                     <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}
                       disabled={users.length >= maxUsers}
-                      style={{ background: users.length >= maxUsers ? undefined : '#1faec2' }}>
+                      style={{ background: users.length >= maxUsers ? undefined : colors.action }}>
                       Nuevo usuario
                     </Button>
                   </Tooltip>
@@ -881,14 +883,14 @@ export default function UsuariosPage() {
                         status={
                           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
                             {r.status === 'suspended'
-                              ? <Tag color="error" style={{ margin: 0 }}>Bloqueado por admin</Tag>
+                              ? <Etiqueta color="error" style={{ margin: 0 }}>Bloqueado por admin</Etiqueta>
                               : bloqueoTemporal(r)
-                                ? <Tag color="warning" style={{ margin: 0 }}>Bloqueado · {minutosBloqueo(r)} min</Tag>
+                                ? <Etiqueta color="warning" style={{ margin: 0 }}>Bloqueado · {minutosBloqueo(r)} min</Etiqueta>
                                 : <Badge
                                     status={r.status === 'active' ? 'success' : r.status === 'pending_verification' ? 'warning' : 'default'}
                                     text={r.status === 'active' ? 'Activo' : r.status === 'pending_verification' ? 'Pendiente' : 'Inactivo'}
                                   />}
-                            {r.mustChangePassword && <Tag color="processing" style={{ margin: 0, fontSize: 10 }}>Clave temporal</Tag>}
+                            {r.mustChangePassword && <Etiqueta color="processing" style={{ margin: 0, fontSize: 10 }}>Clave temporal</Etiqueta>}
                           </span>
                         }
                         extra={
@@ -907,7 +909,7 @@ export default function UsuariosPage() {
                               </Popconfirm>
                             )}
                             {(r.status === 'suspended' || bloqueoTemporal(r)) && (
-                              <Button size="small" style={{ color: '#2ea172', borderColor: '#2ea172' }}
+                              <Button size="small" style={{ color: colors.success, borderColor: colors.success }}
                                 icon={<UnlockOutlined />} onClick={() => handleDesbloquear(r.id)}>Desbloquear</Button>
                             )}
                             <Popconfirm title="¿Eliminar este usuario?" onConfirm={() => handleDelete(r.id)}>
@@ -929,8 +931,7 @@ export default function UsuariosPage() {
               <>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
                   <Button type="primary" icon={<PlusOutlined />}
-                    onClick={() => { roleForm.resetFields(); setModal('newRole') }}
-                    style={{ background: '#1faec2' }}>
+                    onClick={() => { roleForm.resetFields(); setModal('newRole') }}>
                     Nuevo rol
                   </Button>
                 </div>
@@ -947,8 +948,8 @@ export default function UsuariosPage() {
                         <Space size={4}>
                           <span style={{ textTransform: 'capitalize' }}>{role.name}</span>
                           {role.isSystem
-                            ? <Tag color="#1faec2" style={{ margin: 0, fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>S</Tag>
-                            : <Tag color="#2ea172" style={{ margin: 0, fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>C</Tag>}
+                            ? <Etiqueta color={colors.action} style={{ margin: 0, fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>S</Etiqueta>
+                            : <Etiqueta color={colors.success} style={{ margin: 0, fontSize: 10, padding: '0 4px', lineHeight: '16px' }}>C</Etiqueta>}
                         </Space>
                       ),
                       children: (
@@ -961,7 +962,7 @@ export default function UsuariosPage() {
                                 <Text type="secondary" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{role.description}</Text>
                               )}
                               <Space style={{ marginTop: 6 }}>
-                                <Tag color={role.isSystem ? '#1faec2' : '#2ea172'}>{role.isSystem ? 'Sistema' : 'Personalizado'}</Tag>
+                                <Etiqueta color={role.isSystem ? colors.action : colors.success}>{role.isSystem ? 'Sistema' : 'Personalizado'}</Etiqueta>
                                 <Text type="secondary" style={{ fontSize: 12 }}>{role.permissions.length} permisos</Text>
                                 <Text type="secondary" style={{ fontSize: 12 }}>{userCount} usuario{userCount !== 1 ? 's' : ''}</Text>
                               </Space>
@@ -974,7 +975,7 @@ export default function UsuariosPage() {
                               )}
                               {!role.isSystem && (
                                 <Button type="primary" size="small" loading={savingPerms} onClick={handleSavePerms}
-                                  icon={<SaveOutlined />} style={{ background: '#1faec2' }}>
+                                  icon={<SaveOutlined />}>
                                   Guardar permisos
                                 </Button>
                               )}
@@ -1001,20 +1002,20 @@ export default function UsuariosPage() {
                               <div key={group.module} style={{ marginBottom: 20 }}>
                                 <div style={{
                                   display: 'flex', alignItems: 'center', gap: 10,
-                                  background: '#f0f4ff', padding: '8px 12px', borderRadius: 6, marginBottom: 4,
+                                  background: colors.neutralSoft, padding: '8px 12px', borderRadius: 6, marginBottom: 4,
                                 }}>
                                   <Checkbox
                                     checked={isModuleComplete(group)}
                                     indeterminate={!isModuleComplete(group) && isModulePartial(group)}
                                     onChange={e => toggleModule(group, e.target.checked)}
                                   />
-                                  <Text strong style={{ color: '#1faec2', fontSize: 13 }}>
+                                  <Text strong style={{ color: colors.action, fontSize: 13 }}>
                                     {MODULE_LABELS[group.module] ?? group.module}
                                   </Text>
                                 </div>
                                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                                   <thead>
-                                    <tr style={{ background: '#fafbfc' }}>
+                                    <tr style={{ background: colors.neutralSoft }}>
                                       <th style={thStyle}>Módulo</th>
                                       <th style={{ ...thStyle, width: 56, textAlign: 'center' }}>Todo</th>
                                       {MAIN_ACTIONS.map(a => (
@@ -1029,7 +1030,7 @@ export default function UsuariosPage() {
                                     {group.submodules.map((row, idx) => {
                                       const extras = EXTRA_ACTIONS.filter(a => row.perms[a])
                                       return (
-                                        <tr key={row.submodule} style={{ background: idx % 2 === 0 ? '#fff' : '#fafbfc' }}>
+                                        <tr key={row.submodule} style={{ background: idx % 2 === 0 ? colors.surface : colors.neutralSoft }}>
                                           <td style={tdStyle}>{MODULE_SUBMODULE_LABELS[`${group.module}:${row.submodule}`] ?? SUBMODULE_LABELS[row.submodule] ?? row.submodule}</td>
                                           <td style={{ ...tdStyle, textAlign: 'center' }}>
                                             <Checkbox
@@ -1045,7 +1046,7 @@ export default function UsuariosPage() {
                                                   checked={checkedSlugs.has(row.perms[action])}
                                                   onChange={e => toggleSlug(row.perms[action], e.target.checked)}
                                                 />
-                                              ) : <span style={{ color: '#9aa1ab' }}>—</span>}
+                                              ) : <span style={{ color: colors.muted2 }}>—</span>}
                                             </td>
                                           ))}
                                           <td style={tdStyle}>
@@ -1061,7 +1062,7 @@ export default function UsuariosPage() {
                                                     </label>
                                                   ))}
                                                 </Space>
-                                              : <span style={{ color: '#9aa1ab', fontSize: 11 }}>—</span>}
+                                              : <span style={{ color: colors.muted2, fontSize: 11 }}>—</span>}
                                           </td>
                                         </tr>
                                       )
@@ -1092,7 +1093,7 @@ export default function UsuariosPage() {
         onOk={handleCreate}
         confirmLoading={saving}
         okText="Crear"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={480}
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -1136,7 +1137,7 @@ export default function UsuariosPage() {
               const esAdminGlobal = (getFieldValue('roleIds') ?? []).some((id: string) => roles.find(r => r.id === id)?.name === 'admin')
               return (
                 <>
-                  <Divider titlePlacement="left" style={{ fontSize: 12, color: '#6b7280', margin: '4px 0 8px' }}>
+                  <Divider titlePlacement="left" style={{ fontSize: 12, color: colors.muted, margin: '4px 0 8px' }}>
                     Empresas a las que tendrá acceso
                   </Divider>
                   {esAdminGlobal && (
@@ -1169,7 +1170,7 @@ export default function UsuariosPage() {
           {soySuperAdmin && (
             <Form.Item
               name="isSuperAdmin"
-              label={<Space><CrownOutlined style={{ color: '#e5484d' }} />Super Admin de plataforma</Space>}
+              label={<Space><CrownOutlined style={{ color: colors.danger }} />Super Admin de plataforma</Space>}
               valuePropName="checked"
               initialValue={false}
               tooltip="Acceso total a la administración de la plataforma (todos los tenants). Otórgalo solo a personas de confianza."
@@ -1188,7 +1189,7 @@ export default function UsuariosPage() {
         onOk={handleEdit}
         confirmLoading={saving}
         okText="Guardar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={480}
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -1223,7 +1224,7 @@ export default function UsuariosPage() {
               <Text type="secondary">Rol por empresa (se cambia desde <BankOutlined /> Empresas):</Text>
               {(asignaciones[selected.id] ?? []).map(a => (
                 <div key={a.companyId} style={{ fontSize: 12 }}>
-                  <BankOutlined style={{ marginRight: 4, color: '#1faec2' }} />{a.legalName}: <b>{a.roleId ? (roles.find(x => x.id === a.roleId)?.name ?? '—') : 'rol general'}</b>
+                  <BankOutlined style={{ marginRight: 4, color: colors.action }} />{a.legalName}: <b>{a.roleId ? (roles.find(x => x.id === a.roleId)?.name ?? '—') : 'rol general'}</b>
                 </div>
               ))}
             </div>
@@ -1231,7 +1232,7 @@ export default function UsuariosPage() {
           {soySuperAdmin && (
             <Form.Item
               name="isSuperAdmin"
-              label={<Space><CrownOutlined style={{ color: '#e5484d' }} />Super Admin de plataforma</Space>}
+              label={<Space><CrownOutlined style={{ color: colors.danger }} />Super Admin de plataforma</Space>}
               valuePropName="checked"
               tooltip="Acceso total a la administración de la plataforma (todos los tenants). Otórgalo solo a personas de confianza."
             >
@@ -1271,7 +1272,7 @@ export default function UsuariosPage() {
                   {/* Fila empresa + checkbox */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0' }}>
                     <Space>
-                      <BankOutlined style={{ color: '#1faec2' }} />
+                      <BankOutlined style={{ color: colors.muted }} />
                       <div>
                         <div style={{ fontWeight: 500, fontSize: 13 }}>{c.legalName}</div>
                         <Text type="secondary" style={{ fontSize: 11 }}>{c.countryCode} · {c.currencyCode}</Text>
@@ -1303,7 +1304,7 @@ export default function UsuariosPage() {
                       items={[{
                         key: 'mods',
                         label: (
-                          <Space style={{ color: '#666', fontSize: 12 }}>
+                          <Space style={{ color: colors.inkSoft, fontSize: 12 }}>
                             <SettingOutlined />
                             Acceso por módulo
                             {savingOverride === c.id && <Spin size="small" />}
@@ -1320,11 +1321,11 @@ export default function UsuariosPage() {
                                 const efectivo = nivelEfectivo(base, overrides[mod])
                                 return (
                                   <div key={mod} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, gap: 6, minHeight: 26 }}>
-                                    <span style={{ color: base === 'none' ? '#9aa1ab' : '#444' }}>{label}</span>
+                                    <span style={{ color: base === 'none' ? colors.muted2 : colors.inkSoft }}>{label}</span>
                                     <Space size={4}>
-                                      <Tag color={efectivo === 'full' ? '#2ea172' : efectivo === 'read' ? '#d97706' : 'default'} style={{ fontSize: 10, margin: 0 }}>
+                                      <Etiqueta color={efectivo === 'full' ? colors.success : efectivo === 'read' ? colors.accent : 'default'} style={{ fontSize: 10, margin: 0 }}>
                                         {NIVEL_LABEL[efectivo]}
-                                      </Tag>
+                                      </Etiqueta>
                                       {/* Recorte solo donde el rol da acceso; sin selector cuando no hay nada que recortar */}
                                       {base !== 'none' && (
                                         <Select
@@ -1360,7 +1361,7 @@ export default function UsuariosPage() {
         onOk={handleCreateRole}
         confirmLoading={saving}
         okText="Crear"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
       >
         <Form form={roleForm} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item name="name" label="Nombre del rol" rules={[{ required: true }]}>
@@ -1388,7 +1389,7 @@ export default function UsuariosPage() {
         onCancel={() => setModal(null)}
         onOk={handleResetPassword}
         okText="Asignar contraseña temporal"
-        okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: saving, style: { background: colors.action } }}
         cancelText="Cancelar"
         width={420}
       >
@@ -1411,7 +1412,7 @@ const thStyle: React.CSSProperties = {
   padding: '6px 10px',
   textAlign: 'left',
   fontWeight: 600,
-  color: '#555',
+  color: colors.inkSoft,
   borderBottom: '1px solid rgba(10,10,10,0.08)',
 }
 

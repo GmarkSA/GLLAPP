@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, DatePicker, Form, InputNumber, Modal, Popconfirm, Row, Select, Space, Spin,
-  Statistic, Switch, Table, Tag, Tooltip, Typography, message,
+  Statistic, Switch, Table, Tooltip, Typography, message,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -22,9 +22,11 @@ import {
 import { getBankAccounts, type BankAccount } from '../../../api/bancos'
 import { getApiError } from '../../../api/axios'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const fmtQ = (n: number) => Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -259,11 +261,11 @@ export default function CorridaPlanillaPage() {
       render: (_, d) => (
         <div>
           <Text strong style={{ fontSize: 12, color: NAVY }}>{d.empleadoNombre}</Text>
-          <div style={{ fontSize: 10, color: '#8c8c8c' }}>
+          <div style={{ fontSize: 10, color: colors.muted }}>
             {d.empleadoCodigo} · {d.tipoJornada.toLowerCase()}
             {d.advertencias && (
               <Tooltip title={d.advertencias}>
-                <WarningOutlined style={{ color: '#d46b08', marginLeft: 6 }} />
+                <WarningOutlined style={{ color: colors.accent, marginLeft: 6 }} />
               </Tooltip>
             )}
           </div>
@@ -328,7 +330,7 @@ export default function CorridaPlanillaPage() {
     {
       title: <Tooltip title="4.83% sobre el mes completo (Q1+Q2) — sin bonificación">IGSS</Tooltip>,
       dataIndex: 'cuotaIGSSLaboral', width: 90, align: 'right',
-      render: v => <span style={{ fontFamily: 'monospace', fontSize: 12, color: '#cf1322' }}>{fmtQ(v)}</span>,
+      render: v => <span style={{ fontFamily: 'monospace', fontSize: 12, color: colors.danger }}>{fmtQ(v)}</span>,
     },
     {
       title: (
@@ -344,7 +346,7 @@ export default function CorridaPlanillaPage() {
           {d.isrManual && (
             <Tooltip title="Valor escrito a mano — recalcular no lo cambia. Clic para volver al cálculo automático.">
               <Button size="small" type="text" disabled={!editable}
-                style={{ padding: '0 4px', height: 18, fontSize: 10, color: '#ff7f00' }}
+                style={{ padding: '0 4px', height: 18, fontSize: 10, color: colors.accent }}
                 onClick={() => commit(d.id, 'isrManual', false as any)}>
                 manual ✕
               </Button>
@@ -365,7 +367,7 @@ export default function CorridaPlanillaPage() {
   const columnasFinales: ColumnsType<DetallePlanilla> = [
     {
       title: 'Neto a pagar', dataIndex: 'netoAPagar', width: 120, align: 'right',
-      render: v => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: '#389e0d' }}>{fmtQ(v)}</Text>,
+      render: v => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text>,
     },
     ...(esQuincena1 ? [] : [{
       title: 'Boleta', key: 'boleta', width: 95, align: 'center' as const,
@@ -383,7 +385,7 @@ export default function CorridaPlanillaPage() {
       title: <Tooltip title="IGSS 10.67% + INTECAP 1% + IRTRA 1% — gasto del patrono, sobre el mes completo">C. patronal</Tooltip>,
       key: 'patronal', width: 105, align: 'right' as const,
       render: (_: any, d: DetallePlanilla) => (
-        <span style={{ fontFamily: 'monospace', fontSize: 12, color: '#8c8c8c' }}>
+        <span style={{ fontFamily: 'monospace', fontSize: 12, color: colors.muted }}>
           {fmtQ(Number(d.cuotaPatronalIGSS) + Number(d.cuotaINTECAP) + Number(d.cuotaIRTRA))}
         </span>
       ),
@@ -396,7 +398,7 @@ export default function CorridaPlanillaPage() {
             <Text style={{ fontSize: 11 }}>{d.bancoNombre.length > 16 ? `${d.bancoNombre.slice(0, 16)}…` : d.bancoNombre}</Text>
           </Tooltip>
         )
-        : <Tag style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Tag>,
+        : <Etiqueta style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Etiqueta>,
     },
   ]
 
@@ -411,7 +413,7 @@ export default function CorridaPlanillaPage() {
     },
     {
       title: 'Neto a pagar', dataIndex: 'netoAPagar', width: 130, align: 'right',
-      render: v => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: '#389e0d' }}>{fmtQ(v)}</Text>,
+      render: v => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text>,
     },
     {
       title: 'Banco', key: 'banco', width: 130,
@@ -421,7 +423,7 @@ export default function CorridaPlanillaPage() {
             <Text style={{ fontSize: 11 }}>{d.bancoNombre.length > 16 ? `${d.bancoNombre.slice(0, 16)}…` : d.bancoNombre}</Text>
           </Tooltip>
         )
-        : <Tag style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Tag>,
+        : <Etiqueta style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Etiqueta>,
     },
   ]
 
@@ -445,7 +447,7 @@ export default function CorridaPlanillaPage() {
               {esEspecial
                 ? `${nombreEspecial} ${periodo.anio}`
                 : `Planilla ${MESES[periodo.mes - 1]} ${periodo.anio} — ${periodo.quincena === 1 ? '1ra' : '2da'} quincena`}
-              <Tag color={ESTADO_COLOR[periodo.estado]} style={{ marginLeft: 10, fontSize: 11, verticalAlign: 'middle' }}>{periodo.estado}</Tag>
+              <Etiqueta color={ESTADO_COLOR[periodo.estado]} style={{ marginLeft: 10, fontSize: 11, verticalAlign: 'middle' }}>{periodo.estado}</Etiqueta>
             </Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               {dayjs(periodo.fechaInicio).format('DD/MM/YYYY')} — {dayjs(periodo.fechaFin).format('DD/MM/YYYY')} · {periodo.totalEmpleados} empleados
@@ -463,7 +465,7 @@ export default function CorridaPlanillaPage() {
               : 'Lucía calcula el ISR real de cada mes. Enciéndelo para descontar el monto proyectado que registraste en RetenISR del SAT.'}>
               <Space size={6} style={{
                 border: '1px solid rgba(10,10,10,0.12)', borderRadius: 8, padding: '3px 10px',
-                background: periodo.usarIsrProyectado ? '#fff7e6' : undefined,
+                background: periodo.usarIsrProyectado ? colors.accentSoft : undefined,
               }}>
                 <Text style={{ fontSize: 12 }}>ISR proyectado</Text>
                 <Switch size="small" checked={periodo.usarIsrProyectado} loading={procesando}
@@ -481,7 +483,7 @@ export default function CorridaPlanillaPage() {
                 title="¿Aprobar la planilla?"
                 description="Los montos quedan congelados y ya no se podrá editar. Requiere el mapeo de cuentas contables completo."
                 okText="Aprobar" cancelText="Cancelar" onConfirm={aprobar}>
-                <Button type="primary" icon={<CheckCircleOutlined />} loading={procesando} style={{ background: '#389e0d' }}>
+                <Button type="primary" icon={<CheckCircleOutlined />} loading={procesando}>
                   Aprobar planilla
                 </Button>
               </Popconfirm>
@@ -492,13 +494,13 @@ export default function CorridaPlanillaPage() {
               title="¿Contabilizar la planilla?"
               description="Genera el asiento contable: gasto dimensionado por centro y pasivo agrupado por concepto."
               okText="Contabilizar" cancelText="Cancelar" onConfirm={contabilizar}>
-              <Button type="primary" icon={<BookOutlined />} loading={procesando} style={{ background: NAVY }}>
+              <Button type="primary" icon={<BookOutlined />} loading={procesando}>
                 Contabilizar
               </Button>
             </Popconfirm>
           )}
           {periodo.estado === 'CONTABILIZADA' && (
-            <Button type="primary" icon={<BankOutlined />} loading={procesando} onClick={abrirModalPago} style={{ background: NAVY }}>
+            <Button type="primary" icon={<BankOutlined />} loading={procesando} onClick={abrirModalPago}>
               Registrar pago
             </Button>
           )}
@@ -555,9 +557,9 @@ export default function CorridaPlanillaPage() {
       <Row gutter={12} style={{ marginBottom: 16 }}>
         {[
           { label: 'Total devengado', value: periodo.totalDevengado, color: NAVY },
-          { label: 'Total deducciones', value: periodo.totalDeducciones, color: '#cf1322' },
-          { label: 'Neto a pagar', value: periodo.totalNeto, color: '#389e0d' },
-          { label: 'Cuota patronal (gasto)', value: periodo.totalCuotaPatronal, color: '#8c8c8c' },
+          { label: 'Total deducciones', value: periodo.totalDeducciones, color: colors.danger },
+          { label: 'Neto a pagar', value: periodo.totalNeto, color: colors.success },
+          { label: 'Cuota patronal (gasto)', value: periodo.totalCuotaPatronal, color: colors.muted },
         ].map(k => (
           <Col xs={12} sm={6} key={k.label}>
             <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
@@ -582,7 +584,7 @@ export default function CorridaPlanillaPage() {
       </Card>
 
       <Card style={{ borderRadius: 8 }} styles={{ body: { padding: 0 } }}
-        title={<Space size={6}><EyeOutlined style={{ color: NAVY }} /><Text strong style={{ fontSize: 13 }}>Vista previa de la póliza contable</Text></Space>}
+        title={<Space size={6}><EyeOutlined style={{ color: colors.muted }} /><Text strong style={{ fontSize: 13 }}>Vista previa de la póliza contable</Text></Space>}
         extra={<Text type="secondary" style={{ fontSize: 11 }}>Así se registrará al contabilizar — valida antes de aprobar</Text>}>
         <Spin spinning={previewLoading}>
           {!preview || preview.lines.length === 0 ? (
@@ -602,7 +604,7 @@ export default function CorridaPlanillaPage() {
                 size="small" rowKey={(_, i) => String(i)} pagination={false}
                 dataSource={preview.lines}
                 columns={[
-                  { title: 'Cuenta', key: 'cuenta', width: 220, render: (_, l) => <Text style={{ fontSize: 12 }}><Text style={{ fontFamily: 'monospace', color: '#8c8c8c' }}>{l.accountCode}</Text> {l.accountName}</Text> },
+                  { title: 'Cuenta', key: 'cuenta', width: 220, render: (_, l) => <Text style={{ fontSize: 12 }}><Text style={{ fontFamily: 'monospace', color: colors.muted }}>{l.accountCode}</Text> {l.accountName}</Text> },
                   { title: 'Concepto', dataIndex: 'concepto', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
                   {
                     title: 'Centro', key: 'centro', width: 160,
@@ -620,7 +622,7 @@ export default function CorridaPlanillaPage() {
                   { title: 'Haber', dataIndex: 'credit', width: 110, align: 'right', render: (v: number) => v > 0 ? <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{fmtQ(v)}</span> : null },
                 ]}
                 summary={() => (
-                  <Table.Summary.Row style={{ background: '#fafafa' }}>
+                  <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                     <Table.Summary.Cell index={0} colSpan={3}><Text strong style={{ fontSize: 12 }}>Total {preview.cuadra ? '— cuadra' : '— NO CUADRA'}</Text></Table.Summary.Cell>
                     <Table.Summary.Cell index={1} align="right"><Text strong style={{ fontFamily: 'monospace', fontSize: 12 }}>{fmtQ(preview.totalDebit)}</Text></Table.Summary.Cell>
                     <Table.Summary.Cell index={2} align="right"><Text strong style={{ fontFamily: 'monospace', fontSize: 12 }}>{fmtQ(preview.totalCredit)}</Text></Table.Summary.Cell>
@@ -671,7 +673,7 @@ export default function CorridaPlanillaPage() {
               title: 'Banco / cuenta', key: 'banco',
               render: (_, d) => d.metodoPago === 'INSTITUCION_FINANCIERA'
                 ? <Text style={{ fontSize: 12 }}>{d.bancoNombre} · {d.numeroCuentaBancaria ?? 'sin cuenta'}</Text>
-                : <Tag style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Tag>,
+                : <Etiqueta style={{ fontSize: 10 }}>{d.metodoPago === 'CHEQUE' ? 'Cheque' : d.metodoPago === 'BILLETERA_ELECTRONICA' ? 'Billetera' : 'Otro'}</Etiqueta>,
             },
             {
               title: 'Monto', dataIndex: 'netoAPagar', width: 110, align: 'right',

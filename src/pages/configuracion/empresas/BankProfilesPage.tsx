@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select, Space,
-  message, Typography, Tag, Badge, Tooltip, Popconfirm,
+  message, Typography, Badge, Tooltip, Popconfirm,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, ThunderboltOutlined,
@@ -11,6 +11,8 @@ import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import { companyIntegrationsApi, type BankProfile } from '../../../api/companyIntegrations'
 import { useCompanyStore } from '../../../store/companyStore'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title } = Typography
 
@@ -43,7 +45,7 @@ export default function BankProfilesPage() {
     if (!activeCompany) return
     setLoading(true)
     try { setProfiles(await companyIntegrationsApi.getBankProfiles(activeCompany.id)) }
-    catch { message.error('Error al cargar perfiles bancarios') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los perfiles bancarios')) }
     finally { setLoading(false) }
   }
 
@@ -78,7 +80,7 @@ export default function BankProfilesPage() {
       setModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -89,8 +91,8 @@ export default function BankProfilesPage() {
       await companyIntegrationsApi.testBankProfile(id)
       message.success('Conexión bancaria exitosa')
       load()
-    } catch {
-      message.error('Error al probar la conexión bancaria')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo probar la conexión bancaria'))
     }
   }
 
@@ -99,8 +101,8 @@ export default function BankProfilesPage() {
       await companyIntegrationsApi.removeBankProfile(id)
       message.success('Perfil eliminado')
       load()
-    } catch {
-      message.error('Error al eliminar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -120,8 +122,8 @@ export default function BankProfilesPage() {
       title: 'Proveedor API',
       dataIndex: 'integrationProvider',
       render: (v?: string) => v
-        ? <Tag color="#1faec2">{PROVIDERS.find(p => p.value === v)?.label ?? v}</Tag>
-        : <Tag>Manual</Tag>,
+        ? <Etiqueta color={colors.action}>{PROVIDERS.find(p => p.value === v)?.label ?? v}</Etiqueta>
+        : <Etiqueta>Manual</Etiqueta>,
     },
     {
       title: 'País',
@@ -152,7 +154,7 @@ export default function BankProfilesPage() {
   ]
 
   if (!activeCompany) {
-    return <div style={{ padding: 24, color: '#999' }}>Seleccione una empresa para configurar sus perfiles bancarios.</div>
+    return <div style={{ padding: 24, color: colors.muted2 }}>Seleccione una empresa para configurar sus perfiles bancarios.</div>
   }
 
   return (
@@ -160,9 +162,9 @@ export default function BankProfilesPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <Title level={4} style={{ margin: 0 }}>Perfiles Bancarios</Title>
-          <div style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>{activeCompany.legalName}</div>
+          <div style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{activeCompany.legalName}</div>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }} onClick={openCreate}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Nuevo perfil
         </Button>
       </div>
@@ -208,7 +210,7 @@ export default function BankProfilesPage() {
         onOk={handleSave}
         confirmLoading={saving}
         okText={editing ? 'Guardar' : 'Crear'}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={500}
       >
         <Form form={form} layout="vertical" style={{ marginTop: 12 }}>

@@ -23,6 +23,8 @@ import {
   type Product,
 } from '../../api/inventario'
 import { archivoDeSubida } from '../../utils/archivoDeSubida'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option }      = Select
@@ -224,8 +226,8 @@ export default function ArticuloFormPage() {
       const updated = await uploadProductPhoto(id, file)
       form.setFieldValue('imageUrl', updated.imageUrl)
       message.success('Foto actualizada')
-    } catch {
-      message.error('No se pudo subir la foto')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo subir la foto'))
     } finally {
       setPhotoUploading(false)
     }
@@ -257,7 +259,7 @@ export default function ArticuloFormPage() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/inventario')} />
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             {isEdit ? 'Editar artículo' : 'Nuevo artículo'}
           </Title>
           <Text type="secondary">
@@ -297,7 +299,7 @@ export default function ArticuloFormPage() {
         {/* ═══════════════ PASO 1 · Identificación ═══════════════ */}
         <div style={{ display: step === 0 ? 'block' : 'none' }}>
           <Card
-            title={<Space><TagOutlined style={{ color: '#1faec2' }} /> Identificación y clasificación</Space>}
+            title={<Space><TagOutlined style={{ color: colors.action }} /> Identificación y clasificación</Space>}
             style={{ borderRadius: 10, marginBottom: 16 }}
           >
             <Row gutter={16}>
@@ -319,7 +321,7 @@ export default function ArticuloFormPage() {
                   <Select>
                     {Object.entries(ITEM_TYPE_CONFIG).filter(([k]) => k === 'bien' || k === 'servicio').map(([k, v]) => (
                       <Option key={k} value={k}>
-                        <Tag color={v.color} style={{ marginRight: 6 }}>{v.label}</Tag>
+                        <Etiqueta color={v.color} style={{ marginRight: 6 }}>{v.label}</Etiqueta>
                         <Text type="secondary" style={{ fontSize: 11 }}>{v.description}</Text>
                       </Option>
                     ))}
@@ -403,7 +405,7 @@ export default function ArticuloFormPage() {
                   value={{ centroBeneficioId }}
                   onChange={v => form.setFieldValue('centroBeneficioId', v.centroBeneficioId ?? null)}
                 />
-                <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: colors.muted, marginTop: 4 }}>
                   Lista compartida: se crea en <b>Financiero › División</b>.
                 </div>
               </Col>
@@ -418,7 +420,7 @@ export default function ArticuloFormPage() {
         {/* ═══════════════ PASO 2 · Ventas, compra e inventario ═══════════════ */}
         <div style={{ display: step === 1 ? 'block' : 'none' }}>
           <Card
-            title={<Space><DollarOutlined style={{ color: '#ff7f00' }} /> Ventas, compra e inventario</Space>}
+            title={<Space><DollarOutlined style={{ color: colors.accent }} /> Ventas, compra e inventario</Space>}
             style={{ borderRadius: 10, marginBottom: 16 }}
           >
             <Row gutter={16}>
@@ -434,9 +436,9 @@ export default function ArticuloFormPage() {
 
             {/* ── Información de ventas ── */}
             <Divider titlePlacement="start" style={{ margin: '4px 0 16px' }}>
-              <Text style={{ fontSize: 13, color: '#1faec2', fontWeight: 600 }}>Información de ventas</Text>
+              <Text style={{ fontSize: 13, color: colors.action, fontWeight: 600 }}>Información de ventas</Text>
             </Divider>
-            <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: -10, marginBottom: 10 }}>
+            <div style={{ fontSize: 11, color: colors.muted, marginTop: -10, marginBottom: 10 }}>
               Los precios se ingresan <b>sin IVA</b> (precio base). El impuesto se calcula aparte según la tasa configurada.
             </div>
             <Row gutter={16}>
@@ -473,7 +475,7 @@ export default function ArticuloFormPage() {
 
             {/* ── Información de la compra ── */}
             <Divider titlePlacement="start" style={{ margin: '4px 0 16px' }}>
-              <Text style={{ fontSize: 13, color: '#1faec2', fontWeight: 600 }}>Información de la compra</Text>
+              <Text style={{ fontSize: 13, color: colors.action, fontWeight: 600 }}>Información de la compra</Text>
             </Divider>
             <Row gutter={16}>
               <Col xs={24} sm={8}>
@@ -506,13 +508,13 @@ export default function ArticuloFormPage() {
                 </Form.Item>
               </Col>
             </Row>
-            <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: -6, marginBottom: 8 }}>
+            <div style={{ fontSize: 11, color: colors.muted, marginTop: -6, marginBottom: 8 }}>
               Los impuestos se administran en <b>Configuración › Impuestos</b> (pestaña IVA).
             </div>
 
             {/* ── Seguimiento de inventario ── */}
             <Divider titlePlacement="start" style={{ margin: '10px 0 16px' }}>
-              <Text style={{ fontSize: 13, color: '#1faec2', fontWeight: 600 }}>Seguimiento de inventario</Text>
+              <Text style={{ fontSize: 13, color: colors.action, fontWeight: 600 }}>Seguimiento de inventario</Text>
             </Divider>
             <Row gutter={32}>
               <Col xs={24} sm={12}>
@@ -522,7 +524,7 @@ export default function ArticuloFormPage() {
                   label={
                     <Space>¿Lleva control de stock?
                       <Tooltip title="Activa el seguimiento de existencias físicas. Los servicios normalmente no son inventariables.">
-                        <InfoCircleOutlined style={{ color: '#6b7280' }} />
+                        <InfoCircleOutlined style={{ color: colors.muted }} />
                       </Tooltip>
                     </Space>
                   }
@@ -530,7 +532,7 @@ export default function ArticuloFormPage() {
                   <Switch checkedChildren="Sí" unCheckedChildren="No" disabled={itemType === 'servicio'} />
                 </Form.Item>
                 {itemType === 'servicio' && (
-                  <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: -12, marginBottom: 8 }}>
+                  <div style={{ fontSize: 11, color: colors.muted, marginTop: -12, marginBottom: 8 }}>
                     Un <b>servicio</b> no lleva inventario: el control de stock queda desactivado.
                   </div>
                 )}
@@ -543,7 +545,7 @@ export default function ArticuloFormPage() {
                     label={
                       <Space>¿Se produce internamente?
                         <Tooltip title="Indica que este artículo se fabrica a partir de materias primas (vs. comprado a proveedor).">
-                          <InfoCircleOutlined style={{ color: '#6b7280' }} />
+                          <InfoCircleOutlined style={{ color: colors.muted }} />
                         </Tooltip>
                       </Space>
                     }
@@ -561,7 +563,7 @@ export default function ArticuloFormPage() {
                     <Form.Item name="itemCategory" label="Categoría de inventario">
                       <Select allowClear placeholder="Seleccionar categoría">
                         {Object.entries(ITEM_CATEGORY_CONFIG).map(([k, v]) => (
-                          <Option key={k} value={k}><Tag color={v.color}>{v.label}</Tag></Option>
+                          <Option key={k} value={k}><Etiqueta color={v.color}>{v.label}</Etiqueta></Option>
                         ))}
                       </Select>
                     </Form.Item>
@@ -592,7 +594,7 @@ export default function ArticuloFormPage() {
                     </Form.Item>
                   </Col>
                 </Row>
-                <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: -6, marginBottom: 12 }}>
+                <div style={{ fontSize: 11, color: colors.muted, marginTop: -6, marginBottom: 12 }}>
                   <b>Promedio ponderado:</b> cada compra/importación recalcula el costo unitario = (existencia × costo actual + entrada × costo nuevo) ÷ total; la venta descarga a ese costo. <i>FIFO queda para una fase posterior.</i>
                 </div>
 
@@ -690,7 +692,7 @@ export default function ArticuloFormPage() {
         {/* ═══════════════ PASO 3 · POS y otros ═══════════════ */}
         <div style={{ display: step === 2 ? 'block' : 'none' }}>
           <Card
-            title={<Space><ShopOutlined style={{ color: '#6b7280' }} /> Punto de venta (POS)</Space>}
+            title={<Space><ShopOutlined style={{ color: colors.muted }} /> Punto de venta (POS)</Space>}
             style={{ borderRadius: 10, marginBottom: 16 }}
           >
             <Row gutter={16}>
@@ -699,7 +701,7 @@ export default function ArticuloFormPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <Avatar
                       shape="square" size={72} src={imageUrl}
-                      style={{ background: imageUrl ? 'transparent' : '#1faec2', fontSize: 22, fontWeight: 700, border: '1px solid #e8edf5' }}
+                      style={{ background: imageUrl ? 'transparent' : colors.action, fontSize: 22, fontWeight: 700, border: '1px solid #e8edf5' }}
                     >
                       {!imageUrl && (productName?.[0]?.toUpperCase() || '?')}
                     </Avatar>
@@ -743,7 +745,7 @@ export default function ArticuloFormPage() {
             {step === 0 ? 'Cancelar' : '← Regresar'}
           </Button>
           {!isLast ? (
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={next}>
+            <Button type="primary" onClick={next}>
               Continuar →
             </Button>
           ) : (
@@ -752,7 +754,6 @@ export default function ArticuloFormPage() {
               htmlType="submit"
               icon={<SaveOutlined />}
               loading={saving}
-              style={{ background: '#1faec2' }}
             >
               {isEdit ? 'Guardar cambios' : 'Crear artículo'}
             </Button>

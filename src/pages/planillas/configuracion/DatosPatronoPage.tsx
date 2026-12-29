@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Form, Input, Select, Spin, Typography, message } from 'antd'
 import { IdcardOutlined, SaveOutlined } from '@ant-design/icons'
 import { getPatrono, guardarPatrono, type ConfiguracionPatrono } from '../../../api/planillas'
+import { colors } from '../../../styles/theme'
+import { mensajeDeError, PageHeader } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1faec2'
 
 export default function DatosPatronoPage() {
   const [form] = Form.useForm<ConfiguracionPatrono>()
@@ -27,7 +28,7 @@ export default function DatosPatronoPage() {
       message.success('Datos del patrono guardados')
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -35,20 +36,18 @@ export default function DatosPatronoPage() {
 
   return (
     <div style={{ maxWidth: 860 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <IdcardOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Datos del patrono</Title>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              Fuente única para el archivo IGSS, contratos laborales, finiquitos y recibos de pago
-            </Text>
-          </div>
-        </div>
-        <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar} style={{ background: NAVY }}>
-          Guardar
-        </Button>
-      </div>
+      <PageHeader
+        icon={<IdcardOutlined />}
+        title="Datos del patrono"
+        subtitle="Fuente única para el archivo IGSS, contratos laborales, finiquitos y recibos de pago"
+        actions={(
+          <>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar}>
+            Guardar
+          </Button>
+          </>
+        )}
+      />
 
       <Spin spinning={loading}>
         <Form form={form} layout="vertical" size="small">
