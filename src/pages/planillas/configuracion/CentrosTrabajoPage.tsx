@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Form, Input, Modal, Select, Space, Switch, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Form, Input, Modal, Select, Space, Switch, Table, Typography, message } from 'antd'
 import { PlusOutlined, EditOutlined, EnvironmentOutlined } from '@ant-design/icons'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
@@ -7,9 +7,11 @@ import {
   getCentrosTrabajo, guardarCentroTrabajo, type CentroTrabajo,
 } from '../../../api/planillas-empleados'
 import { DEPARTAMENTOS_GUATEMALA } from '../../../constants/guatemalaGeografia'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 
 export default function CentrosTrabajoPage() {
   const [centros, setCentros] = useState<CentroTrabajo[]>([])
@@ -55,7 +57,7 @@ export default function CentrosTrabajoPage() {
       cargar()
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -79,7 +81,7 @@ export default function CentrosTrabajoPage() {
     { title: 'Actividad IGSS', dataIndex: 'codigoActividadEconomica', width: 130 },
     {
       title: 'Estado', dataIndex: 'activo', width: 90,
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? 'Activo' : 'Inactivo'}</Tag>,
+      render: (v: boolean) => <Etiqueta color={v ? 'green' : 'default'}>{v ? 'Activo' : 'Inactivo'}</Etiqueta>,
     },
     {
       title: '', key: 'acciones', width: 60,
@@ -100,7 +102,7 @@ export default function CentrosTrabajoPage() {
             Alimentan la sección [centros] del archivo de planilla electrónica IGSS v2.2.0
           </Text>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={abrirNuevo} style={{ background: NAVY }}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={abrirNuevo}>
           Nuevo centro
         </Button>
       </div>
@@ -125,7 +127,7 @@ export default function CentrosTrabajoPage() {
                   Actividad IGSS {c.codigoActividadEconomica || '—'}
                 </span>
               }
-              status={<Tag color={c.activo ? 'green' : 'default'}>{c.activo ? 'Activo' : 'Inactivo'}</Tag>}
+              status={<Etiqueta color={c.activo ? 'green' : 'default'}>{c.activo ? 'Activo' : 'Inactivo'}</Etiqueta>}
             />
           )}
         />

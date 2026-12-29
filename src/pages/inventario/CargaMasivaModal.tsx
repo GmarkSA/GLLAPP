@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Modal, Upload, Button, Table, Alert, Space, Typography, Select,
-  DatePicker, Steps, Tag, message, Checkbox, Radio,
+  DatePicker, Steps, message, Checkbox, Radio,
 } from 'antd'
 import { UploadOutlined, DownloadOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -16,6 +16,8 @@ import { getApiError } from '../../api/axios'
 import {
   construirPlantillaInventario, leerArchivoDeArticulos, type FilaDeArticulo,
 } from '../configuracion/plantillaInventario'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -234,7 +236,7 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
               Descargar plantilla Excel
             </Button>
             <Upload accept=".xlsx,.xls,.csv" showUploadList={false} beforeUpload={recibirArchivo}>
-              <Button type="primary" icon={<UploadOutlined />} style={{ background: '#1B3A6B' }}>
+              <Button type="primary" icon={<UploadOutlined />}>
                 Subir archivo
               </Button>
             </Upload>
@@ -261,16 +263,16 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
               { title: 'Precio de venta nuevo', dataIndex: 'precioVenta', width: 160, align: 'right',
                 render: (v: number) => v ? `Q ${Number(v).toFixed(2)}` : '—' },
               { title: 'Revisar', width: 150, render: (_: any, f: FilaDeArticulo) => {
-                if (!f.sku) return <Tag color="error">Sin código</Tag>
-                if (!f.precioVenta) return <Tag color="error">Sin precio</Tag>
-                return <Tag color="success">OK</Tag>
+                if (!f.sku) return <Etiqueta color="error">Sin código</Etiqueta>
+                if (!f.precioVenta) return <Etiqueta color="error">Sin precio</Etiqueta>
+                return <Etiqueta color="success">OK</Etiqueta>
               } },
             ]}
           />
 
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={() => setPaso(0)}>Atrás</Button>
-            <Button type="primary" loading={cargando} style={{ background: '#1B3A6B' }} onClick={confirmar}>
+            <Button type="primary" loading={cargando} onClick={confirmar}>
               Actualizar precios de {filas.length} filas
             </Button>
           </Space>
@@ -326,7 +328,7 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
             </div>
           </div>
 
-          <div style={{ background: '#f8fafc', border: '1px solid #e8eef5', borderRadius: 8, padding: 12 }}>
+          <div style={{ background: colors.neutralSoft, border: '1px solid #e8eef5', borderRadius: 8, padding: 12 }}>
             <Checkbox checked={cargarSaldos} onChange={e => setCargarSaldos(e.target.checked)}>
               <Text strong style={{ fontSize: 13 }}>Cargar también la existencia y generar su póliza</Text>
             </Checkbox>
@@ -367,18 +369,18 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
               { title: 'Existencia', dataIndex: 'existencia', width: 95, align: 'right',
                 render: (v: number) => v ? Number(v).toLocaleString('es-GT') : '—' },
               { title: 'Revisar', width: 150, render: (_: any, f: FilaDeArticulo) => {
-                if (!f.nombre) return <Tag color="error">Sin nombre</Tag>
+                if (!f.nombre) return <Etiqueta color="error">Sin nombre</Etiqueta>
                 if (f.costo && f.precioVenta && f.precioVenta <= f.costo) {
-                  return <Tag color="warning">Precio ≤ costo</Tag>
+                  return <Etiqueta color="warning">Precio ≤ costo</Etiqueta>
                 }
-                return <Tag color="success">OK</Tag>
+                return <Etiqueta color="success">OK</Etiqueta>
               } },
             ]}
           />
 
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={() => setPaso(0)}>Atrás</Button>
-            <Button type="primary" loading={cargando} style={{ background: '#1B3A6B' }}
+            <Button type="primary" loading={cargando}
               onClick={confirmar} disabled={!grupoId}>
               Cargar {filas.length} artículos
             </Button>
@@ -404,7 +406,7 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
               } />
           )}
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
-            <Button type="primary" style={{ background: '#1B3A6B' }} onClick={cerrar}>Listo</Button>
+            <Button type="primary" onClick={cerrar}>Listo</Button>
           </Space>
         </Space>
       )}
@@ -451,7 +453,7 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
           )}
 
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
-            <Button type="primary" style={{ background: '#1B3A6B' }} onClick={cerrar}>Listo</Button>
+            <Button type="primary" onClick={cerrar}>Listo</Button>
           </Space>
         </Space>
       )}

@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Typography, Button, Table, Tag, Space, Input, Select,
+  Typography, Button, Table, Space, Input, Select,
   Switch, Card, Row, Col, Statistic, Tooltip, message, Empty,
   Drawer, InputNumber, Divider, Badge, Dropdown, Checkbox, Modal, Popconfirm,
 } from 'antd'
@@ -28,6 +28,8 @@ import {
 import { totalDe } from '../../api/paginacion'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -266,8 +268,8 @@ export default function InventarioPage() {
       a.download = 'Articulos de inventario.xlsx'
       a.click()
       URL.revokeObjectURL(url)
-    } catch {
-      message.error('No se pudo generar el archivo de artículos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo generar el archivo de artículos'))
     }
   }
 
@@ -312,8 +314,8 @@ export default function InventarioPage() {
       })
       setProducts(Array.isArray(res?.data) ? res.data : [])
       setTotal(totalDe(res))
-    } catch {
-      message.error('Error al cargar artículos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los artículos'))
     } finally {
       setLoading(false)
     }
@@ -345,7 +347,7 @@ export default function InventarioPage() {
       render: (v: string) => (
         <Text
           copyable
-          style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}
+          style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}
         >
           {v || '—'}
         </Text>
@@ -375,8 +377,8 @@ export default function InventarioPage() {
       render: (v: string) => {
         const cfg = ITEM_TYPE_CONFIG[v as keyof typeof ITEM_TYPE_CONFIG]
         return cfg ? (
-          <Tag color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Tag>
-        ) : <Tag>{v}</Tag>
+          <Etiqueta color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Etiqueta>
+        ) : <Etiqueta>{v}</Etiqueta>
       },
     },
     {
@@ -387,8 +389,8 @@ export default function InventarioPage() {
       render: (v: string) => {
         const cfg = USAGE_TYPE_CONFIG[v as keyof typeof USAGE_TYPE_CONFIG]
         return cfg ? (
-          <Tag color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Tag>
-        ) : <Tag>{v}</Tag>
+          <Etiqueta color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Etiqueta>
+        ) : <Etiqueta>{v}</Etiqueta>
       },
     },
     {
@@ -403,7 +405,7 @@ export default function InventarioPage() {
         }
         const isBelowReorder = r.reorderPoint != null && v <= r.reorderPoint
         const isBelowMin     = r.minimumStock != null && v < r.minimumStock
-        const color = isBelowMin ? '#e5484d' : isBelowReorder ? '#ff7f00' : '#2ea172'
+        const color = isBelowMin ? colors.danger : isBelowReorder ? colors.accent : colors.success
         return (
           <Tooltip title={isBelowMin ? 'Bajo mínimo' : isBelowReorder ? 'Bajo punto de reorden' : 'Stock OK'}>
             <Text style={{ fontVariantNumeric: 'tabular-nums', color, fontWeight: 600 }}>
@@ -454,7 +456,7 @@ export default function InventarioPage() {
         const codigos = (v ?? []).map(c => String(c ?? '').trim()).filter(Boolean)
         if (codigos.length === 0) {
           return <Tooltip title="Sin código: no se puede escanear en el POS">
-            <Tag color="warning" style={{ fontSize: 11 }}>Sin código</Tag>
+            <Etiqueta color="warning" style={{ fontSize: 11 }}>Sin código</Etiqueta>
           </Tooltip>
         }
         const propio = codigos[0].toUpperCase() !== String(r.sku ?? '').toUpperCase()
@@ -478,7 +480,7 @@ export default function InventarioPage() {
         const texto = cuenta(r.salesAccountId)
         return texto === '—'
           ? <Tooltip title="Sin cuenta de ingresos: la factura no se podrá contabilizar">
-              <Tag color="error" style={{ fontSize: 11 }}>Sin cuenta</Tag>
+              <Etiqueta color="error" style={{ fontSize: 11 }}>Sin cuenta</Etiqueta>
             </Tooltip>
           : <Text style={{ fontSize: 11 }}>{texto}</Text>
       },
@@ -492,7 +494,7 @@ export default function InventarioPage() {
         // inventario nunca se descarga en la contabilidad.
         return texto === '—'
           ? <Tooltip title="Sin cuenta de inventario: al vender no se descarga el inventario en la contabilidad">
-              <Tag color="error" style={{ fontSize: 11 }}>Sin cuenta</Tag>
+              <Etiqueta color="error" style={{ fontSize: 11 }}>Sin cuenta</Etiqueta>
             </Tooltip>
           : <Text style={{ fontSize: 11 }}>{texto}</Text>
       },
@@ -511,7 +513,7 @@ export default function InventarioPage() {
         return texto
           ? <Text style={{ fontSize: 11 }}>{texto}</Text>
           : <Tooltip title="Sin almacén asignado: con más de una bodega no se sabe dónde está">
-              <Tag color="warning" style={{ fontSize: 11 }}>Sin almacén</Tag>
+              <Etiqueta color="warning" style={{ fontSize: 11 }}>Sin almacén</Etiqueta>
             </Tooltip>
       },
     },
@@ -549,7 +551,7 @@ export default function InventarioPage() {
         if (stock > 0 && costo <= 0) {
           return (
             <Tooltip title="Hay existencia pero sin costo promedio: el inventario entraría al balance valuado en cero. Cárgale el saldo inicial desde Configuración › Cargas Iniciales.">
-              <Tag color="warning" style={{ fontSize: 11 }}>Sin costo</Tag>
+              <Etiqueta color="warning" style={{ fontSize: 11 }}>Sin costo</Etiqueta>
             </Tooltip>
           )
         }
@@ -586,7 +588,7 @@ export default function InventarioPage() {
             <Tooltip title="Activar">
               <Button
                 type="text" size="small"
-                icon={<CheckCircleOutlined style={{ color: '#2ea172' }} />}
+                icon={<CheckCircleOutlined style={{ color: colors.success }} />}
                 onClick={() => bloquear(r, true)}
               />
             </Tooltip>
@@ -598,7 +600,7 @@ export default function InventarioPage() {
                 okText="Bloquear" cancelText="No"
                 onConfirm={() => bloquear(r, false)}
               >
-                <Button type="text" size="small" icon={<StopOutlined style={{ color: '#ff7f00' }} />} />
+                <Button type="text" size="small" icon={<StopOutlined style={{ color: colors.accent }} />} />
               </Popconfirm>
             </Tooltip>
           )}
@@ -650,7 +652,7 @@ export default function InventarioPage() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <InboxOutlined style={{ marginRight: 8 }} />
             Inventario de Artículos
           </Title>
@@ -683,7 +685,7 @@ export default function InventarioPage() {
                       }}
                       style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'grab' }}
                     >
-                      <HolderOutlined style={{ color: '#bbb', fontSize: 11 }} />
+                      <HolderOutlined style={{ color: colors.muted2, fontSize: 11 }} />
                       <Checkbox
                         checked={columnasVisibles.includes(t)}
                         onChange={e => setColumnasVisibles(v =>
@@ -713,7 +715,6 @@ export default function InventarioPage() {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => navigate('/inventario/nuevo')}
-            style={{ background: '#1faec2' }}
           >
             Nuevo artículo
           </Button>
@@ -740,7 +741,7 @@ export default function InventarioPage() {
             <Statistic
               title="Artículos activos"
               value={activeProducts.length}
-              valueStyle={{ color: '#0a0a0a', fontWeight: 700 }}
+              valueStyle={{ color: colors.ink, fontWeight: 700 }}
             />
           </Card>
         </Col>
@@ -749,7 +750,7 @@ export default function InventarioPage() {
             <Statistic
               title="Total SKUs"
               value={skuCount}
-              valueStyle={{ color: '#1faec2', fontWeight: 700 }}
+              valueStyle={{ color: colors.action, fontWeight: 700 }}
             />
           </Card>
         </Col>
@@ -760,18 +761,18 @@ export default function InventarioPage() {
               value={totalValue}
               precision={2}
               prefix="Q"
-              valueStyle={{ color: '#2ea172', fontWeight: 700, fontSize: 18 }}
+              valueStyle={{ color: colors.success, fontWeight: 700, fontSize: 18 }}
               formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
             />
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card size="small" style={{ borderRadius: 8, borderColor: belowMinCount > 0 ? '#ff7f00' : undefined }}>
+          <Card size="small" style={{ borderRadius: 8, borderColor: belowMinCount > 0 ? colors.accent : undefined }}>
             <Statistic
               title="Artículos bajo mínimo"
               value={belowMinCount}
-              prefix={belowMinCount > 0 ? <WarningOutlined style={{ color: '#ff7f00' }} /> : undefined}
-              valueStyle={{ color: belowMinCount > 0 ? '#ff7f00' : '#2ea172', fontWeight: 700 }}
+              prefix={belowMinCount > 0 ? <WarningOutlined style={{ color: colors.accent }} /> : undefined}
+              valueStyle={{ color: belowMinCount > 0 ? colors.accent : colors.success, fontWeight: 700 }}
             />
           </Card>
         </Col>
@@ -782,7 +783,7 @@ export default function InventarioPage() {
         <Row gutter={12} align="middle">
           <Col xs={24} sm={8} md={7}>
             <Input
-              prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+              prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
               placeholder="Buscar por nombre, SKU..."
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -839,7 +840,7 @@ export default function InventarioPage() {
               <Button
                 icon={<FilterOutlined />}
                 onClick={openInvFilters}
-                style={invActiveCount > 0 ? { borderColor: '#1faec2', color: '#1faec2' } : undefined}
+                style={invActiveCount > 0 ? { borderColor: colors.action, color: colors.action } : undefined}
               >
                 Filtros
               </Button>
@@ -875,9 +876,9 @@ export default function InventarioPage() {
                 ? `Q ${Number(r.salePrice).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
                 : undefined}
               status={r.isActive === false
-                ? <Tag>Inactivo</Tag>
+                ? <Etiqueta>Inactivo</Etiqueta>
                 : (r.isInventoriable && r.minimumStock != null && Number(r.stockOnHand) < Number(r.minimumStock)
-                    ? <Tag color="#e5484d" style={{ margin: 0 }}>Bajo mínimo</Tag>
+                    ? <Etiqueta color={colors.danger} style={{ margin: 0 }}>Bajo mínimo</Etiqueta>
                     : undefined)}
               chevron={false}
             />
@@ -899,17 +900,16 @@ export default function InventarioPage() {
           locale={{
             emptyText: (
               <Empty
-                image={<InboxOutlined style={{ fontSize: 48, color: '#9aa1ab' }} />}
+                image={<InboxOutlined style={{ fontSize: 48, color: colors.muted2 }} />}
                 description={
                   <div>
-                    <div style={{ fontSize: 15, fontWeight: 500, color: '#6b7280', marginBottom: 8 }}>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: colors.muted, marginBottom: 8 }}>
                       Sin artículos registrados
                     </div>
                     <Button
                       type="primary"
                       icon={<PlusOutlined />}
                       onClick={() => navigate('/inventario/nuevo')}
-                      style={{ background: '#1faec2' }}
                     >
                       Crear primer artículo
                     </Button>
@@ -930,28 +930,28 @@ export default function InventarioPage() {
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button onClick={clearInvFilters}>Limpiar todo</Button>
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={applyInvFiltersHandler}>Aplicar</Button>
+            <Button type="primary" onClick={applyInvFiltersHandler}>Aplicar</Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Identificación</Text>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, marginBottom: 16 }}>
           <Input placeholder="SKU" size="small" value={invDraft.filterSku ?? ''} onChange={e => setInvDraft(d => ({ ...d, filterSku: e.target.value || undefined }))} allowClear />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Stock</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Stock</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8, marginBottom: 16 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={invDraft.filterStockMin ?? null} onChange={v => setInvDraft(d => ({ ...d, filterStockMin: v ?? null }))} min={0} />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={invDraft.filterStockMax ?? null} onChange={v => setInvDraft(d => ({ ...d, filterStockMax: v ?? null }))} min={0} />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Costo promedio</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Costo promedio</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8, marginBottom: 16 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={invDraft.filterCostMin ?? null} onChange={v => setInvDraft(d => ({ ...d, filterCostMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={invDraft.filterCostMax ?? null} onChange={v => setInvDraft(d => ({ ...d, filterCostMax: v ?? null }))} min={0} prefix="Q" />
         </div>
         <Divider style={{ margin: '0 0 16px' }} />
-        <Text strong style={{ fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>Precio de venta</Text>
+        <Text strong style={{ fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Precio de venta</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <InputNumber placeholder="Mín" size="small" style={{ width: '100%' }} value={invDraft.filterPriceMin ?? null} onChange={v => setInvDraft(d => ({ ...d, filterPriceMin: v ?? null }))} min={0} prefix="Q" />
           <InputNumber placeholder="Máx" size="small" style={{ width: '100%' }} value={invDraft.filterPriceMax ?? null} onChange={v => setInvDraft(d => ({ ...d, filterPriceMax: v ?? null }))} min={0} prefix="Q" />

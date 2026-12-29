@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Table, Typography, message } from 'antd'
 import { SolutionOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import { listarFiniquitos, type Finiquito, type MotivoBajaFiniquito } from '../../../api/planillas-finiquito'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const fmtQ = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const MOTIVO_LABEL: Record<MotivoBajaFiniquito, string> = {
@@ -30,12 +32,12 @@ export default function FiniquitosListPage() {
 
   const columns: ColumnsType<Finiquito> = [
     { title: 'Empleado', key: 'empleado', render: (_, f) => (
-      <div><Text strong style={{ fontSize: 12, color: NAVY }}>{f.empleadoNombre}</Text><div style={{ fontSize: 11, color: '#8c8c8c' }}>{f.empleadoCodigo}</div></div>
+      <div><Text strong style={{ fontSize: 12, color: NAVY }}>{f.empleadoNombre}</Text><div style={{ fontSize: 11, color: colors.muted }}>{f.empleadoCodigo}</div></div>
     ) },
     { title: 'Motivo', dataIndex: 'motivoBaja', width: 160, render: (v: MotivoBajaFiniquito) => MOTIVO_LABEL[v] ?? v },
     { title: 'Fecha de baja', dataIndex: 'fechaBaja', width: 120, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
-    { title: 'Neto a pagar', dataIndex: 'netoAPagar', width: 140, align: 'right', render: (v: number) => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: '#389e0d' }}>{fmtQ(v)}</Text> },
-    { title: 'Estado', dataIndex: 'estado', width: 130, render: (v: string) => <Tag color={ESTADO_COLOR[v]}>{v}</Tag> },
+    { title: 'Neto a pagar', dataIndex: 'netoAPagar', width: 140, align: 'right', render: (v: number) => <Text strong style={{ fontFamily: 'monospace', fontSize: 12, color: colors.success }}>{fmtQ(v)}</Text> },
+    { title: 'Estado', dataIndex: 'estado', width: 130, render: (v: string) => <Etiqueta color={ESTADO_COLOR[v]}>{v}</Etiqueta> },
   ]
 
   return (
@@ -69,8 +71,8 @@ export default function FiniquitosListPage() {
                   {dayjs(f.fechaBaja).format('DD/MM/YYYY')}
                 </span>
               }
-              amount={<span style={{ color: '#389e0d' }}>{fmtQ(f.netoAPagar)}</span>}
-              status={<Tag color={ESTADO_COLOR[f.estado]}>{f.estado}</Tag>}
+              amount={<span style={{ color: colors.success }}>{fmtQ(f.netoAPagar)}</span>}
+              status={<Etiqueta color={ESTADO_COLOR[f.estado]}>{f.estado}</Etiqueta>}
             />
           )}
         />

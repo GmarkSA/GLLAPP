@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Select, Timeline, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FileDoneOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons'
@@ -44,15 +44,20 @@ export default function FormulariosPage() {
   const [busqueda, setBusqueda] = useState('')
   const [detalle, setDetalle] = useState<Presentacion | null>(null)
 
+  // Mes en pantalla: una respuesta que llega tarde de otro mes no lo pisa.
+  const mesVisible = useRef(mes)
+  useEffect(() => { mesVisible.current = mes }, [mes])
+
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
     try {
-      setDatos(await formulariosSatApi.presentaciones.listar({ mes }))
+      const d = await formulariosSatApi.presentaciones.listar({ mes })
+      if (mesVisible.current === mes) setDatos(d)
     } catch (e) {
-      setError(mensajeDeError(e, 'No se pudo cargar el seguimiento de formularios'))
+      if (mesVisible.current === mes) setError(mensajeDeError(e, 'No se pudo cargar el seguimiento de formularios'))
     } finally {
-      setCargando(false)
+      if (mesVisible.current === mes) setCargando(false)
     }
   }, [mes])
 
@@ -255,6 +260,7 @@ function DetalleFormulario({ presentacion, personas, onCerrar, onGuardar }: {
       numeroFormulario: presentacion.numeroFormulario,
       numeroAcceso: presentacion.numeroAcceso,
       fechaPresentacion: presentacion.fechaPresentacion ? dayjs(presentacion.fechaPresentacion) : null,
+      responsableId: presentacion.responsableId,
       nota: '',
     })
   }, [presentacion, form])
@@ -268,6 +274,7 @@ function DetalleFormulario({ presentacion, personas, onCerrar, onGuardar }: {
       numeroFormulario: v.numeroFormulario?.trim() || null,
       numeroAcceso: v.numeroAcceso?.trim() || null,
       fechaPresentacion: v.fechaPresentacion ? v.fechaPresentacion.format('YYYY-MM-DD') : null,
+      ...((v.responsableId ?? null) !== presentacion.responsableId ? { responsableId: v.responsableId ?? null } : {}),
       ...(v.nota?.trim() ? { nota: v.nota.trim() } : {}),
     }
     setGuardando(true)
@@ -296,9 +303,12 @@ function DetalleFormulario({ presentacion, personas, onCerrar, onGuardar }: {
             <Plazo alerta={presentacion.alerta} diasHabiles={presentacion.diasHabiles} />
             {presentacion.siguientePaso && <Text type="secondary">Siguiente paso: {presentacion.siguientePaso.toLowerCase()}</Text>}
           </div>
-          <Form form={form} layout="vertical" requiredMark={false}>
+          <Form form={form} layout="vertical" size="small" requiredMark={false}>
             <Form.Item name="estado" label="Estado">
               <Select options={ESTADOS_FORMULARIO.map(e => ({ value: e.valor, label: e.texto }))} />
+            </Form.Item>
+            <Form.Item name="responsableId" label="Responsable">
+              <SelectorPersona personas={personas} onChange={() => undefined} ancho={240} />
             </Form.Item>
             <Form.Item name="monto" label="Monto a pagar (Q)" extra="Déjalo vacío si el formulario no lleva pago.">
               <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} />

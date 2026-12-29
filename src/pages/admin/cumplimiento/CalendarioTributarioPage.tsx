@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Popover, Select, Switch, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { CalendarOutlined, CheckOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
@@ -37,6 +37,10 @@ export default function CalendarioTributarioPage() {
   const [trabajando, setTrabajando] = useState(false)
   const [editandoRegla, setEditandoRegla] = useState<FormularioSat | 'nuevo' | null>(null)
 
+  // Mes en pantalla: una respuesta que llega tarde de otro mes no lo pisa.
+  const mesVisible = useRef(mes)
+  useEffect(() => { mesVisible.current = mes }, [mes])
+
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
@@ -44,22 +48,27 @@ export default function CalendarioTributarioPage() {
       const [c, f, conf] = await Promise.all([
         formulariosSatApi.calendario.ver(mes), formulariosSatApi.catalogo.listar(), formulariosSatApi.config.ver(),
       ])
+      if (mesVisible.current !== mes) return
       setCal(c); setCatalogo(f); setResponsable(conf.responsableCalendarioId)
     } catch (e) {
-      setError(mensajeDeError(e, 'No se pudo cargar el calendario tributario'))
+      if (mesVisible.current === mes) setError(mensajeDeError(e, 'No se pudo cargar el calendario tributario'))
     } finally {
-      setCargando(false)
+      if (mesVisible.current === mes) setCargando(false)
     }
   }, [mes])
 
   useEffect(() => { void cargar() }, [cargar])
 
-  const confirmar = async (fila: FilaCalendario, fecha?: string, nota?: string) => {
+  /** true si se guardó: la corrección solo cierra su ventana entonces. */
+  const confirmar = async (fila: FilaCalendario, fecha?: string, nota?: string): Promise<boolean> => {
     setTrabajando(true)
     try {
-      setCal(await formulariosSatApi.calendario.confirmar({ formularioId: fila.formularioId, periodo: fila.periodo, fecha, nota }))
+      const c = await formulariosSatApi.calendario.confirmar({ formularioId: fila.formularioId, periodo: fila.periodo, fecha, nota })
+      setCal(prev => (!prev || prev.mes === c.mes ? c : prev))
+      return true
     } catch (e) {
       message.error(mensajeDeError(e, 'No se pudo confirmar la fecha'))
+      return false
     } finally {
       setTrabajando(false)
     }
@@ -68,7 +77,8 @@ export default function CalendarioTributarioPage() {
   const confirmarMes = async () => {
     setTrabajando(true)
     try {
-      setCal(await formulariosSatApi.calendario.confirmarMes(mes))
+      const c = await formulariosSatApi.calendario.confirmarMes(mes)
+      setCal(prev => (!prev || prev.mes === c.mes ? c : prev))
       message.success(`Calendario de ${nombreMes(mes).toLowerCase()} confirmado`)
     } catch (e) {
       message.error(mensajeDeError(e, 'No se pudo confirmar el mes'))
@@ -269,7 +279,7 @@ export default function CalendarioTributarioPage() {
 }
 
 /** Corregir una fecha que la SAT movió: elige la fecha y deja una nota; queda confirmada. */
-function CorregirFecha({ fila, onGuardar }: { fila: FilaCalendario; onGuardar: (fecha: string, nota?: string) => Promise<void> }) {
+function CorregirFecha({ fila, onGuardar }: { fila: FilaCalendario; onGuardar: (fecha: string, nota?: string) => Promise<boolean> }) {
   const [abierto, setAbierto] = useState(false)
   const [fecha, setFecha] = useState(fila.fecha)
   const [nota, setNota] = useState(fila.nota ?? '')
@@ -283,7 +293,7 @@ function CorregirFecha({ fila, onGuardar }: { fila: FilaCalendario; onGuardar: (
         <div style={{ display: 'grid', gap: 8, width: 260 }}>
           <DatePicker value={dayjs(fecha)} onChange={v => v && setFecha(v.format('YYYY-MM-DD'))} format="DD/MM/YYYY" allowClear={false} />
           <Input.TextArea rows={2} value={nota} onChange={e => setNota(e.target.value)} maxLength={1000} placeholder="Por qué cambió (opcional)" />
-          <Button type="primary" onClick={() => { void onGuardar(fecha, nota.trim() || undefined).then(() => setAbierto(false)) }}>
+          <Button type="primary" onClick={() => { void onGuardar(fecha, nota.trim() || undefined).then(ok => { if (ok) setAbierto(false) }) }}>
             Guardar y confirmar
           </Button>
         </div>
@@ -343,7 +353,7 @@ function EditarRegla({ abierto, onCerrar, onGuardado }: {
       confirmLoading={guardando}
       destroyOnHidden
     >
-      <Form form={form} layout="vertical" requiredMark={false}>
+      <Form form={form} layout="vertical" size="small" requiredMark={false}>
         <Form.Item name="codigo" label="Código" rules={[{ required: true, message: 'Escribe el código, por ejemplo SAT-2237' }]}>
           <Input maxLength={30} />
         </Form.Item>

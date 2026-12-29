@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Table, Typography, Tag, Button, Modal, Select, message, Alert } from 'antd'
+import { Table, Typography, Button, Modal, Select, message, Alert } from 'antd'
 import { InboxOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { getPurchaseOrders, recibirPurchaseOrder, type PurchaseOrder } from '../../api/compras'
 import { getUbicaciones, type Ubicacion } from '../../api/expedientes'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const fmtQ = (n: number, cur = 'GTQ') =>
@@ -47,7 +49,7 @@ export default function RecepcionesComprasPage() {
       setTarget(null)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al recibir la mercadería')
+      message.error(mensajeDeError(e, 'No se pudo recibir la mercadería'))
     } finally {
       setReceiving(false)
     }
@@ -57,7 +59,7 @@ export default function RecepcionesComprasPage() {
     {
       title: 'Orden', dataIndex: 'orderNumber', width: 150,
       render: (v: string, po: PurchaseOrder) => (
-        <a onClick={() => navigate(`/compras/ordenes/${po.id}`)} style={{ color: '#1faec2', fontWeight: 600 }}>{v}</a>
+        <a onClick={() => navigate(`/compras/ordenes/${po.id}`)} style={{ color: colors.action, fontWeight: 600 }}>{v}</a>
       ),
     },
     { title: 'Proveedor', dataIndex: 'vendorName', render: (v: string) => <Text>{v || '—'}</Text> },
@@ -67,7 +69,7 @@ export default function RecepcionesComprasPage() {
     },
     {
       title: 'Artículos', dataIndex: 'items', width: 90, align: 'center' as const,
-      render: (items: any[]) => <Tag>{Array.isArray(items) ? items.filter(i => i.productId).length : 0}</Tag>,
+      render: (items: any[]) => <Etiqueta>{Array.isArray(items) ? items.filter(i => i.productId).length : 0}</Etiqueta>,
     },
     {
       title: 'Total', dataIndex: 'total', width: 150, align: 'right' as const,
@@ -79,7 +81,7 @@ export default function RecepcionesComprasPage() {
       title: 'Acción', width: 150, align: 'right' as const,
       render: (_: any, po: PurchaseOrder) => (
         <Button size="small" icon={<InboxOutlined />} onClick={() => openReceive(po)}
-          style={{ background: '#2ea172', borderColor: '#2ea172', color: '#fff' }}>
+          style={{ background: colors.success, borderColor: colors.success, color: colors.surface }}>
           Recibir
         </Button>
       ),
@@ -90,7 +92,7 @@ export default function RecepcionesComprasPage() {
     <div style={{ maxWidth: 1040, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
         <div style={{ flex: 1 }}>
-          <Title level={4} style={{ margin: 0, color: '#1B3A6B' }}>Recepciones de compra</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Recepciones de compra</Title>
           <Text type="secondary">Órdenes de compra enviadas, pendientes de ingresar a inventario (Bodega)</Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={load}>Actualizar</Button>
@@ -120,7 +122,7 @@ export default function RecepcionesComprasPage() {
         okText="Recibir"
         cancelText="Cancelar"
         confirmLoading={receiving}
-        okButtonProps={{ style: { background: '#2ea172', borderColor: '#2ea172' } }}
+        
       >
         <p style={{ marginTop: 0 }}>
           Se ingresarán los artículos inventariables al stock y se recalculará el costo promedio.
@@ -134,7 +136,7 @@ export default function RecepcionesComprasPage() {
           onChange={setDestino}
           options={ubicaciones.map(u => ({ value: u.id, label: u.name }))}
         />
-        <div style={{ fontSize: 11, color: '#8b9aa8', marginTop: 6 }}>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
           Si no eliges ubicación, entra al stock general. Elegir el almacén permite monitorear el movimiento por almacén.
         </div>
       </Modal>

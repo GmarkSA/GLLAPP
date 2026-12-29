@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
   Typography, Button, Table, Space, Input, Card, message,
-  Modal, Form, Tag, Popconfirm,
+  Modal, Form, Popconfirm,
 } from 'antd'
 import { PlusOutlined, EditOutlined, BranchesOutlined, SearchOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -9,6 +9,8 @@ import AccountSelect from '../../components/AccountSelect'
 import { getCentros, createCentro, updateCentro, deleteCentro, type Centro } from '../../api/expedientes'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -33,7 +35,7 @@ function CentroModal({ open, record, onClose, onSaved }: {
       message.success(record ? 'Centro actualizado' : 'Centro creado')
       onSaved(); onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(err, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -41,7 +43,7 @@ function CentroModal({ open, record, onClose, onSaved }: {
     <Modal
       title={record ? 'Editar centro de costo' : 'Nuevo centro de costo'}
       open={open} onOk={handleOk} onCancel={onClose}
-      okText="Guardar" okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+      okText="Guardar" okButtonProps={{ loading: saving, style: { background: colors.action } }}
       destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 12 }} initialValues={{ isActive: true }}>
@@ -76,7 +78,7 @@ export default function CentrosPage() {
     try {
       const res = await getCentros({ search: search || undefined })
       setItems(Array.isArray(res) ? res : [])
-    } catch { message.error('Error al cargar centros') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los centros')) }
     finally { setLoading(false) }
   }, [search])
 
@@ -84,17 +86,17 @@ export default function CentrosPage() {
 
   const columns: ColumnsType<Centro> = [
     { title: 'Código', dataIndex: 'code', width: 100,
-      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 600 }}>{v}</Text> },
+      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 600 }}>{v}</Text> },
     { title: 'Nombre', dataIndex: 'name' },
     { title: 'Descripción', dataIndex: 'description', ellipsis: true, render: v => v || '—' },
     { title: 'Cta. GL', width: 100,
-      render: (_, r) => r.glAccountId ? <Tag color="#2ea172">Vinculada</Tag> : <Tag color="default">Sin vínculo</Tag> },
+      render: (_, r) => r.glAccountId ? <Etiqueta color={colors.success}>Vinculada</Etiqueta> : <Etiqueta color="default">Sin vínculo</Etiqueta> },
     { title: 'Acciones', width: 80, render: (_, row) => (
       <Space size={4}>
         <Button size="small" type="text" icon={<EditOutlined />}
           onClick={() => { setEditing(row); setModal(true) }} />
         <Popconfirm title="¿Eliminar este centro?" onConfirm={async () => {
-          try { await deleteCentro(row.id); load() } catch { message.error('Error') }
+          try { await deleteCentro(row.id); load() } catch (e) { message.error(mensajeDeError(e, 'No se pudo completar la acción')) }
         }} okText="Sí" cancelText="No">
           <Button size="small" type="text" danger>Eliminar</Button>
         </Popconfirm>
@@ -106,18 +108,18 @@ export default function CentrosPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <BranchesOutlined style={{ marginRight: 8 }} /> Centros de costo
           </Title>
           <Text type="secondary">Define centros de costo para distribución de inventario y gastos por área</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />}
-          onClick={() => { setEditing(null); setModal(true) }} style={{ background: '#1faec2' }}>
+          onClick={() => { setEditing(null); setModal(true) }}>
           Nuevo centro
         </Button>
       </div>
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
-        <Input prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+        <Input prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
           placeholder="Buscar centro..." style={{ width: 280 }}
           value={search} onChange={e => setSearch(e.target.value)} allowClear />
       </Card>
