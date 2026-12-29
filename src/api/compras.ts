@@ -797,6 +797,16 @@ export interface ResultadoAltaProveedores {
 export const crearProveedoresAutomaticos = () =>
   api.post(`${DTE_SAT}/proveedores-automaticos`).then(unwrap) as Promise<ResultadoAltaProveedores>
 
+export interface ResultadoContabilizacionAutomatica {
+  contabilizados: Array<{ dteId: string; proveedor: string; documento: string; factura?: string }>
+  pendientes:     Array<{ dteId: string; proveedor: string; documento: string; motivo: string }>
+  motivo?:        string
+}
+
+/** Registra de una vez los DTE listos que Lucía reconoce; de los demás dice por qué no. */
+export const contabilizarReconocidos = () =>
+  api.post(`${DTE_SAT}/contabilizacion-automatica`).then(unwrap) as Promise<ResultadoContabilizacionAutomatica>
+
 /** Qué cuenta e IVA propone Lucía para este DTE, con el motivo. Solo lee. */
 export const getSatDteSugerencias = (id: string) =>
   api.get(`${DTE_SAT}/documentos/${id}/sugerencias`).then(unwrap) as Promise<SugerenciaDte>

@@ -22,7 +22,7 @@ import {
   getSatDteDocuments, getSatDteJobs, getSatDteStats,
   getPurchaseOrders, getBills, postSatDte,
   resolveSatDteVendor, resubirR2SatDte,
-  startSatDteImport, syncSatDteJob, getSatDteSugerencias, crearProveedoresAutomaticos, type SugerenciaDte,
+  startSatDteImport, syncSatDteJob, getSatDteSugerencias, crearProveedoresAutomaticos, contabilizarReconocidos, type SugerenciaDte,
   type PurchaseOrder, type SatDte, type SatDteStatus, type SatImportJob,
   PAYMENT_TERMS_CONFIG,
 } from '../../../api/compras'
@@ -1024,6 +1024,50 @@ export default function DteSatPage() {
     } catch (err: unknown) {
       message.error(getErrorMessage(err, 'No se pudieron crear los proveedores'))
     } finally { setCreandoProveedores(false) }
+  }
+
+  // Registra de una vez las facturas listas que Lucía reconoce (la cuenta de la
+  // última factura del proveedor o un historial suficiente). Las demás quedan en
+  // la bandeja y se dice por qué.
+  const [contabilizandoReconocidos, setContabilizandoReconocidos] = useState(false)
+  const registrarReconocidos = () => {
+    Modal.confirm({
+      title: '¿Registrar las facturas que Lucía reconoce?',
+      content: 'Se registran con la cuenta que Lucía propone, solo las que no dejan dudas: facturas con proveedor y cuenta por pagar, sin más impuesto que el IVA y con todas sus líneas seguras. Las demás quedan en la bandeja con el motivo.',
+      okText: 'Registrar',
+      cancelText: 'Cancelar',
+      onOk: async () => {
+        setContabilizandoReconocidos(true)
+        try {
+          const r = await contabilizarReconocidos()
+          const motivos = new Map<string, number>()
+          r.pendientes.forEach(p => motivos.set(p.motivo, (motivos.get(p.motivo) ?? 0) + 1))
+          Modal.info({
+            title: r.contabilizados.length
+              ? `${r.contabilizados.length} factura${r.contabilizados.length === 1 ? '' : 's'} registrada${r.contabilizados.length === 1 ? '' : 's'}`
+              : 'No se registró ninguna factura',
+            width: 560,
+            content: (
+              <div>
+                {r.pendientes.length > 0 && (
+                  <>
+                    <p style={{ margin: '8px 0 4px' }}>Quedaron {r.pendientes.length} en la bandeja:</p>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {[...motivos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([motivo, n]) => (
+                        <li key={motivo}>{n} · {motivo}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            ),
+          })
+          await load(true)
+        } catch (err: unknown) {
+          message.error(getErrorMessage(err, 'No se pudieron registrar las facturas'))
+        } finally { setContabilizandoReconocidos(false) }
+      },
+    })
   }
 
   const openBulkVendorModal = async () => {
@@ -2721,6 +2765,12 @@ export default function DteSatPage() {
                         <CheckCircleOutlined style={{ color: colors.success }} />
                         <span><strong>{stats.ready.count} facturas listas</strong> — Registrar en lote</span>
                       </div>
+                    )}
+                    {stats.ready?.count > 0 && !statusFilter && can('compras:facturas:create') && (
+                      <Button size="small" loading={contabilizandoReconocidos} onClick={registrarReconocidos}
+                        title="Solo las que no dejan dudas; las demás quedan en la bandeja con el motivo">
+                        Registrar las que Lucía reconoce
+                      </Button>
                     )}
                   </Space>
                   {selectedIds.length > 0 && can('compras:facturas:create') && (
