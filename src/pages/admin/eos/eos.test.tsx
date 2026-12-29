@@ -30,7 +30,10 @@ const issue = (id: string, titulo: string, posicion: number, prioridad: 1 | 2 | 
   fechaLimite: '2027-01-29', clienteTenantId: null, clienteNombre: null, estado: 'abierto', solucion: null, resueltoAt: null,
 })
 // El equipo puso primero un issue de prioridad media: manda el orden del equipo.
-const ISSUES = [issue('i2', 'Precio de Lucía', 2, 1), issue('i1', 'Contratar contador', 1, 2)]
+const ISSUES: any[] = [issue('i2', 'Precio de Lucía', 2, 1), issue('i1', 'Contratar contador', 1, 2)]
+const editarIssue = vi.fn(async (id: string, d: any) => ({ ...ISSUES.find(i => i.id === id), ...d }))
+const ISSUE_EMPRESA = { ...issue('i3', 'Socio nuevo', 3, 1), empresa: true }
+const listarIssues = vi.fn(async (): Promise<any[]> => ISSUES)
 const PUESTOS = [
   { id: 'p1', nombre: 'Integrador', responsabilidades: ['Dirigir al equipo'], personas: ['l'], padreId: null, posicion: 1 },
   { id: 'p2', nombre: 'Contabilidades', responsabilidades: [], personas: [], padreId: 'p1', posicion: 2 },
@@ -76,7 +79,19 @@ vi.mock('../../../api/opsEos', () => ({
     personas: vi.fn(async () => PERSONAS),
     importar: vi.fn(),
     rocks:  { listar: vi.fn(async () => [ROCK]), crear: vi.fn(), editar: (id: string, d: any) => editar(id, d), eliminar: vi.fn() },
-    issues: { listar: vi.fn(async () => ISSUES), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
+    issues: { listar: () => listarIssues(), crear: vi.fn(), editar: (id: string, d: any) => editarIssue(id, d), eliminar: vi.fn() },
+    estadosRocks: vi.fn(async () => [
+      { rockId: 'r1', semana: '2026-12-14', estado: 'en_camino' },
+      { rockId: 'r1', semana: '2026-12-21', estado: 'fuera_de_camino' },
+    ]),
+    tendencias: vi.fn(async () => ({
+      hoy: '2026-12-29', semanas: ['2026-12-21', '2026-12-28'],
+      rocks: [{ trimestre: 'Q4-2026', total: 4, hechas: 3, enCamino: 0, fueraDeCamino: 1 }],
+      issues: [{ semana: '2026-12-21', creados: 2, resueltos: 3 }, { semana: '2026-12-28', creados: 1, resueltos: 2 }],
+      todos: [{ semana: '2026-12-21', total: 10, hechos: 9, aTiempo: 8 }, { semana: '2026-12-28', total: 0, hechos: 0, aTiempo: 0 }],
+      scorecard: [{ semana: '2026-12-21', medidos: 2, enMeta: 1 }, { semana: '2026-12-28', medidos: 0, enMeta: 0 }],
+      reuniones: [{ id: 'x', fecha: '2026-12-21', promedio: 8.5, minutos: 80 }],
+    })),
     todos:  { listar: vi.fn(async () => [TODO]), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
     hitos:  {
       listar: vi.fn(async () => [
@@ -105,6 +120,7 @@ import OrganigramaPage, { arbol } from './OrganigramaPage'
 import ScorecardPage from './ScorecardPage'
 import ReunionPage from './ReunionPage'
 import ReunionesPage from './ReunionesPage'
+import TendenciasPage from './TendenciasPage'
 
 describe('pantallas del EOS', () => {
   let div: HTMLDivElement
@@ -285,5 +301,47 @@ describe('pantallas del EOS', () => {
     expect(t).toContain('calificación 8.5')
     expect(t).toContain('Contratar contador')
     expect(t).toContain('Publicar la plaza')
+  })
+
+  it('los rocks muestran su estado de las últimas semanas al abrirlos', async () => {
+    await dibujar('/admin/ops/rocks', <RocksPage />)
+    const avance = [...div.querySelectorAll('button, a, span')].find(e => e.textContent === '1 de 2 hitos') as HTMLElement
+    await act(async () => { avance.click() })
+    expect(div.textContent).toContain('Últimas semanas')
+    expect(div.querySelector('[aria-label="Semana del 21/12: Fuera de camino"]')).not.toBeNull()
+  })
+
+  it('la prioridad de un issue se cambia en la misma tabla', async () => {
+    editarIssue.mockClear()
+    await dibujar('/admin/ops/issues', <IssuesPage />)
+    const boton = div.querySelector('[aria-label="Cambiar la prioridad"]') as HTMLElement
+    expect(boton).not.toBeNull()
+    await act(async () => { boton.click() })
+    expect(div.querySelector('[aria-label="Prioridad"]')).not.toBeNull()
+  })
+
+  it('un super admin ve lo de empresa marcado y puede filtrarlo; el staff no ve el filtro', async () => {
+    listarIssues.mockResolvedValue([...ISSUES, ISSUE_EMPRESA])
+    useAuthStore.setState({ user: { id: 'c', isSuperAdmin: true } } as never)
+    try {
+      await dibujar('/admin/ops/issues', <IssuesPage />)
+      expect(div.textContent).toContain('Socio nuevo')
+      expect(div.textContent).toContain('Empresa')
+      expect(div.querySelector('[aria-label="Empresa o equipo"]')).not.toBeNull()
+    } finally {
+      useAuthStore.setState({ user: null } as never)
+      listarIssues.mockResolvedValue(ISSUES)
+    }
+    await dibujar('/admin/ops/issues', <IssuesPage />)
+    expect(div.querySelector('[aria-label="Empresa o equipo"]')).toBeNull()
+  })
+
+  it('las tendencias resumen rocks, to-dos a tiempo, issues y reuniones', async () => {
+    await dibujar('/admin/ops/tendencias', <TendenciasPage />)
+    const t = div.textContent ?? ''
+    expect(t).toContain('Rocks hechos en Q4-2026')
+    expect(t).toContain('3 de 4')
+    expect(t).toContain('80%')
+    expect(t).toContain('8.5')
   })
 })

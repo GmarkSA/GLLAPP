@@ -6,12 +6,15 @@ import {
   ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, FlagOutlined, IssuesCloseOutlined, MoreOutlined,
   PlusOutlined, StopOutlined, UndoOutlined,
 } from '@ant-design/icons'
-import { opsEosApi, type EstadoRock, type Hito, type Rock } from '../../../api/opsEos'
+import { opsEosApi, type EstadoRock, type EstadoRockSemana, type Hito, type Rock } from '../../../api/opsEos'
 import dayjs from 'dayjs'
 import { useAuthStore } from '../../../store/authStore'
 import { BarraFiltros, EstadoPunto, TablaLista, mensajeDeError, type FiltroActivo } from '../../../components/ui'
 import type { Tono } from '../../../styles/theme'
-import { EncabezadoEos, FiltroPersona, Responsables, TarjetaEos, coincide, fechaCorta, nombreDe, usePersonas } from './comunes'
+import {
+  EncabezadoEos, EtiquetaEmpresa, FiltroPersona, Responsables, TarjetaEos, coincide, fechaCorta, nombreDe, usePersonas, useVeEmpresa,
+} from './comunes'
+import { CeldaFecha, CeldaResponsables, FiltroEmpresa, HistorialRock, filtraEmpresa, type VistaEmpresa } from './celdas'
 import { FormularioRock } from './formularios'
 import { useCrearEos } from './estadoCrear'
 import { useFiltroGuardado } from './useFiltroGuardado'
@@ -56,6 +59,9 @@ export default function RocksPage() {
   const version = useCrearEos(s => s.version)
   const [rocks, setRocks] = useState<Rock[]>([])
   const [hitos, setHitos] = useState<Hito[]>([])
+  const [estados, setEstados] = useState<EstadoRockSemana[]>([])
+  const veEmpresa = useVeEmpresa()
+  const [vistaEmpresa, setVistaEmpresa] = useFiltroGuardado<VistaEmpresa>('rocks.empresa', 'todo')
   const [abiertos, setAbiertos] = useState<string[]>([])
   const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
   const [cargando, setCargando] = useState(true)
@@ -71,9 +77,14 @@ export default function RocksPage() {
     setCargando(true)
     setError(null)
     try {
-      const [r, h] = await Promise.all([opsEosApi.rocks.listar(), opsEosApi.hitos.listar().catch(() => [] as Hito[])])
+      const [r, h, e] = await Promise.all([
+        opsEosApi.rocks.listar(),
+        opsEosApi.hitos.listar().catch(() => [] as Hito[]),
+        opsEosApi.estadosRocks().catch(() => [] as EstadoRockSemana[]),
+      ])
       setRocks(r)
       setHitos(h)
+      setEstados(e)
     } catch (e) {
       setError(mensajeDeError(e, 'No se pudieron cargar los rocks'))
     } finally {
@@ -89,14 +100,16 @@ export default function RocksPage() {
     (trimestre === 'todos' || r.trimestre === trimestre)
     && (verDescartadas || r.estado !== 'descartada')
     && (!persona || r.responsables.includes(persona))
+    && (!veEmpresa || filtraEmpresa(vistaEmpresa, r.empresa))
     && coincide(busqueda, r),
-  ), [ordenados, trimestre, verDescartadas, persona, busqueda])
+  ), [ordenados, trimestre, verDescartadas, persona, busqueda, veEmpresa, vistaEmpresa])
 
   const cambiar = async (r: Rock, datos: Partial<Rock>) => {
     setRocks(prev => prev.map(x => (x.id === r.id ? { ...x, ...datos } : x)))
     try {
       const nuevo = await opsEosApi.rocks.editar(r.id, datos)
       setRocks(prev => prev.map(x => (x.id === r.id ? nuevo : x)))
+      if (datos.estado) void opsEosApi.estadosRocks().then(setEstados).catch(() => undefined)
       return true
     } catch (e) {
       setRocks(prev => prev.map(x => (x.id === r.id ? r : x)))
@@ -128,13 +141,19 @@ export default function RocksPage() {
   const alternar = (id: string) => setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]))
   const cambiarHitos = (rockId: string) => (cambiar: (lista: Hito[]) => Hito[]) =>
     setHitos(prev => [...prev.filter(h => h.rockId !== rockId), ...cambiar(prev.filter(h => h.rockId === rockId))])
-  const listaHitos = (r: Rock) => <HitosRock rockId={r.id} hitos={hitosDe(r.id)} hoy={hoy} onCambio={cambiarHitos(r.id)} />
+  const listaHitos = (r: Rock) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <HistorialRock registros={estados.filter(e => e.rockId === r.id)} hoy={hoy} />
+      <HitosRock rockId={r.id} hitos={hitosDe(r.id)} hoy={hoy} onCambio={cambiarHitos(r.id)} />
+    </div>
+  )
 
   const crearIssue = (r: Rock) => abrir('issue', {
     titulo: `Rock fuera de camino: ${r.titulo}`.slice(0, 300),
     responsables: r.responsables,
     prioridad: 1,
     plazo: 'corto',
+    empresa: r.empresa,
   })
 
   const descartar = async (r: Rock) => {
@@ -204,16 +223,27 @@ export default function RocksPage() {
       title: 'Rock', key: 'titulo',
       render: (_, r) => (
         <div>
-          <div style={{ fontWeight: 600, textDecoration: r.estado === 'descartada' ? 'line-through' : undefined }}>{r.titulo}</div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 600, textDecoration: r.estado === 'descartada' ? 'line-through' : undefined }}>{r.titulo}</span>
+            {r.empresa && <EtiquetaEmpresa />}
+          </div>
           {r.descripcion && <Text type="secondary" style={{ fontSize: 12 }}>{r.descripcion}</Text>}
           <div><AvanceHitos hitos={hitosDe(r.id)} onClick={() => alternar(r.id)} /></div>
           {atajoIssue(r) && <div>{atajoIssue(r)}</div>}
         </div>
       ),
     },
-    { title: 'Responsables', key: 'resp', width: 130, render: (_, r) => <Responsables ids={r.responsables} personas={personas} /> },
+    {
+      title: 'Responsables', key: 'resp', width: 130,
+      render: (_, r) => (
+        <CeldaResponsables ids={r.responsables} personas={personas} soloSuperAdmin={r.empresa} onGuardar={ids => void cambiar(r, { responsables: ids })} />
+      ),
+    },
     { title: 'Trimestre', dataIndex: 'trimestre', key: 'trimestre', width: 100 },
-    { title: 'Fecha límite', dataIndex: 'fechaLimite', key: 'fecha', width: 115, render: fechaCorta },
+    {
+      title: 'Fecha límite', key: 'fecha', width: 140,
+      render: (_, r) => <CeldaFecha valor={r.fechaLimite} onGuardar={f => void cambiar(r, { fechaLimite: f })} />,
+    },
     {
       title: 'Estado', key: 'estado', width: 300,
       render: (_, r) => r.estado === 'descartada'
@@ -232,7 +262,7 @@ export default function RocksPage() {
 
   const tarjeta = (r: Rock) => (
     <TarjetaEos
-      titulo={r.titulo}
+      titulo={r.empresa ? <span>{r.titulo} <EtiquetaEmpresa /></span> : r.titulo}
       tachado={r.estado === 'descartada'}
       detalle={r.descripcion}
       pie={(
@@ -255,8 +285,11 @@ export default function RocksPage() {
     ...(trimestre !== 'todos' ? [{ clave: 'trimestre', etiqueta: `Trimestre: ${trimestre}`, onQuitar: () => setTrimestre('todos') }] : []),
     ...(persona ? [{ clave: 'persona', etiqueta: `Responsable: ${nombreDe(personas, persona)}`, onQuitar: () => setPersona(undefined) }] : []),
     ...(verDescartadas ? [{ clave: 'descartadas', etiqueta: 'Con descartados', onQuitar: () => setVerDescartadas(false) }] : []),
+    ...(veEmpresa && vistaEmpresa !== 'todo'
+      ? [{ clave: 'empresa', etiqueta: vistaEmpresa === 'empresa' ? 'Solo de empresa' : 'Solo del equipo', onQuitar: () => setVistaEmpresa('todo') }]
+      : []),
   ]
-  const quitarFiltros = () => { setTrimestre('todos'); setPersona(undefined); setVerDescartadas(false); setBusqueda('') }
+  const quitarFiltros = () => { setTrimestre('todos'); setPersona(undefined); setVerDescartadas(false); setVistaEmpresa('todo'); setBusqueda('') }
   const nuevo = () => abrir('rock', yo ? { responsables: [yo] } : {})
 
   return (
@@ -277,6 +310,7 @@ export default function RocksPage() {
           options={[{ value: 'todos', label: 'Todos los trimestres' }, ...trimestres.map(q => ({ value: q, label: q }))]}
         />
         <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
+        {veEmpresa && <FiltroEmpresa value={vistaEmpresa} onChange={setVistaEmpresa} />}
         <Checkbox checked={verDescartadas} onChange={e => setVerDescartadas(e.target.checked)}>Ver descartados</Checkbox>
       </BarraFiltros>
 

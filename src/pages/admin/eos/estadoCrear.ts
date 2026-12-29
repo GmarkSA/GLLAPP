@@ -12,6 +12,8 @@ export interface InicialCrear {
   cliente?: string
   rockId?: string
   issueId?: string
+  /** Rocks e issues de empresa (solo super admins). */
+  empresa?: boolean
 }
 
 /**

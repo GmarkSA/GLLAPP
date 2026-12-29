@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { DatePicker, Form, Input, InputNumber, Radio, Select, Typography, message } from 'antd'
+import { DatePicker, Form, Input, InputNumber, Radio, Select, Switch, Typography, message } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import {
   opsEosApi, type ClientesEos, type Issue, type Medible, type PersonaEos, type PlazoIssue, type Prioridad, type ReglaMedible,
   type Rock, type Todo, type UnidadMedible,
 } from '../../../api/opsEos'
 import { mensajeDeError } from '../../../components/ui'
-import { CampoCliente, OPCIONES_PRIORIDAD, SelectorResponsables, clienteParaGuardar } from './comunes'
+import { CampoCliente, OPCIONES_PRIORIDAD, SelectorResponsables, clienteParaGuardar, useVeEmpresa } from './comunes'
 import { PanelEos } from './PanelEos'
 import { REGLAS, UNIDADES } from './scorecard'
 import { nombrePersona } from './planImport'
@@ -21,13 +21,38 @@ const dosColumnas = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, mi
 /** Lo que el formulario recibe para arrancar: un elemento existente o valores de partida. */
 type Abierto<T> = T | 'nuevo' | null
 
+/**
+ * «De empresa»: solo para super admins. Al prenderlo, quita de los
+ * responsables a quien no sea super admin, porque el staff no lo verá.
+ */
+function CampoEmpresa({ personas }: { personas: PersonaEos[] }) {
+  const form = Form.useFormInstance()
+  return (
+    <Form.Item
+      name="empresa"
+      label="De empresa"
+      valuePropName="checked"
+      extra="Solo lo ven los super admins. El staff no lo ve."
+    >
+      <Switch
+        size="small"
+        onChange={on => {
+          if (!on) return
+          const actuales: string[] = form.getFieldValue('responsables') ?? []
+          form.setFieldValue('responsables', actuales.filter(id => personas.find(p => p.id === id)?.esSuperAdmin))
+        }}
+      />
+    </Form.Item>
+  )
+}
+
 // ── Rock ─────────────────────────────────────────────────────────────────────
 
-interface FormRock { titulo: string; descripcion?: string; responsables: string[]; fechaLimite?: Dayjs | null }
+interface FormRock { titulo: string; descripcion?: string; responsables: string[]; fechaLimite?: Dayjs | null; empresa?: boolean }
 
 export function FormularioRock({ abierto, inicial, personas, onCerrar, onGuardado }: {
   abierto: Abierto<Rock>
-  inicial?: Partial<{ titulo: string; descripcion: string; responsables: string[] }>
+  inicial?: Partial<{ titulo: string; descripcion: string; responsables: string[]; empresa: boolean }>
   personas: PersonaEos[]
   onCerrar: () => void
   onGuardado: (r: Rock) => void
@@ -35,14 +60,19 @@ export function FormularioRock({ abierto, inicial, personas, onCerrar, onGuardad
   const [form] = Form.useForm<FormRock>()
   const [guardando, setGuardando] = useState(false)
   const fechaElegida = Form.useWatch('fechaLimite', form)
+  const empresa = Form.useWatch('empresa', form)
+  const veEmpresa = useVeEmpresa()
 
   useEffect(() => {
     if (abierto === null) return
     form.setFieldsValue(abierto === 'nuevo'
-      ? { titulo: inicial?.titulo ?? '', descripcion: inicial?.descripcion ?? '', responsables: inicial?.responsables ?? [], fechaLimite: null }
+      ? {
+          titulo: inicial?.titulo ?? '', descripcion: inicial?.descripcion ?? '', responsables: inicial?.responsables ?? [],
+          fechaLimite: null, empresa: inicial?.empresa ?? false,
+        }
       : {
           titulo: abierto.titulo, descripcion: abierto.descripcion ?? '', responsables: abierto.responsables,
-          fechaLimite: abierto.fechaLimite ? dayjs(abierto.fechaLimite) : null,
+          fechaLimite: abierto.fechaLimite ? dayjs(abierto.fechaLimite) : null, empresa: abierto.empresa ?? false,
         })
   }, [abierto, inicial, form])
 
@@ -53,6 +83,7 @@ export function FormularioRock({ abierto, inicial, personas, onCerrar, onGuardad
       descripcion: v.descripcion ?? '',
       responsables: v.responsables ?? [],
       fechaLimite: v.fechaLimite ? v.fechaLimite.format('YYYY-MM-DD') : null,
+      ...(veEmpresa ? { empresa: !!v.empresa } : {}),
     }
     setGuardando(true)
     try {
@@ -76,7 +107,7 @@ export function FormularioRock({ abierto, inicial, personas, onCerrar, onGuardad
           <Input.TextArea rows={4} maxLength={8000} placeholder="Cómo sabremos que está hecho" />
         </Form.Item>
         <Form.Item name="responsables" label="Responsables">
-          <SelectorResponsables personas={personas} />
+          <SelectorResponsables personas={personas} soloSuperAdmin={!!empresa} />
         </Form.Item>
         <Form.Item
           name="fechaLimite"
@@ -85,6 +116,7 @@ export function FormularioRock({ abierto, inicial, personas, onCerrar, onGuardad
         >
           <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
         </Form.Item>
+        {veEmpresa && <CampoEmpresa personas={personas} />}
       </Form>
     </PanelEos>
   )
@@ -100,11 +132,12 @@ interface FormIssue {
   prioridad: Prioridad
   fechaLimite: Dayjs
   cliente?: string | null
+  empresa?: boolean
 }
 
 export function FormularioIssue({ abierto, inicial, personas, clientes, onCerrar, onGuardado }: {
   abierto: Abierto<Issue>
-  inicial?: Partial<{ titulo: string; descripcion: string; responsables: string[]; plazo: PlazoIssue; prioridad: Prioridad; cliente: string }>
+  inicial?: Partial<{ titulo: string; descripcion: string; responsables: string[]; plazo: PlazoIssue; prioridad: Prioridad; cliente: string; empresa: boolean }>
   personas: PersonaEos[]
   clientes: ClientesEos
   onCerrar: () => void
@@ -112,6 +145,8 @@ export function FormularioIssue({ abierto, inicial, personas, clientes, onCerrar
 }) {
   const [form] = Form.useForm<FormIssue>()
   const [guardando, setGuardando] = useState(false)
+  const empresa = Form.useWatch('empresa', form)
+  const veEmpresa = useVeEmpresa()
 
   useEffect(() => {
     if (abierto === null) return
@@ -119,23 +154,25 @@ export function FormularioIssue({ abierto, inicial, personas, clientes, onCerrar
       ? {
           titulo: inicial?.titulo ?? '', descripcion: inicial?.descripcion ?? '', responsables: inicial?.responsables ?? [],
           plazo: inicial?.plazo ?? 'corto', prioridad: inicial?.prioridad ?? 2, fechaLimite: dayjs().add(7, 'day'),
-          cliente: inicial?.cliente ?? '',
+          cliente: inicial?.cliente ?? '', empresa: inicial?.empresa ?? false,
         }
       : {
           titulo: abierto.titulo, descripcion: abierto.descripcion ?? '', responsables: abierto.responsables, plazo: abierto.plazo,
           prioridad: abierto.prioridad, fechaLimite: dayjs(abierto.fechaLimite), cliente: abierto.clienteNombre ?? '',
+          empresa: abierto.empresa ?? false,
         })
   }, [abierto, inicial, form])
 
   const guardar = async () => {
     const v = await form.validateFields()
-    const { cliente, fechaLimite, ...resto } = v
+    const { cliente, fechaLimite, empresa: deEmpresa, ...resto } = v
     const datos = {
       ...resto,
       descripcion: v.descripcion ?? '',
       responsables: v.responsables ?? [],
       fechaLimite: fechaLimite.format('YYYY-MM-DD'),
       ...clienteParaGuardar(cliente, clientes),
+      ...(veEmpresa ? { empresa: !!deEmpresa } : {}),
     }
     setGuardando(true)
     try {
@@ -159,7 +196,7 @@ export function FormularioIssue({ abierto, inicial, personas, clientes, onCerrar
           <Input.TextArea rows={4} maxLength={8000} placeholder={'¿Por qué es importante?\n¿Quién debe participar?'} />
         </Form.Item>
         <Form.Item name="responsables" label="Responsables">
-          <SelectorResponsables personas={personas} />
+          <SelectorResponsables personas={personas} soloSuperAdmin={!!empresa} />
         </Form.Item>
         <div style={dosColumnas}>
           <Form.Item name="plazo" label="Plazo">
@@ -175,6 +212,7 @@ export function FormularioIssue({ abierto, inicial, personas, clientes, onCerrar
         <Form.Item name="cliente" label="Cliente">
           <CampoCliente clientes={clientes} />
         </Form.Item>
+        {veEmpresa && <CampoEmpresa personas={personas} />}
       </Form>
     </PanelEos>
   )

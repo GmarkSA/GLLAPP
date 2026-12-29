@@ -40,6 +40,7 @@ const CalendarioPage             = lazy(() => import('./pages/admin/eos/Calendar
 const OrganigramaPage            = lazy(() => import('./pages/admin/eos/OrganigramaPage'))
 const VisionPage                 = lazy(() => import('./pages/admin/eos/VisionPage'))
 const ScorecardPage              = lazy(() => import('./pages/admin/eos/ScorecardPage'))
+const TendenciasPage             = lazy(() => import('./pages/admin/eos/TendenciasPage'))
 const ReunionesPage              = lazy(() => import('./pages/admin/eos/ReunionesPage'))
 const ReunionPage                = lazy(() => import('./pages/admin/eos/ReunionPage'))
 const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
@@ -269,6 +270,7 @@ export default function App() {
           <Route path="ops/organigrama" element={<OrganigramaPage />} />
           <Route path="ops/vision"     element={<VisionPage />} />
           <Route path="ops/scorecard"  element={<ScorecardPage />} />
+          <Route path="ops/tendencias" element={<TendenciasPage />} />
           <Route path="ops/reuniones"  element={<ReunionesPage />} />
           <Route path="ops/reuniones/:id" element={<ReunionPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />

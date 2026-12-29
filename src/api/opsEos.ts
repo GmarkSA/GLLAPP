@@ -32,6 +32,8 @@ export interface Rock extends Base {
   fechaLimite:  string | null
   estado:       EstadoRock
   completadoAt: string | null
+  /** De empresa: solo lo ven los super admins. */
+  empresa?:     boolean
 }
 
 export type Prioridad = 1 | 2 | 3
@@ -50,6 +52,8 @@ export interface Issue extends Base, ConCliente {
   estado:     EstadoIssue
   solucion:   string | null
   resueltoAt: string | null
+  /** De empresa: solo lo ven los super admins. */
+  empresa?:   boolean
 }
 
 export interface Todo extends Base, ConCliente {
@@ -68,6 +72,7 @@ export interface PersonaEos {
   firstName: string | null
   lastName:  string | null
   enEquipo:  boolean
+  esSuperAdmin?: boolean
 }
 
 export interface ResumenEos {
@@ -230,6 +235,18 @@ export interface Reunion {
   resumen:         ResumenReunion | null
 }
 
+export interface EstadoRockSemana { rockId: string; semana: string; estado: EstadoRock }
+
+export interface Tendencias {
+  hoy:        string
+  semanas:    string[]
+  rocks:      Array<{ trimestre: string; total: number; hechas: number; enCamino: number; fueraDeCamino: number }>
+  issues:     Array<{ semana: string; creados: number; resueltos: number }>
+  todos:      Array<{ semana: string; total: number; hechos: number; aTiempo: number }>
+  scorecard:  Array<{ semana: string; medidos: number; enMeta: number }>
+  reuniones:  Array<{ id: string; fecha: string; promedio: number | null; minutos: number | null }>
+}
+
 type Seccion = 'rocks' | 'issues' | 'todos'
 
 const crud = <T,>(seccion: Seccion) => ({
@@ -243,6 +260,8 @@ const crud = <T,>(seccion: Seccion) => ({
 export const opsEosApi = {
   resumen:  () => api.get('/admin/ops/resumen').then(unwrap) as Promise<ResumenEos>,
   personas: () => api.get('/admin/ops/personas').then(unwrap) as Promise<PersonaEos[]>,
+  estadosRocks: () => api.get('/admin/ops/estados-rocks').then(unwrap) as Promise<EstadoRockSemana[]>,
+  tendencias: () => api.get('/admin/ops/tendencias').then(unwrap) as Promise<Tendencias>,
   importar: (origen: string, filas: FilaPlan[], simular: boolean) =>
     api.post('/admin/ops/importar', { origen, filas, simular }).then(unwrap) as Promise<ResultadoImportacion>,
   clientes: () => api.get('/admin/ops/clientes').then(unwrap) as Promise<ClientesEos>,

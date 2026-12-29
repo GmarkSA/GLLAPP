@@ -236,8 +236,8 @@ export default function ReunionPage() {
     }
   }
 
-  const issueDe = (titulo: string, responsables: string[]) =>
-    abrir('issue', { titulo: titulo.slice(0, 300), responsables, plazo: 'corto', prioridad: 1 })
+  const issueDe = (titulo: string, responsables: string[], empresa?: boolean) =>
+    abrir('issue', { titulo: titulo.slice(0, 300), responsables, plazo: 'corto', prioridad: 1, empresa })
 
   if (error && !reunion) {
     return <Alert type="error" showIcon message={error} action={<Button size="small" onClick={() => void leerReunion()}>Reintentar</Button>} />
@@ -359,7 +359,7 @@ export default function ReunionPage() {
                 options={(['en_camino', 'fuera_de_camino', 'hecha'] as EstadoRock[]).map(e => ({ value: e, label: ESTADO_ROCK[e].texto }))}
               />
               {r.estado === 'fuera_de_camino' && (
-                <Button size="small" icon={<IssuesCloseOutlined />} onClick={() => issueDe(`Rock fuera de camino: ${r.titulo}`, r.responsables)}>Crear issue</Button>
+                <Button size="small" icon={<IssuesCloseOutlined />} onClick={() => issueDe(`Rock fuera de camino: ${r.titulo}`, r.responsables, r.empresa)}>Crear issue</Button>
               )}
             </div>
           ))}
