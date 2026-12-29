@@ -24,6 +24,7 @@ import {
 import { METAS, Serie, cajaMinima, diasDeCobro, gastosCrecenMasQueVentas, metaDelPeriodo, variacion } from './metricas'
 import * as G from './opciones'
 import { cargarPrefs, clavePrefs, guardarPrefs, type PrefsGraficas, type Tamano } from './preferencias'
+import { colors } from '../../../styles/theme'
 
 const KPIS: Array<[string, string]> = [
   ['k-ventas', 'Ventas'], ['k-gastos', 'Gastos'], ['k-utilidad', 'Utilidad neta'], ['k-margen', 'Margen neto'],
@@ -139,7 +140,7 @@ export default function GraficasDashboard() {
   const [personal, setPersonal] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null)
   const elegir = (p: Preset) => { setPrefs(x => ({ ...x, preset: p })); setAbierto(false) }
   const panelFechas = (
-    <div style={{ background: '#fff', borderRadius: 14, boxShadow: '0 10px 30px rgba(0,0,0,.12)', padding: 10, width: 'min(620px, calc(100vw - 32px))' }}>
+    <div style={{ background: colors.surface, borderRadius: 14, boxShadow: '0 10px 30px rgba(0,0,0,.12)', padding: 10, width: 'min(620px, calc(100vw - 32px))' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 4 }}>
         {gruposPresets(hoy).map(g => (
           <div key={g.titulo} style={{ display: 'flex', flexDirection: 'column' }}>
@@ -318,7 +319,7 @@ export default function GraficasDashboard() {
     return (
       <button
         key={p} type="button" aria-pressed={activo} onClick={() => elegir(p)}
-        style={{ background: '#fff', border: `1px solid ${activo ? C.fuerte : C.line}`, boxShadow: activo ? `inset 0 0 0 1px ${C.fuerte}` : 'none', borderRadius: 12, padding: '14px 16px', textAlign: 'left', cursor: 'pointer', width: '100%' }}
+        style={{ background: colors.surface, border: `1px solid ${activo ? C.fuerte : C.line}`, boxShadow: activo ? `inset 0 0 0 1px ${C.fuerte}` : 'none', borderRadius: 12, padding: '14px 16px', textAlign: 'left', cursor: 'pointer', width: '100%' }}
       >
         <div style={{ fontSize: 14, fontWeight: 500, color: C.ink }}>{titulo}</div>
         <div style={{ color: C.muted, fontSize: 13 }}>{r.desde === r.hasta ? fechaLarga(r.desde) : `${fechaCorta(r.desde)} al ${fechaLarga(r.hasta)}`}</div>
@@ -415,7 +416,7 @@ export default function GraficasDashboard() {
             })}
           </div>
 
-          <div style={{ background: '#fff', border: `1px solid ${C.line}`, borderRadius: 12, padding: '14px 16px 12px', marginTop: 12 }}>
+          <div style={{ background: colors.surface, border: `1px solid ${C.line}`, borderRadius: 12, padding: '14px 16px 12px', marginTop: 12 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Clientes con saldo</h3>
               <small style={{ color: C.muted, fontSize: 13 }}>{datos.clientes.length} clientes · {fechaCorta(rango.desde)} al {fechaLarga(rango.hasta)}</small>
@@ -443,7 +444,7 @@ export default function GraficasDashboard() {
 
 const estilos = {
   control: {
-    display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fff', border: `1px solid ${C.line}`,
+    display: 'inline-flex', alignItems: 'center', gap: 8, background: colors.surface, border: `1px solid ${C.line}`,
     borderRadius: 12, padding: '0 12px', minHeight: 44, fontSize: 14, cursor: 'pointer', color: C.ink,
   } as React.CSSProperties,
   dl: { fontSize: 13, color: C.muted } as React.CSSProperties,

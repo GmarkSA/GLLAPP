@@ -5,6 +5,7 @@
 import { Dropdown, type MenuProps } from 'antd'
 import { C } from './colores'
 import type { Tamano } from './preferencias'
+import { colors } from '../../../styles/theme'
 
 const PUNTOS = (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
@@ -67,7 +68,7 @@ export default function TarjetaPanel(p: Props) {
       }}
       onDrop={e => e.preventDefault()}
       style={{
-        background: '#fff', border: `1px solid ${C.line}`, borderRadius: 12, padding: '14px 16px 12px',
+        background: colors.surface, border: `1px solid ${C.line}`, borderRadius: 12, padding: '14px 16px 12px',
         display: 'flex', flexDirection: 'column', minWidth: 0,
         opacity: p.arrastrando === p.id ? 0.45 : 1, ...p.style,
       }}

@@ -149,7 +149,7 @@ Los anticipos (`type: 'advance'`, numeración `ANT-XXXX`) se gestionan **solo** 
 Toda pantalla nueva o que se toque se arma con `src/components/ui` y los tokens de `src/styles/theme.ts`.
 Modelo vivo: Bancos › Cuentas bancarias y el área Admin GLL.
 
-- **Colores:** ningún color escrito a mano en pantallas (ESLint avisa). Botón principal y enlaces en cian
+- **Colores:** ningún color escrito a mano en pantallas (ESLint lo marca como error y la revisión falla). Botón principal y enlaces en cian
   oscuro `actionText` (#0b7f8e); cian `action` (#1faec2) solo para selección de menú, pestaña activa y foco;
   naranja nunca en botones. Admin GLL lleva el mismo estilo que los clientes; lo distingue la etiqueta ADMIN.
 - **Encabezado:** `<PageHeader icon title subtitle actions ruta? extra?>` — ícono gris sin fondo, un solo

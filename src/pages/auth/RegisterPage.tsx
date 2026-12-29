@@ -15,6 +15,7 @@ export default function RegisterPage() {
       navigate('/onboarding')
     } catch (err: any) {
       if (err?.response?.status === 409) {
+        // eslint-disable-next-line no-restricted-syntax -- mensaje propio por estado de la respuesta (decidido para inicio de sesión)
         message.error('Este correo ya está registrado. Ve a Iniciar sesión.', 8)
         return
       }

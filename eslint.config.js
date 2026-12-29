@@ -33,12 +33,22 @@ export default defineConfig([
   },
   {
     // Estándar de diseño: los colores salen de src/styles/theme.ts y los
-    // errores del servidor se muestran con mensajeDeError(). Empieza como aviso;
-    // pasa a error cuando todas las pantallas estén migradas.
+    // errores del servidor se muestran con mensajeDeError(). Todas las pantallas
+    // ya están migradas, así que un color escrito a mano rompe la revisión.
     files: ['src/pages/**/*.{ts,tsx}', 'src/layouts/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
-    ignores: ['src/components/ui/**', '**/*.test.{ts,tsx}'],
+    ignores: [
+      'src/components/ui/**',
+      '**/*.test.{ts,tsx}',
+      // Paleta de las gráficas: define sus tonos de gris una sola vez.
+      'src/components/dashboard/graficas/colores.ts',
+      // Documentos del cliente (facturas impresas, correos): sus colores son
+      // los que el cliente elige y se guardan, no colores de la pantalla.
+      'src/components/Print/**',
+      'src/pages/configuracion/PlantillasImpresionPage.tsx',
+      'src/pages/configuracion/PlantillasCorreoPage.tsx',
+    ],
     rules: {
-      'no-restricted-syntax': ['warn',
+      'no-restricted-syntax': ['error',
         {
           selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
           message: 'Color escrito a mano: usa un token de src/styles/theme.ts.',

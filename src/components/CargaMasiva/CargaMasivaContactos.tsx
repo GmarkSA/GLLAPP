@@ -199,6 +199,7 @@ export default function CargaMasivaContactos({ tipo, onImportado }: {
         ? `${actuales.length} ${titulo} en la plantilla`
         : `Plantilla en blanco: todavía no hay ${titulo}`)
     } catch {
+      // eslint-disable-next-line no-restricted-syntax -- error del archivo en el navegador, no viene del servidor
       message.error('No se pudo generar la plantilla')
     } finally { setBajando(false) }
   }
@@ -241,6 +242,7 @@ export default function CargaMasivaContactos({ tipo, onImportado }: {
       setRevision(revisarContactos(leidas, (actuales as any)?.data ?? actuales ?? [], pendientes))
       setAbierto(true)
     } catch {
+      // eslint-disable-next-line no-restricted-syntax -- error del archivo en el navegador, no viene del servidor
       message.error('No se pudo leer el archivo. ¿Es el Excel de la plantilla?')
     }
     return false

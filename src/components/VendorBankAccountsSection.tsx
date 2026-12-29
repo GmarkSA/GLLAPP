@@ -15,7 +15,7 @@ import {
 } from '../api/contactos'
 import { GUATE_ACH_BANKS, ACCOUNT_TYPES } from '../constants/guateAchBanks'
 import { colors } from '../styles/theme'
-import { EtiquetaNeutra } from './ui'
+import { EtiquetaNeutra, mensajeDeError } from './ui'
 
 const { Text } = Typography
 const { Option } = Select
@@ -104,8 +104,8 @@ export default function VendorBankAccountsSection({ vendorId }: Props) {
       await deleteVendorBankAccount(vendorId, acc.id)
       message.success('Cuenta eliminada')
       await reload()
-    } catch {
-      message.error('Error al eliminar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar la cuenta bancaria'))
     }
   }
 
