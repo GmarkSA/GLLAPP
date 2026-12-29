@@ -493,6 +493,7 @@ function FiscalSection({
           satAgenciaPassword:  companySettings?.settingsJson?.satAgenciaPassword ?? s.satAgenciaPassword ?? undefined,
           satAutoImportEnabled: companySettings?.settingsJson?.satAutoImportEnabled ?? false,
           altaAutomaticaProveedores: companySettings?.settingsJson?.altaAutomaticaProveedores ?? false,
+          contabilizacionAutomaticaCompras: companySettings?.settingsJson?.contabilizacionAutomaticaCompras ?? false,
           satAutoImportDayOfWeek: companySettings?.settingsJson?.satAutoImportDayOfWeek ?? 5, // 5 = viernes
           satAutoImportHour:      companySettings?.settingsJson?.satAutoImportHour ?? 8,       // 08:00 Guatemala
         },
@@ -520,6 +521,7 @@ function FiscalSection({
           satAutoImportDayOfWeek: values.settings?.satAutoImportDayOfWeek ?? curJson.satAutoImportDayOfWeek ?? 5,
           satAutoImportHour:      values.settings?.satAutoImportHour ?? curJson.satAutoImportHour ?? 8,
           altaAutomaticaProveedores: values.settings?.altaAutomaticaProveedores ?? false,
+          contabilizacionAutomaticaCompras: values.settings?.contabilizacionAutomaticaCompras ?? false,
         }
         await companiesApi.updateSettings(activeCompany.id, { settingsJson: nextJson } as any).catch(() => {})
         setCompanySettings((cs: any) => ({ ...(cs ?? {}), settingsJson: nextJson }))
@@ -703,6 +705,22 @@ function FiscalSection({
                 </Col>
               </Row>
             )}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginTop: 16 }}>
+              <Form.Item name={['settings', 'contabilizacionAutomaticaCompras']} valuePropName="checked" style={{ marginBottom: 0 }}>
+                <Switch aria-label="Contabilizar solas las compras que Lucía reconoce" />
+              </Form.Item>
+              <div>
+                <Text strong style={{ fontSize: 13, display: 'block' }}>
+                  Contabilizar solas las compras que Lucía reconoce
+                </Text>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
+                  Cada factura recibida se registra con la cuenta de la última factura del mismo proveedor; si la
+                  corriges, la siguiente toma tu corrección. Corre después de cada importación y cada mañana a las
+                  8:30. Solo facturas sin más impuesto que el IVA: las de combustible, tasa municipal, bomberos o
+                  bebidas, las notas de crédito y las de proveedores nuevos quedan en la bandeja para revisión.
+                </Text>
+              </div>
+            </div>
           </SectionCard>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
