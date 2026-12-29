@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Card, Table, Button, Input, InputNumber, Switch, Tag, Space,
+  Card, Table, Button, Input, InputNumber, Switch, Space,
   Form, Modal, Typography, Popconfirm, message, Tooltip,
 } from 'antd'
 import {
@@ -14,6 +14,8 @@ import {
   getUnidades, createUnidad, updateUnidad, deleteUnidad,
   type UnidadMedida,
 } from '../../api/unidades-medida'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError, PageHeader } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -28,7 +30,7 @@ export default function UnidadesMedidaPage() {
   const load = async () => {
     setLoading(true)
     try   { setUnits(await getUnidades()) }
-    catch { message.error('Error cargando unidades de medida') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar las unidades de medida')) }
     finally { setLoading(false) }
   }
 
@@ -76,7 +78,7 @@ export default function UnidadesMedidaPage() {
       message.success('Unidad eliminada')
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se puede eliminar')
+      message.error(mensajeDeError(e, 'No se puede eliminar'))
     }
   }
 
@@ -84,7 +86,7 @@ export default function UnidadesMedidaPage() {
     try {
       await updateUnidad(u.id, { isActive: checked })
       setUnits(prev => prev.map(x => x.id === u.id ? { ...x, isActive: checked } : x))
-    } catch { message.error('Error al actualizar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo actualizar')) }
   }
 
   const columns: ColumnsType<UnidadMedida> = [
@@ -94,12 +96,12 @@ export default function UnidadesMedidaPage() {
       width: 100,
       render: (v: string, r) => (
         <Space size={4}>
-          <Tag color={r.isSystem ? '#1faec2' : 'default'} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
+          <Etiqueta color={r.isSystem ? colors.action : 'default'} style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>
             {v}
-          </Tag>
+          </Etiqueta>
           {r.isSystem && (
             <Tooltip title="Unidad del sistema — no se puede eliminar">
-              <LockOutlined style={{ fontSize: 11, color: '#6b7280' }} />
+              <LockOutlined style={{ fontSize: 11, color: colors.muted }} />
             </Tooltip>
           )}
         </Space>
@@ -121,7 +123,7 @@ export default function UnidadesMedidaPage() {
       dataIndex: 'sortOrder',
       width: 70,
       align: 'center',
-      render: (v: number) => <Text style={{ fontSize: 12, color: '#6b7280' }}>{v}</Text>,
+      render: (v: number) => <Text style={{ fontSize: 12, color: colors.muted }}>{v}</Text>,
     },
     {
       title: 'Activa',
@@ -160,22 +162,21 @@ export default function UnidadesMedidaPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <NumberOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Unidades de Medida</Title>
-            <Text type="secondary">Configura las unidades disponibles en líneas de factura, cotización y órdenes de compra</Text>
-          </div>
-        </div>
-        <Button
-          type="primary" icon={<PlusOutlined />}
-          onClick={openCreate}
-          style={{ background: '#1faec2' }}
-        >
-          Nueva unidad
-        </Button>
-      </div>
+      <PageHeader
+        icon={<NumberOutlined />}
+        title="Unidades de Medida"
+        subtitle="Configura las unidades disponibles en líneas de factura, cotización y órdenes de compra"
+        actions={(
+          <>
+          <Button
+            type="primary" icon={<PlusOutlined />}
+            onClick={openCreate}
+          >
+            Nueva unidad
+          </Button>
+          </>
+        )}
+      />
 
       <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }} bodyStyle={{ padding: 0 }}>
         <ResponsiveTable
@@ -200,7 +201,7 @@ export default function UnidadesMedidaPage() {
                   {r.description ? <><br />{r.description}</> : null}
                 </span>
               }
-              status={r.isActive ? null : <Tag>Inactiva</Tag>}
+              status={r.isActive ? null : <Etiqueta>Inactiva</Etiqueta>}
               extra={
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <Space size={4}>
@@ -236,7 +237,7 @@ export default function UnidadesMedidaPage() {
         onCancel={() => { setModal(false); form.resetFields() }}
         onOk={handleSave}
         okText={<><SaveOutlined /> Guardar</>}
-        okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+        okButtonProps={{ loading: saving, style: { background: colors.action } }}
         cancelText="Cancelar"
         width={440}
       >

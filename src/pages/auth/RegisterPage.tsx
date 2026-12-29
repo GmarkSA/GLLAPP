@@ -2,6 +2,7 @@ import { Form, Input, Button, Card, Typography, message } from 'antd'
 import { BookOutlined } from '@ant-design/icons'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
+import { colors } from '../../styles/theme'
 
 const { Title, Text } = Typography
 
@@ -36,9 +37,9 @@ export default function RegisterPage() {
             background: 'linear-gradient(135deg, #1faec2, #0e8fa0)',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
-            <BookOutlined style={{ fontSize: 28, color: '#fff' }} />
+            <BookOutlined style={{ fontSize: 28, color: colors.surface }} />
           </div>
-          <Title level={3} style={{ margin: 0, color: '#0a0a0a' }}>Crear cuenta</Title>
+          <Title level={3} style={{ margin: 0, color: colors.ink }}>Crear cuenta</Title>
           <Text type="secondary">Configura tu empresa en minutos</Text>
           <div style={{ marginTop: 8 }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
@@ -82,7 +83,7 @@ export default function RegisterPage() {
               htmlType="submit"
               block
               loading={isLoading}
-              style={{ height: 44, background: '#1faec2' }}
+              style={{ height: 44 }}
             >
               Crear cuenta
             </Button>

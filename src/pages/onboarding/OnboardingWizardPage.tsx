@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Steps, Button, Form, Input, Select, Card, message,
-  Typography, Space, Tag, Spin,
+  Typography, Space, Spin,
 } from 'antd'
 import {
   BankOutlined, FileTextOutlined,
@@ -17,6 +17,8 @@ import { useAuthStore } from '../../store/authStore'
 import { tenantsApi } from '../../api/tenants'
 import { updateOrganizationProfile } from '../../api/configuracion'
 import { seedGLL } from '../../api/catalogo'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 // La guía de configuración (paso 3) pide al usuario cargar el catálogo GLL con el botón "Catálogo GLL".
 // Se conserva la siembra automática como fallback desactivado.
@@ -222,8 +224,8 @@ export default function OnboardingWizardPage() {
       await companiesApi.cloneFromTemplate(selectedTemplate.id, { targetCompany: values })
       await loadCompanies()
       setCloneDone(true)
-    } catch {
-      message.error('Error al crear la empresa. Inténtalo de nuevo.')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo crear la empresa. Inténtalo de nuevo.'))
     } finally {
       setCloning(false)
     }
@@ -252,8 +254,7 @@ export default function OnboardingWizardPage() {
           Ya puedes empezar a operar.
         </Text>
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
-          <Button type="primary" size="large" block icon={<ArrowRightOutlined />}
-            style={{ background: '#1faec2' }} onClick={() => navigate('/onboarding/setup')}>
+          <Button type="primary" size="large" block icon={<ArrowRightOutlined />} onClick={() => navigate('/onboarding/setup')}>
             Ver pasos pendientes
           </Button>
           <Button size="large" block onClick={() => navigate('/dashboard')}>
@@ -269,7 +270,7 @@ export default function OnboardingWizardPage() {
     return (
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '40px 24px' }}>
         <div style={{ marginBottom: 32 }}>
-          <Title level={3} style={{ margin: 0, color: '#0a0a0a' }}>Configurar mi empresa</Title>
+          <Title level={3} style={{ margin: 0, color: colors.ink }}>Configurar mi empresa</Title>
           <Text type="secondary">¿Cómo quieres empezar?</Text>
         </div>
 
@@ -299,8 +300,7 @@ export default function OnboardingWizardPage() {
                         <Text type="secondary" style={{ fontSize: 12 }}>{tpl.description}</Text>
                       )}
                       <div style={{ marginTop: 14 }}>
-                        <Button type="primary" size="small" icon={<RocketOutlined />}
-                          style={{ background: '#1faec2' }}>
+                        <Button type="primary" size="small" icon={<RocketOutlined />}>
                           Usar esta plantilla
                         </Button>
                       </div>
@@ -346,7 +346,7 @@ export default function OnboardingWizardPage() {
         {/* Plantilla seleccionada — resumen */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 14,
-          background: '#f0fafe', border: '1px solid #b2e6f0',
+          background: colors.neutralSoft, border: '1px solid #b2e6f0',
           borderRadius: 10, padding: '12px 16px', marginBottom: 24,
         }}>
           <span style={{ fontSize: 36 }}>{selectedTemplate.icon || '🏢'}</span>
@@ -396,7 +396,7 @@ export default function OnboardingWizardPage() {
               Volver
             </Button>
             <Button type="primary" htmlType="submit" loading={cloning}
-              icon={<RocketOutlined />} size="middle" style={{ background: '#1faec2' }}>
+              icon={<RocketOutlined />} size="middle">
               Crear mi empresa
             </Button>
           </div>
@@ -409,7 +409,7 @@ export default function OnboardingWizardPage() {
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 24 }}>
       <div style={{ marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0, color: '#0a0a0a' }}>Configurar mi empresa</Title>
+        <Title level={3} style={{ margin: 0, color: colors.ink }}>Configurar mi empresa</Title>
         <Text type="secondary">3 pasos y listo para operar</Text>
       </div>
 
@@ -444,7 +444,7 @@ export default function OnboardingWizardPage() {
                 />
               </Form.Item>
               <Form.Item label="Moneda" name="currency" initialValue="GTQ">
-                <Input readOnly style={{ background: '#fafbfc', color: '#6b7280' }} />
+                <Input readOnly style={{ background: colors.neutralSoft, color: colors.muted }} />
               </Form.Item>
             </div>
 
@@ -476,16 +476,16 @@ export default function OnboardingWizardPage() {
                     onClick={() => setSelectedRegime(r.id)}
                     style={{
                       padding: '12px 16px',
-                      border: `2px solid ${selectedRegime === r.id ? '#1faec2' : 'rgba(10,10,10,0.08)'}`,
+                      border: `2px solid ${selectedRegime === r.id ? colors.action : 'rgba(10,10,10,0.08)'}`,
                       borderRadius: 8, cursor: 'pointer',
-                      background: selectedRegime === r.id ? '#f0fafe' : '#fff',
+                      background: selectedRegime === r.id ? colors.neutralSoft : colors.surface,
                     }}
                   >
                     <div style={{ fontWeight: 600 }}>{r.name}</div>
-                    {r.description && <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>{r.description}</div>}
+                    {r.description && <div style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{r.description}</div>}
                     <Space size={4} style={{ marginTop: 6 }}>
-                      <Tag>{r.taxConfig?.mainTaxName} {r.taxConfig?.mainTaxRate}%</Tag>
-                      {r.taxConfig?.hasFEL && <Tag color="#1faec2">FEL</Tag>}
+                      <Etiqueta>{r.taxConfig?.mainTaxName} {r.taxConfig?.mainTaxRate}%</Etiqueta>
+                      {r.taxConfig?.hasFEL && <Etiqueta color={colors.action}>FEL</Etiqueta>}
                     </Space>
                   </div>
                 ))}
@@ -494,7 +494,7 @@ export default function OnboardingWizardPage() {
                 style={{
                   padding: '10px 16px',
                   border: `2px solid ${selectedRegime === 'skip' ? 'rgba(10,10,10,0.20)' : 'rgba(10,10,10,0.06)'}`,
-                  borderRadius: 8, cursor: 'pointer', color: '#9aa1ab', fontSize: 13,
+                  borderRadius: 8, cursor: 'pointer', color: colors.muted2, fontSize: 13,
                 }}
               >
                 Configurar más adelante
@@ -527,21 +527,21 @@ export default function OnboardingWizardPage() {
                   }}
                   style={{
                     padding: '12px 14px',
-                    border: `2px solid ${active ? '#1faec2' : 'rgba(10,10,10,0.08)'}`,
+                    border: `2px solid ${active ? colors.action : 'rgba(10,10,10,0.08)'}`,
                     borderRadius: 8,
                     cursor: mod.locked ? 'default' : 'pointer',
-                    background: active ? (mod.locked ? '#f0fafe' : '#f0fafe') : '#fff',
+                    background: active ? (mod.locked ? colors.neutralSoft : colors.neutralSoft) : colors.surface,
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <span style={{ fontSize: 20 }}>{mod.icon}</span>
                     {mod.locked
-                      ? <Tag style={{ fontSize: 10, margin: 0 }}>Siempre activo</Tag>
-                      : active && <Tag color="#1faec2" style={{ fontSize: 10, margin: 0 }}>Activo</Tag>
+                      ? <Etiqueta style={{ fontSize: 10, margin: 0 }}>Siempre activo</Etiqueta>
+                      : active && <Etiqueta color={colors.action} style={{ fontSize: 10, margin: 0 }}>Activo</Etiqueta>
                     }
                   </div>
                   <div style={{ fontWeight: 600, fontSize: 13, marginTop: 6 }}>{mod.label}</div>
-                  <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2, lineHeight: '1.4' }}>{mod.desc}</div>
+                  <div style={{ fontSize: 11, color: colors.muted, marginTop: 2, lineHeight: '1.4' }}>{mod.desc}</div>
                 </div>
               )
             })}
@@ -561,7 +561,7 @@ export default function OnboardingWizardPage() {
         </div>
         <div>
           {current < steps.length - 1 && (
-            <Button type="primary" style={{ background: '#1faec2' }} onClick={next}>
+            <Button type="primary" onClick={next}>
               Siguiente
             </Button>
           )}
@@ -569,7 +569,6 @@ export default function OnboardingWizardPage() {
             <Button
               type="primary"
               icon={<CheckCircleOutlined />}
-              style={{ background: '#2ea172', borderColor: '#2ea172' }}
               loading={saving}
               onClick={finish}
             >

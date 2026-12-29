@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
+import { colors } from '../../styles/theme'
 
 const EASE = 'cubic-bezier(0.22,0.61,0.36,1)'
 
@@ -91,7 +92,7 @@ export default function LoginPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#fbfcfe',
+      background: colors.bg,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -102,7 +103,7 @@ export default function LoginPage() {
         maxWidth: 880,
         display: 'grid',
         gridTemplateColumns: wide ? '1fr 1fr' : '1fr',
-        background: '#ffffff',
+        background: colors.surface,
         borderRadius: 16,
         border: '1px solid rgba(10,10,10,0.08)',
         boxShadow: '0 8px 40px rgba(10,10,10,0.08)',
@@ -120,10 +121,10 @@ export default function LoginPage() {
           {/* Logo */}
           <img src="/lucia-logo.svg?v=3" alt="Lucía" style={{ height: 52, width: 'auto', marginBottom: 22 }} />
 
-          <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 4px', color: '#0a0a0a', lineHeight: 1.2 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 4px', color: colors.ink, lineHeight: 1.2 }}>
             Iniciar sesión
           </div>
-          <div style={{ fontSize: 14, color: '#6b7280', margin: '0 0 26px' }}>
+          <div style={{ fontSize: 14, color: colors.muted, margin: '0 0 26px' }}>
             para acceder a tu cuenta
           </div>
 
@@ -134,11 +135,11 @@ export default function LoginPage() {
               style={{ marginBottom: 12 }}
             >
               <Input
-                prefix={<UserOutlined style={{ color: '#9aa1ab' }} />}
+                prefix={<UserOutlined style={{ color: colors.muted2 }} />}
                 placeholder="Correo electrónico"
                 autoComplete="email"
                 size="large"
-                style={{ height: 44, borderRadius: 10, background: '#fbfcfe', borderColor: 'rgba(10,10,10,0.14)' }}
+                style={{ height: 44, borderRadius: 10, background: colors.bg, borderColor: 'rgba(10,10,10,0.14)' }}
               />
             </Form.Item>
 
@@ -148,16 +149,16 @@ export default function LoginPage() {
               style={{ marginBottom: 6 }}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: '#9aa1ab' }} />}
+                prefix={<LockOutlined style={{ color: colors.muted2 }} />}
                 placeholder="Contraseña"
                 autoComplete="current-password"
                 size="large"
-                style={{ height: 44, borderRadius: 10, background: '#fbfcfe', borderColor: 'rgba(10,10,10,0.14)' }}
+                style={{ height: 44, borderRadius: 10, background: colors.bg, borderColor: 'rgba(10,10,10,0.14)' }}
               />
             </Form.Item>
 
             <div style={{ textAlign: 'right', marginBottom: 10 }}>
-              <Link to="/olvide-contrasena" style={{ fontSize: 13, color: '#0a6d7f' }}>
+              <Link to="/olvide-contrasena" style={{ fontSize: 13, color: colors.actionText }}>
                 ¿Olvidaste tu contraseña?
               </Link>
             </div>
@@ -171,11 +172,11 @@ export default function LoginPage() {
                 style={{
                   height: 44,
                   borderRadius: 9,
-                  background: '#1faec2',
+                  background: colors.action,
                   border: 'none',
                   fontWeight: 500,
                   fontSize: 14,
-                  color: '#fff',
+                  color: colors.surface,
                 }}
               >
                 Continuar
@@ -183,9 +184,9 @@ export default function LoginPage() {
             </Form.Item>
           </Form>
 
-          <div style={{ fontSize: 13, color: '#6b7280', marginTop: 18, textAlign: 'center' }}>
+          <div style={{ fontSize: 13, color: colors.muted, marginTop: 18, textAlign: 'center' }}>
             ¿No tienes cuenta?{' '}
-            <Link to="/register" style={{ color: '#0a6d7f', fontWeight: 600 }}>
+            <Link to="/register" style={{ color: colors.actionText, fontWeight: 600 }}>
               Crear cuenta
             </Link>
           </div>
@@ -200,7 +201,7 @@ export default function LoginPage() {
               href="https://gllconsulting.com/lucia/"
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: '#6b7280' }}
+              style={{ color: colors.muted }}
             >
               ¿Qué es Lucía?
             </a>
@@ -211,7 +212,7 @@ export default function LoginPage() {
         {wide && (
           <div style={{
             position: 'relative',
-            background: '#fbfcfe',
+            background: colors.bg,
             borderLeft: '1px solid rgba(10,10,10,0.08)',
             display: 'flex',
             flexDirection: 'column',
@@ -260,17 +261,17 @@ export default function LoginPage() {
                   >
                     <div style={{
                       width: 88, height: 88, borderRadius: 22,
-                      background: '#e6fafd',
-                      color: '#0a6d7f',
+                      background: colors.actionSoft,
+                      color: colors.actionText,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       marginBottom: 22, flexShrink: 0,
                     }}>
                       {slide.icon}
                     </div>
-                    <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em', margin: '0 0 10px', color: '#0a0a0a', lineHeight: 1.3 }}>
+                    <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em', margin: '0 0 10px', color: colors.ink, lineHeight: 1.3 }}>
                       {slide.title}
                     </div>
-                    <div style={{ fontSize: 14, color: '#6b7280', margin: 0, maxWidth: 280, lineHeight: 1.6 }}>
+                    <div style={{ fontSize: 14, color: colors.muted, margin: 0, maxWidth: 280, lineHeight: 1.6 }}>
                       {slide.body}
                     </div>
                   </div>
@@ -288,7 +289,7 @@ export default function LoginPage() {
                     width: i === activeSlide ? 22 : 7,
                     height: 7,
                     borderRadius: i === activeSlide ? 4 : 20,
-                    background: i === activeSlide ? '#1faec2' : 'rgba(10,10,10,0.14)',
+                    background: i === activeSlide ? colors.action : 'rgba(10,10,10,0.14)',
                     cursor: 'pointer',
                     transition: `all 300ms ${EASE}`,
                   }}

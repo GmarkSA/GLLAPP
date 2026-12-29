@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Card, Form, Select, Switch, Input, Button, message,
-  Space, Tag, Tooltip, Row, Col, Popconfirm, Badge,
+  Space, Tooltip, Row, Col, Popconfirm, Badge,
 } from 'antd'
 import {
   SaveOutlined, MailOutlined, PlusOutlined, DeleteOutlined,
@@ -16,6 +16,8 @@ import {
   getEmailTemplates,
   saveEmailTemplates,
 } from '../../api/emailTemplates'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { TextArea } = Input
 
@@ -199,16 +201,16 @@ export default function PlantillasCorreoPage() {
       {/* Encabezado */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: '#111827' }}>
-            <MailOutlined style={{ marginRight: 8, color: '#1faec2' }} />
+          <div style={{ fontSize: 20, fontWeight: 700, color: colors.ink }}>
+            <MailOutlined style={{ marginRight: 8, color: colors.action }} />
             Plantillas de Correo
           </div>
-          <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: colors.muted, marginTop: 4 }}>
             Crea y personaliza las plantillas que se usan al enviar facturas, cotizaciones y pagos por correo.
           </div>
         </div>
         <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
-          style={{ background: '#1faec2', borderColor: '#1faec2' }}>
+>
           Guardar plantillas
         </Button>
       </div>
@@ -218,7 +220,7 @@ export default function PlantillasCorreoPage() {
         {/* ── Lista de plantillas ── */}
         <Col xs={24} lg={6}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Mis plantillas
             </span>
             <Button size="small" icon={<PlusOutlined />} onClick={addTemplate}>Nueva</Button>
@@ -232,8 +234,8 @@ export default function PlantillasCorreoPage() {
                 onClick={() => setSelectedId(tpl.id)}
                 style={{
                   cursor:     'pointer',
-                  border:     selectedId === tpl.id ? '2px solid #1faec2' : '1px solid #e5e7eb',
-                  background: selectedId === tpl.id ? '#f0fbfd' : '#fff',
+                  border:     selectedId === tpl.id ? `2px solid ${colors.action}` : `1px solid ${colors.borderStrong}`,
+                  background: selectedId === tpl.id ? colors.neutralSoft : colors.surface,
                   transition: 'all 0.15s',
                 }}
                 styles={{ body: { padding: '10px 12px' } }}
@@ -243,16 +245,16 @@ export default function PlantillasCorreoPage() {
                     <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {tpl.name}
                     </div>
-                    <Tag color={DOC_TYPE_COLORS[tpl.documentType]} style={{ fontSize: 10, padding: '0 6px' }}>
+                    <Etiqueta color={DOC_TYPE_COLORS[tpl.documentType]} style={{ fontSize: 10, padding: '0 6px' }}>
                       {DOC_TYPE_LABELS[tpl.documentType]}
-                    </Tag>
+                    </Etiqueta>
                   </div>
                   <Tooltip title={tpl.isDefault ? 'Predeterminada' : 'Establecer como predeterminada'}>
                     <Button
                       type="text" size="small"
                       icon={tpl.isDefault
-                        ? <StarFilled  style={{ color: '#f59e0b', fontSize: 15 }} />
-                        : <StarOutlined style={{ color: '#d1d5db', fontSize: 15 }} />
+                        ? <StarFilled  style={{ color: colors.accent, fontSize: 15 }} />
+                        : <StarOutlined style={{ color: colors.borderStrong, fontSize: 15 }} />
                       }
                       onClick={e => { e.stopPropagation(); setDefault(tpl.id) }}
                       style={{ padding: 0, height: 'auto' }}
@@ -261,14 +263,14 @@ export default function PlantillasCorreoPage() {
                 </div>
                 {tpl.isDefault && (
                   <Badge count="Predeterminada"
-                    style={{ background: '#1faec2', fontSize: 10, marginTop: 6 }} />
+                    style={{ background: colors.action, fontSize: 10, marginTop: 6 }} />
                 )}
               </Card>
             ))}
           </div>
 
-          <div style={{ marginTop: 12, padding: '8px 10px', background: '#fafbfc', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 11, color: '#6b7280' }}>
-            <StarFilled style={{ color: '#f59e0b', marginRight: 4 }} />
+          <div style={{ marginTop: 12, padding: '8px 10px', background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, fontSize: 11, color: colors.muted }}>
+            <StarFilled style={{ color: colors.accent, marginRight: 4 }} />
             La plantilla ★ se pre-selecciona automáticamente al enviar el correo.
           </div>
         </Col>
@@ -278,7 +280,7 @@ export default function PlantillasCorreoPage() {
           {selected ? (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Editor — {selected.name}
                 </span>
                 <Space size={4}>
@@ -346,19 +348,19 @@ export default function PlantillasCorreoPage() {
                 </Card>
 
                 <Card size="small" title="Variables disponibles" style={{ marginBottom: 12 }}>
-                  <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 8 }}>
+                  <div style={{ fontSize: 11, color: colors.muted, marginBottom: 8 }}>
                     Haz clic en una variable para insertarla en el mensaje:
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {EMAIL_VARS.map(v => (
                       <Tooltip key={v.key} title={`Ejemplo: ${v.example}`}>
-                        <Tag
+                        <Etiqueta
                           style={{ cursor: 'pointer', fontFamily: 'monospace', fontSize: 11 }}
                           color="blue"
                           onClick={() => insertVar(v.key)}
                         >
                           {`{{${v.key}}}`}
-                        </Tag>
+                        </Etiqueta>
                       </Tooltip>
                     ))}
                   </div>
@@ -388,7 +390,7 @@ export default function PlantillasCorreoPage() {
               </Form>
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: 40, color: '#9ca3af' }}>
+            <div style={{ textAlign: 'center', padding: 40, color: colors.muted2 }}>
               Selecciona una plantilla para editarla
             </div>
           )}
@@ -399,13 +401,13 @@ export default function PlantillasCorreoPage() {
           {selected && (
             <div style={{ position: 'sticky', top: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: colors.inkSoft, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Vista previa
                 </span>
-                <span style={{ fontSize: 11, color: '#9ca3af' }}>Tiempo real</span>
+                <span style={{ fontSize: 11, color: colors.muted2 }}>Tiempo real</span>
               </div>
               <EmailPreview tpl={selected} />
-              <div style={{ marginTop: 10, fontSize: 11, color: '#9ca3af', textAlign: 'center' }}>
+              <div style={{ marginTop: 10, fontSize: 11, color: colors.muted2, textAlign: 'center' }}>
                 Los datos en la vista previa son de ejemplo.
                 Las variables <code style={{ fontSize: 10 }}>{'{{var}}'}</code> se reemplazan al momento de enviar.
               </div>

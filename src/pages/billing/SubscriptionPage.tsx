@@ -2,8 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert, Badge, Button, Card, Col, Divider, Form, Input, Modal,
-  Popconfirm, Progress, Row, Select, Space, Spin, Table, Tag,
-  Typography, message,
+  Popconfirm, Progress, Row, Select, Space, Spin, Table, Typography, message,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -21,6 +20,8 @@ import {
 } from '../../api/billing'
 import { useAuthStore } from '../../store/authStore'
 import { esAdminUsuario } from '../../api/consolidacion'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 
 const MODULOS_LUCIA = [
@@ -103,7 +104,7 @@ function PlanCard({
   const { value: displayPrice, cur: displayCur } = convertPrecio(precioNativo, planCur, currency, exchangeRate)
   const isFree = precioNativo === 0
 
-  const borderColor = isActive ? '#1faec2' : 'rgba(10,10,10,0.08)'
+  const borderColor = isActive ? colors.action : 'rgba(10,10,10,0.08)'
 
   return (
     <Card
@@ -116,7 +117,7 @@ function PlanCard({
       {isActive && (
         <div style={{
           position: 'absolute', top: -1, right: 16,
-          background: '#1faec2', color: '#fff',
+          background: colors.action, color: colors.surface,
           fontSize: 11, fontWeight: 700, padding: '2px 10px',
           borderRadius: '0 0 6px 6px', letterSpacing: '.05em',
         }}>
@@ -125,19 +126,19 @@ function PlanCard({
       )}
 
       <div style={{ textAlign: 'center', paddingBottom: 16 }}>
-        <Tag color={plan.plan === 'enterprise' ? 'gold' : plan.plan === 'professional' ? '#1faec2' : 'default'}
+        <Etiqueta color={plan.plan === 'enterprise' ? 'gold' : plan.plan === 'professional' ? colors.action : 'default'}
           style={{ fontSize: 11, marginBottom: 8 }}
         >
           {(((plan as any).displayName as string) || plan.plan).toUpperCase()}
-        </Tag>
-        <div style={{ fontSize: 28, fontWeight: 800, color: '#1faec2', lineHeight: 1 }}>
+        </Etiqueta>
+        <div style={{ fontSize: 28, fontWeight: 800, color: colors.action, lineHeight: 1 }}>
           {isFree ? 'Gratis' : money(displayPrice, displayCur)}
         </div>
         {!isFree && (
           <Text type="secondary" style={{ fontSize: 12 }}>
             / mes en {displayCur}
             {displayCur !== planCur && (
-              <span style={{ marginLeft: 4, color: '#6b7280' }}>
+              <span style={{ marginLeft: 4, color: colors.muted }}>
                 (≈ {money(precioNativo, planCur)})
               </span>
             )}
@@ -149,13 +150,13 @@ function PlanCard({
 
       <Space direction="vertical" size={6} style={{ width: '100%', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <TeamOutlined style={{ color: '#1faec2' }} />
+          <TeamOutlined style={{ color: colors.muted }} />
           <Text style={{ fontSize: 13 }}>
             {plan.maxCompanies >= 999 ? 'Empresas ilimitadas' : `${plan.maxCompanies} empresa${plan.maxCompanies > 1 ? 's' : ''}`}
           </Text>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <TeamOutlined style={{ color: '#1faec2' }} />
+          <TeamOutlined style={{ color: colors.muted }} />
           <Text style={{ fontSize: 13 }}>
             {plan.maxUsers >= 999 ? 'Usuarios ilimitados' : `${plan.maxUsers} usuarios`}
           </Text>
@@ -169,8 +170,8 @@ function PlanCard({
               return (
                 <div key={m.value} style={{ display: 'flex', alignItems: 'center', gap: 6, opacity: incluido ? 1 : 0.45 }}>
                   {incluido
-                    ? <CheckCircleOutlined style={{ color: '#2ea172', fontSize: 12 }} />
-                    : <MinusCircleOutlined style={{ color: '#9ca3af', fontSize: 12 }} />}
+                    ? <CheckCircleOutlined style={{ color: colors.success, fontSize: 12 }} />
+                    : <MinusCircleOutlined style={{ color: colors.muted2, fontSize: 12 }} />}
                   <Text style={{ fontSize: 12 }}>{m.label}</Text>
                 </div>
               )
@@ -179,7 +180,7 @@ function PlanCard({
         )}
         {plan.features.map((f, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <CheckCircleOutlined style={{ color: '#2ea172', fontSize: 12 }} />
+            <CheckCircleOutlined style={{ color: colors.success, fontSize: 12 }} />
             <Text style={{ fontSize: 12 }}>{f}</Text>
           </div>
         ))}
@@ -190,7 +191,7 @@ function PlanCard({
         block
         disabled={bloqueado || (isActive && !cancelada)}
         onClick={() => onSelect(plan)}
-        style={(isActive && !cancelada) || bloqueado ? {} : { background: '#1faec2', borderColor: '#1faec2' }}
+        style={(isActive && !cancelada) || bloqueado ? {} : { background: colors.action, borderColor: colors.action }}
       >
         {etiqueta ?? (isActive ? 'Plan actual' : isFree ? 'Usar gratis' : onTrial ? '30 días gratis' : 'Seleccionar')}
       </Button>
@@ -276,17 +277,17 @@ function CardForm({
   return (
     <div>
       <div style={{
-        background: '#fafbfc', borderRadius: 8, padding: '12px 16px',
+        background: colors.neutralSoft, borderRadius: 8, padding: '12px 16px',
         marginBottom: 20, border: '1px solid #d6e4ff',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <Text strong style={{ color: '#1faec2' }}>Plan {plan.displayName}</Text>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#1faec2' }}>
+            <Text strong style={{ color: colors.action }}>Plan {plan.displayName}</Text>
+            <div style={{ fontSize: 22, fontWeight: 800, color: colors.action }}>
               {cargoTexto} <Text type="secondary" style={{ fontSize: 13, fontWeight: 400 }}>/ mes</Text>
             </div>
           </div>
-          <LockOutlined style={{ fontSize: 28, color: '#1faec2', opacity: 0.4 }} />
+          <LockOutlined style={{ fontSize: 28, color: colors.action, opacity: 0.4 }} />
         </div>
         <Text type="secondary" style={{ fontSize: 11 }}>
           Pago seguro procesado por QPayPro Sandbox. La tarjeta se envia al backend para tokenizacion/cobro y no se almacena completa.
@@ -319,7 +320,7 @@ function CardForm({
           <Input
             autoComplete="cc-name"
             name="ccname"
-            prefix={<CreditCardOutlined style={{ color: '#6b7280' }} />}
+            prefix={<CreditCardOutlined style={{ color: colors.muted }} />}
             placeholder="JUAN GARCIA LOPEZ"
             style={{ textTransform: 'uppercase' }}
           />
@@ -344,10 +345,10 @@ function CardForm({
             inputMode="numeric"
             prefix={
               cardDisplay.startsWith('4')
-                ? <Tag color="#1faec2" style={{ padding: '0 4px', fontSize: 11 }}>VISA</Tag>
+                ? <Etiqueta color={colors.action} style={{ padding: '0 4px', fontSize: 11 }}>VISA</Etiqueta>
                 : cardDisplay
-                  ? <Tag color="#ff7f00" style={{ padding: '0 4px', fontSize: 11 }}>MC</Tag>
-                  : <CreditCardOutlined style={{ color: '#6b7280' }} />
+                  ? <Etiqueta color={colors.accent} style={{ padding: '0 4px', fontSize: 11 }}>MC</Etiqueta>
+                  : <CreditCardOutlined style={{ color: colors.muted }} />
             }
             placeholder="0000 0000 0000 0000"
             maxLength={19}
@@ -406,7 +407,7 @@ function CardForm({
               inputMode="numeric"
               placeholder="000"
               maxLength={4}
-              suffix={<LockOutlined style={{ color: '#6b7280', fontSize: 12 }} />}
+              suffix={<LockOutlined style={{ color: colors.muted, fontSize: 12 }} />}
               onChange={e => {
                 form.setFieldValue('cvv', e.target.value.replace(/\D/g, ''))
               }}
@@ -430,7 +431,7 @@ function CardForm({
         <div style={{ display: 'flex', gap: 10 }}>
           <Button block onClick={onCancel} disabled={saving}>Cancelar</Button>
           <Button type="primary" block loading={saving} onClick={handleSubmit}
-            style={{ background: '#1faec2', flex: 2 }}
+            style={{ background: colors.action, flex: 2 }}
             icon={<LockOutlined />}
           >
             {step === 'tokenizando'
@@ -460,7 +461,7 @@ function PaymentHistory({ payments, onDelete, esperandoCobro }: { payments: Subs
     {
       title: 'Plan',
       dataIndex: 'plan',
-      render: v => <Tag>{v.toUpperCase()}</Tag>,
+      render: v => <Etiqueta>{v.toUpperCase()}</Etiqueta>,
     },
     {
       title: 'Monto',
@@ -538,19 +539,19 @@ function PaymentHistory({ payments, onDelete, esperandoCobro }: { payments: Subs
     if (esperandoCobro) {
       return (
         <div style={{ textAlign: 'center', padding: 32 }}>
-          <ClockCircleOutlined style={{ fontSize: 32, marginBottom: 8, color: '#1faec2' }} />
-          <div style={{ fontWeight: 600, color: '#1a1a2e' }}>Tu pago está en proceso</div>
-          <div style={{ color: '#6b7280', marginTop: 6, maxWidth: 440, margin: '6px auto 0' }}>
+          <ClockCircleOutlined style={{ fontSize: 32, marginBottom: 8, color: colors.action }} />
+          <div style={{ fontWeight: 600, color: colors.ink }}>Tu pago está en proceso</div>
+          <div style={{ color: colors.muted, marginTop: 6, maxWidth: 440, margin: '6px auto 0' }}>
             En cuanto QPay Pro confirme el cobro, tu comprobante y tu factura aparecerán aquí para descargar.
           </div>
-          <div style={{ color: '#9aa1ab', fontSize: 12, marginTop: 8 }}>
+          <div style={{ color: colors.muted2, fontSize: 12, marginTop: 8 }}>
             La confirmación puede tardar desde unos minutos hasta un par de días hábiles, según el procesamiento del banco.
           </div>
         </div>
       )
     }
     return (
-      <div style={{ textAlign: 'center', padding: 32, color: '#6b7280' }}>
+      <div style={{ textAlign: 'center', padding: 32, color: colors.muted }}>
         <DollarOutlined style={{ fontSize: 32, marginBottom: 8 }} />
         <div>Sin historial de cobros</div>
       </div>
@@ -600,8 +601,8 @@ export default function SubscriptionPage() {
       setRateInfo(rateData)
       // La moneda de visualización es preferencia del usuario (localStorage, default GTQ);
       // no se fuerza desde billingCurrency para que al refrescar no vuelva a USD.
-    } catch {
-      message.error('No se pudo cargar la información de suscripción')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cargar la información de suscripción'))
     } finally {
       setLoading(false)
     }
@@ -749,18 +750,18 @@ export default function SubscriptionPage() {
         <Card
           style={{
             marginBottom: 20, borderRadius: 10,
-            borderColor: trialDaysLeft !== null && trialDaysLeft <= 7 ? '#ff4d4f'
-              : trialDaysLeft !== null && trialDaysLeft <= 15 ? '#faad14' : '#1677ff',
-            background: trialDaysLeft !== null && trialDaysLeft <= 7 ? '#fff1f0'
-              : trialDaysLeft !== null && trialDaysLeft <= 15 ? '#fffbe6' : '#e6f4ff',
+            borderColor: trialDaysLeft !== null && trialDaysLeft <= 7 ? colors.danger
+              : trialDaysLeft !== null && trialDaysLeft <= 15 ? colors.accent : colors.actionText,
+            background: trialDaysLeft !== null && trialDaysLeft <= 7 ? colors.dangerSoft
+              : trialDaysLeft !== null && trialDaysLeft <= 15 ? colors.accentSoft : colors.actionSoft,
           }}
           bodyStyle={{ padding: '16px 20px' }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
             <ClockCircleOutlined style={{
               fontSize: 24, marginTop: 2,
-              color: trialDaysLeft !== null && trialDaysLeft <= 7 ? '#cf1322'
-                : trialDaysLeft !== null && trialDaysLeft <= 15 ? '#d46b08' : '#1677ff',
+              color: trialDaysLeft !== null && trialDaysLeft <= 7 ? colors.danger
+                : trialDaysLeft !== null && trialDaysLeft <= 15 ? colors.accent : colors.actionText,
             }} />
             <div style={{ flex: 1 }}>
               {trialDaysLeft !== null && trialDaysLeft > 0 ? (
@@ -770,36 +771,36 @@ export default function SubscriptionPage() {
                       Período de prueba gratuita —{' '}
                       <span style={{
                         fontSize: 20,
-                        color: trialDaysLeft <= 7 ? '#cf1322' : trialDaysLeft <= 15 ? '#d46b08' : '#1677ff',
+                        color: trialDaysLeft <= 7 ? colors.danger : trialDaysLeft <= 15 ? colors.accent : colors.actionText,
                       }}>
                         {trialDaysLeft} día{trialDaysLeft !== 1 ? 's' : ''}
                       </span>
                       {' '}restantes
                     </span>
-                    <Tag color={trialDaysLeft <= 7 ? 'red' : trialDaysLeft <= 15 ? 'orange' : 'blue'}>
+                    <Etiqueta color={trialDaysLeft <= 7 ? 'red' : trialDaysLeft <= 15 ? 'orange' : 'blue'}>
                       Día {trialDaysElapsed} de 30
-                    </Tag>
+                    </Etiqueta>
                   </div>
                   <Progress
                     percent={trialProgressPct}
-                    strokeColor={trialDaysLeft <= 7 ? '#ff4d4f' : trialDaysLeft <= 15 ? '#faad14' : '#1677ff'}
+                    strokeColor={trialDaysLeft <= 7 ? colors.danger : trialDaysLeft <= 15 ? colors.accent : colors.actionText}
                     trailColor="rgba(0,0,0,0.06)"
                     showInfo={false}
                     size="small"
                     style={{ marginBottom: 6 }}
                   />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b7280' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: colors.muted }}>
                     <span>Activado: {trialStartedAt ? fmtDate(trialStartedAt) : '—'}</span>
                     <span>Vence: {trialEndsAt ? fmtDate(trialEndsAt) : '—'}</span>
                   </div>
                   {trialDaysLeft <= 15 && (
-                    <div style={{ marginTop: 8, fontSize: 12, color: trialDaysLeft <= 7 ? '#cf1322' : '#d46b08' }}>
+                    <div style={{ marginTop: 8, fontSize: 12, color: trialDaysLeft <= 7 ? colors.danger : colors.accent }}>
                       Suscríbete ahora para no perder acceso a tus datos. El proceso toma menos de 2 minutos.
                     </div>
                   )}
                 </>
               ) : (
-                <strong style={{ color: '#cf1322' }}>
+                <strong style={{ color: colors.danger }}>
                   Tu período de prueba ha vencido — activa tu suscripción para seguir usando el sistema
                 </strong>
               )}
@@ -810,13 +811,13 @@ export default function SubscriptionPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Suscripción y Facturación</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Suscripción y Facturación</Title>
         <Text type="secondary">Gestiona tu plan, tarjeta de pago e historial de cobros</Text>
       </div>
 
       {/* Selector de moneda */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Text strong style={{ color: '#1faec2' }}>Planes disponibles</Text>
+        <Text strong style={{ color: colors.action }}>Planes disponibles</Text>
         <Space>
           <Text type="secondary" style={{ fontSize: 13 }}>Ver precios en:</Text>
           <Select
@@ -830,14 +831,14 @@ export default function SubscriptionPage() {
             ]}
           />
           {currency === 'GTQ' && (
-            <Tag color="#1faec2" style={{ fontSize: 11 }}>
+            <Etiqueta color={colors.action} style={{ fontSize: 11 }}>
               T/C: Q {exchangeRate.toFixed(4)} / USD
               {rateInfo.updatedBy && (
                 <span style={{ marginLeft: 4, opacity: 0.75 }}>
                   · por {rateInfo.updatedBy}
                 </span>
               )}
-            </Tag>
+            </Etiqueta>
           )}
         </Space>
       </div>
@@ -865,8 +866,8 @@ export default function SubscriptionPage() {
         style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.07)' }}
         title={
           <Space>
-            <ClockCircleOutlined style={{ color: '#1faec2' }} />
-            <span style={{ color: '#1faec2', fontWeight: 600 }}>Historial de cobros</span>
+            <ClockCircleOutlined style={{ color: colors.muted }} />
+            <span style={{ color: colors.action, fontWeight: 600 }}>Historial de cobros</span>
           </Space>
         }
         extra={<Button size="small" icon={<SyncOutlined />} onClick={load} loading={loading}>Actualizar</Button>}
@@ -885,8 +886,8 @@ export default function SubscriptionPage() {
         open={modalOpen}
         title={
           <Space>
-            <CreditCardOutlined style={{ color: '#1faec2' }} />
-            <span style={{ color: '#1faec2' }}>
+            <CreditCardOutlined style={{ color: colors.muted }} />
+            <span style={{ color: colors.action }}>
               {isNewSubscription || !hasCard ? 'Activar suscripción' : `Cambiar a plan ${selectedPlan?.displayName}`}
             </span>
           </Space>
@@ -928,7 +929,6 @@ export default function SubscriptionPage() {
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
               <Button onClick={() => setModalOpen(false)}>Cancelar</Button>
               <Button type="primary" loading={changingPlan} onClick={handleChangePlanConfirm}
-                style={{ background: '#1faec2' }}
                 icon={<CheckCircleOutlined />}
               >
                 Confirmar cambio
@@ -952,14 +952,14 @@ export default function SubscriptionPage() {
       {/* Cancelar suscripción — si hay suscripción activa o en proceso; solo administradores */}
       {sub && hasCard && sub.status !== 'cancelled' && esAdmin && (
         <Card
-          style={{ marginTop: 24, borderRadius: 10, borderColor: '#ffccc7', background: '#fff7f6' }}
+          style={{ marginTop: 24, borderRadius: 10, borderColor: colors.surface, background: colors.dangerSoft }}
           bodyStyle={{ padding: '16px 20px' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 260 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <WarningOutlined style={{ color: '#cf1322' }} />
-                <Text strong style={{ color: '#cf1322' }}>Cancelar suscripción</Text>
+                <WarningOutlined style={{ color: colors.danger }} />
+                <Text strong style={{ color: colors.danger }}>Cancelar suscripción</Text>
               </div>
               <Text type="secondary" style={{ fontSize: 12 }}>
                 Se detendrán los cobros automáticos y se eliminarán los datos de tu tarjeta
@@ -987,11 +987,11 @@ export default function SubscriptionPage() {
       {/* Aviso de seguridad */}
       <div style={{ textAlign: 'center', marginTop: 20 }}>
         <Space>
-          <LockOutlined style={{ color: '#6b7280' }} />
+          <LockOutlined style={{ color: colors.muted }} />
           <Text type="secondary" style={{ fontSize: 12 }}>
             Pagos seguros procesados por <strong>QPay Pro</strong> · Visa · Mastercard · PCI-DSS
           </Text>
-          <WarningOutlined style={{ color: '#6b7280' }} />
+          <WarningOutlined style={{ color: colors.muted }} />
           <Text type="secondary" style={{ fontSize: 12 }}>
             Tus datos de tarjeta nunca se almacenan en nuestros servidores
           </Text>

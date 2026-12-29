@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select, Space,
-  message, Typography, Tag, Badge, Tooltip, Popconfirm, Alert, Result,
+  message, Typography, Badge, Tooltip, Popconfirm, Alert, Result,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined,
@@ -17,6 +17,8 @@ import {
   FEL_DOC_TYPES_BY_REGIME, FEL_DEFAULT_BY_REGIME, FEL_ALL_DOC_TYPES,
   REGIME_LABELS, type FelDocType,
 } from '../../../api/fel'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -61,7 +63,7 @@ export default function ElectronicInvoicingPage() {
     if (!activeCompany) return
     setLoading(true)
     try { setProfiles(await companyIntegrationsApi.getEInvoicing(activeCompany.id)) }
-    catch { message.error('Error al cargar perfiles FEL') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los perfiles FEL')) }
     finally { setLoading(false) }
   }
 
@@ -127,7 +129,7 @@ export default function ElectronicInvoicingPage() {
       setModal(false)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -140,7 +142,7 @@ export default function ElectronicInvoicingPage() {
       message.success(result.success ? 'Conexión FEL exitosa' : `Fallo: ${result.message}`)
       load()
     } catch (e: any) {
-      const msg = e?.response?.data?.message ?? 'Error al probar la conexión FEL'
+      const msg = mensajeDeError(e, 'No se pudo probar la conexión FEL')
       setTestResult({ success: false, message: msg })
       message.error(msg)
     } finally { setTesting(null) }
@@ -151,7 +153,7 @@ export default function ElectronicInvoicingPage() {
       await companyIntegrationsApi.removeEInvoicing(id)
       message.success('Perfil desactivado')
       load()
-    } catch { message.error('Error al eliminar perfil') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo eliminar perfil')) }
   }
 
   const columns: ColumnsType<ElectronicInvoicingProfile> = [
@@ -165,7 +167,7 @@ export default function ElectronicInvoicingPage() {
       title: 'Proveedor',
       render: (_: any, p: ElectronicInvoicingProfile) => {
         const prov = PROVIDERS.find(x => x.value === p.provider)
-        return <Tag color="#1faec2">{prov?.label ?? p.provider}</Tag>
+        return <Etiqueta color={colors.action}>{prov?.label ?? p.provider}</Etiqueta>
       },
     },
     {
@@ -179,7 +181,7 @@ export default function ElectronicInvoicingPage() {
       title: 'Tipo doc. default',
       render: (_: any, p: ElectronicInvoicingProfile) => {
         const dt = p.apiConfigurationJson?.defaultDocumentType
-        return dt ? <Tag color="#1faec2">{dt}</Tag> : <Text type="secondary">—</Text>
+        return dt ? <Etiqueta color={colors.action}>{dt}</Etiqueta> : <Text type="secondary">—</Text>
       },
     },
     {
@@ -187,8 +189,8 @@ export default function ElectronicInvoicingPage() {
       dataIndex: 'environment',
       width: 100,
       render: (v: string) => v === 'production'
-        ? <Tag color="#e5484d"   icon={<CheckCircleOutlined />}>Producción</Tag>
-        : <Tag color="#ff7f00" icon={<ExclamationCircleOutlined />}>Sandbox</Tag>,
+        ? <Etiqueta color={colors.danger}   icon={<CheckCircleOutlined />}>Producción</Etiqueta>
+        : <Etiqueta color={colors.accent} icon={<ExclamationCircleOutlined />}>Sandbox</Etiqueta>,
     },
     {
       title: 'Último test',
@@ -215,20 +217,20 @@ export default function ElectronicInvoicingPage() {
   ]
 
   if (!activeCompany) {
-    return <div style={{ padding: 24, color: '#999' }}>Seleccione una empresa para configurar su FEL.</div>
+    return <div style={{ padding: 24, color: colors.muted2 }}>Seleccione una empresa para configurar su FEL.</div>
   }
 
   return (
     <div style={{ padding: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <SafetyCertificateOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <SafetyCertificateOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Facturación Electrónica (FEL)</Title>
-            <div style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>{activeCompany.legalName}</div>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Facturación Electrónica (FEL)</Title>
+            <div style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{activeCompany.legalName}</div>
           </div>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} style={{ background: '#1faec2' }} onClick={openCreate}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Nuevo perfil
         </Button>
       </div>
@@ -275,8 +277,8 @@ export default function ElectronicInvoicingPage() {
                 <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
                   {/* Producción vs sandbox es lo que no se puede confundir. */}
                   {p.environment === 'production'
-                    ? <Tag color="#e5484d" icon={<CheckCircleOutlined />} style={{ margin: 0 }}>Producción</Tag>
-                    : <Tag color="#ff7f00" icon={<ExclamationCircleOutlined />} style={{ margin: 0 }}>Sandbox</Tag>}
+                    ? <Etiqueta color={colors.danger} icon={<CheckCircleOutlined />} style={{ margin: 0 }}>Producción</Etiqueta>
+                    : <Etiqueta color={colors.accent} icon={<ExclamationCircleOutlined />} style={{ margin: 0 }}>Sandbox</Etiqueta>}
                   <Badge status={STATUS_BADGE[p.status] as any} text={p.status} />
                 </span>
               }
@@ -308,7 +310,7 @@ export default function ElectronicInvoicingPage() {
         onOk={handleSave}
         confirmLoading={saving}
         okText={editing ? 'Guardar' : 'Crear'}
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         width={540}
       >
         <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
