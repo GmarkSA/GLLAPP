@@ -94,12 +94,12 @@ export function inicioAdmin(u: IdentidadAdmin | null | undefined): string | null
  */
 export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'semana' | 'planeacion'; listo: boolean }> = [
   { clave: 'resumen',      titulo: 'Resumen',      grupo: 'semana',     listo: true },
-  { clave: 'scorecard',    titulo: 'Scorecard',    grupo: 'semana',     listo: false },
+  { clave: 'scorecard',    titulo: 'Scorecard',    grupo: 'semana',     listo: true },
   { clave: 'rocks',        titulo: 'Rocks',        grupo: 'semana',     listo: true },
   { clave: 'todos',        titulo: 'To-Dos',       grupo: 'semana',     listo: true },
   { clave: 'issues',       titulo: 'Issues',       grupo: 'semana',     listo: true },
   { clave: 'calendario',   titulo: 'Calendario',   grupo: 'semana',     listo: true },
-  { clave: 'reuniones',    titulo: 'Reuniones',    grupo: 'semana',     listo: false },
+  { clave: 'reuniones',    titulo: 'Reunión semanal', grupo: 'semana',   listo: true },
   { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana',     listo: false },
   { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion', listo: true },
   { clave: 'organigrama',  titulo: 'Organigrama',  grupo: 'planeacion', listo: true },

@@ -36,6 +36,23 @@ const PUESTOS = [
   { id: 'p2', nombre: 'Contabilidades', responsabilidades: [], personas: [], padreId: 'p1', posicion: 2 },
 ]
 
+const MEDIBLE = {
+  id: 'm1', titulo: 'Empresas nuevas en Lucía', descripcion: null, responsable: 'c', unidad: 'numero', regla: 'mayor_igual',
+  meta: 2, posicion: 1, activo: true, valores: { '2026-12-21': 3, '2026-12-28': 1 },
+}
+const AGENDA = [
+  { clave: 'noticias', titulo: 'Buenas noticias', minutos: 5, activa: true },
+  { clave: 'issues', titulo: 'Issues (IDS)', minutos: 60, activa: true },
+  { clave: 'cierre', titulo: 'Cierre', minutos: 5, activa: true },
+]
+const REUNION = {
+  id: 'reu1', fecha: '2026-12-28', estado: 'en_curso', inicioAt: '2026-12-28T15:00:00Z', finAt: null, agenda: AGENDA,
+  seccionActual: 0, seccionInicioAt: '2026-12-28T15:00:00Z', buenasNoticias: [{ personaId: 'l', texto: 'Cerramos el año' }],
+  avisos: [], calificaciones: {}, notas: null, resumen: null,
+}
+const editarReunion = vi.fn(async (_id: string, d: any) => ({ ...REUNION, ...d }))
+const verReunion = vi.fn(async (_id: string): Promise<any> => REUNION)
+
 vi.mock('../../../api/opsEos', () => ({
   opsEosApi: {
     resumen: vi.fn(async () => ({
@@ -61,6 +78,20 @@ vi.mock('../../../api/opsEos', () => ({
     rocks:  { listar: vi.fn(async () => [ROCK]), crear: vi.fn(), editar: (id: string, d: any) => editar(id, d), eliminar: vi.fn() },
     issues: { listar: vi.fn(async () => ISSUES), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
     todos:  { listar: vi.fn(async () => [TODO]), crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn() },
+    hitos:  {
+      listar: vi.fn(async () => [
+        { id: 'h1', rockId: 'r1', titulo: 'Primer paso', fechaLimite: null, hecho: true, hechoAt: null, posicion: 1 },
+        { id: 'h2', rockId: 'r1', titulo: 'Segundo paso', fechaLimite: null, hecho: false, hechoAt: null, posicion: 2 },
+      ]),
+      crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn(),
+    },
+    scorecard: vi.fn(async () => ({ semanaActual: '2026-12-28', semanas: ['2026-12-21', '2026-12-28'], medibles: [MEDIBLE] })),
+    medibles: { crear: vi.fn(), editar: vi.fn(), eliminar: vi.fn(), valor: vi.fn() },
+    agenda: { ver: vi.fn(async () => AGENDA), guardar: vi.fn() },
+    reuniones: {
+      listar: vi.fn(async () => []), ver: (id: string) => verReunion(id), empezar: vi.fn(async () => REUNION),
+      editar: (id: string, d: any) => editarReunion(id, d), terminar: vi.fn(), cancelar: vi.fn(),
+    },
   },
 }))
 
@@ -71,6 +102,9 @@ import IssuesPage from './IssuesPage'
 import { useAuthStore } from '../../../store/authStore'
 import CalendarioPage from './CalendarioPage'
 import OrganigramaPage, { arbol } from './OrganigramaPage'
+import ScorecardPage from './ScorecardPage'
+import ReunionPage from './ReunionPage'
+import ReunionesPage from './ReunionesPage'
 
 describe('pantallas del EOS', () => {
   let div: HTMLDivElement
@@ -89,11 +123,11 @@ describe('pantallas del EOS', () => {
     div.remove()
   })
 
-  const dibujar = async (ruta: string, pantalla: ReactNode) => {
+  const dibujar = async (ruta: string, pantalla: ReactNode, patron = ruta) => {
     await act(async () => {
       root.render(
         <MemoryRouter initialEntries={[ruta]}>
-          <Routes><Route path={ruta} element={pantalla} /></Routes>
+          <Routes><Route path={patron} element={pantalla} /></Routes>
         </MemoryRouter>,
       )
     })
@@ -208,5 +242,48 @@ describe('pantallas del EOS', () => {
     } finally {
       useAuthStore.setState({ user: null } as never)
     }
+  })
+
+  it('los rocks muestran cuántos hitos llevan', async () => {
+    await dibujar('/admin/ops/rocks', <RocksPage />)
+    expect(div.textContent).toContain('1 de 2 hitos')
+  })
+
+  it('el Scorecard marca lo que está fuera de meta esta semana', async () => {
+    await dibujar('/admin/ops/scorecard', <ScorecardPage />)
+    const t = div.textContent ?? ''
+    expect(t).toContain('Empresas nuevas en Lucía')
+    expect(t).toContain('1 fuera de meta esta semana')
+  })
+
+  it('las reuniones dejan empezar una y muestran la agenda', async () => {
+    await dibujar('/admin/ops/reuniones', <ReunionesPage />)
+    const t = div.textContent ?? ''
+    expect(t).toContain('Empezar la reunión')
+    expect(t).toContain('Issues (IDS)')
+  })
+
+  it('la reunión en curso va sección por sección y todos pasan a la siguiente', async () => {
+    editarReunion.mockClear()
+    await dibujar('/admin/ops/reuniones/reu1', <ReunionPage />, '/admin/ops/reuniones/:id')
+    const t = div.textContent ?? ''
+    expect(t).toContain('Buenas noticias')
+    expect(t).toContain('Cerramos el año')
+    const siguiente = [...div.querySelectorAll('button')].find(b => b.textContent?.includes('Siguiente')) as HTMLElement
+    expect(siguiente.textContent).toContain('Issues (IDS)')
+    await act(async () => { siguiente.click() })
+    expect(editarReunion).toHaveBeenCalledWith('reu1', { seccionActual: 1 })
+  })
+
+  it('una reunión terminada muestra su resumen', async () => {
+    verReunion.mockResolvedValueOnce({
+      ...REUNION, estado: 'terminada', finAt: '2026-12-28T16:20:00Z', calificaciones: { c: 9, l: 8 },
+      resumen: { minutos: 80, promedio: 8.5, issuesResueltos: [{ id: 'i1', titulo: 'Contratar contador', solucion: 'Publicar la plaza' }], todosCreados: [], buenasNoticias: 1 },
+    })
+    await dibujar('/admin/ops/reuniones/reu1', <ReunionPage />, '/admin/ops/reuniones/:id')
+    const t = div.textContent ?? ''
+    expect(t).toContain('calificación 8.5')
+    expect(t).toContain('Contratar contador')
+    expect(t).toContain('Publicar la plaza')
   })
 })
