@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Typography, Button, Table, Tag, Space, Input, Select,
+  Typography, Button, Table, Space, Input, Select,
   Card, message, Popconfirm, Tooltip, Badge,
 } from 'antd'
 import {
@@ -14,6 +14,8 @@ import {
   getImportaciones, confirmarImportacion, deleteImportacion,
   type Importacion,
 } from '../../api/inventario'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option }      = Select
@@ -22,9 +24,9 @@ const fmtQ = (v: number) =>
   'Q ' + Number(v || 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })
 
 const STATUS_TAG: Record<string, { label: string; color: string }> = {
-  draft:     { label: 'Borrador',      color: '#ff7f00'  },
-  confirmed: { label: 'Confirmada',    color: '#2ea172'   },
-  posted:    { label: 'Contabilizada', color: '#1faec2'    },
+  draft:     { label: 'Borrador',      color: colors.accent  },
+  confirmed: { label: 'Confirmada',    color: colors.success   },
+  posted:    { label: 'Contabilizada', color: colors.action    },
 }
 
 const PRORRATION_LABEL: Record<string, string> = {
@@ -50,8 +52,8 @@ export default function ImportacionesPage() {
       const res = await getImportaciones({ page, limit: 20, search: search || undefined, status })
       setItems(Array.isArray(res?.data) ? res.data : [])
       setTotal(res?.total ?? 0)
-    } catch {
-      message.error('Error al cargar importaciones')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las importaciones'))
     } finally {
       setLoading(false)
     }
@@ -65,7 +67,7 @@ export default function ImportacionesPage() {
       message.success('Importación confirmada — costos de artículos actualizados')
       load()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al confirmar importación')
+      message.error(mensajeDeError(err, 'No se pudo confirmar la importación'))
     }
   }
 
@@ -74,8 +76,8 @@ export default function ImportacionesPage() {
       await deleteImportacion(id)
       message.success('Importación eliminada')
       load()
-    } catch {
-      message.error('Error al eliminar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -105,7 +107,7 @@ export default function ImportacionesPage() {
       width: 80,
       render: (currency, r) => (
         <Tooltip title={`Tasa: ${r.exchangeRate}`}>
-          <Tag>{currency}</Tag>
+          <Etiqueta>{currency}</Etiqueta>
         </Tooltip>
       ),
     },
@@ -128,7 +130,7 @@ export default function ImportacionesPage() {
       width: 140,
       align: 'right',
       render: v => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: '#1faec2', fontSize: 12 }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: colors.action, fontSize: 12 }}>
           {fmtQ(v)}
         </Text>
       ),
@@ -161,10 +163,10 @@ export default function ImportacionesPage() {
                 description="Se actualizarán los costos promedio de los artículos. Esta acción no se puede deshacer."
                 onConfirm={() => handleConfirm(row.id)}
                 okText="Confirmar" cancelText="Cancelar"
-                okButtonProps={{ style: { background: '#2ea172' } }}
+                
               >
                 <Tooltip title="Confirmar importación">
-                  <Button size="small" type="text" icon={<CheckCircleOutlined style={{ color: '#2ea172' }} />} />
+                  <Button size="small" type="text" icon={<CheckCircleOutlined style={{ color: colors.success }} />} />
                 </Tooltip>
               </Popconfirm>
               <Popconfirm
@@ -186,7 +188,7 @@ export default function ImportacionesPage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <GlobalOutlined style={{ marginRight: 8 }} />
             Importaciones
           </Title>
@@ -196,7 +198,6 @@ export default function ImportacionesPage() {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => navigate('/inventario/importaciones/nueva')}
-          style={{ background: '#1faec2' }}
         >
           Nueva importación
         </Button>
@@ -206,7 +207,7 @@ export default function ImportacionesPage() {
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
         <Space wrap>
           <Input
-            prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+            prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
             placeholder="Buscar por No. factura, proveedor..."
             style={{ width: 280 }}
             value={search}

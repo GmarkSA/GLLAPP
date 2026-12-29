@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Alert, Button, Card, Select, Space, Spin, Table, Tag, Typography, message,
+  Alert, Button, Card, Select, Space, Spin, Table, Typography, message,
 } from 'antd'
 import { AccountBookOutlined, CheckCircleOutlined, SaveOutlined, ThunderboltOutlined, WarningOutlined } from '@ant-design/icons'
 import {
@@ -10,9 +10,10 @@ import {
 import { getAccounts, type Account } from '../../../api/catalogo'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1faec2'
 
 /** Palabras clave para el botón "usar catálogo sugerido" */
 const KEYWORDS: Record<string, string[]> = {
@@ -106,7 +107,7 @@ export default function CuentasPlanillaPage() {
       setValidacion(val)
       message.success('Mapeo de cuentas guardado')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -135,7 +136,7 @@ export default function CuentasPlanillaPage() {
             subtitle={c.obligatoria
               ? (valores[c.campo]
                   ? 'obligatoria'
-                  : <span style={{ color: '#ff7f00' }}>obligatoria — sin cuenta</span>)
+                  : <span style={{ color: colors.accent }}>obligatoria — sin cuenta</span>)
               : undefined}
             extra={
               <Select
@@ -156,7 +157,7 @@ export default function CuentasPlanillaPage() {
             render: (_, c: ConceptoCuentaPlanilla) => (
               <Space size={6}>
                 <Text style={{ fontSize: 12 }}>{c.etiqueta.replace(/^(Gasto|Pasivo) — /, '')}</Text>
-                {c.obligatoria && <Tag color="#1faec2" style={{ fontSize: 10, margin: 0 }}>obligatoria</Tag>}
+                {c.obligatoria && <Etiqueta color={colors.action} style={{ fontSize: 10, margin: 0 }}>obligatoria</Etiqueta>}
               </Space>
             ),
           },
@@ -183,9 +184,9 @@ export default function CuentasPlanillaPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <AccountBookOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <AccountBookOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Cuentas contables de planilla</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Cuentas contables de planilla</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               Mapeo de cada concepto de nómina a su cuenta del catálogo — requisito para contabilizar planillas
             </Text>
@@ -193,7 +194,7 @@ export default function CuentasPlanillaPage() {
         </div>
         <Space>
           <Button icon={<ThunderboltOutlined />} onClick={sugerir}>Usar catálogo sugerido</Button>
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar} style={{ background: NAVY }}>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar}>
             Guardar
           </Button>
         </Space>

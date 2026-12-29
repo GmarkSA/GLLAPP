@@ -16,6 +16,8 @@ import {
   getImportacion, createImportacion, confirmarImportacion,
   getProducts, type Importacion, type ImportacionLinea, type Product,
 } from '../../api/inventario'
+import { colors } from '../../styles/theme'
+import { mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option }      = Select
@@ -152,7 +154,7 @@ function AddLineaModal({ open, onClose, onAdd, showWeight, showVolume, simboloFo
       onOk={handleOk}
       onCancel={() => { form.resetFields(); onClose() }}
       okText="Agregar"
-      okButtonProps={{ style: { background: '#1faec2' } }}
+      
       destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
@@ -168,7 +170,7 @@ function AddLineaModal({ open, onClose, onAdd, showWeight, showVolume, simboloFo
             {products.map(p => (
               <Option key={p.id} value={p.id}>
                 <Space>
-                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>{p.sku}</Text>
+                  <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>{p.sku}</Text>
                   <Text>{p.name}</Text>
                 </Space>
               </Option>
@@ -348,7 +350,7 @@ export default function ImportacionFormPage() {
       message.success('Importación confirmada — costos de artículos actualizados con CPP')
       setConfirmed(true)
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al confirmar')
+      message.error(mensajeDeError(err, 'No se pudo confirmar'))
     } finally {
       setConfirming(false)
     }
@@ -397,7 +399,7 @@ export default function ImportacionFormPage() {
         <div style={{ textAlign: 'right' }}>
           <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{fmtFob(Number(v))}</Text>
           {enDivisa && (
-            <div><Text style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
+            <div><Text style={{ fontSize: 11, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>
               {fmtQ(Number(v) * tasa)}
             </Text></div>
           )}
@@ -409,35 +411,35 @@ export default function ImportacionFormPage() {
       dataIndex: 'proratedFreight',
       width: 90,
       align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text>,
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text>,
     },
     {
       title: 'Seguro',
       dataIndex: 'proratedInsurance',
       width: 90,
       align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text>,
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text>,
     },
     {
       title: 'DAI',
       dataIndex: 'proratedCustomsDuty',
       width: 90,
       align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text>,
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text>,
     },
     {
       title: 'IVA imp.',
       dataIndex: 'proratedIva',
       width: 90,
       align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text>,
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text>,
     },
     {
       title: 'Otros',
       dataIndex: 'proratedOther',
       width: 80,
       align: 'right',
-      render: v => <Text style={{ fontSize: 11, color: '#6b7280' }}>{fmtQ(v, 4)}</Text>,
+      render: v => <Text style={{ fontSize: 11, color: colors.muted }}>{fmtQ(v, 4)}</Text>,
     },
     {
       title: 'Costo aterrizaje/u',
@@ -445,7 +447,7 @@ export default function ImportacionFormPage() {
       width: 140,
       align: 'right',
       render: v => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: '#1faec2', fontSize: 13 }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: colors.action, fontSize: 13 }}>
           {fmtQ(v, 4)}
         </Text>
       ),
@@ -478,7 +480,7 @@ export default function ImportacionFormPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/inventario/importaciones')} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>
               {isView ? 'Detalle de importación' : 'Nueva importación'}
             </Title>
             <Text type="secondary">
@@ -487,10 +489,10 @@ export default function ImportacionFormPage() {
           </div>
         </div>
         {confirmed && (
-          <div style={{ background: '#e8f5ef', border: '1px solid #c3e5d8', borderRadius: 8, padding: '6px 16px' }}>
+          <div style={{ background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 8, padding: '6px 16px' }}>
             <Space>
-              <CheckCircleOutlined style={{ color: '#2ea172' }} />
-              <Text style={{ color: '#2ea172', fontWeight: 600 }}>Importación confirmada</Text>
+              <CheckCircleOutlined style={{ color: colors.success }} />
+              <Text style={{ color: colors.success, fontWeight: 600 }}>Importación confirmada</Text>
             </Space>
           </div>
         )}
@@ -562,10 +564,10 @@ export default function ImportacionFormPage() {
             <Card
               title={
                 <Space>
-                  <CalculatorOutlined style={{ color: '#ff7f00' }} />
+                  <CalculatorOutlined style={{ color: colors.accent }} />
                   Costos a prorratear
                   <Tooltip title="Estos costos se distribuyen entre todos los artículos según el método de prorrateo seleccionado.">
-                    <InfoCircleOutlined style={{ color: '#6b7280', fontSize: 13 }} />
+                    <InfoCircleOutlined style={{ color: colors.muted, fontSize: 13 }} />
                   </Tooltip>
                 </Space>
               }
@@ -578,7 +580,7 @@ export default function ImportacionFormPage() {
                   value={totalFobSum}
                   precision={2}
                   prefix={simboloFob}
-                  valueStyle={{ fontSize: 16, fontVariantNumeric: 'tabular-nums', color: '#0a0a0a' }}
+                  valueStyle={{ fontSize: 16, fontVariantNumeric: 'tabular-nums', color: colors.ink }}
                   formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                 />
                 {/*
@@ -586,7 +588,7 @@ export default function ImportacionFormPage() {
                   * gastos y el que termina como costo del artículo.
                   */}
                 {enDivisa && (
-                  <Text style={{ fontSize: 12, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>
+                  <Text style={{ fontSize: 12, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>
                     {fmtQ(totalFobEnQ)} · T/C {Number(tasa).toFixed(6)}
                   </Text>
                 )}
@@ -635,11 +637,11 @@ export default function ImportacionFormPage() {
                 value={totalLandedSum}
                 precision={2}
                 prefix="Q"
-                valueStyle={{ fontSize: 20, fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: '#2ea172' }}
+                valueStyle={{ fontSize: 20, fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: colors.success }}
                 formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               />
               {totalFobSum > 0 && (
-                <div style={{ marginTop: 4, fontSize: 12, color: '#6b7280' }}>
+                <div style={{ marginTop: 4, fontSize: 12, color: colors.muted }}>
                   Factor de aterrizaje: ×{((totalLandedSum / totalFobSum) || 0).toFixed(6)}
                 </div>
               )}
@@ -653,7 +655,7 @@ export default function ImportacionFormPage() {
                 <Space>
                   Artículos a importar
                   {lineas.length > 0 && (
-                    <span style={{ fontSize: 12, color: '#6b7280' }}>({lineas.length} artículos)</span>
+                    <span style={{ fontSize: 12, color: colors.muted }}>({lineas.length} artículos)</span>
                   )}
                 </Space>
               }
@@ -665,14 +667,13 @@ export default function ImportacionFormPage() {
                   size="small"
                   icon={<PlusOutlined />}
                   onClick={() => setAddOpen(true)}
-                  style={{ background: '#1faec2' }}
                 >
                   Agregar artículo
                 </Button>
               )}
             >
               {lineas.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '32px 0', color: '#6b7280' }}>
+                <div style={{ textAlign: 'center', padding: '32px 0', color: colors.muted }}>
                   <div style={{ fontSize: 36, marginBottom: 8 }}>📦</div>
                   <div>Agrega los artículos que se están importando</div>
                   <div style={{ fontSize: 12, marginTop: 4 }}>El prorrateo se calculará automáticamente</div>
@@ -709,7 +710,7 @@ export default function ImportacionFormPage() {
                         <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{fmtQ(lineas.reduce((s, l) => s + l.proratedOther, 0), 4)}</Text>
                       </Table.Summary.Cell>
                       <Table.Summary.Cell index={10} align="right">
-                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{fmtQ(totalLandedSum)}</Text>
+                        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{fmtQ(totalLandedSum)}</Text>
                       </Table.Summary.Cell>
                       {!confirmed && <Table.Summary.Cell index={11} />}
                     </Table.Summary.Row>
@@ -758,19 +759,18 @@ export default function ImportacionFormPage() {
                     description={
                       <div style={{ maxWidth: 300 }}>
                         <div>Se actualizará el <strong>Costo Promedio Ponderado</strong> de cada artículo con los costos de aterrizaje calculados.</div>
-                        <div style={{ marginTop: 8, color: '#e5484d' }}>Esta acción no se puede deshacer.</div>
+                        <div style={{ marginTop: 8, color: colors.danger }}>Esta acción no se puede deshacer.</div>
                       </div>
                     }
                     onConfirm={handleConfirm}
                     okText="Confirmar" cancelText="Cancelar"
-                    okButtonProps={{ style: { background: '#1faec2' }, loading: confirming }}
+                    okButtonProps={{ loading: confirming }}
                   >
                     <Button
                       type="primary"
                       icon={<CheckCircleOutlined />}
                       loading={confirming}
                       disabled={lineas.length === 0}
-                      style={{ background: '#1faec2' }}
                     >
                       Confirmar importación
                     </Button>

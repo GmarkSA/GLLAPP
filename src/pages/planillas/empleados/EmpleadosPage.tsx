@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Card, Input, Space, Switch, Table, Tag, Typography, message,
+  Button, Card, Input, Space, Switch, Table, Typography, message,
   Drawer, InputNumber, Divider, Badge, Select,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -10,13 +10,15 @@ import dayjs from 'dayjs'
 import ResponsiveTable from '../../../components/responsive/ResponsiveTable'
 import MobileCard from '../../../components/responsive/MobileCard'
 import { getEmpleados, nombreCompleto, type Empleado } from '../../../api/planillas-empleados'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1faec2'
+const NAVY = colors.action
 const fmtQ = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const JORNADA_LABEL: Record<string, string> = { DIURNA: 'Diurna', NOCTURNA: 'Nocturna', MIXTA: 'Mixta' }
-const ESTADO_COLOR: Record<string, string> = { ACTIVO: '#2ea172', SUSPENDIDO: '#ff7f00', BAJA: 'default' }
+const ESTADO_COLOR: Record<string, string> = { ACTIVO: colors.success, SUSPENDIDO: colors.accent, BAJA: 'default' }
 
 interface EmpAdFilters {
   puesto?: string
@@ -82,14 +84,14 @@ export default function EmpleadosPage() {
       render: (_, e) => (
         <div>
           <Text strong style={{ fontSize: 12, color: NAVY }}>{nombreCompleto(e)}</Text>
-          <div style={{ fontSize: 11, color: '#6b7280' }}>{e.puesto ?? 'sin puesto'}</div>
+          <div style={{ fontSize: 11, color: colors.muted }}>{e.puesto ?? 'sin puesto'}</div>
         </div>
       ),
       sorter: (a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b)),
     },
     {
       title: 'Jornada', dataIndex: 'tipoJornada', width: 100,
-      render: v => <Tag style={{ fontSize: 10 }}>{JORNADA_LABEL[v] ?? v}</Tag>,
+      render: v => <Etiqueta style={{ fontSize: 10 }}>{JORNADA_LABEL[v] ?? v}</Etiqueta>,
       sorter: (a, b) => (a.tipoJornada ?? '').localeCompare(b.tipoJornada ?? ''),
     },
     {
@@ -98,7 +100,7 @@ export default function EmpleadosPage() {
         ? (
           <div>
             <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{fmtQ(e.salarioVigente)}</Text>
-            {e.salarioDesde && <div style={{ fontSize: 10, color: '#6b7280' }}>desde {dayjs(e.salarioDesde).format('DD/MM/YYYY')}</div>}
+            {e.salarioDesde && <div style={{ fontSize: 10, color: colors.muted }}>desde {dayjs(e.salarioDesde).format('DD/MM/YYYY')}</div>}
           </div>
         )
         : <Text type="secondary" style={{ fontSize: 11 }}>—</Text>,
@@ -108,7 +110,7 @@ export default function EmpleadosPage() {
       title: 'Afiliado IGSS', dataIndex: 'numeroAfiliadoIGSS', width: 130,
       render: v => v
         ? <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>{v}</Text>
-        : <Tag color="#ff7f00" style={{ fontSize: 10 }}>pendiente</Tag>,
+        : <Etiqueta color={colors.accent} style={{ fontSize: 10 }}>pendiente</Etiqueta>,
     },
     {
       title: 'Alta', dataIndex: 'fechaAlta', width: 105,
@@ -117,7 +119,7 @@ export default function EmpleadosPage() {
     },
     {
       title: 'Estado', dataIndex: 'estado', width: 100,
-      render: v => <Tag color={ESTADO_COLOR[v]} style={{ fontSize: 10 }}>{v}</Tag>,
+      render: v => <Etiqueta color={ESTADO_COLOR[v]} style={{ fontSize: 10 }}>{v}</Etiqueta>,
       sorter: (a, b) => a.estado.localeCompare(b.estado),
     },
   ]
@@ -126,9 +128,9 @@ export default function EmpleadosPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <TeamOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <TeamOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Empleados</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Empleados</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               Expediente laboral, historial salarial y datos IGSS
             </Text>
@@ -137,7 +139,7 @@ export default function EmpleadosPage() {
         <Space wrap>
           <Input
             placeholder="Buscar por código, nombre, puesto o NIT"
-            prefix={<SearchOutlined style={{ color: '#6b7280' }} />}
+            prefix={<SearchOutlined style={{ color: colors.muted }} />}
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
             allowClear style={{ width: 280 }}
           />
@@ -150,7 +152,7 @@ export default function EmpleadosPage() {
               Filtros
             </Button>
           </Badge>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: NAVY }}
+          <Button type="primary" icon={<PlusOutlined />}
             onClick={() => navigate('/planillas/empleados/nuevo')}>
             Nuevo empleado
           </Button>
@@ -188,14 +190,14 @@ export default function EmpleadosPage() {
                       se dice, no se esconde. */}
                   {e.numeroAfiliadoIGSS
                     ? <>IGSS <span style={{ fontVariantNumeric: 'tabular-nums' }}>{e.numeroAfiliadoIGSS}</span></>
-                    : <span style={{ color: '#ff7f00' }}>IGSS pendiente</span>}
+                    : <span style={{ color: colors.accent }}>IGSS pendiente</span>}
                 </span>
               }
               amount={e.salarioVigente != null ? fmtQ(e.salarioVigente) : '—'}
               amountSub={e.salarioVigente != null && e.salarioDesde
                 ? `desde ${dayjs(e.salarioDesde).format('DD/MM/YYYY')}`
                 : undefined}
-              status={<Tag color={ESTADO_COLOR[e.estado]}>{e.estado}</Tag>}
+              status={<Etiqueta color={ESTADO_COLOR[e.estado]}>{e.estado}</Etiqueta>}
             />
           )}
         />
@@ -212,13 +214,13 @@ export default function EmpleadosPage() {
             <Button onClick={() => { setEmpFilters(EMPTY_EMP); setEmpDraft(EMPTY_EMP); setEmpFilterOpen(false) }}>
               Limpiar
             </Button>
-            <Button type="primary" style={{ background: NAVY }} onClick={() => { setEmpFilters(empDraft); setEmpFilterOpen(false) }}>
+            <Button type="primary" onClick={() => { setEmpFilters(empDraft); setEmpFilterOpen(false) }}>
               Aplicar
             </Button>
           </Space>
         }
       >
-        <Text strong style={{ fontSize: 12, color: '#374151' }}>Puesto</Text>
+        <Text strong style={{ fontSize: 12, color: colors.inkSoft }}>Puesto</Text>
         <Input
           placeholder="Filtrar por puesto"
           value={empDraft.puesto ?? ''}
@@ -227,10 +229,10 @@ export default function EmpleadosPage() {
         />
 
         <Divider style={{ margin: '16px 0 12px' }} />
-        <Text strong style={{ fontSize: 12, color: '#374151' }}>Clasificación</Text>
+        <Text strong style={{ fontSize: 12, color: colors.inkSoft }}>Clasificación</Text>
 
         <div style={{ marginTop: 10 }}>
-          <Text style={{ fontSize: 11, color: '#6b7280' }}>Jornada</Text>
+          <Text style={{ fontSize: 11, color: colors.muted }}>Jornada</Text>
           <Select
             mode="multiple" allowClear placeholder="Todas"
             value={empDraft.jornada ?? []}
@@ -245,7 +247,7 @@ export default function EmpleadosPage() {
         </div>
 
         <div style={{ marginTop: 10 }}>
-          <Text style={{ fontSize: 11, color: '#6b7280' }}>Estado</Text>
+          <Text style={{ fontSize: 11, color: colors.muted }}>Estado</Text>
           <Select
             mode="multiple" allowClear placeholder="Todos"
             value={empDraft.estado ?? []}
@@ -260,10 +262,10 @@ export default function EmpleadosPage() {
         </div>
 
         <Divider style={{ margin: '16px 0 12px' }} />
-        <Text strong style={{ fontSize: 12, color: '#374151' }}>Salario vigente</Text>
+        <Text strong style={{ fontSize: 12, color: colors.inkSoft }}>Salario vigente</Text>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <div>
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>Mínimo (Q)</Text>
+            <Text style={{ fontSize: 11, color: colors.muted }}>Mínimo (Q)</Text>
             <InputNumber
               placeholder="0.00" style={{ width: '100%', marginTop: 4 }}
               value={empDraft.salarioMin ?? undefined}
@@ -272,7 +274,7 @@ export default function EmpleadosPage() {
             />
           </div>
           <div>
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>Máximo (Q)</Text>
+            <Text style={{ fontSize: 11, color: colors.muted }}>Máximo (Q)</Text>
             <InputNumber
               placeholder="0.00" style={{ width: '100%', marginTop: 4 }}
               value={empDraft.salarioMax ?? undefined}

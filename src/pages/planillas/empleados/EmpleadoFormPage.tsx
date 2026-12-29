@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, Collapse, DatePicker, Form, Input, InputNumber, Modal,
-  Popconfirm, Select, Space, Spin, Table, Tag, Typography, message,
+  Popconfirm, Select, Space, Spin, Table, Typography, message,
 } from 'antd'
 import {
   ArrowLeftOutlined, SaveOutlined, DollarOutlined, UserDeleteOutlined,
@@ -20,9 +20,10 @@ import {
   nombreCompleto, type EmpleadoDetalle, type ContratoLaboral, type CentroTrabajo, type AusenciaEmpleado, type GoceVacaciones,
 } from '../../../api/planillas-empleados'
 import { getParametroFiscal } from '../../../api/planillas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1faec2'
 const fmtQ = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const MOTIVO_LABEL: Record<string, string> = {
@@ -142,7 +143,7 @@ export default function EmpleadoFormPage() {
       }
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -183,7 +184,7 @@ export default function EmpleadoFormPage() {
       cargar()
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al cambiar salario')
+      message.error(mensajeDeError(e, 'No se pudo cambiar el salario'))
     }
   }
 
@@ -208,7 +209,7 @@ export default function EmpleadoFormPage() {
       cargar()
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al dar de baja')
+      message.error(mensajeDeError(e, 'No se pudo dar de baja'))
     } finally {
       setBajando(false)
     }
@@ -218,7 +219,7 @@ export default function EmpleadoFormPage() {
     try {
       await descargarContratoLaboral(id!, empleado!.codigo)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al generar el contrato laboral')
+      message.error(mensajeDeError(e, 'No se pudo generar el contrato laboral'))
     }
   }
 
@@ -226,7 +227,7 @@ export default function EmpleadoFormPage() {
     try {
       await descargarConstanciaLaboral(id!, empleado!.codigo)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al generar la constancia laboral')
+      message.error(mensajeDeError(e, 'No se pudo generar la constancia laboral'))
     }
   }
 
@@ -261,7 +262,7 @@ export default function EmpleadoFormPage() {
       cargarAusencias()
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar la ausencia')
+      message.error(mensajeDeError(e, 'No se pudo guardar la ausencia'))
     }
   }
 
@@ -271,14 +272,14 @@ export default function EmpleadoFormPage() {
       message.success('Ausencia eliminada')
       cargarAusencias()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al eliminar')
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
   const ausenciasColumns = [
     {
       title: 'Tipo', dataIndex: 'tipo', width: 110,
-      render: (v: string) => <Tag color={v === 'LICENCIA' ? 'blue' : 'orange'}>{v === 'LICENCIA' ? 'Licencia' : 'Suspensión'}</Tag>,
+      render: (v: string) => <Etiqueta color={v === 'LICENCIA' ? 'blue' : 'orange'}>{v === 'LICENCIA' ? 'Licencia' : 'Suspensión'}</Etiqueta>,
     },
     { title: 'Desde', dataIndex: 'fechaInicio', width: 110, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
     { title: 'Hasta', dataIndex: 'fechaFin', width: 110, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
@@ -326,7 +327,7 @@ export default function EmpleadoFormPage() {
       cargarGoces()
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar el goce de vacaciones')
+      message.error(mensajeDeError(e, 'No se pudo guardar el goce de vacaciones'))
     }
   }
 
@@ -336,7 +337,7 @@ export default function EmpleadoFormPage() {
       message.success('Goce eliminado')
       cargarGoces()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al eliminar')
+      message.error(mensajeDeError(e, 'No se pudo eliminar'))
     }
   }
 
@@ -362,7 +363,7 @@ export default function EmpleadoFormPage() {
     { title: 'Vigencia desde', dataIndex: 'fechaInicio', width: 120, render: (v: string) => dayjs(v).format('DD/MM/YYYY') },
     {
       title: 'Hasta', dataIndex: 'fechaFin', width: 120,
-      render: (v: string | null) => v ? dayjs(v).format('DD/MM/YYYY') : <Tag color="#2ea172" style={{ fontSize: 10 }}>vigente</Tag>,
+      render: (v: string | null) => v ? dayjs(v).format('DD/MM/YYYY') : <Etiqueta color={colors.success} style={{ fontSize: 10 }}>vigente</Etiqueta>,
     },
     {
       title: 'Salario mensual', dataIndex: 'salarioOrdinarioMensual', width: 140, align: 'right' as const,
@@ -385,7 +386,7 @@ export default function EmpleadoFormPage() {
         <Space align="start">
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/planillas/empleados')} style={{ marginTop: 2 }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>
               {esNuevo ? 'Nuevo empleado' : empleado ? nombreCompleto(empleado) : 'Empleado'}
             </Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
@@ -417,7 +418,7 @@ export default function EmpleadoFormPage() {
               Finiquito
             </Button>
           )}
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar} style={{ background: NAVY }}>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar}>
             {esNuevo ? 'Crear empleado' : 'Guardar cambios'}
           </Button>
         </Space>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select,
-  Space, Spin, Statistic, Switch, Table, Tag, Typography, message,
+  Space, Spin, Statistic, Switch, Table, Typography, message,
 } from 'antd'
 import { ArrowLeftOutlined, CalculatorOutlined, SaveOutlined, BookOutlined, BankOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -15,9 +15,11 @@ import {
 } from '../../../api/planillas-finiquito'
 import { getBankAccounts, type BankAccount } from '../../../api/bancos'
 import { getApiError } from '../../../api/axios'
+import { colors } from '../../../styles/theme'
+import { Etiqueta } from '../../../components/ui'
 
 const { Text, Title } = Typography
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 const fmtQ = (n: number) => `Q ${Number(n ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const MOTIVO_LABEL: Record<MotivoBajaFiniquito, string> = {
@@ -43,7 +45,7 @@ function FilaConcepto({ nombre, dias, monto, provisionAcumulada, ajuste }: {
       <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace' }}>{dias.toFixed(2)} días</Text>
       <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace', fontWeight: 600 }}>{fmtQ(monto)}</Text>
       <Text type="secondary" style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace' }}>{fmtQ(provisionAcumulada)}</Text>
-      <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace', color: ajuste === 0 ? '#8c8c8c' : ajuste > 0 ? '#d46b08' : '#1677ff' }}>
+      <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace', color: ajuste === 0 ? colors.muted : ajuste > 0 ? colors.accent : colors.actionText }}>
         {ajuste === 0 ? '—' : `${ajuste > 0 ? '+' : ''}${fmtQ(ajuste)}`}
       </Text>
     </div>
@@ -209,7 +211,7 @@ export default function FiniquitoPage() {
             <div>
               <Title level={4} style={{ margin: 0, color: NAVY }}>
                 Finiquito — {finiquito.empleadoNombre}
-                <Tag color={ESTADO_COLOR[finiquito.estado]} style={{ marginLeft: 10, fontSize: 11, verticalAlign: 'middle' }}>{finiquito.estado}</Tag>
+                <Etiqueta color={ESTADO_COLOR[finiquito.estado]} style={{ marginLeft: 10, fontSize: 11, verticalAlign: 'middle' }}>{finiquito.estado}</Etiqueta>
               </Title>
               <Text type="secondary" style={{ fontSize: 12 }}>
                 {MOTIVO_LABEL[finiquito.motivoBaja]} · Baja: {dayjs(finiquito.fechaBaja).format('DD/MM/YYYY')}
@@ -218,12 +220,12 @@ export default function FiniquitoPage() {
           </Space>
           <Space>
             {finiquito.estado === 'BORRADOR' && (
-              <Button type="primary" icon={<BookOutlined />} loading={procesando} onClick={contabilizar} style={{ background: NAVY }}>
+              <Button type="primary" icon={<BookOutlined />} loading={procesando} onClick={contabilizar}>
                 Contabilizar
               </Button>
             )}
             {finiquito.estado === 'CONTABILIZADO' && (
-              <Button type="primary" icon={<BankOutlined />} loading={procesando} onClick={abrirModalPago} style={{ background: NAVY }}>
+              <Button type="primary" icon={<BankOutlined />} loading={procesando} onClick={abrirModalPago}>
                 Registrar pago
               </Button>
             )}
@@ -232,11 +234,11 @@ export default function FiniquitoPage() {
 
         <Card style={{ borderRadius: 8, marginBottom: 16 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c' }}>CONCEPTO</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>DÍAS</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>MONTO LEGAL</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>PROVISIÓN ACUM.</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>AJUSTE</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted }}>CONCEPTO</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DÍAS</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>MONTO LEGAL</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>PROVISIÓN ACUM.</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>AJUSTE</Text>
           </div>
           <FilaConcepto nombre="Indemnización" dias={Number(finiquito.diasIndemnizacion)} monto={Number(finiquito.montoIndemnizacion)} provisionAcumulada={Number(finiquito.provisionAcumuladaIndemnizacion)} ajuste={r2(Number(finiquito.montoIndemnizacion) - Number(finiquito.provisionAcumuladaIndemnizacion))} />
           <FilaConcepto nombre="Vacaciones" dias={Number(finiquito.diasVacacionesPendientes)} monto={Number(finiquito.montoVacaciones)} provisionAcumulada={Number(finiquito.provisionAcumuladaVacaciones)} ajuste={r2(Number(finiquito.montoVacaciones) - Number(finiquito.provisionAcumuladaVacaciones))} />
@@ -246,9 +248,9 @@ export default function FiniquitoPage() {
           <Space style={{ width: '100%', justifyContent: 'flex-end', marginTop: 16 }} direction="vertical" align="end" size={2}>
             <Text style={{ fontSize: 12 }}>Total legal: <Text strong style={{ fontFamily: 'monospace' }}>{fmtQ(finiquito.totalLegal)}</Text></Text>
             {Number(finiquito.otrasDeducciones) > 0 && (
-              <Text style={{ fontSize: 12 }}>Otras deducciones: <Text style={{ fontFamily: 'monospace', color: '#cf1322' }}>− {fmtQ(finiquito.otrasDeducciones)}</Text></Text>
+              <Text style={{ fontSize: 12 }}>Otras deducciones: <Text style={{ fontFamily: 'monospace', color: colors.danger }}>− {fmtQ(finiquito.otrasDeducciones)}</Text></Text>
             )}
-            <Text style={{ fontSize: 14 }}>Neto a pagar: <Text strong style={{ fontFamily: 'monospace', color: '#389e0d', fontSize: 16 }}>{fmtQ(finiquito.netoAPagar)}</Text></Text>
+            <Text style={{ fontSize: 14 }}>Neto a pagar: <Text strong style={{ fontFamily: 'monospace', color: colors.success, fontSize: 16 }}>{fmtQ(finiquito.netoAPagar)}</Text></Text>
           </Space>
         </Card>
 
@@ -269,10 +271,10 @@ export default function FiniquitoPage() {
             ) : (
               <>
                 <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
-                  <Text strong style={{ fontSize: 11, color: '#8c8c8c' }}>CUENTA</Text>
-                  <Text strong style={{ fontSize: 11, color: '#8c8c8c' }}>DESCRIPCIÓN</Text>
-                  <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>DEBE</Text>
-                  <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>HABER</Text>
+                  <Text strong style={{ fontSize: 11, color: colors.muted }}>CUENTA</Text>
+                  <Text strong style={{ fontSize: 11, color: colors.muted }}>DESCRIPCIÓN</Text>
+                  <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DEBE</Text>
+                  <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>HABER</Text>
                 </div>
                 {previewAsiento.lines.map((l, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0' }}>
@@ -284,7 +286,7 @@ export default function FiniquitoPage() {
                 ))}
                 <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, padding: '8px 0' }}>
                   <Text strong style={{ fontSize: 12 }}>Totales</Text>
-                  <Text style={{ fontSize: 11, color: previewAsiento.cuadra ? '#389e0d' : '#cf1322' }}>
+                  <Text style={{ fontSize: 11, color: previewAsiento.cuadra ? colors.success : colors.danger }}>
                     {previewAsiento.cuadra ? '✓ La póliza cuadra' : '✗ La póliza NO cuadra — recalcula el finiquito'}
                   </Text>
                   <Text strong style={{ fontSize: 12, fontFamily: 'monospace', textAlign: 'right' }}>{fmtQ(previewAsiento.totalDebit)}</Text>
@@ -397,11 +399,11 @@ export default function FiniquitoPage() {
           title={<Text strong style={{ fontSize: 13 }}>Resultado del cálculo</Text>}
           extra={<Text type="secondary" style={{ fontSize: 11 }}>Ajuste = monto legal − provisión ya acumulada mes a mes</Text>}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c' }}>CONCEPTO</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>DÍAS</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>MONTO LEGAL</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>PROVISIÓN ACUM.</Text>
-            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textAlign: 'right' }}>AJUSTE</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted }}>CONCEPTO</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DÍAS</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>MONTO LEGAL</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>PROVISIÓN ACUM.</Text>
+            <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>AJUSTE</Text>
           </div>
           {calculo.aplicaIndemnizacion && (
             <FilaConcepto nombre="Indemnización" {...calculo.indemnizacion} />
@@ -415,10 +417,10 @@ export default function FiniquitoPage() {
               valueStyle={{ fontSize: 16, fontFamily: 'monospace' }} formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
           </div>
           <Space style={{ width: '100%', justifyContent: 'flex-end', marginTop: 8 }} direction="vertical" align="end" size={2}>
-            <Text style={{ fontSize: 14 }}>Neto a pagar: <Text strong style={{ fontFamily: 'monospace', color: '#389e0d', fontSize: 18 }}>{fmtQ(calculo.netoAPagar)}</Text></Text>
+            <Text style={{ fontSize: 14 }}>Neto a pagar: <Text strong style={{ fontFamily: 'monospace', color: colors.success, fontSize: 18 }}>{fmtQ(calculo.netoAPagar)}</Text></Text>
           </Space>
 
-          <Button type="primary" icon={<SaveOutlined />} loading={guardando} onClick={guardar} block style={{ marginTop: 16, background: NAVY }}>
+          <Button type="primary" icon={<SaveOutlined />} loading={guardando} onClick={guardar} block style={{ marginTop: 16 }}>
             Guardar finiquito
           </Button>
         </Card>
