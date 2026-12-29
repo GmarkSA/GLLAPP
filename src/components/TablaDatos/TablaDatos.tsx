@@ -155,7 +155,7 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
                       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenarPor(c.key, numerica) } }}
                       style={{
                         position: 'relative', textAlign: c.alinear ?? 'left', fontWeight: 500, color: colors.muted,
-                        padding: '10px 12px', borderBottom: '1px solid #eceef0', whiteSpace: 'nowrap',
+                        padding: '10px 12px', borderBottom: `1px solid ${colors.border}`, whiteSpace: 'nowrap',
                         overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', userSelect: 'none', background: colors.surface,
                       }}
                     >
@@ -170,7 +170,7 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
                         onDoubleClick={e => { e.stopPropagation(); ajustar([c]) }}
                         style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 9, cursor: 'col-resize', touchAction: 'none' }}
                       >
-                        <span style={{ position: 'absolute', right: 4, top: '25%', bottom: '25%', borderRight: '1px solid #e2e5e9' }} />
+                        <span style={{ position: 'absolute', right: 4, top: '25%', bottom: '25%', borderRight: `1px solid ${colors.border}` }} />
                       </span>
                     </th>
                   )
@@ -184,7 +184,7 @@ export default function TablaDatos<T>({ columnas, filas, claveFila, prefs, onPre
                     <td
                       key={c.key}
                       style={{
-                        textAlign: c.alinear ?? 'left', padding: '11px 12px', borderBottom: '1px solid #eceef0',
+                        textAlign: c.alinear ?? 'left', padding: '11px 12px', borderBottom: `1px solid ${colors.border}`,
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: colors.ink,
                         fontVariantNumeric: c.alinear === 'right' ? 'tabular-nums' : undefined,
                       }}

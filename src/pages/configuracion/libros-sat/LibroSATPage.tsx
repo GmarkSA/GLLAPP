@@ -99,7 +99,7 @@ function ColumnsEditor({
           style={{
             display: 'grid', gridTemplateColumns: '44px 150px 1fr 56px 36px',
             alignItems: 'center', gap: '0 8px',
-            padding: '9px 16px', borderBottom: '1px solid #f8f8f8',
+            padding: '9px 16px', borderBottom: `1px solid ${colors.neutralSoft}`,
             background: col.isActive ? colors.surface : colors.neutralSoft,
             opacity: col.isActive ? 1 : 0.55,
             transition: 'opacity 0.2s',

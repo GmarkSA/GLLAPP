@@ -456,9 +456,9 @@ export default function LibroMayorPage() {
         )}
       </Card>
       <style>{`
-        .row-lm-header  td { background: #f0f6ff !important; border-top: 4px solid #d1e3ff !important; border-bottom: 1px solid #d1e3ff !important; }
-        .row-lm-opening td { background: #fafbff !important; font-style: italic; }
-        .row-lm-closing td { background: #f8fafc !important; border-top: 1px solid #e2e8f0 !important; border-bottom: 3px solid #d1e3ff !important; }
+        .row-lm-header  td { background: ${colors.neutralSoft} !important; border-top: 4px solid ${colors.borderStrong} !important; border-bottom: 1px solid ${colors.borderStrong} !important; }
+        .row-lm-opening td { background: ${colors.neutralSoft} !important; font-style: italic; }
+        .row-lm-closing td { background: ${colors.neutralSoft} !important; border-top: 1px solid ${colors.borderStrong} !important; border-bottom: 3px solid ${colors.borderStrong} !important; }
       `}</style>
     </div>
   )

@@ -54,6 +54,15 @@ export default defineConfig([
           message: 'Color escrito a mano: usa un token de src/styles/theme.ts.',
         },
         {
+          // Colores dentro de un valor de CSS: '1px solid #e5e7eb', 'linear-gradient(#fff, #000)'.
+          selector: 'Literal[value=/(solid|dashed|dotted|double|gradient\\(|shadow)[^\'"]*#[0-9a-fA-F]{3,8}\\b/]',
+          message: 'Color escrito a mano dentro de un valor de CSS: usa `${colors.…}` del tema.',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/(solid|dashed|dotted|double|gradient\\(|shadow)[^`]*#[0-9a-fA-F]{3,8}\\b/]',
+          message: 'Color escrito a mano dentro de un valor de CSS: usa `${colors.…}` del tema.',
+        },
+        {
           selector: "CatchClause CallExpression[callee.object.name='message'][callee.property.name='error'] > Literal.arguments:first-child",
           message: 'Error con texto fijo: usa mensajeDeError(err, \'No se pudo …\') de components/ui.',
         },

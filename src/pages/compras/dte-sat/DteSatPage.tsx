@@ -1529,7 +1529,7 @@ export default function DteSatPage() {
                   const isNC0 = ['NCRE', 'NABN'].includes(((stepperDte as any).tipoDocumento ?? '').toUpperCase())
                   return (<>
                   {isNC0 && (
-                    <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
+                    <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
                       <strong>Nota de Crédito Proveedor</strong> — Este DTE ({(stepperDte as any).tipoDocumento}) se registrará como Nota de Crédito de Proveedor.
                     </div>
                   )}
@@ -1681,14 +1681,14 @@ export default function DteSatPage() {
                 {stepperStep === 2 && (() => {
                   const isNC2 = ['NCRE', 'NABN'].includes(((stepperDte as any).tipoDocumento ?? '').toUpperCase())
                   if (isNC2) return (
-                    <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '12px 16px', fontSize: 13, color: colors.ink }}>
+                    <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '12px 16px', fontSize: 13, color: colors.ink }}>
                       <strong>Nota de Crédito Proveedor</strong> — No aplica Orden de Compra.
                       <br />
                       <Text type="secondary" style={{ fontSize: 12 }}>Continúa para registrar la nota de crédito.</Text>
                     </div>
                   )
                   if (stepperIsAnulado) return (
-                    <div style={{ background: colors.dangerSoft, border: '1px solid #fca5a5', borderRadius: 6, padding: '12px 16px', fontSize: 13, color: colors.danger }}>
+                    <div style={{ background: colors.dangerSoft, border: `1px solid ${colors.danger}`, borderRadius: 6, padding: '12px 16px', fontSize: 13, color: colors.danger }}>
                       <strong>Factura Anulada</strong> — No aplica Orden de Compra.
                       <br />
                       <Text type="secondary" style={{ fontSize: 12 }}>Continúa para registrar la factura con valor Q0.00.</Text>
@@ -1765,7 +1765,7 @@ export default function DteSatPage() {
                       <Input.TextArea rows={2} placeholder="Ej: Alimentos para cafetería — Abril 2026" />
                     </Form.Item>
                     {isNC && (
-                      <div style={{ background: colors.actionSoft, border: '1px solid #bfdbfe', borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
+                      <div style={{ background: colors.actionSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
                         Esta N/C <strong>restará del Crédito Fiscal</strong> según el IVA seleccionado. Elige el sub-tipo para que el Libro de Compras la clasifique correctamente.
                       </div>
                     )}
@@ -1921,7 +1921,7 @@ export default function DteSatPage() {
 
                     {/* IDP — visible cuando tipo = Combustible */}
                     {isFuelStep3 && (
-                      <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
+                      <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
                         <Text strong style={{ fontSize: 12, color: colors.ink, display: 'block', marginBottom: 8 }}>
                           IDP — Combustible (Dto. 38-92)
                         </Text>
@@ -1968,7 +1968,7 @@ export default function DteSatPage() {
                       const turismoRate = orgImpEsp?.turismoRate ?? 10
                       const fmt2 = (n: number) => n.toLocaleString('es-GT', { minimumFractionDigits: 2 })
                       return (
-                        <div style={{ background: colors.neutralSoft, border: '1px solid #e9d5ff', borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
+                        <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
                           <Text strong style={{ fontSize: 12, color: colors.ink, display: 'block', marginBottom: 8 }}>
                             Impuestos Especiales
                           </Text>
@@ -2003,7 +2003,7 @@ export default function DteSatPage() {
                     {/* Tasa Municipal / Bomberos: montos REALES del XML (NombreCorto) pre-marcados; el
                         usuario puede activarlos desde las 4 opciones (servicios), ajustar el monto o quitarlos */}
                     {(stepperHasTasa || stepperHasBomberos) && !stepperIsAnulado && (
-                      <div style={{ background: colors.actionSoft, border: '1px solid #bfdbfe', borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
+                      <div style={{ background: colors.actionSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
                         <Text strong style={{ fontSize: 12, color: colors.ink, display: 'block', marginBottom: 4 }}>Impuestos adicionales (Tasa Municipal / Bomberos)</Text>
                         <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 8 }}>
                           Monto fijo del DTE (si el XML lo trae se llena solo); cada uno genera una línea independiente en la póliza. Selecciona la cuenta que aplique.
@@ -2043,7 +2043,7 @@ export default function DteSatPage() {
 
                     {/* Empleado — visible solo en modo Reembolso de Gastos */}
                     {stepperOcChoice === 'reimbursement' && (
-                      <div style={{ background: colors.neutralSoft, border: '1px solid #ddd6fe', borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
+                      <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '10px 12px', marginBottom: 12 }}>
                         <Text strong style={{ fontSize: 12, color: colors.ink, display: 'block', marginBottom: 4 }}>
                           Datos del Empleado
                         </Text>
@@ -2085,7 +2085,7 @@ export default function DteSatPage() {
                   <div style={{ textAlign: 'center', padding: '20px 0' }}>
                     <CheckCircleOutlined style={{ fontSize: 52, color: colors.success, marginBottom: 14 }} />
                     <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 6 }}>DTE Procesado Correctamente</Text>
-                    <div style={{ background: colors.successSoft, border: '1px solid #c3e5d8', borderRadius: 8, padding: '12px 32px', display: 'inline-block', textAlign: 'left', marginTop: 8 }}>
+                    <div style={{ background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 8, padding: '12px 32px', display: 'inline-block', textAlign: 'left', marginTop: 8 }}>
                       <div>
                         <Text type="secondary">{isNC ? 'Nota de Crédito:' : 'Factura:'}</Text>{' '}
                         <Text strong>{stepperResult.invoice?.invoiceNumber}</Text>
@@ -2177,7 +2177,7 @@ export default function DteSatPage() {
               {/* Tabla con cuenta y unidad editables por fila */}
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
-                  <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid #e2e8f0' }}>
+                  <tr style={{ background: colors.neutralSoft, borderBottom: `2px solid ${colors.borderStrong}` }}>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, minWidth: 155 }}>Proveedor / DTE</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 165 }}>Tipo factura</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 195 }}>Registro</th>
@@ -2246,7 +2246,7 @@ export default function DteSatPage() {
                                   ]}
                                 />
                                 {row.ocType === 'reimbursement' && (
-                                  <div style={{ marginTop: 4, background: colors.neutralSoft, border: '1px solid #ddd6fe', borderRadius: 6, padding: '5px 7px' }}>
+                                  <div style={{ marginTop: 4, background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '5px 7px' }}>
                                     <Text style={{ fontSize: 10, color: colors.ink, display: 'block', marginBottom: 3 }}>Empleado</Text>
                                     <Select size="small" style={{ width: '100%' }} showSearch allowClear
                                       placeholder="Buscar empleado…"
@@ -2599,22 +2599,22 @@ export default function DteSatPage() {
               </Text>
             </div>
             {!satCredentials.satNit ? (
-              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ Configura las credenciales SAT de esta empresa en <strong>Configuración → Configuración fiscal</strong>
               </div>
             ) : satCredentials.nivel === 'organizacion' ? (
-              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ NIT {satCredentials.satNit} — configurado a nivel organización, no de esta empresa
               </div>
             ) : (
-              <div style={{ fontSize: 11, color: colors.success, background: colors.successSoft, border: '1px solid #c3e5d8', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.success, background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ✓ NIT {satCredentials.satNit} configurado para {activeCompany?.legalName ?? 'esta empresa'}
               </div>
             )}
           </div>
         }
         extra={<Button icon={<ReloadOutlined />} onClick={() => load()} loading={loading} size="small">Actualizar</Button>}
-        style={{ borderTop: '3px solid #1faec2' }}
+        style={{ borderTop: `3px solid ${colors.action}` }}
         styles={{ body: { paddingTop: 10, paddingBottom: 10 } }}
       >
         <Form form={form} layout={isMobile ? 'vertical' : 'inline'} size="small" onFinish={handleImport} style={{ width: '100%' }}>
@@ -2700,7 +2700,7 @@ export default function DteSatPage() {
                     ))}
                     {stats.pending?.count > 0 && !statusFilter && (
                       <>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.accentSoft, border: '1px solid #fbbf24', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.ink, cursor: 'pointer' }}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.accentSoft, border: `1px solid ${colors.accent}`, borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.ink, cursor: 'pointer' }}
                           onClick={openBulkVendorModal}>
                           <WarningOutlined style={{ color: colors.accent }} />
                           <span><strong>{stats.pending.count}</strong> prov. pendientes — <strong>Registrar en lote</strong></span>
@@ -2712,7 +2712,7 @@ export default function DteSatPage() {
                       </>
                     )}
                     {stats.ready?.count > 0 && !statusFilter && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.successSoft, border: '1px solid #6ee7b7', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.success, cursor: 'pointer' }}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.success, cursor: 'pointer' }}
                         onClick={async () => {
                           const res = await getSatDteDocuments({ status: 'ready', limit: 500 })
                           const allReady = (res.data ?? []).filter(isBatchable)
@@ -2853,7 +2853,7 @@ export default function DteSatPage() {
         }
       >
         {/* Config común */}
-        <div style={{ background: colors.neutralSoft, border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+        <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
           <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 10 }}>Configuración común (se aplica a todos)</Text>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 180px', gap: '8px 12px', marginBottom: 10 }}>
             <div>

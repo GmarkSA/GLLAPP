@@ -225,7 +225,7 @@ function AgingPanel({ title, section, kind, currency }: {
       {hasCritical && (
         <Card
           bordered={false}
-          style={{ ...cardStyle, borderLeft: '4px solid #e5484d' }}
+          style={{ ...cardStyle, borderLeft: `4px solid ${colors.danger}` }}
           bodyStyle={{ padding: '12px 16px' }}
           title={
             <Space>
@@ -287,7 +287,7 @@ function AgingPanel({ title, section, kind, currency }: {
         return (
           <Card
             bordered={false}
-            style={hasAdv ? { ...cardStyle, borderLeft: '3px solid #2ea172' } : cardStyle}
+            style={hasAdv ? { ...cardStyle, borderLeft: `3px solid ${colors.success}` } : cardStyle}
             title={
               hasAdv ? (
                 <Space>
@@ -568,7 +568,7 @@ function KpiPanel({ ratios, payables, currency }: { ratios: ExecutiveDashboardDa
                 return (
                   <div key={item.nombre} style={{
                     display: 'flex', justifyContent: 'space-between', gap: 16,
-                    borderBottom: '1px solid #f0f2f5', paddingBottom: 8,
+                    borderBottom: `1px solid ${colors.neutralSoft}`, paddingBottom: 8,
                     alignItems: 'flex-start',
                   }}>
                     <div style={{ flex: 1 }}>
@@ -815,7 +815,7 @@ function ResumenTab({ data, currency, loading }: {
 
       {/* Fila 4: facturas vencidas recientes */}
       {data.recent?.overdueInvoices?.length > 0 && (
-        <Card bordered={false} style={{ ...cardStyle, borderLeft: '4px solid #e5484d' }}
+        <Card bordered={false} style={{ ...cardStyle, borderLeft: `4px solid ${colors.danger}` }}
           title={
             <Space>
               <WarningOutlined style={{ color: colors.danger }} />

@@ -57,15 +57,15 @@ export default function TransferenciaPrintPage() {
       <style>{`
         @page { size: letter; margin: 1.5cm 2cm; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Arial', sans-serif; font-size: 10pt; color: #000; background: #fff; }
+        body { margin: 0; font-family: 'Arial', sans-serif; font-size: 10pt; color: ${colors.ink}; background: ${colors.surface}; }
 
         .screen-bar {
-          background: #1faec2; color: #fff; padding: 10px 16px;
+          background: ${colors.action}; color: ${colors.surface}; padding: 10px 16px;
           display: flex; gap: 12px; align-items: center; font-size: 12px;
         }
         .screen-bar button {
           padding: 5px 14px; border: none; border-radius: 4px;
-          background: #fff; color: #1faec2; font-weight: 600; cursor: pointer;
+          background: ${colors.surface}; color: ${colors.action}; font-weight: 600; cursor: pointer;
         }
 
         .page { max-width: 17.59cm; margin: 20px auto; padding: 0; }
@@ -73,18 +73,18 @@ export default function TransferenciaPrintPage() {
         /* Header empresa */
         .co-header {
           display: flex; justify-content: space-between; align-items: flex-start;
-          border-bottom: 3px solid #1faec2; padding-bottom: 10px; margin-bottom: 16px;
+          border-bottom: 3px solid ${colors.action}; padding-bottom: 10px; margin-bottom: 16px;
         }
         .co-logo { max-height: 48px; max-width: 170px; object-fit: contain; margin-bottom: 6px; display: block; }
-        .co-name { font-size: 14pt; font-weight: 700; color: #1faec2; margin: 0 0 2px; }
-        .co-sub  { font-size: 8.5pt; color: #444; line-height: 1.5; }
+        .co-name { font-size: 14pt; font-weight: 700; color: ${colors.action}; margin: 0 0 2px; }
+        .co-sub  { font-size: 8.5pt; color: ${colors.inkSoft}; line-height: 1.5; }
 
         /* Título documento */
         .doc-title {
           text-align: center; font-size: 13pt; font-weight: 700;
           letter-spacing: 0.06em; text-transform: uppercase;
-          border: 2px solid #1faec2; padding: 6px 0; margin-bottom: 18px;
-          color: #1faec2;
+          border: 2px solid ${colors.action}; padding: 6px 0; margin-bottom: 18px;
+          color: ${colors.action};
         }
 
         /* Datos del pago */
@@ -92,26 +92,26 @@ export default function TransferenciaPrintPage() {
           display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin-bottom: 18px;
         }
         .info-row { display: flex; gap: 6px; }
-        .info-label { font-weight: 600; min-width: 110px; color: #333; }
-        .info-value { color: #000; }
+        .info-label { font-weight: 600; min-width: 110px; color: ${colors.ink}; }
+        .info-value { color: ${colors.ink}; }
 
         /* Tabla facturas */
         table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 9.5pt; }
         th {
-          background: #1faec2; color: #fff; padding: 5px 8px;
+          background: ${colors.action}; color: ${colors.surface}; padding: 5px 8px;
           text-align: left; font-weight: 600;
         }
-        td { padding: 4px 8px; border-bottom: 1px solid #ddd; }
+        td { padding: 4px 8px; border-bottom: 1px solid ${colors.borderStrong}; }
         tr:last-child td { border-bottom: none; }
         .td-right { text-align: right; font-family: 'Courier New', monospace; }
 
         /* Totals */
         .total-row {
           display: flex; justify-content: flex-end; gap: 20px;
-          border-top: 2px solid #1faec2; padding-top: 8px; margin-bottom: 24px;
+          border-top: 2px solid ${colors.action}; padding-top: 8px; margin-bottom: 24px;
           font-size: 11pt;
         }
-        .total-label { font-weight: 700; color: #1faec2; }
+        .total-label { font-weight: 700; color: ${colors.action}; }
         .total-value { font-weight: 700; font-family: 'Courier New', monospace; min-width: 120px; text-align: right; }
 
         /* Firmas */
@@ -120,13 +120,13 @@ export default function TransferenciaPrintPage() {
           margin-top: 40px;
         }
         .firma-box { text-align: center; }
-        .firma-line { border-top: 1px solid #000; margin-bottom: 4px; }
-        .firma-label { font-size: 8pt; color: #555; }
+        .firma-line { border-top: 1px solid ${colors.ink}; margin-bottom: 4px; }
+        .firma-label { font-size: 8pt; color: ${colors.inkSoft}; }
 
         /* Footer */
         .doc-footer {
-          margin-top: 24px; border-top: 1px dashed #aaa; padding-top: 6px;
-          font-size: 7.5pt; color: #666; text-align: center;
+          margin-top: 24px; border-top: 1px dashed ${colors.muted2}; padding-top: 6px;
+          font-size: 7.5pt; color: ${colors.inkSoft}; text-align: center;
         }
 
         @media print {

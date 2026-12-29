@@ -1178,7 +1178,7 @@ export default function FacturaDetallePage() {
             </Radio.Group>
           </Form.Item>
           {payIsrEnabled && (
-            <div style={{ background: colors.neutralSoft, border: '1px solid #ddd6fe', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
+            <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
               <Form.Item label="ISR retenido por el cliente" style={{ marginBottom: 8 }}>
                 <InputNumber
                   style={{ width: '100%' }} prefix={simbolo} min={0.01} step={0.01} precision={2}
@@ -1201,7 +1201,7 @@ export default function FacturaDetallePage() {
                       <span>ISR retenido por cliente:</span>
                       <span>{m(payIsrAmount)}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, borderTop: '1px solid #ddd6fe', paddingTop: 4, marginTop: 2 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, borderTop: `1px solid ${colors.borderStrong}`, paddingTop: 4, marginTop: 2 }}>
                       <span>Total que se abona al saldo:</span>
                       <span>{m(totalAbonado)}</span>
                     </div>
@@ -1218,7 +1218,7 @@ export default function FacturaDetallePage() {
             * registrar el total y descuadrar el banco.
             */}
           {payModoEsTarjeta && (
-            <div style={{ background: colors.accentSoft, border: '1px solid #fed7aa', borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
+            <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '12px 16px', marginBottom: 12 }}>
               <div style={{ fontSize: 12, color: colors.ink, marginBottom: 10 }}>
                 Escribe arriba <strong>lo que de verdad entró al banco</strong>: la diferencia
                 contra el saldo se calcula sola como comisión y la factura queda cancelada
@@ -1252,7 +1252,7 @@ export default function FacturaDetallePage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Comisión al gasto:</span><span>{m(payComision)}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, borderTop: '1px solid #fed7aa', paddingTop: 4, marginTop: 2 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, borderTop: `1px solid ${colors.accentSoft}`, paddingTop: 4, marginTop: 2 }}>
                     <span>Se abona a la factura:</span>
                     <span>{m(Number(payForm.getFieldValue('amount') ?? 0) + payComision + payIsrAmount)}</span>
                   </div>
@@ -1464,7 +1464,7 @@ export default function FacturaDetallePage() {
               Archivos adjuntos
             </Text>
             {atts.map((a, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                 <FileOutlined style={{ color: colors.muted }} />
                 <div style={{ flex: 1 }}>
                   {a.key

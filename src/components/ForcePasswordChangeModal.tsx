@@ -38,7 +38,7 @@ export default function ForcePasswordChangeModal() {
   return (
     <Modal open closable={false} maskClosable={false} keyboard={false} centered width={440} footer={null}>
       <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <div style={{ width: 48, height: 48, borderRadius: 12, margin: '0 auto 10px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: colors.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
+        <div style={{ width: 48, height: 48, borderRadius: 12, margin: '0 auto 10px', background: `linear-gradient(135deg,${colors.action},${colors.actionText})`, color: colors.surface, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>
           <LockOutlined />
         </div>
         <Typography.Title level={5} style={{ margin: 0 }}>Define tu contraseña</Typography.Title>

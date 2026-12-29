@@ -218,7 +218,7 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
 
       {/* Resultado */}
       {result && (
-        <div style={{ background: colors.surface, borderRadius: 8, overflow: 'hidden', border: '1px solid #e8edf5' }}>
+        <div style={{ background: colors.surface, borderRadius: 8, overflow: 'hidden', border: `1px solid ${colors.border}` }}>
 
           {/* Encabezado: precio → base (para IVA simple inclusivo o ISR en modo factura) */}
           {(tax.isInclusive && tax.subtype === 'simple') || (isProgressive && inputMode === 'invoice') ? (

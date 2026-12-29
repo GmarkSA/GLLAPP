@@ -524,7 +524,7 @@ export default function FacturasProveedorPage() {
                     size="small"
                     icon={<SettingOutlined />}
                     style={{
-                      border: colPopover ? '1px solid #1faec2' : undefined,
+                      border: colPopover ? `1px solid ${colors.action}` : undefined,
                       color:  colPopover ? colors.action : undefined,
                     }}
                   >

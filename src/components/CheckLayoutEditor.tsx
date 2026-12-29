@@ -420,7 +420,7 @@ export default function CheckLayoutEditor({ value, onChange, baseFormat = 'gener
                 position: 'relative',
                 width: previewW, height: previewH,
                 background: colors.surface,
-                border: '2px solid #bbb',
+                border: `2px solid ${colors.muted2}`,
                 borderRadius: 3,
                 overflow: 'hidden',
                 flexShrink: 0,
@@ -429,7 +429,7 @@ export default function CheckLayoutEditor({ value, onChange, baseFormat = 'gener
                 <div style={{
                   position: 'absolute', bottom: 0, left: 0, right: 0,
                   height: bandaPx, background: colors.accentSoft,
-                  borderTop: '1.5px dashed #ff7f00',
+                  borderTop: `1.5px dashed ${colors.accent}`,
                   display: 'flex', alignItems: 'center', paddingLeft: 4,
                 }}>
                   <span style={{ fontSize: 7, color: colors.accent, fontWeight: 700 }}>

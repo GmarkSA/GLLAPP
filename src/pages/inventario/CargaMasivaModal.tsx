@@ -328,7 +328,7 @@ export default function CargaMasivaModal({ open, onClose, onCargado }: {
             </div>
           </div>
 
-          <div style={{ background: colors.neutralSoft, border: '1px solid #e8eef5', borderRadius: 8, padding: 12 }}>
+          <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.border}`, borderRadius: 8, padding: 12 }}>
             <Checkbox checked={cargarSaldos} onChange={e => setCargarSaldos(e.target.checked)}>
               <Text strong style={{ fontSize: 13 }}>Cargar también la existencia y generar su póliza</Text>
             </Checkbox>

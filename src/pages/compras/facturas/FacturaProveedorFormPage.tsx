@@ -986,7 +986,7 @@ export default function FacturaProveedorFormPage() {
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '6px 12px', marginBottom: 12,
                   background: colors.actionSoft, borderRadius: 6,
-                  border: '1px solid #bae6fd',
+                  border: `1px solid ${colors.borderStrong}`,
                 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {vendorCurrency} =
@@ -1306,7 +1306,7 @@ export default function FacturaProveedorFormPage() {
                   <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     background: colors.actionSoft, borderRadius: 6, padding: '6px 12px',
-                    border: '1px solid #bae6fd',
+                    border: `1px solid ${colors.borderStrong}`,
                   }}>
                     <Text style={{ fontSize: 11, color: colors.muted }}>
                       Equivalente en GTQ ({vendorCurrency} × {exchangeRate.toFixed(6)})
@@ -1516,7 +1516,7 @@ export default function FacturaProveedorFormPage() {
                     )
                   })}
                   {idpAmount > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #fde68a', paddingTop: 6, marginTop: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: `1px solid ${colors.accentSoft}`, paddingTop: 6, marginTop: 4 }}>
                       <Text style={{ fontSize: 13, fontWeight: 700, color: colors.accent }}>Total IDP</Text>
                       <Text style={{ fontSize: 14, fontWeight: 800, color: colors.accent, fontVariantNumeric: 'tabular-nums' }}>Q {fmt(idpAmount)}</Text>
                     </div>

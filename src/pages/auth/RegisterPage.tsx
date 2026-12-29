@@ -28,14 +28,14 @@ export default function RegisterPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #1faec2 0%, #0e8fa0 100%)',
+      background: `linear-gradient(135deg, ${colors.action} 0%, ${colors.actionText} 100%)`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
     }}>
       <Card style={{ width: '100%', maxWidth: 460, borderRadius: 12, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div style={{
             width: 56, height: 56, borderRadius: 12,
-            background: 'linear-gradient(135deg, #1faec2, #0e8fa0)',
+            background: `linear-gradient(135deg, ${colors.action}, ${colors.actionText})`,
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <BookOutlined style={{ fontSize: 28, color: colors.surface }} />

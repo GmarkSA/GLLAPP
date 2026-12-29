@@ -701,7 +701,7 @@ export default function ArticuloFormPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <Avatar
                       shape="square" size={72} src={imageUrl}
-                      style={{ background: imageUrl ? 'transparent' : colors.action, fontSize: 22, fontWeight: 700, border: '1px solid #e8edf5' }}
+                      style={{ background: imageUrl ? 'transparent' : colors.action, fontSize: 22, fontWeight: 700, border: `1px solid ${colors.border}` }}
                     >
                       {!imageUrl && (productName?.[0]?.toUpperCase() || '?')}
                     </Avatar>

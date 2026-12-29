@@ -375,12 +375,12 @@ export default function NotaCreditoProveedorFormPage() {
       {vendorCurrency !== 'GTQ' && (
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px',
-          marginBottom: 8, background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd',
+          marginBottom: 8, background: colors.actionSoft, borderRadius: 6, border: `1px solid ${colors.borderStrong}`,
         }}>
           <span style={{ fontWeight: 600, color: colors.inkSoft, fontSize: 12 }}>1 {vendorCurrency} =</span>
           {editingRate ? (
             <input type="number" value={exchangeRate} step={0.000001} autoFocus
-              style={{ width: 110, border: '1px solid #bae6fd', borderRadius: 4, padding: '1px 6px', fontSize: 12 }}
+              style={{ width: 110, border: `1px solid ${colors.borderStrong}`, borderRadius: 4, padding: '1px 6px', fontSize: 12 }}
               onChange={e => setExchangeRate(Number(e.target.value))}
               onBlur={() => setEditingRate(false)}
             />

@@ -408,7 +408,7 @@ export default function FacturaRecurrenteFormPage() {
         <Card
           size="small"
           style={{ borderColor: colors.borderStrong, marginBottom: 16 }}
-          styles={{ header: { background: colors.neutralSoft, borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
+          styles={{ header: { background: colors.neutralSoft, borderBottom: `1px solid ${colors.borderStrong}`, minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
           title={
             <Space>
               <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 13 }} />

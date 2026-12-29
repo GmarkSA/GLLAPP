@@ -18,7 +18,7 @@ export default function ReportHeader({ empresa, reportName, period, folioInicio,
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-      borderBottom: '2px solid #1faec2', paddingBottom: 10, marginBottom: 12,
+      borderBottom: `2px solid ${colors.action}`, paddingBottom: 10, marginBottom: 12,
     }}>
       {/* Datos empresa */}
       <div>
@@ -44,7 +44,7 @@ export default function ReportHeader({ empresa, reportName, period, folioInicio,
           Moneda: <strong>{currency}</strong>
         </div>
         <div style={{
-          border: '1.5px solid #1faec2', borderRadius: 6, padding: '4px 14px',
+          border: `1.5px solid ${colors.action}`, borderRadius: 6, padding: '4px 14px',
           textAlign: 'center', minWidth: 70,
         }}>
           <div style={{ fontSize: 9, color: colors.muted2, letterSpacing: 1, textTransform: 'uppercase', lineHeight: 1 }}>Folio</div>

@@ -132,13 +132,13 @@ export default function EtiquetasPrintPage() {
           .hoja { page-break-after: always; }
           .hoja:last-child { page-break-after: auto; }
         }
-        body { margin: 0; background: #f5f5f5; }
+        body { margin: 0; background: ${colors.neutralSoft}; }
         .rejilla {
           display: grid;
           grid-template-columns: repeat(${formato.columnas}, ${formato.anchoMm}mm);
           grid-auto-rows: ${formato.altoMm}mm;
           justify-content: center;
-          background: #fff;
+          background: ${colors.surface};
         }
         /*
          * El nombre arriba, el código al centro y el precio abajo: apilados y
@@ -158,14 +158,14 @@ export default function EtiquetasPrintPage() {
         .etiqueta img { width: ${formato.codigoAnchoMm}mm; height: auto; display: block; flex: none; }
         .nombre {
           font-size: ${formato.altoMm < 28 ? 6 : 7}pt; line-height: 1.1;
-          font-weight: 600; color: #111; text-align: center;
+          font-weight: 600; color: ${colors.ink}; text-align: center;
           width: 100%;
           display: -webkit-box; -webkit-line-clamp: ${formato.altoMm < 28 ? 1 : 2};
           -webkit-box-orient: vertical; overflow: hidden;
         }
         .precio {
           font-size: ${formato.altoMm < 28 ? 7.5 : 9}pt; font-weight: 700;
-          color: #111; font-variant-numeric: tabular-nums; line-height: 1;
+          color: ${colors.ink}; font-variant-numeric: tabular-nums; line-height: 1;
         }
       `}</style>
 

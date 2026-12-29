@@ -118,7 +118,7 @@ function BarraSegmentada({ segmentos, alto = 12 }: { segmentos: Segmento[]; alto
   )
 }
 
-const cssMc: React.CSSProperties = { padding: '11px 12px', borderRight: '0.5px solid #e5e7eb', minWidth: 0 }
+const cssMc: React.CSSProperties = { padding: '11px 12px', borderRight: `0.5px solid ${colors.borderStrong}`, minWidth: 0 }
 // Etiqueta de cada métrica: legible (slate oscuro, mayúsculas suaves) para que el usuario
 // identifique claramente cada bloque — antes era gris claro y no se veía.
 const lblStyle: React.CSSProperties = {
@@ -156,7 +156,7 @@ function RazonFinanciera({ nivel, valor, nombre, porque, accion }: {
       </span>
       <div style={{ fontSize: 20, fontWeight: 500, color: nivel === 'neutro' ? colors.muted2 : nivel === 'critico' ? COLOR_TXT.critico : colors.ink, marginBottom: 2 }}>{valor}</div>
       <div style={{ fontSize: 12, fontWeight: 600, color: colors.ink, marginBottom: 6 }}>{nombre}</div>
-      <div style={{ fontSize: 10, color: colors.muted, lineHeight: 1.5, marginBottom: 6, borderLeft: '2px solid #cbd5e1', paddingLeft: 6 }}>{porque}</div>
+      <div style={{ fontSize: 10, color: colors.muted, lineHeight: 1.5, marginBottom: 6, borderLeft: `2px solid ${colors.borderStrong}`, paddingLeft: 6 }}>{porque}</div>
       {accion && (
         <div style={{ fontSize: 10, color: CIAN_TEXTO, lineHeight: 1.5, display: 'flex', gap: 4, alignItems: 'flex-start' }}>
           <ArrowRightOutlined style={{ fontSize: 11, flexShrink: 0, marginTop: 2 }} />
@@ -179,7 +179,7 @@ function FilaOKR({ nivel, titulo, meta, children }: {
           <div style={{ fontSize: 11, color: GRIS, marginTop: 4 }}>{meta}</div>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderLeft: '0.5px solid #e5e7eb' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderLeft: `0.5px solid ${colors.borderStrong}` }}>
         {children}
       </div>
     </div>
@@ -312,7 +312,7 @@ export default function TableroDueno() {
   const listaClientes = (top: ExecutiveAgingRow[], kind: 'ar' | 'ap') => (
     <div>
       {top.slice(0, 2).map((r, i) => (
-        <div key={i} style={{ fontSize: 10, color: colors.muted, padding: '2px 0', borderBottom: i === 0 ? '0.5px solid #e5e7eb' : 'none', display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+        <div key={i} style={{ fontSize: 10, color: colors.muted, padding: '2px 0', borderBottom: i === 0 ? `0.5px solid ${colors.borderStrong}` : 'none', display: 'flex', justifyContent: 'space-between', gap: 6 }}>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nombreEntidad(r, kind)}</span>
           <span style={{ color: COLOR_TXT.critico, fontWeight: 500, flexShrink: 0 }}>{moneyC(Number(r.over_90 || r.total), cur)}</span>
         </div>

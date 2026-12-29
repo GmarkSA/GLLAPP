@@ -139,7 +139,7 @@ export default function TiposCambioPage() {
 
       <Row gutter={[14, 14]} style={{ marginBottom: 16 }}>
         <Col xs={12} md={8}>
-          <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.action}` }}>
             <Statistic title={<Text style={{ fontSize: 11, color: colors.muted }}>Último tipo de cambio · {kpi.fecha}</Text>}
               value={fmt6(kpi.ultimo)} valueStyle={{ fontSize: 18, color: colors.action }} />
             <Text style={{ fontSize: 11, color: colors.muted }}>1 USD en quetzales</Text>
@@ -153,7 +153,7 @@ export default function TiposCambioPage() {
           </Card>
         </Col>
         <Col xs={24} md={8}>
-          <Card size="small" style={{ borderLeft: '4px solid #1B3A6B' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.ink}` }}>
             <Statistic title={<Text style={{ fontSize: 11, color: colors.muted }}>Promedio últimos 30 registros</Text>}
               value={fmt6(kpi.promedio)} valueStyle={{ fontSize: 18, color: colors.ink }} />
           </Card>

@@ -204,7 +204,7 @@ export default function DocumentTotals({
             borderRadius:    6,
             padding:         '6px 10px',
             margin:          '6px 0',
-            border:          '1px solid #e8edf5',
+            border:          `1px solid ${colors.border}`,
           }}>
             <Text style={{ fontSize: 12, color: colors.muted, fontWeight: 500 }}>
               Importe total de impuestos
