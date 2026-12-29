@@ -50,7 +50,12 @@ const REUNION = {
   seccionActual: 0, seccionInicioAt: '2026-12-28T15:00:00Z', buenasNoticias: [{ personaId: 'l', texto: 'Cerramos el año' }],
   avisos: [], calificaciones: {}, notas: null, resumen: null,
 }
-const editarReunion = vi.fn(async (_id: string, d: any) => ({ ...REUNION, ...d }))
+const editarReunion = vi.fn(async (_id: string, d: any) => {
+  const { agregarNota, ...resto } = d
+  const r: any = { ...REUNION, ...resto }
+  if (agregarNota) r[agregarNota.lista] = [...r[agregarNota.lista], { id: 'n9', ...agregarNota.nota }]
+  return r
+})
 const verReunion = vi.fn(async (_id: string): Promise<any> => REUNION)
 
 vi.mock('../../../api/opsEos', () => ({
@@ -273,6 +278,20 @@ describe('pantallas del EOS', () => {
     expect(siguiente.textContent).toContain('Issues (IDS)')
     await act(async () => { siguiente.click() })
     expect(editarReunion).toHaveBeenCalledWith('reu1', { seccionActual: 1 })
+  })
+
+  it('una buena noticia nueva se agrega sola, sin mandar la lista entera', async () => {
+    editarReunion.mockClear()
+    await dibujar('/admin/ops/reuniones/reu1', <ReunionPage />, '/admin/ops/reuniones/:id')
+    const input = div.querySelector('input[placeholder="Una buena noticia"]') as HTMLInputElement
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Firmamos con Luum')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const agregar = [...div.querySelectorAll('button')].find(b => b.textContent?.includes('Agregar')) as HTMLElement
+    await act(async () => { agregar.click() })
+    expect(editarReunion).toHaveBeenCalledWith('reu1', { agregarNota: { lista: 'buenasNoticias', nota: { personaId: null, texto: 'Firmamos con Luum' } } })
+    expect(div.textContent).toContain('Firmamos con Luum')
   })
 
   it('una reunión terminada muestra su resumen', async () => {
