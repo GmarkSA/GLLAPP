@@ -4,6 +4,7 @@ import {
   FORMATOS_ETIQUETA, etiquetasDeArticulos, codigosBajoElMinimo,
   type ArticuloParaEtiqueta,
 } from './etiquetas'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -75,7 +76,7 @@ export default function EtiquetasModal({ open, seleccionados, articulos = [], on
       onCancel={onClose}
       onOk={imprimir}
       okText="Generar e imprimir"
-      okButtonProps={{ style: { background: '#1B3A6B' } }}
+      
       width={520}
     >
       <Space direction="vertical" size={14} style={{ width: '100%' }}>

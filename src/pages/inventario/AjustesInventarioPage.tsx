@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Typography, Button, Table, Space, Input, Card, message,
-  Modal, Form, InputNumber, Select, DatePicker, Tag, Tooltip,
+  Modal, Form, InputNumber, Select, DatePicker, Tooltip,
 } from 'antd'
 import {
   PlusOutlined, SearchOutlined, EyeOutlined, AuditOutlined,
@@ -14,6 +14,8 @@ import { getProducts, type Product } from '../../api/inventario'
 import AccountSelect from '../../components/AccountSelect'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -60,7 +62,7 @@ function NuevoAjusteModal({ open, onClose, onSaved }: {
       setLines([{ _key: 0, productId: '', quantity: 0 }])
       onSaved(); onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al registrar ajuste')
+      message.error(mensajeDeError(err, 'No se pudo registrar el ajuste'))
     } finally { setSaving(false) }
   }
 
@@ -68,7 +70,7 @@ function NuevoAjusteModal({ open, onClose, onSaved }: {
     <Modal
       title={<Space><AuditOutlined /> Nuevo ajuste de inventario</Space>}
       open={open} onOk={handleOk} onCancel={() => { form.resetFields(); setLines([{ _key: 0, productId: '', quantity: 0 }]); onClose() }}
-      okText="Registrar ajuste" okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+      okText="Registrar ajuste" okButtonProps={{ loading: saving, style: { background: colors.action } }}
       width={680} destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}
@@ -78,7 +80,7 @@ function NuevoAjusteModal({ open, onClose, onSaved }: {
             <Select>
               {Object.entries(AJUSTE_TYPE_CONFIG).map(([k, v]) => (
                 <Option key={k} value={k}>
-                  <Tag color={v.color} style={{ fontSize: 11 }}>{v.label}</Tag>
+                  <Etiqueta color={v.color} style={{ fontSize: 11 }}>{v.label}</Etiqueta>
                 </Option>
               ))}
             </Select>
@@ -151,7 +153,7 @@ export default function AjustesInventarioPage() {
       const res = await getAjustes({ page, limit: 20, search: search || undefined })
       setItems(Array.isArray(res?.data) ? res.data : [])
       setTotal(res?.total ?? 0)
-    } catch { message.error('Error al cargar ajustes') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los ajustes')) }
     finally { setLoading(false) }
   }, [page, search])
 
@@ -159,37 +161,37 @@ export default function AjustesInventarioPage() {
 
   const columns: ColumnsType<AjusteInventario> = [
     { title: 'Código', dataIndex: 'code', width: 130,
-      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 600 }}>{v}</Text> },
+      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 600 }}>{v}</Text> },
     { title: 'Fecha', dataIndex: 'date', width: 100,
       render: d => dayjs(d).format('DD/MM/YYYY') },
     { title: 'Tipo', dataIndex: 'ajusteType', width: 130,
       render: v => {
         const c = AJUSTE_TYPE_CONFIG[v as keyof typeof AJUSTE_TYPE_CONFIG]
-        return c ? <Tag color={c.color}>{c.label}</Tag> : <Tag>{v}</Tag>
+        return c ? <Etiqueta color={c.color}>{c.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
       } },
     { title: 'Motivo', dataIndex: 'reason', ellipsis: true, render: v => v || '—' },
     { title: 'Artículos', width: 80,
-      render: (_, r) => <Tag>{r.lineas?.length || '—'}</Tag> },
+      render: (_, r) => <Etiqueta>{r.lineas?.length || '—'}</Etiqueta> },
     { title: 'Estado', dataIndex: 'status', width: 100,
-      render: v => <Tag color={v === 'confirmed' ? '#2ea172' : '#ff7f00'}>{v === 'confirmed' ? 'Confirmado' : 'Borrador'}</Tag> },
+      render: v => <Etiqueta color={v === 'confirmed' ? colors.success : colors.accent}>{v === 'confirmed' ? 'Confirmado' : 'Borrador'}</Etiqueta> },
   ]
 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <AuditOutlined style={{ marginRight: 8 }} /> Ajustes de inventario
           </Title>
           <Text type="secondary">Registra entradas, salidas, mermas, devoluciones y conteos físicos</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />}
-          onClick={() => setModal(true)} style={{ background: '#1faec2' }}>
+          onClick={() => setModal(true)}>
           Nuevo ajuste
         </Button>
       </div>
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
-        <Input prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+        <Input prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
           placeholder="Buscar por código, motivo..." style={{ width: 280 }}
           value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} allowClear />
       </Card>
@@ -209,9 +211,9 @@ export default function AjustesInventarioPage() {
                   {r.code}{r.date ? ` · ${dayjs(r.date).format('DD/MM/YYYY')}` : ''}
                 </span>
               }
-              status={<Tag color={r.status === 'confirmed' ? '#2ea172' : '#ff7f00'}>
+              status={<Etiqueta color={r.status === 'confirmed' ? colors.success : colors.accent}>
                 {r.status === 'confirmed' ? 'Confirmado' : 'Borrador'}
-              </Tag>}
+              </Etiqueta>}
               chevron={false}
             />
           )} />

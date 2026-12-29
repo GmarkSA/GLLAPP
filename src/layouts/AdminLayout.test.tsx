@@ -33,6 +33,7 @@ describe('Espacio Admin', () => {
     it('el staff con operaciones ve el EOS, pero no el panel de plataforma', () => {
       const k = claves(staffOps)
       expect(k).toContain('/admin/ops/todos')
+      expect(k).toEqual(expect.arrayContaining(['/admin/ops/tablero-clientes', '/admin/ops/formularios', '/admin/ops/calendario-tributario', '/admin/ops/obligaciones']))
       // Lo que todavía no existe no sale en el menú: no lleva a una página vacía.
       expect(k).not.toContain('/admin/ops/scorecard')
       expect(k).not.toContain('/admin/ops/reuniones')
