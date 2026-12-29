@@ -90,7 +90,7 @@ export default function RecordatoriosCard() {
             <Text>
               {estado.activo
                 ? `Encendidos: cada día hábil a las ${estado.hora}, a quien tenga to-dos o issues de hoy o vencidos, formularios por vencer o clientes por atender.`
-                : 'Apagados. Al encenderlos, cada persona recibe en la mañana sus prioridades: to-dos, formularios y clientes por atender.'}
+                : 'Apagados. Al encenderlos, cada persona recibe en la mañana sus prioridades: to-dos, issues, formularios y clientes por atender.'}
             </Text>
           </div>
           <Text type="secondary" style={{ fontSize: 12 }}>

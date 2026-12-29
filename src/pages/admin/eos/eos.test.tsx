@@ -173,7 +173,7 @@ describe('pantallas del EOS', () => {
     const t = div.textContent ?? ''
     expect(t).toContain('Recordatorios por correo')
     expect(t).toContain('Apagados')
-    expect(t).toContain('sus prioridades: to-dos, formularios y clientes por atender')
+    expect(t).toContain('sus prioridades: to-dos, issues, formularios y clientes por atender')
     expect(t).toContain('Mandarme una prueba')
     for (const pieza of ['Calendario', 'Organigrama']) expect(t).toContain(pieza)
   })
