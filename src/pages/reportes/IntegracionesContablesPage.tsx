@@ -191,7 +191,7 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
       rowKey={(_, i) => String(i)}
       pagination={false}
       scroll={{ x: 'max-content' }}
-      onRow={(r) => ({ style: r.__summary ? { background: colors.actionSoft, borderTop: '2px solid #bfdbfe' } : {} })}
+      onRow={(r) => ({ style: r.__summary ? { background: colors.actionSoft, borderTop: `2px solid ${colors.borderStrong}` } : {} })}
       columns={[
         { title: 'Fecha', dataIndex: 'date', width: 100,
           render: (d: string, r: TxnRow) => r.__summary
@@ -402,7 +402,7 @@ function ActivoFijoPanel({ data }: { data: ActivoFijoEspecifico }) {
           <div key={cat}>
             <div style={{
               fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-              color: colors.ink, borderBottom: '1px solid #e2e8f0', padding: '3px 0 3px', marginBottom: 2,
+              color: colors.ink, borderBottom: `1px solid ${colors.borderStrong}`, padding: '3px 0 3px', marginBottom: 2,
               display: 'flex', justifyContent: 'space-between',
             }}>
               <span>{cat} ({activos.length} {activos.length === 1 ? 'activo' : 'activos'})</span>
@@ -610,7 +610,7 @@ function AccountChip({
         cursor: 'pointer',
         padding: '6px 12px',
         borderRadius: 6,
-        border: isActive ? `2px solid #1B3A6B` : '2px solid #e2e8f0',
+        border: isActive ? `2px solid ${colors.ink}` : `2px solid ${colors.borderStrong}`,
         background: isActive ? colors.actionSoft : colors.surface,
         transition: 'all 0.12s',
         minWidth: 130,

@@ -194,7 +194,7 @@ export default function SupportView({ prefill }: { prefill?: string }) {
               key={t.id}
               onClick={() => abrirTicket(t.id)}
               style={{
-                cursor: 'pointer', border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 12px',
+                cursor: 'pointer', border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '10px 12px',
                 background: t.unreadForClient ? colors.actionSoft : colors.surface,
               }}
             >

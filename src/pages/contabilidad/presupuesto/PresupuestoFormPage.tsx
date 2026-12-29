@@ -356,7 +356,7 @@ export default function PresupuestoFormPage() {
                 </div>
 
                 {totalSelected > 0 && (
-                  <div style={{ marginTop: 12, padding: '8px 12px', background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd' }}>
+                  <div style={{ marginTop: 12, padding: '8px 12px', background: colors.actionSoft, borderRadius: 6, border: `1px solid ${colors.borderStrong}` }}>
                     <CheckCircleOutlined style={{ color: colors.action, marginRight: 6 }} />
                     <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
                       {totalSelected} cuentas seleccionadas en total

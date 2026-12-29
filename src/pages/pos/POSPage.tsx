@@ -265,7 +265,7 @@ function CartRow({ item, onQty, onSetQty, onRemove }: {
   item: CartItem; onQty: (d: number) => void; onSetQty: (q: number) => void; onRemove: () => void
 }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid #fafbfc' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: colors.action, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {item.product.name}

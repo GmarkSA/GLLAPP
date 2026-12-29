@@ -667,7 +667,7 @@ export default function FacturaFormPage() {
           <Card
             size="small"
             style={{ borderColor: colors.borderStrong }}
-            styles={{ header: { background: colors.neutralSoft, borderBottom: '1px solid #d6e4ff', minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
+            styles={{ header: { background: colors.neutralSoft, borderBottom: `1px solid ${colors.borderStrong}`, minHeight: 36 }, body: { padding: '10px 14px 4px' } }}
             title={
               <Space>
                 <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 13 }} />
@@ -811,7 +811,7 @@ export default function FacturaFormPage() {
                       )}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: `1px solid ${colors.borderStrong}`, paddingTop: 8 }}>
                     <Text style={{ fontSize: 12, color: colors.inkSoft, fontWeight: 600 }}>Neto a Cobrar</Text>
                     <Text style={{ fontSize: 15, fontWeight: 700, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>
                       {simboloDoc} {fmt(Math.max(0, calcTotals(items).total - isrAmount))}
@@ -823,7 +823,7 @@ export default function FacturaFormPage() {
 
             {/* ── FESP — Factura Especial: retenciones ISR + IVA ───────────── */}
             {isFesp && (
-              <div style={{ borderTop: '2px solid #fbbf24', marginTop: 12, paddingTop: 14 }}>
+              <div style={{ borderTop: `2px solid ${colors.accent}`, marginTop: 12, paddingTop: 14 }}>
                 <div style={{ maxWidth: 520, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {/* Header */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -832,7 +832,7 @@ export default function FacturaFormPage() {
                   </div>
 
                   {/* Selector de frase obligatoria */}
-                  <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px' }}>
+                  <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '8px 12px' }}>
                     <Text style={{ fontSize: 11, color: colors.muted, display: 'block', marginBottom: 6 }}>Motivo de emisión (obligatorio SAT)</Text>
                     {FEL_FRASES_FESP.map(f => (
                       <div

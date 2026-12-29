@@ -632,7 +632,7 @@ export default function NotaCreditoFormPage() {
           </div>
 
           {/* FEL — datos pre-emisión */}
-          <div style={{ borderTop: '1px dashed #e5e7eb', paddingTop: 6, marginTop: 4 }}>
+          <div style={{ borderTop: `1px dashed ${colors.borderStrong}`, paddingTop: 6, marginTop: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
               <SafetyCertificateOutlined style={{ color: colors.action, fontSize: 12 }} />
               <span style={{ color: colors.action, fontWeight: 600, fontSize: 12 }}>

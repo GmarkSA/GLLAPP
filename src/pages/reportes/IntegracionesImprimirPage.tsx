@@ -58,7 +58,7 @@ function chunk<T>(arr: T[], size: number): T[][] {
 
 const styles = `
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-  body { background: #fff; color: #0a0a0a; font-size: 11px; }
+  body { background: ${colors.surface}; color: ${colors.ink}; font-size: 11px; }
 
   .sheet {
     padding: 28px 32px 40px;
@@ -72,7 +72,7 @@ const styles = `
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    border-bottom: 2px solid #1B3A6B;
+    border-bottom: 2px solid ${colors.ink};
     padding-bottom: 10px;
     margin-bottom: 14px;
     gap: 16px;
@@ -80,43 +80,43 @@ const styles = `
   .doc-header-left { display: flex; align-items: flex-start; gap: 12px; }
   .doc-header-logo { max-height: 52px; max-width: 140px; object-fit: contain; }
   .doc-header-empresa { }
-  .doc-header-empresa .co-name { font-size: 13px; font-weight: 700; color: #1B3A6B; }
-  .doc-header-empresa .co-sub  { font-size: 9px; color: #6b7280; margin-top: 1px; }
+  .doc-header-empresa .co-name { font-size: 13px; font-weight: 700; color: ${colors.ink}; }
+  .doc-header-empresa .co-sub  { font-size: 9px; color: ${colors.muted}; margin-top: 1px; }
 
   .sheet-subheader { margin-bottom: 10px; }
-  .sheet-subheader .acct { font-size: 12px; font-weight: 700; color: #0a0a0a; }
-  .sheet-subheader .acct-sub { font-size: 10px; color: #6b7280; }
+  .sheet-subheader .acct { font-size: 12px; font-weight: 700; color: ${colors.ink}; }
+  .sheet-subheader .acct-sub { font-size: 10px; color: ${colors.muted}; }
 
   .section-title {
     font-size: 10px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.05em; color: #9aa1ab;
-    border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin: 12px 0 6px;
+    letter-spacing: 0.05em; color: ${colors.muted2};
+    border-bottom: 1px solid ${colors.borderStrong}; padding-bottom: 4px; margin: 12px 0 6px;
   }
 
   .kv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
   .kv { }
-  .kv .label { font-size: 9px; color: #9aa1ab; text-transform: uppercase; letter-spacing: 0.04em; }
-  .kv .value { font-size: 12px; font-weight: 700; color: #1B3A6B; margin-top: 1px; }
+  .kv .label { font-size: 9px; color: ${colors.muted2}; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kv .value { font-size: 12px; font-weight: 700; color: ${colors.ink}; margin-top: 1px; }
 
   .hist-row { display: flex; gap: 4px; overflow: hidden; margin-bottom: 10px; }
-  .hist-cell { min-width: 52px; padding: 4px 6px; border: 1px solid #e2e8f0;
+  .hist-cell { min-width: 52px; padding: 4px 6px; border: 1px solid ${colors.borderStrong};
                border-radius: 4px; text-align: center; }
-  .hist-cell .m { font-size: 8px; color: #9aa1ab; font-weight: 700; }
-  .hist-cell .v { font-size: 9px; font-weight: 700; color: #1B3A6B; }
+  .hist-cell .m { font-size: 8px; color: ${colors.muted2}; font-weight: 700; }
+  .hist-cell .v { font-size: 9px; font-weight: 700; color: ${colors.ink}; }
 
   table { width: 100%; border-collapse: collapse; }
-  th { background: #1B3A6B; color: #fff; font-size: 9px; font-weight: 700;
+  th { background: ${colors.ink}; color: ${colors.surface}; font-size: 9px; font-weight: 700;
        text-align: left; padding: 4px 6px; }
-  td { font-size: 10px; padding: 3px 6px; border-bottom: 1px solid #f1f5f9; }
-  tr:nth-child(even) td { background: #f8fafc; }
+  td { font-size: 10px; padding: 3px 6px; border-bottom: 1px solid ${colors.neutralSoft}; }
+  tr:nth-child(even) td { background: ${colors.neutralSoft}; }
   .right { text-align: right; }
-  .total-row td { font-weight: 700; background: #eff6ff; border-top: 1px solid #1B3A6B; }
+  .total-row td { font-weight: 700; background: ${colors.actionSoft}; border-top: 1px solid ${colors.ink}; }
 
   .recon-box {
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;
+    background: ${colors.neutralSoft}; border: 1px solid ${colors.borderStrong}; border-radius: 4px;
     padding: 8px 12px; margin-bottom: 8px;
   }
-  .recon-box .rb-title { font-size: 10px; font-weight: 700; color: #1B3A6B; margin-bottom: 6px; }
+  .recon-box .rb-title { font-size: 10px; font-weight: 700; color: ${colors.ink}; margin-bottom: 6px; }
   .recon-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
   .signature-block {
@@ -126,10 +126,10 @@ const styles = `
     gap: 32px;
   }
   .sig-line {
-    border-top: 1px solid #0a0a0a;
+    border-top: 1px solid ${colors.ink};
     padding-top: 4px;
     font-size: 9px;
-    color: #6b7280;
+    color: ${colors.muted};
     text-align: center;
   }
 
@@ -401,7 +401,7 @@ function Sheet({
               <>
                 {/* Fila única de info banco */}
                 <div className="section-title">Conciliación Bancaria</div>
-                <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', padding: '6px 0 10px', borderBottom: '1px solid #e2e8f0', marginBottom: 8 }}>
+                <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', padding: '6px 0 10px', borderBottom: `1px solid ${colors.borderStrong}`, marginBottom: 8 }}>
                   {[
                     { lbl: 'Banco',         val: b.bankAccount.bankName },
                     { lbl: 'No. Cuenta',    val: b.bankAccount.accountNumber },

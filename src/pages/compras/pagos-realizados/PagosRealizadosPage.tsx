@@ -622,15 +622,15 @@ export default function PagosRealizadosPage() {
       <style>{`
         .row-void td { opacity: 0.45; text-decoration: line-through; }
         .pagos-table .ant-checkbox-inner {
-          border: 2px solid #1faec2 !important;
+          border: 2px solid ${colors.action} !important;
           border-radius: 3px !important;
         }
         .pagos-table .ant-checkbox-checked .ant-checkbox-inner {
-          background-color: #1faec2 !important;
-          border-color: #1faec2 !important;
+          background-color: ${colors.action} !important;
+          border-color: ${colors.action} !important;
         }
         .pagos-table .ant-checkbox:hover .ant-checkbox-inner {
-          border-color: #1faec2 !important;
+          border-color: ${colors.action} !important;
         }
       `}</style>
     </div>

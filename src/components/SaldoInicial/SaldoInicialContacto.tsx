@@ -188,7 +188,7 @@ export default function SaldoInicialContacto({
             {fields.length > 0 && (
               <div style={{
                 display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
-                gap: 12, marginTop: 14, paddingTop: 12, borderTop: '1px dashed #e5e7eb',
+                gap: 12, marginTop: 14, paddingTop: 12, borderTop: `1px dashed ${colors.borderStrong}`,
               }}>
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   Saldo inicial que entra a los libros

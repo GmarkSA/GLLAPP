@@ -429,7 +429,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
             * el movimiento sin saber si generaba póliza ni contra qué cuentas.
             */}
           {polizaPrevista && (
-            <div style={{ background: colors.successSoft, border: '1px solid #b7eb8f', borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
+            <div style={{ background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: colors.success, marginBottom: 6 }}>
                 Póliza que se registrará al confirmar
               </div>

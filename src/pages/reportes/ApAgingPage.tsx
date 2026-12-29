@@ -718,7 +718,7 @@ export default function ApAgingPage() {
           {top5.length > 0 && (
             <div style={{
               marginBottom: 14, padding: '10px 14px',
-              background: colors.dangerSoft, borderRadius: 8, border: '1px solid #fca5a5',
+              background: colors.dangerSoft, borderRadius: 8, border: `1px solid ${colors.danger}`,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                 <FireOutlined style={{ color: colors.danger }} />
@@ -730,7 +730,7 @@ export default function ApAgingPage() {
                 {top5.map(v => (
                   <div key={v.vendorId} style={{
                     background: colors.surface, borderRadius: 6, padding: '8px 10px',
-                    border: '1px solid #fca5a5',
+                    border: `1px solid ${colors.danger}`,
                   }}>
                     <Text strong style={{ fontSize: 11, display: 'block', color: colors.inkSoft, marginBottom: 2 }}>
                       {v.vendorName.length > 24 ? v.vendorName.slice(0, 24) + '…' : v.vendorName}
@@ -755,7 +755,7 @@ export default function ApAgingPage() {
           {totalOverdue > 0 && top5.length === 0 && (
             <div style={{
               padding: '10px 16px', background: colors.dangerSoft, borderRadius: 8,
-              border: '1px solid #fca5a5', marginBottom: 14,
+              border: `1px solid ${colors.danger}`, marginBottom: 14,
               display: 'flex', alignItems: 'center', gap: 10,
             }}>
               <WarningOutlined style={{ color: colors.danger }} />

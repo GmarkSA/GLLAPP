@@ -98,7 +98,7 @@ export default function EstimacionPrintPage() {
         }
         body { font-family: '${tpl.fontFamily}', Arial, sans-serif; background: rgba(10,10,10,0.08); }
         .print-page {
-          background: #fff;
+          background: ${colors.surface};
           max-width: 850px;
           margin: 24px auto;
           padding: 36px 40px;
@@ -106,28 +106,28 @@ export default function EstimacionPrintPage() {
         }
         .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
         .org-name { font-size: 22px; font-weight: 700; color: ${pc}; }
-        .org-sub { font-size: 12px; color: #666; margin-top: 4px; }
+        .org-sub { font-size: 12px; color: ${colors.inkSoft}; margin-top: 4px; }
         .doc-title { text-align: right; }
         .doc-number { font-size: 20px; font-weight: 700; color: ${pc}; font-family: monospace; }
         .status-badge {
           display: inline-block; padding: 2px 10px; border-radius: 20px;
           font-size: 11px; font-weight: 600; margin-top: 6px;
-          background: #e6f4ff; color: #0958d9; border: 1px solid #91caff;
+          background: ${colors.actionSoft}; color: ${colors.actionText}; border: 1px solid ${colors.borderStrong};
         }
         .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
         .info-box { border: 1px solid rgba(10,10,10,0.08); border-radius: 6px; padding: 12px 14px; }
-        .info-label { font-size: 10px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 6px; }
-        .info-value { font-size: 13px; color: #222; font-weight: 500; }
-        .info-sub   { font-size: 11px; color: #666; margin-top: 2px; }
+        .info-label { font-size: 10px; text-transform: uppercase; color: ${colors.muted}; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .info-value { font-size: 13px; color: ${colors.ink}; font-weight: 500; }
+        .info-sub   { font-size: 11px; color: ${colors.inkSoft}; margin-top: 2px; }
         .dates-row  { display: flex; gap: 32px; margin-bottom: 28px; }
         .date-item  { }
         table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
         thead tr { background: ${pc}; }
-        thead th { color: #fff; font-size: 11px; padding: 8px 10px; text-align: left; font-weight: 600; }
+        thead th { color: ${colors.surface}; font-size: 11px; padding: 8px 10px; text-align: left; font-weight: 600; }
         thead th.right { text-align: right; }
         tbody tr { border-bottom: 1px solid rgba(10,10,10,0.08); }
-        tbody tr:nth-child(even) { background: #fafbfc; }
-        tbody td { font-size: 12px; padding: 8px 10px; color: #333; }
+        tbody tr:nth-child(even) { background: ${colors.neutralSoft}; }
+        tbody td { font-size: 12px; padding: 8px 10px; color: ${colors.ink}; }
         tbody td.right { text-align: right; font-family: monospace; }
         tbody td.center { text-align: center; }
         .totals { display: flex; justify-content: flex-end; margin-bottom: 28px; }
@@ -136,21 +136,21 @@ export default function EstimacionPrintPage() {
         .totals-row.total { font-weight: 700; font-size: 15px; color: ${pc};
           border-top: 2px solid ${pc}; padding-top: 8px; margin-top: 4px; }
         .notes-section { border-top: 1px solid rgba(10,10,10,0.08); padding-top: 16px; margin-top: 8px; }
-        .notes-title { font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 6px; }
-        .notes-text  { font-size: 12px; color: #444; white-space: pre-wrap; }
+        .notes-title { font-size: 11px; text-transform: uppercase; color: ${colors.muted}; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .notes-text  { font-size: 12px; color: ${colors.inkSoft}; white-space: pre-wrap; }
         .footer { margin-top: 32px; border-top: 1px solid rgba(10,10,10,0.08); padding-top: 12px;
-          font-size: 10px; color: #aaa; text-align: center; }
+          font-size: 10px; color: ${colors.muted2}; text-align: center; }
         /* La leyenda del régimen se lee: no es pie de página gris de 10px. */
         .leyenda-regimen { margin-top: 28px; padding: 8px 12px; text-align: center;
-          font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #444;
+          font-size: 11px; font-weight: 600; letter-spacing: .02em; color: ${colors.inkSoft};
           border: 1px solid rgba(10,10,10,0.12); border-radius: 4px; }
         .print-btn {
           position: fixed; bottom: 24px; right: 24px; z-index: 999;
-          padding: 10px 22px; background: ${pc}; color: #fff;
+          padding: 10px 22px; background: ${pc}; color: ${colors.surface};
           border: none; border-radius: 6px; font-size: 14px; cursor: pointer;
           box-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
-        .print-btn:hover { background: #2550a0; }
+        .print-btn:hover { background: ${colors.ink}; }
       `}</style>
 
       {/* Manual print button (visible on screen, hidden when printing) */}

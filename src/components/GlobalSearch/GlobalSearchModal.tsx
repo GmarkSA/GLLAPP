@@ -232,7 +232,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
           onClick={onClose}
           style={{
             fontSize: 11, color: colors.muted2,
-            background: colors.neutralSoft, border: '1px solid #e5e7eb',
+            background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`,
             borderRadius: 4, padding: '2px 6px', cursor: 'pointer', flexShrink: 0,
           }}
         >
@@ -296,7 +296,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         ].map(h => (
           <span key={h.key} style={{ fontSize: 11, color: colors.muted2, display: 'flex', gap: 4, alignItems: 'center' }}>
             <kbd style={{
-              background: colors.neutralSoft, border: '1px solid #e5e7eb',
+              background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`,
               borderRadius: 3, padding: '1px 5px', fontSize: 11, fontFamily: 'inherit',
             }}>
               {h.key}

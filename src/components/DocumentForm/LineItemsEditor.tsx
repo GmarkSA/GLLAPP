@@ -281,7 +281,7 @@ const TABLE_COMPONENTS = {
           textTransform: 'uppercase' as const,
           letterSpacing: '0.05em',
           padding:       '10px 12px',
-          borderBottom:  '2px solid #adc6ff',
+          borderBottom:  `2px solid ${colors.borderStrong}`,
           whiteSpace:    'nowrap' as const,
         }}
       />
@@ -889,7 +889,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
   const totals = calcTotals(items)
 
   return (
-    <div style={{ border: '1px solid #e8edf5', borderRadius: 8, overflow: 'hidden' }}>
+    <div style={{ border: `1px solid ${colors.border}`, borderRadius: 8, overflow: 'hidden' }}>
       <Table
         dataSource={items}
         rowKey="_key"
@@ -904,7 +904,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
       {/* ── Agregar fila ───────────────────────────────────────────────── */}
       {!readOnly && (
         <div style={{
-          borderTop: '1px dashed #d6e4ff',
+          borderTop: `1px dashed ${colors.borderStrong}`,
           padding: '10px 16px',
           background: colors.neutralSoft,
         }}>
@@ -924,13 +924,13 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         display:        'flex',
         justifyContent: 'flex-end',
         alignItems:     'stretch',
-        borderTop:      '2px solid #adc6ff',
+        borderTop:      `2px solid ${colors.borderStrong}`,
         background:     colors.neutralSoft,
       }}>
         {/* Subtotal */}
         <div style={{
           padding:      '10px 20px',
-          borderRight:  '1px solid #d6e4ff',
+          borderRight:  `1px solid ${colors.borderStrong}`,
           textAlign:    'right',
           minWidth:     160,
         }}>
@@ -945,7 +945,7 @@ export default function LineItemsEditor({ items, taxes, onChange, readOnly, acco
         {/* IVA total */}
         <div style={{
           padding:      '10px 20px',
-          borderRight:  '1px solid #d6e4ff',
+          borderRight:  `1px solid ${colors.borderStrong}`,
           textAlign:    'right',
           minWidth:     160,
           background:   colors.actionSoft,

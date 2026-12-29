@@ -781,7 +781,7 @@ export default function FacturaProveedorDetallePage() {
               {/* ISR editable: solo aparece si el dato maestro del proveedor tiene tdsEnabled=true */}
               {inlineEdit && (vendorIsrTax !== null || loadingVendorIsr) ? (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13,
-                  background: colors.neutralSoft, borderRadius: 6, padding: '8px 10px', margin: '4px 0', border: '1px dashed #d1d5db' }}>
+                  background: colors.neutralSoft, borderRadius: 6, padding: '8px 10px', margin: '4px 0', border: `1px dashed ${colors.borderStrong}` }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {loadingVendorIsr ? (
                       <Text style={{ fontSize: 11, color: colors.muted2 }}>Verificando configuración ISR...</Text>

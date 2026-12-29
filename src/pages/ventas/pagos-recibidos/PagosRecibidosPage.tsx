@@ -389,7 +389,7 @@ export default function PagosRecibidosPage() {
           >
             <Tooltip title="Configurar columnas">
               <Button size="small" icon={<SettingOutlined />}
-                style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}>
+                style={{ border: colPopover ? `1px solid ${colors.action}` : undefined, color: colPopover ? colors.action : undefined }}>
                 Columnas
               </Button>
             </Tooltip>

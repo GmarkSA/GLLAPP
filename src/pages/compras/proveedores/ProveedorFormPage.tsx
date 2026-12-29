@@ -373,7 +373,7 @@ export default function ProveedorFormPage() {
         <Form form={form} layout="vertical" size="small">
           <div
             style={{
-              background: colors.surface, border: '1px solid #f0f0f0', borderRadius: 10,
+              background: colors.surface, border: `1px solid ${colors.neutralSoft}`, borderRadius: 10,
               overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,.04)',
             }}
           >
@@ -850,7 +850,7 @@ export default function ProveedorFormPage() {
           <div
             style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              padding: '14px 24px', borderTop: '1px solid #f0f0f0', background: colors.neutralSoft,
+              padding: '14px 24px', borderTop: `1px solid ${colors.neutralSoft}`, background: colors.neutralSoft,
             }}
           >
             <Button onClick={handleBack} disabled={tabIndex === 0}>

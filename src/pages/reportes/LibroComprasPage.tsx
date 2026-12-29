@@ -225,7 +225,7 @@ function ResumenIVA({
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
-            <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid #e5e7eb' }}>
+            <tr style={{ background: colors.neutralSoft, borderBottom: `2px solid ${colors.borderStrong}` }}>
               <th style={{ textAlign: 'left',   padding: '8px 12px', fontWeight: 600 }}>Categoría</th>
               <th style={{ textAlign: 'center', padding: '8px 12px', fontWeight: 600, width: 80 }}>Docs.</th>
               <th style={{ textAlign: 'right',  padding: '8px 12px', fontWeight: 600, width: 130 }}>Base (sin IVA)</th>
@@ -277,21 +277,21 @@ function ResumenIVA({
       </div>
 
       {totals.idp > 0 && (
-        <div style={{ marginTop: 10, padding: '8px 12px', background: colors.accentSoft, borderRadius: 6, border: '1px solid #fde68a', fontSize: 12 }}>
+        <div style={{ marginTop: 10, padding: '8px 12px', background: colors.accentSoft, borderRadius: 6, border: `1px solid ${colors.accentSoft}`, fontSize: 12 }}>
           <Text style={{ color: colors.ink }}>
             <strong>IDP Combustibles:</strong> {fmtQ(totals.idp)} — no forma parte de la base IVA
           </Text>
         </div>
       )}
       {totals.turismo > 0 && (
-        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.neutralSoft, borderRadius: 6, border: '1px solid #ddd6fe', fontSize: 12 }}>
+        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.neutralSoft, borderRadius: 6, border: `1px solid ${colors.borderStrong}`, fontSize: 12 }}>
           <Text style={{ color: colors.ink }}>
             <strong>Turismo INGUAT:</strong> {fmtQ(totals.turismo)} — no forma parte de la base IVA
           </Text>
         </div>
       )}
       {(totals.retencionIsr + totals.retencionIva) > 0 && (
-        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.dangerSoft, borderRadius: 6, border: '1px solid #fca5a5', fontSize: 12 }}>
+        <div style={{ marginTop: 8, padding: '8px 12px', background: colors.dangerSoft, borderRadius: 6, border: `1px solid ${colors.danger}`, fontSize: 12 }}>
           <Text style={{ color: colors.danger }}>
             <strong>Retenciones del período:</strong>&nbsp;
             ISR: {fmtQ(totals.retencionIsr)} &nbsp;|&nbsp;

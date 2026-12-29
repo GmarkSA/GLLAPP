@@ -119,7 +119,7 @@ export function CasillasDelFormulario({
                 style={{
                   display: 'grid', gridTemplateColumns: '1fr 230px',
                   alignItems: 'center', gap: '0 10px',
-                  padding: '7px 16px', borderBottom: '1px solid #f8f8f8',
+                  padding: '7px 16px', borderBottom: `1px solid ${colors.neutralSoft}`,
                   background: puestas.length ? colors.surface : colors.neutralSoft,
                 }}
               >

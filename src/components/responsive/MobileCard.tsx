@@ -25,7 +25,7 @@ export default function MobileCard({
       onClick={onClick}
       style={{
         background: colors.surface,
-        border: '1px solid #eceef2',
+        border: `1px solid ${colors.border}`,
         borderRadius: 12,
         padding: '12px 14px',
         boxShadow: '0 1px 3px rgba(10,10,10,0.04)',
@@ -62,7 +62,7 @@ export default function MobileCard({
         )}
       </div>
 
-      {extra && <div style={{ borderTop: '1px solid #f2f4f7', paddingTop: 8 }}>{extra}</div>}
+      {extra && <div style={{ borderTop: `1px solid ${colors.neutralSoft}`, paddingTop: 8 }}>{extra}</div>}
     </div>
   )
 }

@@ -1028,7 +1028,7 @@ export default function ActivoFijoDetallePage() {
                     </Text>
                   </div>
                   {polizaPreview.isr > 0 && (
-                    <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px dashed #c3e5d8', display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <div style={{ marginTop: 6, paddingTop: 6, borderTop: `1px dashed ${colors.successSoft}`, display: 'flex', gap: 8, alignItems: 'center' }}>
                       <Text style={{ fontSize: 11, color: colors.success }}>ISR estimado 10% (Art. 84 LUE):</Text>
                       <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: 12, color: colors.success }}>
                         {Q(polizaPreview.isr)}

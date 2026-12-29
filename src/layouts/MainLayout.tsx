@@ -694,7 +694,7 @@ export default function MainLayout() {
                 <Avatar
                   size={30}
                   style={{
-                    background: 'linear-gradient(135deg, #ff9a30, #ff7f00)',
+                    background: `linear-gradient(135deg, ${colors.accent}, ${colors.accent})`,
                     fontSize: 12, fontWeight: 700,
                   }}
                 >

@@ -131,7 +131,7 @@ export default function FacturaImprimirPage() {
             size: ${cfg.pageSize};
             margin: 0;
           }
-          body  { margin: 0; background: #fff !important; }
+          body  { margin: 0; background: ${colors.surface} !important; }
           .no-print { display: none !important; }
           .print-wrap {
             visibility: visible !important;
@@ -147,11 +147,11 @@ export default function FacturaImprimirPage() {
           font-size: ${cfg.fontSize}px;
           background: ${cfg.isTicket ? colors.surface : 'rgba(10,10,10,0.08)'};
           margin: 0; padding: 0;
-          color: #000;
+          color: ${colors.ink};
         }
 
         .print-wrap {
-          background: #fff;
+          background: ${colors.surface};
           max-width: ${cfg.isTicket ? '90mm' : '860px'};
           margin: ${cfg.isTicket ? '0 auto' : '20px auto'};
           padding: ${cfg.isTicket ? '6mm 5mm' : '32px 36px'};
@@ -160,13 +160,13 @@ export default function FacturaImprimirPage() {
 
         .hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: ${cfg.isTicket ? '8px' : '24px'}; }
         .hdr-left .co-name { font-size: ${cfg.fontSize + (cfg.isTicket ? 2 : 5)}px; font-weight: 700; color: ${pc}; }
-        .hdr-left .co-sub  { font-size: ${cfg.fontSize - 1}px; color: #555; margin-top: 2px; }
+        .hdr-left .co-sub  { font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; margin-top: 2px; }
         .hdr-right { text-align: ${cfg.isTicket ? 'center' : 'right'}; ${cfg.isTicket ? 'width:100%;' : ''} }
-        .doc-type  { font-size: ${cfg.fontSize - 1}px; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+        .doc-type  { font-size: ${cfg.fontSize - 1}px; color: ${colors.muted}; text-transform: uppercase; letter-spacing: .05em; }
         .doc-num   { font-size: ${cfg.fontSize + (cfg.isTicket ? 1 : 4)}px; font-weight: 700; color: ${pc}; margin-top: 2px; }
-        .doc-dates { font-size: ${cfg.fontSize - 1}px; color: #555; margin-top: 4px; line-height: 1.6; }
+        .doc-dates { font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; margin-top: 4px; line-height: 1.6; }
 
-        .divider       { border: none; border-top: 1px solid #ccc; margin: ${cfg.isTicket ? '6px 0' : '16px 0'}; }
+        .divider       { border: none; border-top: 1px solid ${colors.muted2}; margin: ${cfg.isTicket ? '6px 0' : '16px 0'}; }
         .divider-thick { border: none; border-top: 2px solid ${pc}; margin: ${cfg.isTicket ? '6px 0' : '16px 0'}; }
 
         .info-grid {
@@ -177,29 +177,29 @@ export default function FacturaImprimirPage() {
         }
         .info-box { border: 1px solid rgba(10,10,10,0.08); border-radius: 5px; padding: 10px 12px; margin-bottom: ${cfg.isTicket ? '6px' : '0'}; }
         .info-box.fel { border-color: ${pc}55; background: ${pc}12; }
-        .info-lbl { font-size: ${cfg.fontSize - 2}px; text-transform: uppercase; color: #6b7280; letter-spacing: .05em; margin-bottom: 4px; font-weight: 600; }
+        .info-lbl { font-size: ${cfg.fontSize - 2}px; text-transform: uppercase; color: ${colors.muted}; letter-spacing: .05em; margin-bottom: 4px; font-weight: 600; }
         .info-val { font-size: ${cfg.fontSize}px; font-weight: 500; }
-        .info-sub { font-size: ${cfg.fontSize - 2}px; color: #666; margin-top: 2px; word-break: break-all; }
+        .info-sub { font-size: ${cfg.fontSize - 2}px; color: ${colors.inkSoft}; margin-top: 2px; word-break: break-all; }
 
         table  { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
         thead tr { background: ${pc}; }
         thead th {
-          color: #fff; font-size: ${cfg.fontSize - 1}px;
+          color: ${colors.surface}; font-size: ${cfg.fontSize - 1}px;
           padding: ${cfg.isTicket ? '4px 4px' : '7px 10px'};
           text-align: left; font-weight: 600; white-space: nowrap;
         }
         thead th.r { text-align: right; }
         tbody tr { border-bottom: 1px solid rgba(10,10,10,0.08); }
-        tbody tr:nth-child(even) { background: #fafbfc; }
+        tbody tr:nth-child(even) { background: ${colors.neutralSoft}; }
         tbody td {
           font-size: ${cfg.isTicket ? cfg.fontSize - 1 : cfg.fontSize}px;
           padding: ${cfg.isTicket ? '4px 4px' : '7px 10px'};
-          color: #222; vertical-align: top;
+          color: ${colors.ink}; vertical-align: top;
         }
         tbody td.r { text-align: right; }
         tbody td.c { text-align: center; }
         .td-desc    { font-weight: 500; }
-        .td-subdesc { font-size: ${cfg.fontSize - 2}px; color: #777; margin-top: 2px; }
+        .td-subdesc { font-size: ${cfg.fontSize - 2}px; color: ${colors.muted}; margin-top: 2px; }
 
         .totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 20px; }
         .totals-box  { width: ${cfg.isTicket ? '100%' : '260px'}; }
@@ -207,28 +207,28 @@ export default function FacturaImprimirPage() {
         .tot-row.iva { color: ${pc}; font-weight: 500; }
         .tot-row.grand {
           font-weight: 700; font-size: ${cfg.fontSize + (cfg.isTicket ? 4 : 3)}px;
-          color: #fff; background: ${pc};
+          color: ${colors.surface}; background: ${pc};
           border-radius: 5px; padding: 8px 12px; margin-top: 6px;
         }
 
         .section { border-top: 1px solid rgba(10,10,10,0.08); padding-top: 14px; margin-top: 6px; }
-        .section-title { font-size: ${cfg.fontSize - 2}px; text-transform: uppercase; color: #6b7280; letter-spacing: .05em; margin-bottom: 5px; font-weight: 600; }
-        .section-body  { font-size: ${cfg.fontSize - 1}px; color: #444; white-space: pre-wrap; line-height: 1.5; }
+        .section-title { font-size: ${cfg.fontSize - 2}px; text-transform: uppercase; color: ${colors.muted}; letter-spacing: .05em; margin-bottom: 5px; font-weight: 600; }
+        .section-body  { font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; white-space: pre-wrap; line-height: 1.5; }
 
         .footer {
           margin-top: 20px; border-top: 1px solid rgba(10,10,10,0.08); padding-top: 10px;
-          font-size: ${cfg.fontSize - 2}px; color: #aaa;
+          font-size: ${cfg.fontSize - 2}px; color: ${colors.muted2};
           display: flex; justify-content: space-between;
           ${cfg.isTicket ? 'text-align:center; display:block;' : ''}
         }
 
         .print-btn {
           position: fixed; bottom: 24px; right: 24px; z-index: 999;
-          padding: 10px 22px; background: ${pc}; color: #fff;
+          padding: 10px 22px; background: ${pc}; color: ${colors.surface};
           border: none; border-radius: 6px; font-size: 14px; cursor: pointer;
           box-shadow: 0 2px 8px rgba(0,0,0,.3); display: flex; align-items: center; gap: 8px;
         }
-        .print-btn:hover { background: #2550a0; }
+        .print-btn:hover { background: ${colors.ink}; }
       `}</style>
 
       <button className="print-btn no-print" onClick={() => window.print()}>

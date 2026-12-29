@@ -252,7 +252,7 @@ export default function ChequePrintPage() {
           position: absolute;
           font-size: ${fieldSize};
           font-weight: ${isMatrix ? '400' : '600'};
-          color: #000;
+          color: ${colors.ink};
           white-space: nowrap;
           letter-spacing: ${isMatrix ? '0.05em' : '0.03em'};
           ${isMatrix ? 'text-shadow: none; -webkit-print-color-adjust: exact;' : ''}
@@ -264,7 +264,7 @@ export default function ChequePrintPage() {
           line-height: ${isMatrix ? '1.2' : '1.3'};
         }
         .field-firma-line {
-          border-bottom: 1px solid #000;
+          border-bottom: 1px solid ${colors.ink};
           width: 100%;
           margin-top: 10px;
         }
@@ -272,14 +272,14 @@ export default function ChequePrintPage() {
           font-size: 7pt;
           font-weight: ${isMatrix ? '400' : '800'};
           letter-spacing: 0.1em;
-          border: ${isMatrix ? '1px solid #000' : '1.5px solid #000'};
+          border: ${isMatrix ? `1px solid ${colors.ink}` : `1.5px solid ${colors.ink}`};
           padding: 2px 6px;
           border-radius: ${isMatrix ? '0' : '3px'};
           white-space: nowrap;
         }
         .screen-controls {
           padding: 16px;
-          background: #1faec2;
+          background: ${colors.action};
           color: white;
           display: flex;
           gap: 12px;
@@ -292,7 +292,7 @@ export default function ChequePrintPage() {
           border: none;
           border-radius: 4px;
           background: white;
-          color: #1faec2;
+          color: ${colors.action};
           font-weight: 600;
         }
         .screen-controls .printer-badge {
@@ -302,7 +302,7 @@ export default function ChequePrintPage() {
           font-size: 12px;
         }
         .check-preview {
-          border: 2px dashed #ccc;
+          border: 2px dashed ${colors.muted2};
           margin: 16px;
           display: inline-block;
         }

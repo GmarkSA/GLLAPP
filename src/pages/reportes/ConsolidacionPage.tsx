@@ -138,7 +138,7 @@ function TablaConsolidada({ data, companyNames }: { data: ResultadoConsolidado; 
       onRow={(r: any) => ({
         style: {
           background: r._kind === 'hdr' ? colors.neutralSoft : r._kind === 'sub' ? colors.neutralSoft : undefined,
-          borderTop: r._kind === 'sub' ? '1px solid #e5e7eb' : undefined,
+          borderTop: r._kind === 'sub' ? `1px solid ${colors.borderStrong}` : undefined,
         },
       })}
     />
@@ -609,7 +609,7 @@ function PanelFlujoCaja({ data, companyNames }: { data: FlujoCaja; companyNames:
       onRow={(r: any) => ({
         style: {
           background: r._kind === 'hdr' ? colors.neutralSoft : r._kind === 'grand' ? colors.actionSoft : r._kind === 'sub' ? colors.neutralSoft : undefined,
-          borderTop: r._kind === 'sub' || r._kind === 'grand' ? '1px solid #e5e7eb' : undefined,
+          borderTop: r._kind === 'sub' || r._kind === 'grand' ? `1px solid ${colors.borderStrong}` : undefined,
           fontWeight: r._kind === 'grand' ? 700 : undefined,
         },
       })}
@@ -660,7 +660,7 @@ function PanelMovimientoCapital({ data, companyNames }: { data: MovimientoCapita
         onRow={(r: any) => ({
           style: {
             background: r.kind === 'grand' ? colors.actionSoft : undefined,
-            borderTop: r.kind === 'grand' ? '2px solid #1B3A6B' : undefined,
+            borderTop: r.kind === 'grand' ? `2px solid ${colors.ink}` : undefined,
           },
         })}
       />

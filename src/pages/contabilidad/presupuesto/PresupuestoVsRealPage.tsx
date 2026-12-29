@@ -151,7 +151,7 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
                     <Tooltip title={`${fmtQ(r.varianza)}`}>
                       <div style={{
                         width: `${halfW * 2}%`, height: 14,
-                        background: 'linear-gradient(to left, #e5484d, #e5484d)',
+                        background: `linear-gradient(to left, ${colors.danger}, ${colors.danger})`,
                         borderRadius: '4px 0 0 4px',
                         transition: 'width 0.5s ease',
                         cursor: 'default',
@@ -172,7 +172,7 @@ function TopVariacionesPanel({ items }: { items: BudgetVsReal['topVariaciones'] 
                     <Tooltip title={`+${fmtQ(r.varianza)}`}>
                       <div style={{
                         width: `${halfW * 2}%`, height: 14,
-                        background: 'linear-gradient(to right, #2ea172, #2ea172)',
+                        background: `linear-gradient(to right, ${colors.success}, ${colors.success})`,
                         borderRadius: '0 4px 4px 0',
                         transition: 'width 0.5s ease',
                         cursor: 'default',
@@ -600,7 +600,7 @@ export default function PresupuestoVsRealPage() {
                     )}
                     <td style={{ ...stickyLeftSub, textAlign: 'center', fontSize: 9, fontWeight: 700,
                       color: isVar ? (favTotal ? green : red) : isReal ? colors.ink : gray,
-                      background: bg, borderRight: '1px solid #e0e0e0', padding: '3px 2px' }}>
+                      background: bg, borderRight: `1px solid ${colors.muted2}`, padding: '3px 2px' }}>
                       {sub === 'pres' ? 'Pres.' : sub === 'real' ? 'Real' : 'Var.'}
                     </td>
                     {periodTotals.map((pt, i) => {

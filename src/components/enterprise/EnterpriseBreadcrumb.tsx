@@ -86,7 +86,7 @@ export default function EnterpriseBreadcrumb() {
   if (items.length <= 1) return null
 
   return (
-    <div style={{ padding: '4px 24px 0', borderBottom: '1px solid #fafbfc' }}>
+    <div style={{ padding: '4px 24px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
       <Breadcrumb items={items} separator="›" style={{ fontSize: 11 }} />
     </div>
   )

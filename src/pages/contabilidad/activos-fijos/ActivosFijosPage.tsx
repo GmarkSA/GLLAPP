@@ -780,7 +780,7 @@ export default function ActivosFijosPage() {
         )}
 
         {deprecTasks.length > 0 && !deprecRunning && deprecTasks.some(t => t.status === 'ok' || t.status === 'error') && (
-          <div style={{ marginTop: 12, padding: '8px 12px', background: colors.successSoft, border: '1px solid #b7eb8f', borderRadius: 6 }}>
+          <div style={{ marginTop: 12, padding: '8px 12px', background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 6 }}>
             <Text style={{ fontSize: 12 }}>
               <strong style={{ color: colors.success }}>{deprecTasks.filter(t => t.status === 'ok').reduce((s, t) => s + (t.procesados ?? 0), 0)}</strong> activos depreciados en total ·{' '}
               <strong>{deprecTasks.filter(t => t.status === 'ok').reduce((s, t) => s + (t.omitidos ?? 0), 0)}</strong> omisiones ·{' '}
