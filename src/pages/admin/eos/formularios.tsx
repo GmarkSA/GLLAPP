@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { DatePicker, Form, Input, Radio, Select, Typography, message } from 'antd'
+import { DatePicker, Form, Input, InputNumber, Radio, Select, Typography, message } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import {
-  opsEosApi, type ClientesEos, type Issue, type PersonaEos, type PlazoIssue, type Prioridad, type Rock, type Todo,
+  opsEosApi, type ClientesEos, type Issue, type Medible, type PersonaEos, type PlazoIssue, type Prioridad, type ReglaMedible,
+  type Rock, type Todo, type UnidadMedible,
 } from '../../../api/opsEos'
 import { mensajeDeError } from '../../../components/ui'
 import { CampoCliente, OPCIONES_PRIORIDAD, SelectorResponsables, clienteParaGuardar } from './comunes'
 import { PanelEos } from './PanelEos'
+import { REGLAS, UNIDADES } from './scorecard'
+import { nombrePersona } from './planImport'
 
 const { Paragraph, Text } = Typography
 
@@ -365,6 +368,86 @@ export function PanelResolverIssue({ issue, personas, onCerrar, onResuelto }: {
           </Form.Item>
           <Form.Item name="todoFecha" label="Fecha de vencimiento">
             <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
+          </Form.Item>
+        </div>
+      </Form>
+    </PanelEos>
+  )
+}
+
+// ── Medible del Scorecard ────────────────────────────────────────────────────
+
+interface FormMedible {
+  titulo: string
+  descripcion?: string
+  responsable?: string | null
+  unidad: UnidadMedible
+  regla: ReglaMedible
+  meta: number
+}
+
+export function FormularioMedible({ abierto, inicial, personas, onCerrar, onGuardado }: {
+  abierto: Abierto<Medible>
+  inicial?: Partial<{ responsable: string }>
+  personas: PersonaEos[]
+  onCerrar: () => void
+  onGuardado: (m: Medible) => void
+}) {
+  const [form] = Form.useForm<FormMedible>()
+  const [guardando, setGuardando] = useState(false)
+
+  useEffect(() => {
+    if (abierto === null) return
+    form.setFieldsValue(abierto === 'nuevo'
+      ? { titulo: '', descripcion: '', responsable: inicial?.responsable ?? null, unidad: 'numero', regla: 'mayor_igual', meta: undefined }
+      : {
+          titulo: abierto.titulo, descripcion: abierto.descripcion ?? '', responsable: abierto.responsable,
+          unidad: abierto.unidad, regla: abierto.regla, meta: abierto.meta,
+        })
+  }, [abierto, inicial, form])
+
+  const guardar = async () => {
+    const v = await form.validateFields()
+    const datos = { ...v, descripcion: v.descripcion ?? '', responsable: v.responsable ?? null }
+    setGuardando(true)
+    try {
+      const m = abierto === 'nuevo' ? await opsEosApi.medibles.crear(datos) : await opsEosApi.medibles.editar((abierto as Medible).id, datos)
+      message.success('Medible guardado')
+      onGuardado(m)
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo guardar el medible'))
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <PanelEos abierto={abierto !== null} titulo={abierto === 'nuevo' ? 'Nuevo medible' : 'Editar medible'} onCerrar={onCerrar} onGuardar={() => void guardar()} guardando={guardando}>
+      <Form form={form} layout="vertical" size="small" preserve={false} onFinish={() => void guardar()}>
+        <Form.Item name="titulo" label="Medible" rules={[{ required: true, whitespace: true, message: 'Escribe el medible' }]}>
+          <Input maxLength={200} placeholder="Un número de la semana, como «Facturas emitidas»" autoFocus />
+        </Form.Item>
+        <Form.Item name="descripcion" label="Cómo se cuenta">
+          <Input.TextArea rows={3} maxLength={2000} placeholder="De dónde sale el número y qué entra en él" />
+        </Form.Item>
+        <Form.Item name="responsable" label="Responsable" extra="Quien trae el número cada semana.">
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="Elige una persona"
+            options={personas.filter(p => p.enEquipo).map(p => ({ value: p.id, label: nombrePersona(p) }))}
+          />
+        </Form.Item>
+        <Form.Item name="unidad" label="Unidad">
+          <Radio.Group options={UNIDADES} optionType="button" />
+        </Form.Item>
+        <div style={dosColumnas}>
+          <Form.Item name="regla" label="Va bien cuando es">
+            <Select options={REGLAS.map(r => ({ value: r.value, label: r.label }))} />
+          </Form.Item>
+          <Form.Item name="meta" label="Meta" rules={[{ required: true, message: 'Escribe la meta' }]}>
+            <InputNumber style={{ width: '100%' }} decimalSeparator="." />
           </Form.Item>
         </div>
       </Form>
