@@ -13,6 +13,7 @@ import {
   type LibroMayorMovement, type LibroMayorData,
 } from '../../api/reportes'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
 
 const { Text, Title } = Typography
 
@@ -37,7 +38,7 @@ const ANIOS = Array.from({ length: 6 }, (_, i) => ({ value: CUR_YEAR - i, label:
 
 const fmtQ     = (n: number) => n === 0 ? '—' : `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 const fmtQFull = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
-const balColor = (n: number) => n >= 0 ? '#374151' : '#e5484d'
+const balColor = (n: number) => n >= 0 ? colors.inkSoft : colors.danger
 
 export default function LibroMayorPage() {
   const navigate = useNavigate()
@@ -86,7 +87,7 @@ export default function LibroMayorPage() {
     {
       title: 'Código', width: 110,
       render: (_: any, d: LibroMayorData) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#1faec2' }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.action }}>
           {d.account.code}
         </Text>
       ),
@@ -114,7 +115,7 @@ export default function LibroMayorPage() {
     {
       title: 'Débito', width: 150, align: 'right' as const,
       render: (_: any, d: LibroMayorData) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: d.totalDebit > 0 ? '#1faec2' : '#bbb' }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: d.totalDebit > 0 ? colors.action : colors.muted2 }}>
           {fmtQ(d.totalDebit)}
         </Text>
       ),
@@ -122,7 +123,7 @@ export default function LibroMayorPage() {
     {
       title: 'Crédito', width: 150, align: 'right' as const,
       render: (_: any, d: LibroMayorData) => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: d.totalCredit > 0 ? '#2ea172' : '#bbb' }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: d.totalCredit > 0 ? colors.success : colors.muted2 }}>
           {fmtQ(d.totalCredit)}
         </Text>
       ),
@@ -161,7 +162,7 @@ export default function LibroMayorPage() {
         if (row._type === 'acct-header') {
           return (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Text strong style={{ fontSize: 12, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>
+              <Text strong style={{ fontSize: 12, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>
                 {row.d.account.code}
               </Text>
               <Text strong style={{ fontSize: 13 }}>{row.d.account.name}</Text>
@@ -177,7 +178,7 @@ export default function LibroMayorPage() {
           )
         }
         if (row._type === 'closing') {
-          return <Text strong style={{ fontSize: 11, color: '#374151' }}>Totales del período</Text>
+          return <Text strong style={{ fontSize: 11, color: colors.inkSoft }}>Totales del período</Text>
         }
         return (
           <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>
@@ -214,7 +215,7 @@ export default function LibroMayorPage() {
         if (row._type !== 'movement') return null
         return (
           <Space size={4}>
-            <Text style={{ fontSize: 11, color: '#1faec2', fontVariantNumeric: 'tabular-nums' }}>
+            <Text style={{ fontSize: 11, color: colors.action, fontVariantNumeric: 'tabular-nums' }}>
               {row.mov.entryNumber}
             </Text>
             {row.mov.reference && (
@@ -235,7 +236,7 @@ export default function LibroMayorPage() {
         const v = row._type === 'closing' ? row.d.totalDebit : row.mov.debit
         return (
           <Text strong={row._type === 'closing'}
-            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#1faec2' : '#bbb' }}>
+            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.action : colors.muted2 }}>
             {fmtQ(v)}
           </Text>
         )
@@ -252,7 +253,7 @@ export default function LibroMayorPage() {
         const v = row._type === 'closing' ? row.d.totalCredit : row.mov.credit
         return (
           <Text strong={row._type === 'closing'}
-            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? '#2ea172' : '#bbb' }}>
+            style={{ fontVariantNumeric: 'tabular-nums', color: v > 0 ? colors.success : colors.muted2 }}>
             {fmtQ(v)}
           </Text>
         )
@@ -299,14 +300,14 @@ export default function LibroMayorPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <BookOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <BookOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Libro Mayor</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Libro Mayor</Title>
             <Text type="secondary">Movimientos por cuenta contable en el período</Text>
           </div>
         </div>
         <Space>
-          <Text style={{ fontSize: 12, color: '#555' }}>Folio:</Text>
+          <Text style={{ fontSize: 12, color: colors.inkSoft }}>Folio:</Text>
           <InputNumber
             min={1}
             value={folio}
@@ -374,20 +375,20 @@ export default function LibroMayorPage() {
               Actualizar
             </Button>
           </Space>
-          <Space split={<span style={{ color: '#e2e8f0' }}>|</span>} size={16}>
+          <Space split={<span style={{ color: colors.borderStrong }}>|</span>} size={16}>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Cuentas </Text>
-              <Text strong style={{ fontSize: 13, color: '#374151' }}>{filteredData.length}</Text>
+              <Text strong style={{ fontSize: 13, color: colors.inkSoft }}>{filteredData.length}</Text>
             </span>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Debe </Text>
-              <Text strong style={{ fontSize: 13, color: '#1faec2' }}>
+              <Text strong style={{ fontSize: 13, color: colors.action }}>
                 Q {totalDebit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </span>
             <span>
               <Text type="secondary" style={{ fontSize: 11 }}>Haber </Text>
-              <Text strong style={{ fontSize: 13, color: '#2ea172' }}>
+              <Text strong style={{ fontSize: 13, color: colors.success }}>
                 Q {totalCredit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
               </Text>
             </span>
@@ -411,7 +412,7 @@ export default function LibroMayorPage() {
             pagination={false}
             scroll={{ x: 900, y: 'calc(100vh - 350px)' }}
             summary={() => filteredData.length === 0 ? null : (
-              <Table.Summary.Row style={{ background: '#f8fafc', fontWeight: 600 }}>
+              <Table.Summary.Row style={{ background: colors.neutralSoft, fontWeight: 600 }}>
                 <Table.Summary.Cell index={0} colSpan={3}>
                   <Text strong>Total General</Text>
                 </Table.Summary.Cell>
@@ -419,12 +420,12 @@ export default function LibroMayorPage() {
                   <Text type="secondary" style={{ fontSize: 11 }}>—</Text>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={4} align="right">
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>
                     Q {totalDebit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                   </Text>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={5} align="right">
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#2ea172' }}>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.success }}>
                     Q {totalCredit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}
                   </Text>
                 </Table.Summary.Cell>

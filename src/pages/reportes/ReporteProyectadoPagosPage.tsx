@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  Card, Table, Typography, Tag, Space, Button, Row, Col,
+  Card, Table, Typography, Space, Button, Row, Col,
   Statistic, Tooltip, DatePicker, Badge,
 } from 'antd'
 import {
@@ -15,6 +15,8 @@ import {
   type CashFlowProjection, type CashFlowBucketItem,
 } from '../../api/pagosRealizados'
 import MontoDual from '../../components/Moneda/MontoDual'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -24,12 +26,12 @@ const fmtQ = (n: number) =>
 const BUCKET_ORDER = ['overdue', 'd7', 'd15', 'd30', 'd60', 'd90plus']
 
 const BUCKET_STYLE: Record<string, { color: string; badgeColor: string; bg: string }> = {
-  overdue:  { color: '#e5484d', badgeColor: '#e5484d',    bg: '#fdecec' },
-  d7:       { color: '#ff7f00', badgeColor: '#ff7f00', bg: '#fff2e5' },
-  d15:      { color: '#b35900', badgeColor: '#ff7f00',   bg: '#fff2e5' },
-  d30:      { color: '#1faec2', badgeColor: '#1faec2',   bg: '#e6fafd' },
-  d60:      { color: '#2ea172', badgeColor: '#2ea172',  bg: '#e8f5ef' },
-  d90plus:  { color: '#555',    badgeColor: 'default', bg: '#fafbfc' },
+  overdue:  { color: colors.danger, badgeColor: colors.danger,    bg: colors.dangerSoft },
+  d7:       { color: colors.accent, badgeColor: colors.accent, bg: colors.accentSoft },
+  d15:      { color: colors.ink, badgeColor: colors.accent,   bg: colors.accentSoft },
+  d30:      { color: colors.action, badgeColor: colors.action,   bg: colors.actionSoft },
+  d60:      { color: colors.success, badgeColor: colors.success,  bg: colors.successSoft },
+  d90plus:  { color: colors.inkSoft,    badgeColor: 'default', bg: colors.neutralSoft },
 }
 
 export default function ReporteProyectadoPagosPage() {
@@ -62,7 +64,7 @@ export default function ReporteProyectadoPagosPage() {
     },
     {
       title: 'Factura', dataIndex: 'invoiceNumber', width: 145,
-      render: (v) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>,
+      render: (v) => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>,
     },
     {
       title: 'F. Factura', dataIndex: 'invoiceDate', width: 105,
@@ -76,17 +78,17 @@ export default function ReporteProyectadoPagosPage() {
         const label = d < 0
           ? `Vencida (${Math.abs(d)}d)`
           : d === 0 ? 'Hoy' : `En ${d}d`
-        const color = d < 0 ? '#e5484d' : d <= 7 ? '#ff7f00' : '#1faec2'
+        const color = d < 0 ? colors.danger : d <= 7 ? colors.accent : colors.action
         return (
           <Tooltip title={dayjs(v).format('DD/MM/YYYY')}>
-            <Tag color={color} style={{ fontSize: 11 }}>{label}</Tag>
+            <Etiqueta color={color} style={{ fontSize: 11 }}>{label}</Etiqueta>
           </Tooltip>
         )
       },
     },
     {
       title: 'Moneda', dataIndex: 'currency', width: 75, align: 'center',
-      render: (v) => v !== 'GTQ' ? <Tag color="#6b7280">{v}</Tag> : null,
+      render: (v) => v !== 'GTQ' ? <Etiqueta color={colors.muted}>{v}</Etiqueta> : null,
     },
     {
       /**
@@ -98,7 +100,7 @@ export default function ReporteProyectadoPagosPage() {
       title: 'Saldo', dataIndex: 'balance', width: 150, align: 'right',
       render: (_, r) => (
         <MontoDual monto={r.balance} currency={r.currency} exchangeRate={r.exchangeRate}
-                   fuerte color="#1faec2" />
+                   fuerte color={colors.action} />
       ),
     },
     {
@@ -130,9 +132,9 @@ export default function ReporteProyectadoPagosPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <CalendarOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <CalendarOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Reporte Proyectado de Pagos</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Reporte Proyectado de Pagos</Title>
             <Text type="secondary">Flujo de caja por vencimientos CxP</Text>
           </div>
         </div>
@@ -154,11 +156,11 @@ export default function ReporteProyectadoPagosPage() {
       {/* KPIs semáforo */}
       <Row gutter={12} style={{ marginBottom: 16 }}>
         {[
-          { key: 'overdue', label: 'Vencidas',        value: overdueTotal, color: '#e5484d', icon: <WarningOutlined /> },
-          { key: 'd7',      label: 'Vence en 7 días', value: d7Total,      color: '#ff7f00', icon: <DollarOutlined /> },
-          { key: 'd15',     label: 'Vence en 15 días', value: d15Total,    color: '#ad6800', icon: <DollarOutlined /> },
-          { key: 'd30',     label: 'Vence en 30 días', value: d30Total,    color: '#1faec2', icon: <DollarOutlined /> },
-          { key: 'total',   label: 'Total CxP pendiente', value: data?.grandTotal ?? 0, color: '#555', icon: <DollarOutlined /> },
+          { key: 'overdue', label: 'Vencidas',        value: overdueTotal, color: colors.danger, icon: <WarningOutlined /> },
+          { key: 'd7',      label: 'Vence en 7 días', value: d7Total,      color: colors.accent, icon: <DollarOutlined /> },
+          { key: 'd15',     label: 'Vence en 15 días', value: d15Total,    color: colors.accent, icon: <DollarOutlined /> },
+          { key: 'd30',     label: 'Vence en 30 días', value: d30Total,    color: colors.action, icon: <DollarOutlined /> },
+          { key: 'total',   label: 'Total CxP pendiente', value: data?.grandTotal ?? 0, color: colors.inkSoft, icon: <DollarOutlined /> },
         ].map(kpi => (
           <Col span={4} key={kpi.key} style={{ minWidth: 160 }}>
             <Card
@@ -259,13 +261,13 @@ export default function ReporteProyectadoPagosPage() {
       {data && data.grandTotal > 0 && (
         <Card
           bordered={false}
-          style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', background: '#fafbfc' }}
+          style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', background: colors.neutralSoft }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text strong style={{ fontSize: 14 }}>
               Total CxP pendiente al {refDate.format('DD/MM/YYYY')} — {data.total} factura{data.total !== 1 ? 's' : ''}
             </Text>
-            <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 20, color: '#1faec2' }}>
+            <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 20, color: colors.action }}>
               {fmtQ(data.grandTotal)}
             </Text>
           </div>

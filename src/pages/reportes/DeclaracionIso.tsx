@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import {
-  Card, Select, Button, Space, Tag, Typography,
+  Card, Select, Button, Space, Typography,
   InputNumber, Tooltip, message, Spin, Alert,
 } from 'antd'
 import {
@@ -15,6 +15,8 @@ import {
   getDeclaracionesIso, generarBorradorIso, generarPolizaBorradorIso,
   marcarIsoPresentada, actualizarDeclaracionIso, sincronizarEstadoIso,
 } from '../../api/reportes'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -29,14 +31,14 @@ const { Option } = Select
 const BD    = '1px solid #d0d5dd'
 const CELL: CSSProperties = { padding: '4px 10px', borderBottom: BD, fontSize: 12, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 150, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
-const SEC:  CSSProperties = { padding: '5px 10px', background: '#1B3A6B', color: '#fff', fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD, textAlign: 'center' }
-const SUB:  CSSProperties = { ...CELL, background: '#eef2fb', fontWeight: 700 }
-const SNUM: CSSProperties = { ...NUM,  background: '#eef2fb', fontWeight: 700 }
-const ECELL:CSSProperties = { ...CELL, background: '#fffbe6' }
-const ENUM: CSSProperties = { ...NUM,  background: '#fffbe6' }
-const PCELL:CSSProperties = { ...CELL, background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const PNUM: CSSProperties = { ...NUM,  background: '#fff1f0', fontWeight: 700, color: '#b91c1c' }
-const GANA: CSSProperties = { ...NUM,  background: '#f0fdf4', fontWeight: 700, color: '#16a34a' }
+const SEC:  CSSProperties = { padding: '5px 10px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD, textAlign: 'center' }
+const SUB:  CSSProperties = { ...CELL, background: colors.neutralSoft, fontWeight: 700 }
+const SNUM: CSSProperties = { ...NUM,  background: colors.neutralSoft, fontWeight: 700 }
+const ECELL:CSSProperties = { ...CELL, background: colors.accentSoft }
+const ENUM: CSSProperties = { ...NUM,  background: colors.accentSoft }
+const PCELL:CSSProperties = { ...CELL, background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const PNUM: CSSProperties = { ...NUM,  background: colors.dangerSoft, fontWeight: 700, color: colors.danger }
+const GANA: CSSProperties = { ...NUM,  background: colors.successSoft, fontWeight: 700, color: colors.success }
 
 const STATUS_TAG: Record<string, { color: string; label: string }> = {
   borrador:        { color: 'default', label: 'Borrador' },
@@ -166,7 +168,7 @@ export default function DeclaracionIsoPage() {
       await cargarLista(); seleccionar(d)
       message.success(`Borrador del ISO ${trimestre}T/${anio} calculado con el cierre de ${d.anioBase}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo calcular el borrador', 8)
+      message.error(mensajeDeError(e, 'No se pudo calcular el borrador'), 8)
     } finally { setActing(false) }
   }
 
@@ -184,7 +186,7 @@ export default function DeclaracionIsoPage() {
       await cargarLista(); seleccionar(d); setEditing(false)
       message.success('Declaración actualizada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo guardar', 8)
+      message.error(mensajeDeError(e, 'No se pudo guardar'), 8)
     } finally { setActing(false) }
   }
 
@@ -196,7 +198,7 @@ export default function DeclaracionIsoPage() {
       await cargarLista(); seleccionar(d)
       message.success('Póliza borrador generada — Dr ISO por acreditar / Cr ISO por pagar')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo generar la póliza', 10)
+      message.error(mensajeDeError(e, 'No se pudo generar la póliza'), 10)
     } finally { setActing(false) }
   }
 
@@ -216,21 +218,21 @@ export default function DeclaracionIsoPage() {
       await cargarLista(); seleccionar(d)
       message.success('Declaración marcada como presentada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error')
+      message.error(mensajeDeError(e, 'No se pudo completar la acción'))
     } finally { setActing(false) }
   }
 
   const cancelarEdicion = () => { if (selected) syncEdit(selected); setEditing(false) }
 
   const ganaActivo = selected?.baseAplicada === 'activo_neto'
-  const marca = editing ? <span style={{ color: '#d48806', fontSize: 10, marginLeft: 4 }}>✎</span> : null
+  const marca = editing ? <span style={{ color: colors.accent, fontSize: 10, marginLeft: 4 }}>✎</span> : null
 
   return (
     <div style={{ maxWidth: 1060, margin: '0 auto', padding: '0 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <Button icon={<ArrowLeftOutlined />} size="small" onClick={() => navigate('/reportes')} />
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Impuesto de Solidaridad — SAT-1608</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Impuesto de Solidaridad — SAT-1608</Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
             Trimestral. La base sale del cierre del año anterior; se paga dentro del mes siguiente al trimestre.
           </Text>
@@ -250,7 +252,7 @@ export default function DeclaracionIsoPage() {
                   <Option key={y} value={y}>{y}</Option>)}
               </Select>
               <Button type="primary" icon={<CalculatorOutlined />} size="small"
-                style={{ background: '#1B3A6B', width: '100%' }}
+                style={{ background: colors.ink, width: '100%' }}
                 loading={acting} onClick={generarBorrador}>
                 Calcular borrador
               </Button>
@@ -270,14 +272,14 @@ export default function DeclaracionIsoPage() {
                   <div key={r.id} onClick={() => seleccionar(r)}
                     style={{
                       padding: '6px 8px', borderRadius: 6, cursor: 'pointer', marginBottom: 4,
-                      background: selected?.id === r.id ? '#e6f4ff' : 'transparent',
+                      background: selected?.id === r.id ? colors.actionSoft : 'transparent',
                       border: selected?.id === r.id ? '1px solid #91caff' : '1px solid transparent',
                     }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <Text strong style={{ fontSize: 12 }}>{r.trimestre}T {r.anio}</Text>
-                      <Tag color={STATUS_TAG[r.status]?.color ?? 'default'} style={{ fontSize: 10, margin: 0 }}>
+                      <Etiqueta color={STATUS_TAG[r.status]?.color ?? 'default'} style={{ fontSize: 10, margin: 0 }}>
                         {STATUS_TAG[r.status]?.label ?? r.status}
-                      </Tag>
+                      </Etiqueta>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
                       <Text type="secondary" style={{ fontSize: 11 }}>Impuesto</Text>
@@ -302,12 +304,12 @@ export default function DeclaracionIsoPage() {
             <Card size="small" style={{ borderRadius: 8 }}
               title={
                 <Space>
-                  <Text strong style={{ color: '#1B3A6B' }}>
+                  <Text strong style={{ color: colors.ink }}>
                     Trimestre {selected.trimestre} — {selected.anio}
                   </Text>
-                  <Tag color={STATUS_TAG[selected.status]?.color ?? 'default'}>
+                  <Etiqueta color={STATUS_TAG[selected.status]?.color ?? 'default'}>
                     {STATUS_TAG[selected.status]?.label ?? selected.status}
-                  </Tag>
+                  </Etiqueta>
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     Base: cierre de {selected.anioBase} · Vence {vencimiento(selected.trimestre, selected.anio).format('DD/MM/YYYY')}
                   </Text>
@@ -323,8 +325,7 @@ export default function DeclaracionIsoPage() {
                   {editing && (
                     <>
                       <Button size="small" icon={<CloseOutlined />} onClick={cancelarEdicion}>Cancelar</Button>
-                      <Button size="small" type="primary" icon={<SaveOutlined />}
-                        style={{ background: '#1B3A6B' }} loading={acting} onClick={guardar}>
+                      <Button size="small" type="primary" icon={<SaveOutlined />} loading={acting} onClick={guardar}>
                         Guardar
                       </Button>
                     </>
@@ -339,8 +340,7 @@ export default function DeclaracionIsoPage() {
                       <Button size="small" icon={<SyncOutlined />} loading={acting} onClick={sincronizar}>
                         Sincronizar
                       </Button>
-                      <Button size="small" type="primary" icon={<CheckCircleOutlined />}
-                        style={{ background: '#16a34a' }} loading={acting} onClick={marcarPresentada}>
+                      <Button size="small" type="primary" icon={<CheckCircleOutlined />} loading={acting} onClick={marcarPresentada}>
                         Presentada
                       </Button>
                     </>
@@ -407,7 +407,7 @@ export default function DeclaracionIsoPage() {
                   </tr>
                   <tr>
                     <td style={SUB}>MARGEN BRUTO % (afecto si es mayor al 4%)</td>
-                    <td style={{ ...SNUM, color: selected.afecto ? '#16a34a' : '#b91c1c' }}>
+                    <td style={{ ...SNUM, color: selected.afecto ? colors.success : colors.danger }}>
                       {fmt(n('margenBrutoPct'))}
                     </td>
                   </tr>
@@ -516,10 +516,10 @@ export default function DeclaracionIsoPage() {
 
               {selected.polizaId && (
                 <div style={{
-                  marginTop: 10, padding: '8px 12px', background: '#f0f5ff',
+                  marginTop: 10, padding: '8px 12px', background: colors.neutralSoft,
                   borderRadius: 6, border: '1px solid #adc6ff', fontSize: 12,
                 }}>
-                  <div style={{ fontWeight: 700, color: '#1d4ed8', marginBottom: 4 }}>
+                  <div style={{ fontWeight: 700, color: colors.actionText, marginBottom: 4 }}>
                     Póliza contable — {STATUS_TAG[selected.status]?.label}
                   </div>
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -537,7 +537,7 @@ export default function DeclaracionIsoPage() {
                     </span>
                   </div>
                   {selected.status === 'poliza_generada' && (
-                    <div style={{ marginTop: 6, color: '#1d4ed8' }}>
+                    <div style={{ marginTop: 6, color: colors.actionText }}>
                       Está en <strong>borrador</strong>: revísala y contabilízala en
                       Contabilidad › Diarios Manuales. Al publicarla, esta declaración
                       pasa sola a «presentada».

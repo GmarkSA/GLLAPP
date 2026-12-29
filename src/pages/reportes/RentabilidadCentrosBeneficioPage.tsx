@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, DatePicker, Empty, Row, Space, Spin, Statistic,
-  Switch, Table, Tag, Tooltip, Typography,
+  Switch, Table, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -17,11 +17,13 @@ import {
   type RentabilidadCBData, type CentroBeneficioPyG,
 } from '../../api/reportes-analiticos'
 import { insightsCentrosBeneficio, type Insight, type InsightNivel } from '../../utils/insightsAnaliticos'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 const { RangePicker } = DatePicker
 
-const ACTION = '#1faec2'
+const ACTION = colors.action
 const fmtQ = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const fmtCol = (n: number) => n.toLocaleString('es-GT', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
 
@@ -34,10 +36,10 @@ const PRESETS = [
 ]
 
 const INSIGHT_META: Record<InsightNivel, { color: string; icon: React.ReactNode }> = {
-  danger:  { color: '#e5484d', icon: <CloseCircleOutlined /> },
-  warning: { color: '#ff7f00', icon: <WarningOutlined /> },
-  info:    { color: '#1faec2', icon: <InfoCircleOutlined /> },
-  success: { color: '#2ea172', icon: <CheckCircleOutlined /> },
+  danger:  { color: colors.danger, icon: <CloseCircleOutlined /> },
+  warning: { color: colors.accent, icon: <WarningOutlined /> },
+  info:    { color: colors.action, icon: <InfoCircleOutlined /> },
+  success: { color: colors.success, icon: <CheckCircleOutlined /> },
 }
 
 function InsightsPanel({ insights }: { insights: Insight[] }) {
@@ -45,7 +47,7 @@ function InsightsPanel({ insights }: { insights: Insight[] }) {
   return (
     <Card
       size="small" style={{ borderRadius: 8, marginBottom: 16 }}
-      title={<Space size={6}><BulbOutlined style={{ color: '#ff7f00' }} /><Text strong style={{ fontSize: 13 }}>Análisis automático</Text></Space>}
+      title={<Space size={6}><BulbOutlined style={{ color: colors.accent }} /><Text strong style={{ fontSize: 13 }}>Análisis automático</Text></Space>}
       styles={{ body: { padding: '8px 16px' } }}
     >
       {insights.map((ins, i) => {
@@ -55,7 +57,7 @@ function InsightsPanel({ insights }: { insights: Insight[] }) {
             <span style={{ color: meta.color, fontSize: 15, marginTop: 1 }}>{meta.icon}</span>
             <div>
               <Text strong style={{ fontSize: 12, color: meta.color }}>{ins.titulo}</Text>
-              <div style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.5 }}>{ins.detalle}</div>
+              <div style={{ fontSize: 12, color: colors.muted, lineHeight: 1.5 }}>{ins.detalle}</div>
             </div>
           </div>
         )
@@ -170,7 +172,7 @@ export default function RentabilidadCentrosBeneficioPage() {
     const compTo   = compare ? dayjs(from).subtract(1, 'day').format('YYYY-MM-DD') : undefined
     getRentabilidadCentrosBeneficio({ fromDate: from, toDate: to, compFrom, compTo })
       .then(setData)
-      .catch(e => setError(e?.response?.data?.message || 'Error cargando el reporte'))
+      .catch(e => setError(mensajeDeError(e, 'No se pudo cargar el reporte')))
       .finally(() => setLoading(false))
   }, [from, to, compare])
 
@@ -214,7 +216,7 @@ export default function RentabilidadCentrosBeneficioPage() {
         type: 'bar',
         data: cs.map(c => ({
           value: Math.round(c.utilidadOperativa * 100) / 100,
-          itemStyle: { color: c.utilidadOperativa >= 0 ? ACTION : '#e5484d' },
+          itemStyle: { color: c.utilidadOperativa >= 0 ? ACTION : colors.danger },
         })),
         barMaxWidth: 22,
         label: { show: true, position: 'right', fontSize: 10, formatter: (p: any) => fmtCol(p.value) },
@@ -258,11 +260,11 @@ export default function RentabilidadCentrosBeneficioPage() {
     const renderVal = (v: number | null, row: FilaMatriz) => {
       if (v == null) return <Text type="secondary">—</Text>
       if (row.kind === 'pct') {
-        const color = v < 0 ? '#e5484d' : v > 0 ? '#2ea172' : '#6b7280'
+        const color = v < 0 ? colors.danger : v > 0 ? colors.success : colors.muted
         return <span style={{ ...cellStyle(row), color }}>{v.toFixed(1)}%</span>
       }
       const shown = row.negate ? -v : v
-      const color = row.kind === 'grand' ? (v < 0 ? '#e5484d' : '#2ea172') : (shown < 0 ? '#e5484d' : undefined)
+      const color = row.kind === 'grand' ? (v < 0 ? colors.danger : colors.success) : (shown < 0 ? colors.danger : undefined)
       const content = <span style={{ ...cellStyle(row), color }}>{fmtCol(shown)}</span>
       if (row.kind === 'cuenta' && row.accountId) {
         return (
@@ -281,7 +283,7 @@ export default function RentabilidadCentrosBeneficioPage() {
           <Text strong={row.kind !== 'seccion' && row.kind !== 'cuenta'}
             style={{
               fontSize: row.kind === 'cuenta' ? 11 : 12,
-              color: row.kind === 'grand' ? ACTION : row.kind === 'cuenta' ? '#6b7280' : undefined,
+              color: row.kind === 'grand' ? ACTION : row.kind === 'cuenta' ? colors.muted : undefined,
             }}>
             {v}
           </Text>
@@ -292,8 +294,8 @@ export default function RentabilidadCentrosBeneficioPage() {
           <Tooltip title={c.responsable ? `Responsable: ${c.responsable}` : undefined}>
             <div style={{ fontSize: 11, lineHeight: 1.3, textAlign: 'center' as const, cursor: c.centroId ? 'pointer' : undefined }}
               onClick={() => c.centroId && setDetalleCentro(centroKey(c))}>
-              <div style={{ fontWeight: 700, color: c.centroId ? ACTION : '#6b7280' }}>{c.nombre}</div>
-              <div style={{ color: '#6b7280', fontWeight: 400 }}>{c.codigo}</div>
+              <div style={{ fontWeight: 700, color: c.centroId ? ACTION : colors.muted }}>{c.nombre}</div>
+              <div style={{ color: colors.muted, fontWeight: 400 }}>{c.codigo}</div>
             </div>
           </Tooltip>
         ),
@@ -305,7 +307,7 @@ export default function RentabilidadCentrosBeneficioPage() {
       {
         title: <div style={{ fontSize: 11, fontWeight: 700 }}>Total</div>,
         key: '__total', width: 135, align: 'right' as const,
-        onCell: () => ({ style: { background: '#fafbfc' } }),
+        onCell: () => ({ style: { background: colors.neutralSoft } }),
         render: (_: any, row: FilaMatriz) => renderVal(row.values['__total'] ?? null, row),
       },
     ]
@@ -319,13 +321,13 @@ export default function RentabilidadCentrosBeneficioPage() {
   const sinDatos = !loading && data && columnas.length === 0
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+    <div style={{ background: colors.surface, borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <Space align="start">
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <PieChartOutlined style={{ fontSize: 22, color: '#1faec2', marginTop: 4 }} />
+          <PieChartOutlined style={{ fontSize: 22, color: colors.action, marginTop: 4 }} />
           <div>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#0a0a0a' }}>Rentabilidad por División</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: colors.ink }}>Rentabilidad por División</div>
             <Text type="secondary" style={{ fontSize: 12 }}>Estado de resultados analítico por línea de negocio</Text>
           </div>
         </Space>
@@ -383,7 +385,7 @@ export default function RentabilidadCentrosBeneficioPage() {
                 <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
                   <Statistic title={<span style={{ fontSize: 11 }}>Utilidad operativa</span>}
                     value={data.totales.utilidadOperativa} precision={2} prefix="Q"
-                    valueStyle={{ fontSize: 14, fontVariantNumeric: 'tabular-nums', color: data.totales.utilidadOperativa >= 0 ? '#2ea172' : '#e5484d' }}
+                    valueStyle={{ fontSize: 14, fontVariantNumeric: 'tabular-nums', color: data.totales.utilidadOperativa >= 0 ? colors.success : colors.danger }}
                     formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     Margen {data.totales.margenOperativo != null ? `${data.totales.margenOperativo.toFixed(1)}%` : '—'}
@@ -394,7 +396,7 @@ export default function RentabilidadCentrosBeneficioPage() {
                 <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
                   <Statistic title={<span style={{ fontSize: 11 }}>Centro líder</span>}
                     value={kpis?.lider?.nombre ?? '—'}
-                    valueStyle={{ fontSize: 14, fontWeight: 600, color: '#2ea172' }} />
+                    valueStyle={{ fontSize: 14, fontWeight: 600, color: colors.success }} />
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     {kpis?.lider?.margenOperativo != null ? `${kpis.lider.margenOperativo.toFixed(1)}% margen` : 'sin datos'}
                   </Text>
@@ -404,7 +406,7 @@ export default function RentabilidadCentrosBeneficioPage() {
                 <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
                   <Statistic title={<span style={{ fontSize: 11 }}>En riesgo</span>}
                     value={kpis?.riesgo?.nombre ?? 'Ninguno'}
-                    valueStyle={{ fontSize: 14, fontWeight: 600, color: kpis?.riesgo ? '#e5484d' : '#2ea172' }} />
+                    valueStyle={{ fontSize: 14, fontWeight: 600, color: kpis?.riesgo ? colors.danger : colors.success }} />
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     {kpis?.riesgo ? `pérdida de ${fmtCol(Math.abs(kpis.riesgo.utilidadOperativa))}` : 'todos con utilidad'}
                   </Text>
@@ -424,7 +426,7 @@ export default function RentabilidadCentrosBeneficioPage() {
                 expandable={{ indentSize: 12 }}
                 onRow={row => ({
                   style: {
-                    background: row.kind === 'grand' ? '#fafbfc' : row.kind === 'pct' ? '#fafbfc' : row.kind === 'cuenta' ? '#fcfcfc' : undefined,
+                    background: row.kind === 'grand' ? colors.neutralSoft : row.kind === 'pct' ? colors.neutralSoft : row.kind === 'cuenta' ? colors.neutralSoft : undefined,
                     borderTop: row.kind === 'grand' ? `2px solid rgba(10,10,10,0.08)` : undefined,
                   },
                 })}
@@ -441,13 +443,13 @@ export default function RentabilidadCentrosBeneficioPage() {
                   size="small" rowKey="accountId" pagination={false}
                   dataSource={[...centroDetalle.cuentas].sort((a, b) => a.code.localeCompare(b.code))}
                   columns={[
-                    { title: 'Código', dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+                    { title: 'Código', dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted }}>{v}</Text> },
                     { title: 'Cuenta', dataIndex: 'name', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
-                    { title: 'Sección', dataIndex: 'balanceType', width: 130, render: (v: string) => <Tag style={{ fontSize: 10 }}>{v}</Tag> },
+                    { title: 'Sección', dataIndex: 'balanceType', width: 130, render: (v: string) => <Etiqueta style={{ fontSize: 10 }}>{v}</Etiqueta> },
                     {
                       title: 'Saldo', dataIndex: 'balance', width: 140, align: 'right',
                       render: (v: number, row) => (
-                        <span style={{ cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted', fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v < 0 ? '#e5484d' : undefined }}
+                        <span style={{ cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted', fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v < 0 ? colors.danger : undefined }}
                           onClick={() => setDrilldown({ accountId: row.accountId, accountName: row.name, fromDate: from, toDate: to })}>
                           {fmtQ(v)}
                         </span>

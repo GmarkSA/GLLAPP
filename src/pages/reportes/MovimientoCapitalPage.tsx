@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Col, Row, Typography, Statistic, Tag, Table, Space, Divider } from 'antd'
+import { Card, Col, Row, Typography, Statistic, Table, Space, Divider } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, BarChartOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import ReportLayout from '../../components/ReportLayout'
@@ -7,13 +7,15 @@ import AccountDrilldownDrawer, { type DrilldownTarget } from '../../components/A
 import { getMovimientoCapital, type MovimientoCapitalData } from '../../api/reportes'
 import { useMonedaDeUnCorte, SwitchDeMoneda } from './useMonedaDelReporte'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text, Title } = Typography
 
 const fmtQ = (n: number) =>
   `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
-const accentColor = (n: number) => (n >= 0 ? '#2ea172' : '#e5484d')
+const accentColor = (n: number) => (n >= 0 ? colors.success : colors.danger)
 
 function CapitalRow({ label, value, indent = 0, highlight = false, border = false, onClick, fmt = fmtQ }: {
   label: string; value: number; indent?: number; highlight?: boolean; border?: boolean
@@ -28,16 +30,16 @@ function CapitalRow({ label, value, indent = 0, highlight = false, border = fals
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: `${highlight ? 10 : 6}px ${16 + indent * 16}px`,
         borderTop: border ? '2px solid rgba(10,10,10,0.08)' : undefined,
-        background: highlight && value < 0 ? '#fdecec' : undefined,
+        background: highlight && value < 0 ? colors.dangerSoft : undefined,
         borderRadius: highlight ? 6 : 0,
         margin: highlight ? '4px 0' : 0,
         cursor: onClick ? 'pointer' : undefined,
       }}>
-      <Text strong={highlight} style={{ fontSize: highlight ? 13 : 12, color: highlight ? (value >= 0 ? '#0a0a0a' : '#e5484d') : '#0a0a0a' }}>
+      <Text strong={highlight} style={{ fontSize: highlight ? 13 : 12, color: highlight ? (value >= 0 ? colors.ink : colors.danger) : colors.ink }}>
         {label}
       </Text>
       <Text strong={highlight} style={{
-        fontVariantNumeric: 'tabular-nums', fontSize: highlight ? 14 : 12, color: value < 0 ? '#e5484d' : '#0a0a0a',
+        fontVariantNumeric: 'tabular-nums', fontSize: highlight ? 14 : 12, color: value < 0 ? colors.danger : colors.ink,
         textDecoration: onClick ? 'underline' : undefined,
         textDecorationStyle: onClick ? 'dotted' : undefined,
       }}>
@@ -63,7 +65,7 @@ export default function MovimientoCapitalPage() {
       const res = await getMovimientoCapital({ fromDate: f, toDate: t })
       setData(res)
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Error cargando Movimiento de Capital')
+      setError(mensajeDeError(e, 'No se pudo cargar el Movimiento de Capital'))
     } finally {
       setLoading(false)
     }
@@ -87,13 +89,13 @@ export default function MovimientoCapitalPage() {
     >
       {data && (
         <>
-          <Tag style={{ marginBottom: 16 }}>Del {data.period.from} al {data.period.to}</Tag>
+          <Etiqueta style={{ marginBottom: 16 }}>Del {data.period.from} al {data.period.to}</Etiqueta>
 
           {/* KPI strip */}
           <Row gutter={12} style={{ marginBottom: 16 }}>
             {[
-              { label: 'Saldo Inicial Capital', value: data.openingBalance,    color: '#1faec2' },
-              { label: 'Movimientos del Período', value: data.accounts.reduce((s: number, a: any) => s + a.balance, 0), color: '#6b7280' },
+              { label: 'Saldo Inicial Capital', value: data.openingBalance,    color: colors.action },
+              { label: 'Movimientos del Período', value: data.accounts.reduce((s: number, a: any) => s + a.balance, 0), color: colors.muted },
               { label: 'Utilidad del Período',  value: data.netIncomePeriod,  color: accentColor(data.netIncomePeriod) },
               { label: 'Saldo Final Capital',   value: data.closingBalance,   color: accentColor(data.closingBalance) },
             ].map(k => (
@@ -122,7 +124,7 @@ export default function MovimientoCapitalPage() {
             <Divider style={{ margin: 0 }} />
             {data.capitalContribuciones.accounts.length > 0 && (
               <>
-                <div style={{ padding: '6px 16px', color: '#6b7280', fontSize: 11, fontWeight: 600, background: '#fafbfc' }}>
+                <div style={{ padding: '6px 16px', color: colors.muted, fontSize: 11, fontWeight: 600, background: colors.neutralSoft }}>
                   CAPITAL APORTADO
                 </div>
                 {data.capitalContribuciones.accounts.map((a: any) => (
@@ -135,7 +137,7 @@ export default function MovimientoCapitalPage() {
             {data.utilidadesRetenidas.accounts.length > 0 && (
               <>
                 <Divider style={{ margin: 0 }} />
-                <div style={{ padding: '6px 16px', color: '#6b7280', fontSize: 11, fontWeight: 600, background: '#fafbfc' }}>
+                <div style={{ padding: '6px 16px', color: colors.muted, fontSize: 11, fontWeight: 600, background: colors.neutralSoft }}>
                   UTILIDADES RETENIDAS
                 </div>
                 {data.utilidadesRetenidas.accounts.map((a: any) => (
@@ -175,7 +177,7 @@ export default function MovimientoCapitalPage() {
                     title: 'Asiento',
                     dataIndex: 'entry_number',
                     width: 110,
-                    render: (v: string) => <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>,
+                    render: (v: string) => <Text style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>,
                   },
                   {
                     title: 'Cuenta',
@@ -213,8 +215,8 @@ export default function MovimientoCapitalPage() {
                     render: (v: number) => (
                       <Space size={4}>
                         {v >= 0
-                          ? <ArrowUpOutlined style={{ color: '#2ea172', fontSize: 10 }} />
-                          : <ArrowDownOutlined style={{ color: '#e5484d', fontSize: 10 }} />}
+                          ? <ArrowUpOutlined style={{ color: colors.success, fontSize: 10 }} />
+                          : <ArrowDownOutlined style={{ color: colors.danger, fontSize: 10 }} />}
                         <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: accentColor(v) }}>
                           {fmt(Math.abs(v))}
                         </Text>

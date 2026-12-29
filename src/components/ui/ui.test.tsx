@@ -102,6 +102,12 @@ describe('componentes', () => {
     expect(cont.textContent).toContain('Procesando')
   })
 
+  it('la etiqueta deja que un aviso largo se acomode en varias líneas', () => {
+    dibujar(<Etiqueta color="default" style={{ whiteSpace: 'normal' }}>Las cuatro vistas suman el mismo total</Etiqueta>)
+    const texto = [...cont.querySelectorAll('span')].find(s => s.style.whiteSpace === 'normal')!
+    expect(texto.textContent).toBe('Las cuatro vistas suman el mismo total')
+  })
+
   it('el error de carga ofrece reintentar', () => {
     let veces = 0
     dibujar(<EstadoError mensaje="No se pudieron cargar las facturas" onReintentar={() => { veces++ }} />)

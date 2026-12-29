@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Typography, Table, Tag, Input, Select, Button, DatePicker,
+  Typography, Table, Input, Select, Button, DatePicker,
   Statistic, Card, Tabs, Spin, Empty, Space, message,
 } from 'antd'
 import {
@@ -13,6 +13,8 @@ import VentasTab from './VentasTab'
 import KardexCompletoTab from './KardexCompletoTab'
 import { useNavigate } from 'react-router-dom'
 import { getProducts, getKardex, type Product, type KardexMovimiento } from '../../api/inventario'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { RangePicker } = DatePicker
@@ -31,13 +33,13 @@ function exportCsv(filename: string, headers: string[], rows: string[][]) {
 }
 
 const TIPO_LABEL: Record<string, { label: string; color: string }> = {
-  entrada:       { label: 'Entrada',        color: '#2ea172' },
-  salida:        { label: 'Salida',         color: '#e5484d' },
-  apertura:      { label: 'Apertura',       color: '#1B3A6B' },
-  conteo_fisico: { label: 'Conteo físico',  color: '#7c3aed' },
-  merma:         { label: 'Merma',          color: '#f59e0b' },
-  devolucion:    { label: 'Devolución',     color: '#1faec2' },
-  ajuste:        { label: 'Ajuste',         color: '#6b7280' },
+  entrada:       { label: 'Entrada',        color: colors.success },
+  salida:        { label: 'Salida',         color: colors.danger },
+  apertura:      { label: 'Apertura',       color: colors.ink },
+  conteo_fisico: { label: 'Conteo físico',  color: colors.ink },
+  merma:         { label: 'Merma',          color: colors.accent },
+  devolucion:    { label: 'Devolución',     color: colors.action },
+  ajuste:        { label: 'Ajuste',         color: colors.muted },
 }
 
 // ─── Tab 1: Valorización ─────────────────────────────────────────────────────
@@ -72,15 +74,15 @@ function ValorizacionTab() {
   const cols: ColumnType<Product>[] = [
     { title: 'SKU',       dataIndex: 'sku',         width: 110, fixed: 'left' as const },
     { title: 'Nombre',    dataIndex: 'name',         ellipsis: true },
-    { title: 'Categoría', dataIndex: 'category',     width: 120, render: (v: string) => v ? <Tag>{v}</Tag> : '—' },
+    { title: 'Categoría', dataIndex: 'category',     width: 120, render: (v: string) => v ? <Etiqueta>{v}</Etiqueta> : '—' },
     { title: 'Unidad',    dataIndex: 'unit',         width: 80,  render: (v: string) => v || '—' },
     {
       title: 'Stock Actual', dataIndex: 'stockOnHand', width: 110, align: 'right' as const,
       render: (v: number, r: Product) => {
         const low = r.reorderPoint != null && Number(v) <= Number(r.reorderPoint)
-        return <span style={{ color: low ? '#e5484d' : undefined, fontWeight: low ? 600 : undefined }}>
+        return <span style={{ color: low ? colors.danger : undefined, fontWeight: low ? 600 : undefined }}>
           {Number(v).toLocaleString('es-GT', { maximumFractionDigits: 2 })}
-          {low && <WarningOutlined style={{ marginLeft: 4, color: '#e5484d' }} />}
+          {low && <WarningOutlined style={{ marginLeft: 4, color: colors.danger }} />}
         </span>
       },
       sorter: (a, b) => Number(a.stockOnHand) - Number(b.stockOnHand),
@@ -102,7 +104,7 @@ function ValorizacionTab() {
       title: 'Valor Total', width: 130, align: 'right' as const, fixed: 'right' as const,
       render: (_: any, r: Product) => {
         const v = Number(r.stockOnHand) * Number(r.averageCost)
-        return <span style={{ fontWeight: 600, color: '#1B3A6B' }}>{Q(v)}</span>
+        return <span style={{ fontWeight: 600, color: colors.ink }}>{Q(v)}</span>
       },
       sorter: (a, b) => Number(a.stockOnHand) * Number(a.averageCost) - Number(b.stockOnHand) * Number(b.averageCost),
     },
@@ -124,18 +126,18 @@ function ValorizacionTab() {
       {/* KPI cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
         <Card size="small" style={{ borderTop: '3px solid #1B3A6B' }}>
-          <Statistic title="Valor Total Inventario" value={totalValor} precision={2} prefix="Q" valueStyle={{ color: '#1B3A6B', fontSize: 20 }} />
+          <Statistic title="Valor Total Inventario" value={totalValor} precision={2} prefix="Q" valueStyle={{ color: colors.ink, fontSize: 20 }} />
         </Card>
         <Card size="small" style={{ borderTop: '3px solid #1faec2' }}>
-          <Statistic title="Artículos Activos" value={totalItems} valueStyle={{ color: '#1faec2', fontSize: 20 }} />
+          <Statistic title="Artículos Activos" value={totalItems} valueStyle={{ color: colors.action, fontSize: 20 }} />
         </Card>
         <Card size="small" style={{ borderTop: '3px solid #f59e0b' }}>
           <Statistic title="Bajo Punto de Reorden" value={lowCount}
-            valueStyle={{ color: lowCount > 0 ? '#f59e0b' : '#2ea172', fontSize: 20 }} />
+            valueStyle={{ color: lowCount > 0 ? colors.accent : colors.success, fontSize: 20 }} />
         </Card>
         <Card size="small" style={{ borderTop: '3px solid #e5484d' }}>
           <Statistic title="Sin Stock" value={zeroCount}
-            valueStyle={{ color: zeroCount > 0 ? '#e5484d' : '#2ea172', fontSize: 20 }} />
+            valueStyle={{ color: zeroCount > 0 ? colors.danger : colors.success, fontSize: 20 }} />
         </Card>
       </div>
 
@@ -172,12 +174,12 @@ function ValorizacionTab() {
         pagination={{ pageSize: 50, showSizeChanger: true }}
         scroll={{ x: 1000, y: 'calc(100vh - 340px)' }}
         summary={() => (
-          <Table.Summary.Row style={{ background: '#f5f8ff' }}>
+          <Table.Summary.Row style={{ background: colors.neutralSoft }}>
             <Table.Summary.Cell index={0} colSpan={8}>
               <Text strong>{data.length} artículos</Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={8} align="right">
-              <Text strong style={{ color: '#1B3A6B' }}>{Q(totalValor)}</Text>
+              <Text strong style={{ color: colors.ink }}>{Q(totalValor)}</Text>
             </Table.Summary.Cell>
           </Table.Summary.Row>
         )}
@@ -216,8 +218,8 @@ function KardexTab() {
       })
       setProduct(result.product)
       setMovimientos(result.movimientos)
-    } catch {
-      message.error('Error cargando kardex')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cargar el kardex'))
     } finally { setLoading(false) }
   }
 
@@ -230,19 +232,19 @@ function KardexTab() {
     { title: 'Documento',  dataIndex: 'documento', width: 130 },
     { title: 'Tipo',       dataIndex: 'tipo',      width: 120,
       render: (v: string) => {
-        const cfg = TIPO_LABEL[v] ?? { label: v, color: '#6b7280' }
-        return <Tag color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Tag>
+        const cfg = TIPO_LABEL[v] ?? { label: v, color: colors.muted }
+        return <Etiqueta color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Etiqueta>
       } },
     { title: 'Descripción', dataIndex: 'descripcion', ellipsis: true },
     { title: 'Entrada', width: 100, align: 'right' as const,
       render: (_: any, r: KardexMovimiento) => Number(r.quantity) > 0
-        ? <span style={{ color: '#2ea172', fontWeight: 600 }}>
+        ? <span style={{ color: colors.success, fontWeight: 600 }}>
             +{Number(r.quantity).toLocaleString('es-GT', { maximumFractionDigits: 4 })}
           </span>
         : '—' },
     { title: 'Salida', width: 100, align: 'right' as const,
       render: (_: any, r: KardexMovimiento) => Number(r.quantity) < 0
-        ? <span style={{ color: '#e5484d', fontWeight: 600 }}>
+        ? <span style={{ color: colors.danger, fontWeight: 600 }}>
             {Number(r.quantity).toLocaleString('es-GT', { maximumFractionDigits: 4 })}
           </span>
         : '—' },
@@ -294,7 +296,7 @@ function KardexTab() {
             allowEmpty={[true, true]}
           />
         </div>
-        <Button type="primary" style={{ background: '#1B3A6B' }} onClick={buscar} loading={loading}>
+        <Button type="primary" onClick={buscar} loading={loading}>
           Consultar
         </Button>
         {movimientos.length > 0 && (
@@ -305,21 +307,21 @@ function KardexTab() {
       {product && movimientos.length > 0 && (
         <div style={{
           padding: '10px 16px', marginBottom: 14, borderRadius: 8,
-          background: '#f5f8ff', border: '1px solid #dbe4f0',
+          background: colors.neutralSoft, border: '1px solid #dbe4f0',
           display: 'flex', gap: 24, flexWrap: 'wrap',
         }}>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Artículo</Text>
             <div style={{ fontWeight: 600 }}>{product.sku} — {product.name}</div></div>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Stock actual</Text>
-            <div style={{ fontWeight: 600, color: '#1B3A6B' }}>
+            <div style={{ fontWeight: 600, color: colors.ink }}>
               {Number(product.stockOnHand).toLocaleString('es-GT', { maximumFractionDigits: 4 })} {product.unit}
             </div></div>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Total entradas</Text>
-            <div style={{ fontWeight: 600, color: '#2ea172' }}>
+            <div style={{ fontWeight: 600, color: colors.success }}>
               +{totalEntradas.toLocaleString('es-GT', { maximumFractionDigits: 4 })}
             </div></div>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Total salidas</Text>
-            <div style={{ fontWeight: 600, color: '#e5484d' }}>
+            <div style={{ fontWeight: 600, color: colors.danger }}>
               -{totalSalidas.toLocaleString('es-GT', { maximumFractionDigits: 4 })}
             </div></div>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Movimientos</Text>
@@ -337,17 +339,17 @@ function KardexTab() {
             pagination={{ pageSize: 50, showSizeChanger: true }}
             scroll={{ x: 900, y: 'calc(100vh - 340px)' }}
             summary={() => (
-              <Table.Summary.Row style={{ background: '#f5f8ff' }}>
+              <Table.Summary.Row style={{ background: colors.neutralSoft }}>
                 <Table.Summary.Cell index={0} colSpan={4}>
                   <Text strong>{movimientos.length} movimientos</Text>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={4} align="right">
-                  <Text strong style={{ color: '#2ea172' }}>
+                  <Text strong style={{ color: colors.success }}>
                     +{totalEntradas.toLocaleString('es-GT', { maximumFractionDigits: 4 })}
                   </Text>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={5} align="right">
-                  <Text strong style={{ color: '#e5484d' }}>
+                  <Text strong style={{ color: colors.danger }}>
                     -{totalSalidas.toLocaleString('es-GT', { maximumFractionDigits: 4 })}
                   </Text>
                 </Table.Summary.Cell>
@@ -380,7 +382,7 @@ export default function ReporteInventarioPage() {
           Reportes
         </Button>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Reporte de Inventario</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Reporte de Inventario</Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
             Valorización por costo promedio ponderado y kardex de movimientos
           </Text>

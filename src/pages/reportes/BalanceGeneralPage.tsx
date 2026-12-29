@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Card, Col, Row, Space, Table, Tag, Typography, Divider, Statistic, Switch, Spin } from 'antd'
+import { Alert, Card, Col, Row, Space, Table, Typography, Divider, Statistic, Switch, Spin } from 'antd'
 import { CheckCircleOutlined, WarningOutlined, AuditOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { ColumnsType } from 'antd/es/table'
@@ -11,21 +11,23 @@ import { useMonedaDelReporte, SwitchDeMoneda } from './useMonedaDelReporte'
 import type { MonedaDelReporte } from './monedaDelReporte'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import { PRESENTACION, ANCHOS, estiloEncabezado } from './presentacionDelReporte'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text, Title } = Typography
 
 const fmtQ      = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-const accColor  = (n: number) => (n >= 0 ? '#374151' : '#e5484d')
+const accColor  = (n: number) => (n >= 0 ? colors.inkSoft : colors.danger)
 
 // ─── Single-period components ─────────────────────────────────────────────────
 
 function AccountTable({ accounts, total, label, onDrilldown }: { accounts: AccountRow[]; total: number; label: string; onDrilldown?: (id: string, name: string) => void }) {
   if (accounts.length === 0)
-    return <div style={{ padding: '8px 16px', color: '#6b7280', fontSize: 12 }}>Sin cuentas para {label}</div>
+    return <div style={{ padding: '8px 16px', color: colors.muted, fontSize: 12 }}>Sin cuentas para {label}</div>
   return (
     <Table size="small" dataSource={accounts} rowKey="id" pagination={false} showHeader={false} style={{ marginBottom: 0 }}
       summary={() => (
-        <Table.Summary.Row style={{ background: '#fafbfc' }}>
+        <Table.Summary.Row style={{ background: colors.neutralSoft }}>
           <Table.Summary.Cell index={0}><Text strong style={{ fontSize: 12 }}>Total {label}</Text></Table.Summary.Cell>
           <Table.Summary.Cell index={1} align="right">
             <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: accColor(total) }}>{fmtQ(total)}</Text>
@@ -33,7 +35,7 @@ function AccountTable({ accounts, total, label, onDrilldown }: { accounts: Accou
         </Table.Summary.Row>
       )}
       columns={[
-        { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+        { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted }}>{v}</Text> },
         { dataIndex: 'name', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
         { dataIndex: 'balance', width: 140, align: 'right' as const, render: (v: number, row: AccountRow) => {
           const txt = <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: accColor(v) }}>{fmtQ(v)}</Text>
@@ -98,7 +100,7 @@ export function buildBGRows(md: Array<{ month: MonthRange; data: BalanceGeneralD
 
   const rows: BGRow[] = []
 
-  rows.push(hdr('hdr-activos', 'ACTIVOS', '#0a0a0a'))
+  rows.push(hdr('hdr-activos', 'ACTIVOS', colors.ink))
   rows.push(subhdr('sh-ac', 'Activo Circulante'))
   collect(d => d.activo.accounts).forEach(a => rows.push(acct(`aac-${a.id}`, a.id, a.code, a.name, aVals(d => d.activo.accounts, a.id), lastA(d => d.activo.accounts, a.id))))
   rows.push(sub('sub-ac', 'Total Activo Circulante', last(d => d.activo.total), sVals(d => d.activo.total)))
@@ -109,12 +111,12 @@ export function buildBGRows(md: Array<{ month: MonthRange; data: BalanceGeneralD
 
   rows.push(sub('grand-ta', 'TOTAL ACTIVOS', last(d => d.totalActivo), sVals(d => d.totalActivo), 'grand'))
 
-  rows.push(hdr('hdr-pc', 'PASIVO Y CAPITAL', '#0a0a0a'))
-  rows.push(subhdr('sh-pas', 'Pasivo', '#0a0a0a'))
+  rows.push(hdr('hdr-pc', 'PASIVO Y CAPITAL', colors.ink))
+  rows.push(subhdr('sh-pas', 'Pasivo', colors.ink))
   collect(d => d.pasivo.accounts).forEach(a => rows.push(acct(`aps-${a.id}`, a.id, a.code, a.name, aVals(d => d.pasivo.accounts, a.id), lastA(d => d.pasivo.accounts, a.id))))
   rows.push(sub('sub-pas', 'Total Pasivo', last(d => d.pasivo.total), sVals(d => d.pasivo.total)))
 
-  rows.push(subhdr('sh-cap', 'Capital Contable', '#0a0a0a'))
+  rows.push(subhdr('sh-cap', 'Capital Contable', colors.ink))
   collect(d => d.capital.accounts).forEach(a => rows.push(acct(`acap-${a.id}`, a.id, a.code, a.name, aVals(d => d.capital.accounts, a.id), lastA(d => d.capital.accounts, a.id))))
   /**
    * Los dos resultados. El de ejercicios anteriores viene de las cuentas de
@@ -175,7 +177,7 @@ function MonthlyBGTable({ monthData, loading, enMoneda, moneda }: {
   const rows = enMoneda(buildBGRows(monthData))
 
   const rowBg: Record<BGKind, string | undefined> = {
-    hdr:    '#fafbfc',
+    hdr:    colors.neutralSoft,
     subhdr: undefined,
     acct:   undefined,
     sub:    undefined,
@@ -251,7 +253,7 @@ function MonthlyBGTable({ monthData, loading, enMoneda, moneda }: {
       title: <div style={estiloEncabezado()}>Acumulado</div>,
       render: (v: number | null, row) => {
         if (row._kind === 'hdr' || row._kind === 'subhdr') return null
-        if (v == null) return <span style={{ color: '#9aa1ab' }}>—</span>
+        if (v == null) return <span style={{ color: colors.muted2 }}>—</span>
         const bold = row._kind !== 'acct'
         const c    = v < 0 ? PRESENTACION.cifraNegativa : PRESENTACION.cifraNormal
         const content = <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: PRESENTACION.cifra, fontWeight: bold ? 700 : 400, color: c }}>{fmtTotal(v)}</span>
@@ -312,7 +314,7 @@ export default function BalanceGeneralPage() {
     if (isMonthly) return
     setSLoading(true); setSError(null)
     getBalanceGeneral({ date: to, compPeriod: compare ? dayjs(to).subtract(1, 'year').format('YYYY-MM-DD') : undefined })
-      .then(setSingle).catch(e => setSError(e?.response?.data?.message || 'Error cargando Balance General'))
+      .then(setSingle).catch(e => setSError(mensajeDeError(e, 'No se pudo cargar el Balance General')))
       .finally(() => setSLoading(false))
   }, [to, isMonthly, compare])
 
@@ -366,13 +368,13 @@ export default function BalanceGeneralPage() {
           <>
             <div style={{ marginBottom: 16 }}>
               {single.balanced ? (
-                <Tag icon={<CheckCircleOutlined />} color="success">Balance cuadrado · Activos = Pasivo + Capital</Tag>
+                <Etiqueta icon={<CheckCircleOutlined />} color="success">Balance cuadrado · Activos = Pasivo + Capital</Etiqueta>
               ) : (
-                <Tag icon={<WarningOutlined />} color="error">
+                <Etiqueta icon={<WarningOutlined />} color="error">
                   Desequilibrio: diferencia Q {fmtQ(Math.abs(single.diferencia ?? (single.totalActivo - single.totalPasivoCapital)))}
-                </Tag>
+                </Etiqueta>
               )}
-              <Tag style={{ marginLeft: 8 }}>Al {single.asOf}</Tag>
+              <Etiqueta style={{ marginLeft: 8 }}>Al {single.asOf}</Etiqueta>
 
               {/*
                 * La diferencia, con nombre y apellido.
@@ -426,10 +428,10 @@ export default function BalanceGeneralPage() {
 
             <Row gutter={12} style={{ marginBottom: 16 }}>
               {[
-                { label: 'Total Activos',        value: single.totalActivo,          color: '#374151' },
-                { label: 'Total Pasivos',         value: single.pasivo.total,         color: '#e5484d' },
-                { label: 'Capital Contable',      value: single.totalCapital,         color: '#2ea172' },
-                { label: 'Utilidad del Período', value: single.netIncome,            color: single.netIncome >= 0 ? '#2ea172' : '#e5484d' },
+                { label: 'Total Activos',        value: single.totalActivo,          color: colors.inkSoft },
+                { label: 'Total Pasivos',         value: single.pasivo.total,         color: colors.danger },
+                { label: 'Capital Contable',      value: single.totalCapital,         color: colors.success },
+                { label: 'Utilidad del Período', value: single.netIncome,            color: single.netIncome >= 0 ? colors.success : colors.danger },
               ].map(k => (
                 <Col xs={12} sm={6} key={k.label}>
                   <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
@@ -446,26 +448,26 @@ export default function BalanceGeneralPage() {
 
             <Row gutter={16}>
               <Col xs={24} lg={12}>
-                <Title level={5} style={{ color: '#0a0a0a', marginBottom: 8 }}>ACTIVOS</Title>
-                <SectionCard title="Activo Circulante" color="#1faec2" total={single.activo.total}>
+                <Title level={5} style={{ color: colors.ink, marginBottom: 8 }}>ACTIVOS</Title>
+                <SectionCard title="Activo Circulante" color={colors.action} total={single.activo.total}>
                   <AccountTable accounts={single.activo.accounts} total={single.activo.total} label="Activo Circulante" onDrilldown={openDrilldown} />
                 </SectionCard>
-                <SectionCard title="Activo Fijo" color="#1faec2" total={single.activoFijo.total}>
+                <SectionCard title="Activo Fijo" color={colors.action} total={single.activoFijo.total}>
                   <AccountTable accounts={single.activoFijo.accounts} total={single.activoFijo.total} label="Activo Fijo" onDrilldown={openDrilldown} />
                 </SectionCard>
                 <Divider dashed style={{ margin: '8px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 16px', background: '#e6fafd', borderRadius: 6 }}>
-                  <Text strong style={{ color: '#0a0a0a' }}>TOTAL ACTIVOS</Text>
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: '#0a0a0a' }}>{fmtQ(single.totalActivo)}</Text>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 16px', background: colors.actionSoft, borderRadius: 6 }}>
+                  <Text strong style={{ color: colors.ink }}>TOTAL ACTIVOS</Text>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: colors.ink }}>{fmtQ(single.totalActivo)}</Text>
                 </div>
               </Col>
 
               <Col xs={24} lg={12}>
-                <Title level={5} style={{ color: '#0a0a0a', marginBottom: 8 }}>PASIVO Y CAPITAL</Title>
-                <SectionCard title="Pasivo" color="#e5484d" total={single.pasivo.total}>
+                <Title level={5} style={{ color: colors.ink, marginBottom: 8 }}>PASIVO Y CAPITAL</Title>
+                <SectionCard title="Pasivo" color={colors.danger} total={single.pasivo.total}>
                   <AccountTable accounts={single.pasivo.accounts} total={single.pasivo.total} label="Pasivo" onDrilldown={openDrilldown} />
                 </SectionCard>
-                <SectionCard title="Capital Contable" color="#2ea172" total={single.totalCapital}>
+                <SectionCard title="Capital Contable" color={colors.success} total={single.totalCapital}>
                   <AccountTable accounts={single.capital.accounts} total={single.capital.total} label="Capital" onDrilldown={openDrilldown} />
                   {/* El resultado de los años que no se cerraron: sin esta línea el capital no suma su total. */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 16px', borderTop: '1px solid rgba(10,10,10,0.08)' }}>
@@ -478,15 +480,15 @@ export default function BalanceGeneralPage() {
                     <Text style={{ fontSize: 12 }}>Utilidad del Período</Text>
                     <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: accColor(single.netIncome) }}>{fmtQ(single.netIncome)}</Text>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 16px', background: '#fafbfc' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 16px', background: colors.neutralSoft }}>
                     <Text strong style={{ fontSize: 12 }}>Total Capital</Text>
-                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: '#2ea172' }}>{fmtQ(single.totalCapital)}</Text>
+                    <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: colors.success }}>{fmtQ(single.totalCapital)}</Text>
                   </div>
                 </SectionCard>
                 <Divider dashed style={{ margin: '8px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 16px', background: '#e8f5ef', borderRadius: 6 }}>
-                  <Text strong style={{ color: '#2ea172' }}>TOTAL PASIVO + CAPITAL</Text>
-                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: '#2ea172' }}>{fmtQ(single.totalPasivoCapital)}</Text>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 16px', background: colors.successSoft, borderRadius: 6 }}>
+                  <Text strong style={{ color: colors.success }}>TOTAL PASIVO + CAPITAL</Text>
+                  <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, color: colors.success }}>{fmtQ(single.totalPasivoCapital)}</Text>
                 </div>
               </Col>
             </Row>

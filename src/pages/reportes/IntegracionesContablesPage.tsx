@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Select, Table, Tag, Spin, Empty, Button, Typography, Divider,
+  Select, Table, Spin, Empty, Button, Typography, Divider,
   Alert, Tooltip, message,
 } from 'antd'
 import { PrinterOutlined, DownloadOutlined, ArrowLeftOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
@@ -15,6 +15,8 @@ import type {
   BancoEspecifico, CxcEspecifico, CxpEspecifico, ContactoEspecifico,
   InventarioEspecifico, ActivoFijoEspecifico, LineaPoliza,
 } from '../../api/integraciones'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -22,14 +24,14 @@ const Q = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractio
 const fmtDate = (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{dayjs(v).format('DD/MM/YYYY')}</span>
 
 const TYPE_LABEL: Record<IntegrationType, { label: string; color: string }> = {
-  banco:       { label: 'Banco',        color: '#1B3A6B' },
-  cxc:         { label: 'CxC',          color: '#1faec2' },
-  cxp:         { label: 'CxP',          color: '#f59e0b' },
-  contacto:    { label: 'Por contacto', color: '#0ea5e9' },
-  inventario:  { label: 'Inventario',   color: '#2ea172' },
-  activo_fijo: { label: 'Activos Fijos', color: '#6b7280' },
-  resultado:   { label: 'Resultado',    color: '#8b5cf6' },
-  generico:    { label: 'General',      color: '#9aa1ab' },
+  banco:       { label: 'Banco',        color: colors.ink },
+  cxc:         { label: 'CxC',          color: colors.action },
+  cxp:         { label: 'CxP',          color: colors.accent },
+  contacto:    { label: 'Por contacto', color: colors.inkSoft },
+  inventario:  { label: 'Inventario',   color: colors.success },
+  activo_fijo: { label: 'Activos Fijos', color: colors.muted },
+  resultado:   { label: 'Resultado',    color: colors.inkSoft },
+  generico:    { label: 'General',      color: colors.muted2 },
 }
 
 const TYPE_TITULO: Record<IntegrationType, string> = {
@@ -62,10 +64,10 @@ function MovimientosTable({ lineas, integrationType }: { lineas: LineaPoliza[]; 
   const isAF  = integrationType === 'activo_fijo'
 
   const rDebe  = (v: number) => v > 0
-    ? <span style={{ color: '#e5484d', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{Q(v)}</span>
+    ? <span style={{ color: colors.danger, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{Q(v)}</span>
     : <Text type="secondary">—</Text>
   const rHaber = (v: number) => v > 0
-    ? <span style={{ color: '#2ea172', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{Q(v)}</span>
+    ? <span style={{ color: colors.success, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{Q(v)}</span>
     : <Text type="secondary">—</Text>
 
   const cols = isAF ? [
@@ -116,10 +118,10 @@ function MovimientosTable({ lineas, integrationType }: { lineas: LineaPoliza[]; 
         <Table.Summary.Row>
           <Table.Summary.Cell index={0} colSpan={span}><Text strong>Total</Text></Table.Summary.Cell>
           <Table.Summary.Cell index={span} align="right">
-            <Text strong style={{ color: '#e5484d', whiteSpace: 'nowrap' }}>{Q(totDebe)}</Text>
+            <Text strong style={{ color: colors.danger, whiteSpace: 'nowrap' }}>{Q(totDebe)}</Text>
           </Table.Summary.Cell>
           <Table.Summary.Cell index={span + 1} align="right">
-            <Text strong style={{ color: '#2ea172', whiteSpace: 'nowrap' }}>{Q(totHaber)}</Text>
+            <Text strong style={{ color: colors.success, whiteSpace: 'nowrap' }}>{Q(totHaber)}</Text>
           </Table.Summary.Cell>
         </Table.Summary.Row>
       )}
@@ -173,7 +175,7 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
             <span>Mayor contable: <strong>{Q(saldoGl)}</strong></span>
             <span>Estado de cuenta: <strong>{Q(saldoBanco)}</strong></span>
             {!cuadra && (
-              <span style={{ color: '#e5484d' }}>
+              <span style={{ color: colors.danger }}>
                 {diferencia > 0
                   ? 'El mayor tiene de más: hay movimientos del banco sin contabilizar, o una póliza anulada.'
                   : 'El banco tiene de más: hay pólizas sin su movimiento bancario.'}
@@ -189,31 +191,31 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
       rowKey={(_, i) => String(i)}
       pagination={false}
       scroll={{ x: 'max-content' }}
-      onRow={(r) => ({ style: r.__summary ? { background: '#eff6ff', borderTop: '2px solid #bfdbfe' } : {} })}
+      onRow={(r) => ({ style: r.__summary ? { background: colors.actionSoft, borderTop: '2px solid #bfdbfe' } : {} })}
       columns={[
         { title: 'Fecha', dataIndex: 'date', width: 100,
           render: (d: string, r: TxnRow) => r.__summary
-            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: '#1B3A6B' }}>{dayjs(d).format('DD/MM/YYYY')}</span>
+            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: colors.ink }}>{dayjs(d).format('DD/MM/YYYY')}</span>
             : fmtDate(d) },
         { title: 'Descripción', dataIndex: 'description', ellipsis: true, minWidth: 200,
           render: (v: string, r: TxnRow) => r.__summary
-            ? <span style={{ fontWeight: 700, color: '#1B3A6B' }}>{v}</span>
+            ? <span style={{ fontWeight: 700, color: colors.ink }}>{v}</span>
             : v },
         { title: 'Ref', dataIndex: 'reference', width: 100, ellipsis: true,
           render: (v: string, r: TxnRow) => r.__summary
-            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 600, color: '#1B3A6B' }}>{v}</span>
+            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 600, color: colors.ink }}>{v}</span>
             : v },
         { title: 'Tipo', dataIndex: 'type', width: 75,
           render: (t: string, r: TxnRow) => r.__summary
-            ? <Tag style={{ fontSize: 10, margin: 0, padding: '0 4px', background: '#dbeafe', border: 'none', color: '#1B3A6B' }}>{t}</Tag>
-            : <Tag style={{ fontSize: 10, margin: 0, padding: '0 4px' }}>{t}</Tag> },
+            ? <Etiqueta style={{ fontSize: 10, margin: 0, padding: '0 4px', background: colors.neutralSoft, border: 'none', color: colors.ink }}>{t}</Etiqueta>
+            : <Etiqueta style={{ fontSize: 10, margin: 0, padding: '0 4px' }}>{t}</Etiqueta> },
         { title: 'Monto', dataIndex: 'amount', width: 115, align: 'right' as const,
           render: (v: number, r: TxnRow) => r.__summary
-            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: '#1B3A6B' }}>{Q(v)}</span>
-            : <span style={{ whiteSpace: 'nowrap', color: v >= 0 ? '#2ea172' : '#e5484d' }}>{Q(v)}</span> },
+            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: colors.ink }}>{Q(v)}</span>
+            : <span style={{ whiteSpace: 'nowrap', color: v >= 0 ? colors.success : colors.danger }}>{Q(v)}</span> },
         { title: 'Saldo', dataIndex: 'runningBalance', width: 115, align: 'right' as const,
           render: (v: number, r: TxnRow) => r.__summary
-            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: '#1B3A6B' }}>{Q(v)}</span>
+            ? <span style={{ whiteSpace: 'nowrap', fontWeight: 700, color: colors.ink }}>{Q(v)}</span>
             : <span style={{ whiteSpace: 'nowrap' }}>{Q(v)}</span> },
       ]}
     />
@@ -224,7 +226,7 @@ function BancoPanel({ data, saldoGl, mes, anio }: { data: BancoEspecifico; saldo
 function PartidaTable({ partidas, tipo }: { partidas: Array<any>; tipo: 'cxc' | 'cxp' }) {
   const totSaldo = partidas.reduce((s: number, p: any) => s + (p.saldo ?? 0), 0)
   const totTotal = partidas.reduce((s: number, p: any) => s + (p.total ?? 0), 0)
-  const colorSaldo = tipo === 'cxc' ? '#1faec2' : '#f59e0b'
+  const colorSaldo = tipo === 'cxc' ? colors.action : colors.accent
 
   return (
     <Table
@@ -247,7 +249,7 @@ function PartidaTable({ partidas, tipo }: { partidas: Array<any>; tipo: 'cxc' | 
       )}
       columns={[
         { title: '#', key: 'idx', width: 36, align: 'center' as const,
-          render: (_: any, __: any, i: number) => <Text style={{ fontSize: 11, color: '#9aa1ab' }}>{i + 1}</Text> },
+          render: (_: any, __: any, i: number) => <Text style={{ fontSize: 11, color: colors.muted2 }}>{i + 1}</Text> },
         { title: tipo === 'cxc' ? 'Cliente' : 'Proveedor', dataIndex: 'nombre', ellipsis: true, minWidth: 180 },
         { title: 'No. Factura', dataIndex: 'numero', width: 110 },
         { title: 'Fecha', dataIndex: 'fecha', width: 100,
@@ -299,7 +301,7 @@ function ContactoPanel({ data }: { data: ContactoEspecifico }) {
         pagination={false}
         scroll={{ x: 'max-content' }}
         summary={() => (
-          <Table.Summary.Row style={{ background: '#fafbfc' }}>
+          <Table.Summary.Row style={{ background: colors.neutralSoft }}>
             <Table.Summary.Cell index={0} />
             <Table.Summary.Cell index={1}><Text strong>Total</Text></Table.Summary.Cell>
             <Table.Summary.Cell index={2} />
@@ -311,7 +313,7 @@ function ContactoPanel({ data }: { data: ContactoEspecifico }) {
         columns={[
           { title: '#', key: 'idx', width: 36, align: 'center' as const,
             render: (_: any, __: any, i: number) => (
-              <Text style={{ fontSize: 11, color: '#9aa1ab' }}>{i + 1}</Text>
+              <Text style={{ fontSize: 11, color: colors.muted2 }}>{i + 1}</Text>
             ) },
           { title: esCliente ? 'Cliente' : 'Proveedor', dataIndex: 'nombre',
             ellipsis: true, minWidth: 200,
@@ -320,7 +322,7 @@ function ContactoPanel({ data }: { data: ContactoEspecifico }) {
                 ? <Text type="warning" style={{ fontSize: 12 }}>{v}</Text>
                 : <span style={{ fontSize: 12 }}>{v}</span> },
           { title: 'Movs.', dataIndex: 'movimientos', width: 70, align: 'right' as const,
-            render: (v: number) => <Text style={{ fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+            render: (v: number) => <Text style={{ fontSize: 11, color: colors.muted }}>{v}</Text> },
           { title: 'Saldo', dataIndex: 'saldo', width: 130, align: 'right' as const,
             render: (v: number) => (
               <Text strong style={{ whiteSpace: 'nowrap' }}>{Q(v)}</Text>
@@ -336,7 +338,7 @@ function InventarioPanel({ data }: { data: InventarioEspecifico }) {
     <div>
       <div style={{ marginBottom: 8, padding: '6px 0' }}>
         <Text strong>Valor total inventario: </Text>
-        <Text strong style={{ color: '#2ea172', fontSize: 14 }}>{Q(data.totalValor)}</Text>
+        <Text strong style={{ color: colors.success, fontSize: 14 }}>{Q(data.totalValor)}</Text>
       </div>
       <Table
         size="small"
@@ -385,9 +387,9 @@ function ActivoFijoPanel({ data }: { data: ActivoFijoEspecifico }) {
     { title: 'Costo Orig.',  dataIndex: 'costoOriginal',    width: 110, align: 'right' as const,
       render: (v: number) => <span style={{ whiteSpace: 'nowrap' }}>{Q(v)}</span> },
     { title: 'Dep. Acum.',   dataIndex: 'depAcumulada',     width: 110, align: 'right' as const,
-      render: (v: number) => <span style={{ color: '#e5484d', whiteSpace: 'nowrap' }}>{Q(v)}</span> },
+      render: (v: number) => <span style={{ color: colors.danger, whiteSpace: 'nowrap' }}>{Q(v)}</span> },
     { title: 'Valor Libros', dataIndex: 'valorLibros',      width: 110, align: 'right' as const,
-      render: (v: number) => <Text strong style={{ color: '#1B3A6B', whiteSpace: 'nowrap' }}>{Q(v)}</Text> },
+      render: (v: number) => <Text strong style={{ color: colors.ink, whiteSpace: 'nowrap' }}>{Q(v)}</Text> },
   ]
 
   return (
@@ -400,13 +402,13 @@ function ActivoFijoPanel({ data }: { data: ActivoFijoEspecifico }) {
           <div key={cat}>
             <div style={{
               fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-              color: '#1B3A6B', borderBottom: '1px solid #e2e8f0', padding: '3px 0 3px', marginBottom: 2,
+              color: colors.ink, borderBottom: '1px solid #e2e8f0', padding: '3px 0 3px', marginBottom: 2,
               display: 'flex', justifyContent: 'space-between',
             }}>
               <span>{cat} ({activos.length} {activos.length === 1 ? 'activo' : 'activos'})</span>
               <span style={{ display: 'flex', gap: 20, paddingRight: 4 }}>
                 <span style={{ width: 110, textAlign: 'right' }}>{Q(totCosto)}</span>
-                <span style={{ width: 110, textAlign: 'right', color: '#e5484d' }}>{Q(totDep)}</span>
+                <span style={{ width: 110, textAlign: 'right', color: colors.danger }}>{Q(totDep)}</span>
                 <span style={{ width: 110, textAlign: 'right' }}>{Q(totLibros)}</span>
               </span>
             </div>
@@ -424,10 +426,10 @@ function ActivoFijoPanel({ data }: { data: ActivoFijoEspecifico }) {
       })}
       <div style={{
         display: 'flex', justifyContent: 'flex-end', gap: 20,
-        padding: '6px 4px', background: '#eff6ff', borderRadius: 6,
+        padding: '6px 4px', background: colors.actionSoft, borderRadius: 6,
       }}>
-        <Text style={{ fontSize: 11, color: '#6b7280' }}>Total Valor en Libros</Text>
-        <Text strong style={{ color: '#1B3A6B', whiteSpace: 'nowrap', fontSize: 13 }}>{Q(data.totalValorLibros)}</Text>
+        <Text style={{ fontSize: 11, color: colors.muted }}>Total Valor en Libros</Text>
+        <Text strong style={{ color: colors.ink, whiteSpace: 'nowrap', fontSize: 13 }}>{Q(data.totalValorLibros)}</Text>
       </div>
     </div>
   )
@@ -534,15 +536,15 @@ export function DetallePanel({ detalle, mes, anio }: { detalle: DetalleResult; m
       {/* Header cuenta */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#0a0a0a' }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: colors.ink }}>
             {cuenta.code} — {cuenta.name}
           </div>
-          <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>{TYPE_TITULO[integrationType]}</div>
+          <div style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>{TYPE_TITULO[integrationType]}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, color: '#9aa1ab' }}>Saldo al corte</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#1B3A6B', whiteSpace: 'nowrap' }}>{Q(saldoFinal)}</div>
+            <div style={{ fontSize: 11, color: colors.muted2 }}>Saldo al corte</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: colors.ink, whiteSpace: 'nowrap' }}>{Q(saldoFinal)}</div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <Button
@@ -609,20 +611,20 @@ function AccountChip({
         padding: '6px 12px',
         borderRadius: 6,
         border: isActive ? `2px solid #1B3A6B` : '2px solid #e2e8f0',
-        background: isActive ? '#eff6ff' : '#fff',
+        background: isActive ? colors.actionSoft : colors.surface,
         transition: 'all 0.12s',
         minWidth: 130,
         maxWidth: 180,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginBottom: 2 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#0a0a0a' }}>{acc.code}</span>
-        <Tag color={cfg.color} style={{ fontSize: 9, margin: 0, padding: '0 4px', lineHeight: '16px' }}>{cfg.label}</Tag>
+        <span style={{ fontSize: 12, fontWeight: 700, color: colors.ink }}>{acc.code}</span>
+        <Etiqueta color={cfg.color} style={{ fontSize: 9, margin: 0, padding: '0 4px', lineHeight: '16px' }}>{cfg.label}</Etiqueta>
       </div>
-      <div style={{ fontSize: 10, color: '#4b5563', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 3 }}>
+      <div style={{ fontSize: 10, color: colors.inkSoft, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 3 }}>
         {acc.name}
       </div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: isActive ? '#1B3A6B' : '#374151' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: isActive ? colors.ink : colors.inkSoft }}>
         {Q(acc.balance)}
       </div>
     </div>
@@ -697,10 +699,10 @@ export default function IntegracionesContablesPage() {
             size="small"
             type="text"
             onClick={() => navigate('/reportes')}
-            style={{ color: '#6b7280' }}
+            style={{ color: colors.muted }}
           />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Integraciones Contables</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Integraciones Contables</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               Cierre mensual — conciliación de saldos por cuenta
             </Text>
@@ -726,7 +728,6 @@ export default function IntegracionesContablesPage() {
               icon={<PrinterOutlined />}
               size="small"
               type="primary"
-              style={{ background: '#1B3A6B' }}
               disabled={accounts.length === 0}
               onClick={printAll}
             >
@@ -737,7 +738,7 @@ export default function IntegracionesContablesPage() {
       </div>
 
       {/* Barra horizontal de cuentas */}
-      <div style={{ background: '#fff', border: '1px solid rgba(10,10,10,0.07)', borderRadius: 8, padding: '10px 14px' }}>
+      <div style={{ background: colors.surface, border: '1px solid rgba(10,10,10,0.07)', borderRadius: 8, padding: '10px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <Text strong style={{ fontSize: 12, flexShrink: 0 }}>
             Cuentas con saldo — {MESES[mes - 1]} {anio}
@@ -759,7 +760,7 @@ export default function IntegracionesContablesPage() {
               size="small"
               type="text"
               onClick={() => scrollChips('left')}
-              style={{ flexShrink: 0, color: '#9aa1ab' }}
+              style={{ flexShrink: 0, color: colors.muted2 }}
             />
             <div ref={chipsRef} style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, flex: 1, scrollbarWidth: 'none' }}>
               {accounts.map(acc => (
@@ -776,14 +777,14 @@ export default function IntegracionesContablesPage() {
               size="small"
               type="text"
               onClick={() => scrollChips('right')}
-              style={{ flexShrink: 0, color: '#9aa1ab' }}
+              style={{ flexShrink: 0, color: colors.muted2 }}
             />
           </div>
         )}
       </div>
 
       {/* Panel de detalle */}
-      <div style={{ background: '#fff', border: '1px solid rgba(10,10,10,0.07)', borderRadius: 8, padding: '20px 24px', minHeight: 380 }}>
+      <div style={{ background: colors.surface, border: '1px solid rgba(10,10,10,0.07)', borderRadius: 8, padding: '20px 24px', minHeight: 380 }}>
         {!selected && !loading && (
           <Empty description="Selecciona una cuenta para ver el detalle" style={{ marginTop: 60 }} />
         )}
