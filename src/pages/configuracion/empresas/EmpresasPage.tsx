@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Table, Button, Tag, Space, Popconfirm, message, Typography, Badge, Modal, Tooltip,
+  Table, Button, Space, Popconfirm, message, Typography, Badge, Modal, Tooltip,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, StarOutlined, StarFilled, BankOutlined,
@@ -14,6 +14,8 @@ import { companiesApi } from '../../../api/companies'
 import { getBillingState } from '../../../api/billing'
 import type { Company } from '../../../store/authStore'
 import { useCompanyStore } from '../../../store/companyStore'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 function formatOrgId(c: Company): string {
   return parseInt(c.id.replace(/-/g, '').slice(0, 8), 16).toString()
@@ -48,8 +50,8 @@ export default function EmpresasPage() {
     try {
       const data = await companiesApi.getAll()
       setCompanies(data)
-    } catch {
-      message.error('Error al cargar empresas')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar las empresas'))
     } finally {
       setLoading(false)
     }
@@ -70,8 +72,8 @@ export default function EmpresasPage() {
       await companiesApi.setDefault(id)
       message.success('Empresa principal actualizada — la suscripción de Lucía se factura a su nombre')
       load()
-    } catch {
-      message.error('Error al cambiar empresa predeterminada')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cambiar empresa predeterminada'))
     }
   }
 
@@ -87,8 +89,8 @@ export default function EmpresasPage() {
       await companiesApi.update(company.id, { status: newStatus } as any)
       message.success(newStatus === 'suspended' ? 'Empresa bloqueada' : 'Empresa activada')
       load()
-    } catch {
-      message.error('Error al cambiar estado de la empresa')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cambiar estado de la empresa'))
     } finally {
       setToggling(null)
     }
@@ -101,7 +103,7 @@ export default function EmpresasPage() {
       message.success(`Empresa "${company.legalName}" eliminada`)
       load()
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al eliminar la empresa')
+      message.error(mensajeDeError(e, 'No se pudo eliminar la empresa'))
     } finally {
       setDeleting(null)
     }
@@ -110,15 +112,14 @@ export default function EmpresasPage() {
   const handleMigrate = (company: Company) => {
     Modal.confirm({
       title: 'Migrar datos históricos',
-      icon: <DatabaseOutlined style={{ color: '#1faec2' }} />,
+      icon: <DatabaseOutlined style={{ color: colors.muted }} />,
       content: (
         <div>
           <p>Esto asignará todos los registros sin empresa (cuentas contables, clientes, facturas, proveedores, etc.) a <b>{company.legalName}</b>.</p>
-          <p style={{ color: '#6b7280', fontSize: 12 }}>Operación de una sola vez — segura de ejecutar.</p>
+          <p style={{ color: colors.muted, fontSize: 12 }}>Operación de una sola vez — segura de ejecutar.</p>
         </div>
       ),
       okText: 'Migrar ahora',
-      okButtonProps: { style: { background: '#1faec2' } },
       cancelText: 'Cancelar',
       onOk: async () => {
         setMigrating(company.id)
@@ -134,14 +135,14 @@ export default function EmpresasPage() {
             content: (
               <div>
                 <p><b>{total}</b> registros migrados a {company.legalName}.</p>
-                {details && <p style={{ fontSize: 12, color: '#6b7280' }}>{details}</p>}
+                {details && <p style={{ fontSize: 12, color: colors.muted }}>{details}</p>}
                 <p style={{ marginTop: 8 }}>Recarga la página para ver los datos.</p>
               </div>
             ),
             onOk: () => window.location.reload(),
           })
         } catch (e: any) {
-          message.error(e?.response?.data?.message ?? 'Error durante la migración')
+          message.error(mensajeDeError(e, 'No se pudo completar la migración'))
         } finally {
           setMigrating(null)
         }
@@ -154,8 +155,8 @@ export default function EmpresasPage() {
       title: '',
       width: 32,
       render: (_: any, r: Company) => r.isDefault
-        ? <StarFilled style={{ color: '#ff7f00' }} />
-        : <StarOutlined style={{ color: '#9aa1ab' }} />,
+        ? <StarFilled style={{ color: colors.accent }} />
+        : <StarOutlined style={{ color: colors.muted2 }} />,
     },
     {
       title: 'Empresa',
@@ -163,12 +164,12 @@ export default function EmpresasPage() {
       render: (v: string, r: Company) => (
         <div>
           <Space>
-            <BankOutlined style={{ color: '#1faec2' }} />
+            <BankOutlined style={{ color: colors.muted }} />
             <span style={{ fontWeight: 600 }}>{v}</span>
-            {r.id === activeCompanyId && <Tag color="#1faec2" style={{ marginLeft: 4 }}>Activa</Tag>}
+            {r.id === activeCompanyId && <Etiqueta color={colors.action} style={{ marginLeft: 4 }}>Activa</Etiqueta>}
           </Space>
           {r.tradeName && r.tradeName !== v && (
-            <div style={{ color: '#6b7280', fontSize: 11, marginLeft: 20 }}>{r.tradeName}</div>
+            <div style={{ color: colors.muted, fontSize: 11, marginLeft: 20 }}>{r.tradeName}</div>
           )}
         </div>
       ),
@@ -177,29 +178,29 @@ export default function EmpresasPage() {
       title: 'ID Organización',
       width: 140,
       render: (_: any, r: Company) => (
-        <Tag
+        <Etiqueta
           color="cyan"
           style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}
           onClick={() => { navigator.clipboard.writeText(formatOrgId(r)); message.success('ID copiado') }}
         >
           {formatOrgId(r)}
-        </Tag>
+        </Etiqueta>
       ),
     },
     {
       title: 'NIT / Tax ID',
       width: 130,
       render: (_: any, r: Company) => r.taxId
-        ? <span><b style={{ color: '#6b7280' }}>{r.taxIdLabel || 'ID'}:</b> {r.taxId}</span>
-        : <span style={{ color: '#bbb' }}>—</span>,
+        ? <span><b style={{ color: colors.muted }}>{r.taxIdLabel || 'ID'}:</b> {r.taxId}</span>
+        : <span style={{ color: colors.muted2 }}>—</span>,
     },
     {
       title: 'País',
       width: 70,
       render: (_: any, r: Company) => (
         <Space size={4}>
-          <Tag style={{ margin: 0, fontSize: 11 }}>{r.countryCode}</Tag>
-          <span style={{ color: '#9aa1ab', fontSize: 11 }}>{r.currencyCode}</span>
+          <Etiqueta style={{ margin: 0, fontSize: 11 }}>{r.countryCode}</Etiqueta>
+          <span style={{ color: colors.muted2, fontSize: 11 }}>{r.currencyCode}</span>
         </Space>
       ),
     },
@@ -267,7 +268,7 @@ export default function EmpresasPage() {
         title: 'Diagnóstico de datos',
         width: 600,
         content: (
-          <pre style={{ fontSize: 11, maxHeight: 400, overflow: 'auto', background: '#fafbfc', padding: 12, borderRadius: 4 }}>
+          <pre style={{ fontSize: 11, maxHeight: 400, overflow: 'auto', background: colors.neutralSoft, padding: 12, borderRadius: 4 }}>
             {JSON.stringify(data, null, 2)}
           </pre>
         ),
@@ -293,7 +294,7 @@ export default function EmpresasPage() {
           <Tooltip title={companies.length >= maxCompanies ? `Tu plan permite ${maxCompanies} empresa${maxCompanies !== 1 ? 's' : ''}. Actualiza tu suscripción para agregar más.` : undefined}>
             <Button type="primary" icon={<PlusOutlined />}
               disabled={companies.length >= maxCompanies}
-              style={{ background: companies.length >= maxCompanies ? undefined : '#1faec2' }}
+              style={{ background: companies.length >= maxCompanies ? undefined : colors.action }}
               onClick={() => navigate('/configuracion/empresas/nueva')}>
               Nueva Empresa
             </Button>
@@ -315,7 +316,7 @@ export default function EmpresasPage() {
             chevron={false}
             title={
               <span>
-                {r.isDefault && <StarFilled style={{ color: '#ff7f00', marginRight: 6 }} />}
+                {r.isDefault && <StarFilled style={{ color: colors.accent, marginRight: 6 }} />}
                 {r.legalName}
               </span>
             }
@@ -332,7 +333,7 @@ export default function EmpresasPage() {
             }
             status={
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
-                {r.id === activeCompanyId && <Tag color="#1faec2" style={{ margin: 0 }}>Activa</Tag>}
+                {r.id === activeCompanyId && <Etiqueta color={colors.action} style={{ margin: 0 }}>Activa</Etiqueta>}
                 <Badge status={STATUS_COLOR[r.status] as any} text={STATUS_LABEL[r.status] || r.status} />
               </span>
             }

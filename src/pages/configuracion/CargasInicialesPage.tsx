@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Typography, Button, Upload, Table, message, DatePicker, InputNumber,
-  Alert, Collapse, Tag, Space, Spin, Popconfirm, Steps, Empty, Select, Tooltip,
+  Alert, Collapse, Space, Spin, Popconfirm, Steps, Empty, Select, Tooltip,
 } from 'antd'
 import {
   DownloadOutlined, UploadOutlined, CheckCircleOutlined,
@@ -43,6 +43,8 @@ import { ESPECIFICACION_SALDOS } from './plantillaSaldosPendientes'
 import { analizarArchivo, leerFilas, etiquetaDeTipo, type AnalisisDelArchivo as Revision } from './plantillaCarga'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Panel } = Collapse
@@ -85,8 +87,8 @@ function PanelDeRevision({ revision }: { revision: Revision }) {
             <Text strong style={{ fontSize: 13 }}>
               Qué leyó Lucía: {revision.columnas.length} columnas, {revision.filas} filas
             </Text>
-            {conProblema > 0 && <Tag color="error" style={{ fontSize: 11 }}>{conProblema} con problema</Tag>}
-            {sinUsar > 0 && <Tag color="default" style={{ fontSize: 11 }}>{sinUsar} sin usar</Tag>}
+            {conProblema > 0 && <Etiqueta color="error" style={{ fontSize: 11 }}>{conProblema} con problema</Etiqueta>}
+            {sinUsar > 0 && <Etiqueta color="default" style={{ fontSize: 11 }}>{sinUsar} sin usar</Etiqueta>}
           </Space>
         ),
         children: (
@@ -102,11 +104,11 @@ function PanelDeRevision({ revision }: { revision: Revision }) {
                 render: (v?: string, r?: any) => v
                   ? <Text style={{ fontSize: 12 }}>{v}</Text>
                   : <Tooltip title={`Lucía no conoce la columna «${r.encabezado}»: se va a ignorar. No es un error si no hace falta.`}>
-                      <Tag color="default" style={{ fontSize: 11 }}>No se usa</Tag>
+                      <Etiqueta color="default" style={{ fontSize: 11 }}>No se usa</Etiqueta>
                     </Tooltip> },
               { title: 'Tipo', dataIndex: 'tipo', width: 150,
-                render: (v: string) => <Tag style={{ fontSize: 11 }} color={COLOR_DE_TIPO[v]}>
-                  {etiquetaDeTipo(v as any)}</Tag> },
+                render: (v: string) => <Etiqueta style={{ fontSize: 11 }} color={COLOR_DE_TIPO[v]}>
+                  {etiquetaDeTipo(v as any)}</Etiqueta> },
               { title: 'Ejemplo del archivo', dataIndex: 'ejemplo', width: 200, ellipsis: true,
                 render: (v: string, r: any) => v
                   ? <Text style={{ fontSize: 12 }} code>{v}</Text>
@@ -172,24 +174,24 @@ export function SaldosCapturadosEnLaFicha({ type }: { type: 'clientes' | 'provee
   return (
     <div style={{
       border: '1px solid #dbe4f0', borderRadius: 10, padding: '14px 16px',
-      background: '#f8faff', marginBottom: 20,
+      background: colors.neutralSoft, marginBottom: 20,
     }}>
       <div style={{
         display: 'flex', justifyContent: 'space-between',
         alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8,
       }}>
         <Space>
-          <CheckCircleOutlined style={{ color: '#2ea172' }} />
+          <CheckCircleOutlined style={{ color: colors.success }} />
           <Text strong>Saldos capturados en la ficha</Text>
-          <Tag color="blue">{saldos.length}</Tag>
+          <Etiqueta color="blue">{saldos.length}</Etiqueta>
         </Space>
         <Space>
           <Text type="secondary" style={{ fontSize: 12 }}>Ya en los libros</Text>
-          <Tag color="#1B3A6B" style={{ fontSize: 13, padding: '2px 10px', margin: 0 }}>
+          <Etiqueta color={colors.ink} style={{ fontSize: 13, padding: '2px 10px', margin: 0 }}>
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>
               Q {total.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-          </Tag>
+          </Etiqueta>
         </Space>
       </div>
 
@@ -221,7 +223,7 @@ export function SaldosCapturadosEnLaFicha({ type }: { type: 'clientes' | 'provee
               </Button>
             ) },
           { title: 'Moneda', dataIndex: 'moneda', width: 90,
-            render: (v: string) => <Tag>{v}</Tag> },
+            render: (v: string) => <Etiqueta>{v}</Etiqueta> },
           { title: 'Documentos', dataIndex: 'lineas', width: 110, align: 'right',
             render: (v: unknown[]) => (v ?? []).length },
           { title: 'Saldo en libros', dataIndex: 'enQuetzales', width: 150, align: 'right',
@@ -276,8 +278,8 @@ function EntityImportSection({
       const a = document.createElement('a')
       a.href = url; a.download = `Plantilla carga de ${type}.xlsx`; a.click()
       URL.revokeObjectURL(url)
-    } catch {
-      message.error('No se pudo generar la plantilla')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo generar la plantilla'))
     } finally { setLoading(false) }
   }
 
@@ -306,8 +308,8 @@ function EntityImportSection({
       } catch { documentos = [] }
 
       setState({ step: 1, rows: filas as unknown as BatchImportRow[], revision, documentos })
-    } catch {
-      message.error('No se pudo leer el archivo. ¿Es el Excel de la plantilla?')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo leer el archivo. ¿Es el Excel de la plantilla?'))
     }
     return false
   }
@@ -320,7 +322,7 @@ function EntityImportSection({
       setState(s => ({ ...s, step: 2, result }))
       message.success(`Importación completada: ${result.created} creados, ${result.updated} actualizados`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al importar')
+      message.error(mensajeDeError(e, 'No se pudo importar'))
     } finally {
       setLoading(false)
     }
@@ -353,7 +355,7 @@ function EntityImportSection({
             Descargar plantilla Excel
           </Button>
           <Upload accept=".xlsx,.xls" showUploadList={false} beforeUpload={handleExcel}>
-            <Button icon={<UploadOutlined />} type="primary" style={{ background: '#1B3A6B' }}>
+            <Button icon={<UploadOutlined />} type="primary">
               Subir archivo Excel
             </Button>
           </Upload>
@@ -382,10 +384,9 @@ function EntityImportSection({
                 description="Los registros existentes (mismo NIT) serán actualizados."
                 onConfirm={handleImport}
                 okText="Importar"
-                okButtonProps={{ style: { background: '#1B3A6B' } }}
+                
               >
-                <Button type="primary" icon={<ArrowRightOutlined />} loading={loading}
-                  style={{ background: '#1B3A6B' }}>
+                <Button type="primary" icon={<ArrowRightOutlined />} loading={loading}>
                   Confirmar importación
                 </Button>
               </Popconfirm>
@@ -492,8 +493,8 @@ export function moduloQueAlimenta(cuenta: {
 }
 
 export const BALANCE_TYPE_COLOR: Record<string, string> = {
-  Activo: '#1faec2', Pasivo: '#e5484d', Capital: '#7c3aed', Ingresos: '#2ea172',
-  Costo: '#f59e0b', Gasto: '#ef4444', 'Cuentas de Orden': '#0f766e', Otros: '#6b7280',
+  Activo: colors.action, Pasivo: colors.danger, Capital: colors.ink, Ingresos: colors.success,
+  Costo: colors.accent, Gasto: colors.danger, 'Cuentas de Orden': colors.inkSoft, Otros: colors.muted,
 }
 
 /**
@@ -580,8 +581,8 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
       const a = document.createElement('a')
       a.href = url; a.download = 'Plantilla catalogo de cuentas.xlsx'; a.click()
       URL.revokeObjectURL(url)
-    } catch {
-      message.error('No se pudo generar la plantilla')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo generar la plantilla'))
     } finally { setCargando(false) }
   }
 
@@ -597,8 +598,8 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
       }
       setPorCargar(filas)
       setCargado(null)
-    } catch {
-      message.error('No se pudo leer el archivo. ¿Es el Excel de la plantilla?')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo leer el archivo. ¿Es el Excel de la plantilla?'))
     }
     return false
   }
@@ -613,7 +614,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
       // El catálogo cambió: lo de abajo —los saldos— tiene que releerlo.
       setLoaded(false); setRows([])
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cargar el catálogo')
+      message.error(mensajeDeError(e, 'No se pudo cargar el catálogo'))
     } finally { setCargando(false) }
   }
 
@@ -652,8 +653,8 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
         }
       }))
       setLoaded(true)
-    } catch {
-      message.error('Error cargando catálogo de cuentas')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo cargar el catálogo de cuentas'))
     } finally {
       setLoading(false)
     }
@@ -705,7 +706,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
       })
       message.success('Captura guardada. Puedes cerrar y seguir después.')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo guardar la captura')
+      message.error(mensajeDeError(e, 'No se pudo guardar la captura'))
     } finally { setSaving(false) }
   }
 
@@ -735,7 +736,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
         ? 'Póliza de apertura actualizada — se reemplazó la anterior'
         : 'Saldos de apertura guardados y póliza OPENING generada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -772,7 +773,6 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
         <Button
           type="primary"
           onClick={() => { setResult(null); setLoaded(false); setRows([]) }}
-          style={{ background: '#1B3A6B' }}
         >
           Seguir editando los saldos
         </Button>
@@ -802,7 +802,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
           <Space size={6}>
             <Text>{v}</Text>
             {r._moneda && (
-              <Tag color="#2ea172" style={{ margin: 0, fontSize: 10 }}>{r._moneda}</Tag>
+              <Etiqueta color={colors.success} style={{ margin: 0, fontSize: 10 }}>{r._moneda}</Etiqueta>
             )}
             {/*
               * Capturar aquí un saldo que ya entra por su módulo lo
@@ -811,9 +811,9 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
               */}
             {modulo && (
               <Tooltip title={`Este saldo entra desde ${modulo} y genera su propia póliza contra la cuenta de orden. Si lo capturas aquí también, se contabiliza dos veces.`}>
-                <Tag color="warning" style={{ margin: 0, fontSize: 10, cursor: 'help' }}>
+                <Etiqueta color="warning" style={{ margin: 0, fontSize: 10, cursor: 'help' }}>
                   desde {modulo}
-                </Tag>
+                </Etiqueta>
               </Tooltip>
             )}
           </Space>
@@ -897,7 +897,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
           Descargar plantilla Excel
         </Button>
         <Upload accept=".xlsx,.xls" showUploadList={false} beforeUpload={leerCatalogo}>
-          <Button icon={<UploadOutlined />} type="primary" style={{ background: '#1B3A6B' }}>
+          <Button icon={<UploadOutlined />} type="primary">
             Subir catálogo Excel
           </Button>
         </Upload>
@@ -917,10 +917,9 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
             title={`¿Cargar ${porCargar.length} cuenta(s)?`}
             description="Las que ya existan (mismo código) se actualizan."
             onConfirm={cargarCatalogo} okText="Cargar"
-            okButtonProps={{ style: { background: '#1B3A6B' } }}
+            
           >
-            <Button type="primary" icon={<ArrowRightOutlined />} loading={cargando}
-              style={{ background: '#1B3A6B' }}>
+            <Button type="primary" icon={<ArrowRightOutlined />} loading={cargando}>
               Confirmar carga del catálogo
             </Button>
           </Popconfirm>
@@ -939,7 +938,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
                 </ul>
               )}
               {cargado.errors?.length > 0 && (
-                <ul style={{ margin: '4px 0', paddingLeft: 18, color: '#b00' }}>
+                <ul style={{ margin: '4px 0', paddingLeft: 18, color: colors.danger }}>
                   {cargado.errors.map((a, i) => <li key={i}>{a}</li>)}
                 </ul>
               )}
@@ -969,15 +968,15 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
               padding: '10px 14px', borderRadius: 8, marginBottom: 16,
               // Ya no hay estado de «error»: la diferencia es normal y tiene
               // a dónde ir. El panel informa, no advierte.
-              background: '#f0fdf4',
+              background: colors.successSoft,
               border: '1px solid #bbf7d0',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <Space>
                 <Text strong>Debe:</Text>
-                <Text style={{ color: '#1faec2' }}>Q {totalDebit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                <Text style={{ color: colors.action }}>Q {totalDebit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                 <Text strong style={{ marginLeft: 12 }}>Haber:</Text>
-                <Text style={{ color: '#e5484d' }}>Q {totalCredit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
+                <Text style={{ color: colors.danger }}>Q {totalCredit.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Text>
                 {/*
                   * La diferencia va a la cuenta de apertura, que es la
                   * regularizadora: si se carga el banco al debe, el abono es
@@ -985,10 +984,10 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
                   * cuando es el caso normal de una apertura.
                   */}
                 {touched.length > 0 && (balanced
-                  ? <Tag color="success">✓ Cuadrado</Tag>
-                  : <Tag color="processing">
+                  ? <Etiqueta color="success">✓ Cuadrado</Etiqueta>
+                  : <Etiqueta color="processing">
                       Q {Math.abs(totalDebit - totalCredit).toLocaleString('es-GT', { minimumFractionDigits: 2 })} al {totalDebit > totalCredit ? 'haber' : 'debe'} de la cuenta de apertura
-                    </Tag>)}
+                    </Etiqueta>)}
               </Space>
               <Space>
                 <Button onClick={guardarSinContabilizar} loading={saving}>
@@ -1016,7 +1015,6 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
                     icon={<CheckCircleOutlined />}
                     loading={saving}
                     disabled={!fechaMigracion}
-                    style={{ background: '#1B3A6B' }}
                   >
                     {borrador?.journalEntryId ? 'Editar póliza de apertura' : 'Generar póliza de apertura'}
                   </Button>
@@ -1030,15 +1028,15 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 8,
                 marginBottom: 6, paddingBottom: 4,
-                borderBottom: `2px solid ${BALANCE_TYPE_COLOR[bt] ?? '#e5e7eb'}`,
+                borderBottom: `2px solid ${BALANCE_TYPE_COLOR[bt] ?? colors.borderStrong}`,
               }}>
                 <span style={{
                   fontSize: 11, fontWeight: 700, letterSpacing: '0.06em',
-                  textTransform: 'uppercase', color: BALANCE_TYPE_COLOR[bt] ?? '#6b7280',
+                  textTransform: 'uppercase', color: BALANCE_TYPE_COLOR[bt] ?? colors.muted,
                 }}>
                   {bt}
                 </span>
-                <Tag color={BALANCE_TYPE_COLOR[bt]} style={{ fontSize: 11 }}>{items.length} cuentas</Tag>
+                <Etiqueta color={BALANCE_TYPE_COLOR[bt]} style={{ fontSize: 11 }}>{items.length} cuentas</Etiqueta>
               </div>
               <ResponsiveTable
                 dataSource={items}
@@ -1124,8 +1122,8 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
           .map((g: GrupoArticulo) => ({ code: String(g.code ?? ''), name: String(g.name ?? '') })),
       })
       loaded.current = true
-    } catch {
-      message.error('Error cargando datos de inventario')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los datos de inventario'))
     } finally {
       setDataLoading(false)
     }
@@ -1290,7 +1288,7 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
       setState(s => ({ ...s, step: 2, result }))
       message.success(`Saldos de inventario cargados: ${result.created} artículos`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'Error al importar')
+      message.error(mensajeDeError(e, 'No se pudo importar'))
     } finally {
       setLoading(false)
     }
@@ -1310,8 +1308,8 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
     { title: 'Nombre',        dataIndex: 'nombre',   ellipsis: true },
     { title: 'Encontrado',    dataIndex: 'productId', width: 100,
       render: (v?: string) => v
-        ? <Tag color="success">✓ Existe</Tag>
-        : <Tag color="error">No encontrado</Tag> },
+        ? <Etiqueta color="success">✓ Existe</Etiqueta>
+        : <Etiqueta color="error">No encontrado</Etiqueta> },
     { title: 'Cantidad',  dataIndex: 'quantity',  width: 100, align: 'right' as const,
       render: (v: number) => v.toLocaleString('es-GT') },
     { title: 'Costo Unit.', dataIndex: 'unitCost', width: 110, align: 'right' as const,
@@ -1353,14 +1351,13 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
             <Button
               icon={<DownloadOutlined />}
               type="primary"
-              style={{ background: '#1B3A6B' }}
               loading={dataLoading}
               onClick={descargarPlantillaExcel}
             >
               Descargar plantilla Excel
             </Button>
             <Upload accept=".xlsx,.xls,.csv" showUploadList={false} beforeUpload={handleFile}>
-              <Button icon={<UploadOutlined />} type="primary" style={{ background: '#1B3A6B' }}>
+              <Button icon={<UploadOutlined />} type="primary">
                 Subir archivo Excel
               </Button>
             </Upload>
@@ -1389,8 +1386,8 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
           <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
             <Space>
               <Text strong>{state.rows.length} artículos</Text>
-              {notFound > 0 && <Tag color="blue">{notFound} artículo(s) nuevos — se van a crear</Tag>}
-              <Tag color="blue">Valor total: Q {totalValor.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Tag>
+              {notFound > 0 && <Etiqueta color="blue">{notFound} artículo(s) nuevos — se van a crear</Etiqueta>}
+              <Etiqueta color="blue">Valor total: Q {totalValor.toLocaleString('es-GT', { minimumFractionDigits: 2 })}</Etiqueta>
             </Space>
             <Space>
               <Button onClick={() => setState({ step: 0, rows: [] })}>Cancelar</Button>
@@ -1401,10 +1398,9 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
                   : "Se creará un ajuste tipo 'apertura' y se actualizará el stock de cada artículo."}
                 onConfirm={handleImport}
                 okText="Importar"
-                okButtonProps={{ style: { background: '#1B3A6B' } }}
+                
               >
-                <Button type="primary" icon={<ArrowRightOutlined />} loading={loading}
-                  style={{ background: '#1B3A6B' }}>
+                <Button type="primary" icon={<ArrowRightOutlined />} loading={loading}>
                   Confirmar carga
                 </Button>
               </Popconfirm>
@@ -1427,12 +1423,12 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
                 label: (
                   <Space size={6}>
                     <Text strong style={{ fontSize: 13 }}>Qué leyó Lucía de tu archivo</Text>
-                    <Tag color="blue">{analisis.filas} filas</Tag>
-                    <Tag color="success">{analisis.columnas.filter(c => c.reconocida).length} columnas reconocidas</Tag>
+                    <Etiqueta color="blue">{analisis.filas} filas</Etiqueta>
+                    <Etiqueta color="success">{analisis.columnas.filter(c => c.reconocida).length} columnas reconocidas</Etiqueta>
                     {analisis.columnas.some(c => c.problema) && (
-                      <Tag color="error">
+                      <Etiqueta color="error">
                         {analisis.columnas.filter(c => c.problema).length} con datos que no cuadran
-                      </Tag>
+                      </Etiqueta>
                     )}
                   </Space>
                 ),
@@ -1449,11 +1445,11 @@ function InventarioSection({ fechaMigracion }: { fechaMigracion: Dayjs | null })
                         render: (v?: string, r?: any) => v
                           ? <Text style={{ fontSize: 12 }}>{v}</Text>
                           : <Tooltip title={`Lucía no conoce la columna «${r.encabezado}»: se va a ignorar. No es un error si no hace falta.`}>
-                              <Tag color="default" style={{ fontSize: 11 }}>No se usa</Tag>
+                              <Etiqueta color="default" style={{ fontSize: 11 }}>No se usa</Etiqueta>
                             </Tooltip> },
                       { title: 'Tipo', dataIndex: 'tipo', width: 110,
-                        render: (v: string) => <Tag style={{ fontSize: 11 }} color={ETIQUETA_TIPO[v]?.color}>
-                          {ETIQUETA_TIPO[v]?.label ?? v}</Tag> },
+                        render: (v: string) => <Etiqueta style={{ fontSize: 11 }} color={ETIQUETA_TIPO[v]?.color}>
+                          {ETIQUETA_TIPO[v]?.label ?? v}</Etiqueta> },
                       { title: 'Ejemplo del archivo', dataIndex: 'ejemplo', width: 200, ellipsis: true,
                         render: (v: string, r: any) => v
                           ? <Text style={{ fontSize: 12 }} code>{v}</Text>
@@ -1570,7 +1566,7 @@ export default function CargasInicialesPage() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Cargas Iniciales</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Cargas Iniciales</Title>
         <Text type="secondary">
           Migración de datos maestros y saldos de apertura. Carga clientes, proveedores y saldos contables de tu sistema anterior.
         </Text>
@@ -1581,7 +1577,7 @@ export default function CargasInicialesPage() {
       {/* Fecha de migración — aplica a todas las secciones */}
       <div style={{
         padding: '14px 18px', borderRadius: 10, marginBottom: 24,
-        background: '#f8faff', border: '1px solid #dbe4f0',
+        background: colors.neutralSoft, border: '1px solid #dbe4f0',
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>
         <div>
@@ -1598,14 +1594,14 @@ export default function CargasInicialesPage() {
           style={{ width: 200 }}
         />
         {!fechaMigracion && (
-          <Tag color="orange" icon={<WarningOutlined />}>
+          <Etiqueta color="orange" icon={<WarningOutlined />}>
             Selecciona la fecha antes de importar
-          </Tag>
+          </Etiqueta>
         )}
         {fechaMigracion && (
-          <Tag color="success" icon={<CheckCircleOutlined />}>
+          <Etiqueta color="success" icon={<CheckCircleOutlined />}>
             Fecha: {fechaMigracion.format('DD/MM/YYYY')}
-          </Tag>
+          </Etiqueta>
         )}
       </div>
 
@@ -1618,9 +1614,9 @@ export default function CargasInicialesPage() {
             key: 'clientes',
             label: (
               <Space>
-                <TeamOutlined style={{ color: '#1faec2' }} />
+                <TeamOutlined style={{ color: colors.muted }} />
                 <Text strong>Cuentas por Cobrar — Clientes</Text>
-                <Tag color="blue">CxC</Tag>
+                <Etiqueta color="blue">CxC</Etiqueta>
               </Space>
             ),
             children: <EntityImportSection type="clientes" fechaMigracion={fechaMigracion} />,
@@ -1629,9 +1625,9 @@ export default function CargasInicialesPage() {
             key: 'proveedores',
             label: (
               <Space>
-                <ShopOutlined style={{ color: '#f59e0b' }} />
+                <ShopOutlined style={{ color: colors.accent }} />
                 <Text strong>Cuentas por Pagar — Proveedores</Text>
-                <Tag color="orange">CxP</Tag>
+                <Etiqueta color="orange">CxP</Etiqueta>
               </Space>
             ),
             children: <EntityImportSection type="proveedores" fechaMigracion={fechaMigracion} />,
@@ -1640,9 +1636,9 @@ export default function CargasInicialesPage() {
             key: 'cuentas',
             label: (
               <Space>
-                <AuditOutlined style={{ color: '#1B3A6B' }} />
+                <AuditOutlined style={{ color: colors.ink }} />
                 <Text strong>Saldos de Cuentas de Mayor</Text>
-                <Tag color="geekblue">Apertura contable</Tag>
+                <Etiqueta color="geekblue">Apertura contable</Etiqueta>
               </Space>
             ),
             children: <SaldosCuentasSection fechaMigracion={fechaMigracion} />,
@@ -1651,9 +1647,9 @@ export default function CargasInicialesPage() {
             key: 'activos-fijos',
             label: (
               <Space>
-                <HomeOutlined style={{ color: '#6b7280' }} />
+                <HomeOutlined style={{ color: colors.muted }} />
                 <Text strong>Activos Fijos</Text>
-                <Tag>Importación CSV</Tag>
+                <Etiqueta>Importación CSV</Etiqueta>
               </Space>
             ),
             children: (
@@ -1672,7 +1668,6 @@ export default function CargasInicialesPage() {
                           type="primary"
                           icon={<FileExcelOutlined />}
                           href="/contabilidad/activos-fijos"
-                          style={{ background: '#1B3A6B' }}
                         >
                           Ir a Activos Fijos
                         </Button>
@@ -1687,9 +1682,9 @@ export default function CargasInicialesPage() {
             key: 'inventario',
             label: (
               <Space>
-                <FileExcelOutlined style={{ color: '#2ea172' }} />
+                <FileExcelOutlined style={{ color: colors.success }} />
                 <Text strong>Inventario</Text>
-                <Tag color="green">Saldos iniciales</Tag>
+                <Etiqueta color="green">Saldos iniciales</Etiqueta>
               </Space>
             ),
             children: <InventarioSection fechaMigracion={fechaMigracion} />,

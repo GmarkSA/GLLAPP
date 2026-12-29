@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Card, Switch, Typography, message } from 'antd'
 import { CustomerServiceOutlined } from '@ant-design/icons'
 import { soporteGllApi, enSesionDeSoporte, type EstadoSoporte } from '../../../api/soporteGll'
+import { colors } from '../../../styles/theme'
+import { mensajeDeError } from '../../../components/ui'
 
 const { Text } = Typography
 
@@ -32,7 +34,7 @@ export default function SoporteGllCard() {
       setEstado(await soporteGllApi.cambiar(permitir))
       message.success(permitir ? 'El soporte de GLL quedó encendido' : 'El soporte de GLL quedó apagado')
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo cambiar el soporte de GLL')
+      message.error(mensajeDeError(e, 'No se pudo cambiar el soporte de GLL'))
     } finally {
       setGuardando(false)
     }
@@ -47,7 +49,7 @@ export default function SoporteGllCard() {
   return (
     <Card size="small" style={{ marginBottom: 16 }} data-testid="soporte-gll">
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-        <CustomerServiceOutlined style={{ fontSize: 20, color: '#1B3A6B', marginTop: 2 }} />
+        <CustomerServiceOutlined style={{ fontSize: 20, color: colors.ink, marginTop: 2 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 600 }}>Permitir soporte de GLL</div>
           <Text type="secondary" style={{ fontSize: 13 }}>

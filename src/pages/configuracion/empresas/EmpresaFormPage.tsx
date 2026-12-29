@@ -3,7 +3,7 @@ import { getApiError } from '../../../api/axios'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Form, Input, Select, Button, Card, message, Modal, Spin, Typography,
-  Radio, Checkbox, Alert, Switch, Tag, Space,
+  Radio, Checkbox, Alert, Switch, Space,
 } from 'antd'
 import { SaveOutlined, ArrowLeftOutlined, CopyOutlined, PlusCircleOutlined, AppstoreOutlined, ApiOutlined, CheckCircleOutlined, CloseCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { companiesApi, type CompanySettings } from '../../../api/companies'
@@ -14,6 +14,8 @@ import type { Company } from '../../../store/authStore'
 import { useCompanyStore } from '../../../store/companyStore'
 import { GT_TEMPLATES } from '../../../data/guatemalaTaxTemplates'
 import { guideHighlight, markSetupStepDone, SETUP_ROUTES } from '../../../hooks/setupProgress'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const ALL_MODULES = [
   { key: 'ventas',        label: 'Ventas' },
@@ -132,8 +134,8 @@ export default function EmpresaFormPage() {
     try {
       await companiesApi.updateSettings(id!, { enabledModules: updated } as any)
       message.success('Módulos actualizados')
-    } catch {
-      message.error('Error al guardar módulos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron guardar los módulos'))
     } finally { setSavingMods(false) }
   }
 
@@ -145,7 +147,7 @@ export default function EmpresaFormPage() {
       const existing = current?.settingsJson ?? {}
       await companiesApi.updateSettings(id!, { settingsJson: { ...existing, satProviderConfig: satConfig } } as any)
       message.success('Configuración SAT guardada')
-    } catch { message.error('Error al guardar') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudo guardar')) }
     finally { setSavingSat(false) }
   }
 
@@ -193,14 +195,14 @@ export default function EmpresaFormPage() {
                 {opts.copyBranches        && <li><b>{c.branches ?? 0}</b> sucursales</li>}
                 {opts.copySettings        && <li>Configuración general (módulos, moneda, zona horaria)</li>}
               </ul>
-              <p style={{ color: '#b45309', marginBottom: 4, fontWeight: 600 }}>Debes configurar manualmente:</p>
-              <ul style={{ paddingLeft: 18, color: '#92400e' }}>
+              <p style={{ color: colors.ink, marginBottom: 4, fontWeight: 600 }}>Debes configurar manualmente:</p>
+              <ul style={{ paddingLeft: 18, color: colors.ink }}>
                 <li>Credenciales SAT / proveedor FEL (quedan vacías)</li>
                 <li>Datos fiscales propios (NIT, representante legal)</li>
                 <li>Cuentas bancarias y cajas</li>
                 <li>Usuarios y permisos de acceso</li>
               </ul>
-              <p style={{ marginTop: 12, color: '#6b7280', fontSize: 12 }}>La guía de configuración te llevará paso a paso.</p>
+              <p style={{ marginTop: 12, color: colors.muted, fontSize: 12 }}>La guía de configuración te llevará paso a paso.</p>
             </div>
           ),
           onOk: () => navigate(newId ? SETUP_ROUTES.empresa(newId) : '/onboarding/setup'),
@@ -255,7 +257,7 @@ export default function EmpresaFormPage() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(backTo)} />
         <Title level={4} style={{ margin: 0 }}>{isEdit ? 'Editar Empresa' : 'Nueva Empresa'}</Title>
-        {guided && <Tag color="#1faec2" style={{ marginLeft: 4 }}>Paso 1 de 9 — Revisa y completa los datos de tu empresa</Tag>}
+        {guided && <Etiqueta color={colors.action} style={{ marginLeft: 4 }}>Paso 1 de 9 — Revisa y completa los datos de tu empresa</Etiqueta>}
       </div>
 
       <Spin spinning={loading}>
@@ -266,7 +268,7 @@ export default function EmpresaFormPage() {
           {!isEdit && (
             <Card
               title={<span><CopyOutlined style={{ marginRight: 6 }} />Método de creación</span>}
-              style={{ marginBottom: 16, borderColor: '#1faec2' }}
+              style={{ marginBottom: 16, borderColor: colors.action }}
             >
               <Radio.Group
                 value={createMode}
@@ -274,14 +276,14 @@ export default function EmpresaFormPage() {
                 style={{ marginBottom: createMode === 'clone' ? 16 : 0 }}
               >
                 <Radio value="empty">
-                  <span><PlusCircleOutlined style={{ marginRight: 6, color: '#2ea172' }} />Empresa vacía</span>
-                  <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2, marginLeft: 22 }}>
+                  <span><PlusCircleOutlined style={{ marginRight: 6, color: colors.success }} />Empresa vacía</span>
+                  <div style={{ fontSize: 11, color: colors.muted, marginTop: 2, marginLeft: 22 }}>
                     Comienza desde cero — catálogo de cuentas, series y configuración vacíos
                   </div>
                 </Radio>
                 <Radio value="clone" style={{ marginTop: 10 }}>
-                  <span><CopyOutlined style={{ marginRight: 6, color: '#1faec2' }} />Copiar empresa existente</span>
-                  <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2, marginLeft: 22 }}>
+                  <span><CopyOutlined style={{ marginRight: 6, color: colors.action }} />Copiar empresa existente</span>
+                  <div style={{ fontSize: 11, color: colors.muted, marginTop: 2, marginLeft: 22 }}>
                     Hereda configuración de una empresa ya configurada (plan de cuentas, series, sucursales…)
                   </div>
                 </Radio>
@@ -354,12 +356,12 @@ export default function EmpresaFormPage() {
                 {isEdit && id && (
                   <div style={{
                     display: 'flex', alignItems: 'center', gap: 8,
-                    background: '#f8fafc', border: '1px solid rgba(10,10,10,0.08)',
+                    background: colors.neutralSoft, border: '1px solid rgba(10,10,10,0.08)',
                     borderRadius: 6, padding: '6px 10px', marginBottom: 16, fontSize: 12,
                   }}>
-                    <InfoCircleOutlined style={{ color: '#6b7280', flexShrink: 0 }} />
-                    <span style={{ color: '#6b7280' }}>ID empresa (para integraciones):</span>
-                    <code style={{ fontFamily: 'monospace', fontSize: 11, color: '#374151', flex: 1, wordBreak: 'break-all' }}>{id}</code>
+                    <InfoCircleOutlined style={{ color: colors.muted, flexShrink: 0 }} />
+                    <span style={{ color: colors.muted }}>ID empresa (para integraciones):</span>
+                    <code style={{ fontFamily: 'monospace', fontSize: 11, color: colors.inkSoft, flex: 1, wordBreak: 'break-all' }}>{id}</code>
                     <Button
                       size="small" type="text" icon={<CopyOutlined />}
                       onClick={() => { navigator.clipboard.writeText(id); message.success('ID copiado') }}
@@ -396,17 +398,17 @@ export default function EmpresaFormPage() {
                               <div style={{ fontWeight: 600, fontSize: 13 }}>{r.name}</div>
                               <div style={{ display: 'flex', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
                                 {tpl && (
-                                  <Tag color="#1faec2" style={{ margin: 0, fontSize: 10 }}>{tpl.satForm}</Tag>
+                                  <Etiqueta color={colors.action} style={{ margin: 0, fontSize: 10 }}>{tpl.satForm}</Etiqueta>
                                 )}
-                                <Tag style={{ margin: 0, fontSize: 10 }}>
+                                <Etiqueta style={{ margin: 0, fontSize: 10 }}>
                                   {r.taxConfig?.mainTaxName} {r.taxConfig?.mainTaxRate}%
-                                </Tag>
+                                </Etiqueta>
                                 {r.taxConfig?.hasFEL && (
-                                  <Tag color="green" style={{ margin: 0, fontSize: 10 }}>FEL</Tag>
+                                  <Etiqueta color="green" style={{ margin: 0, fontSize: 10 }}>FEL</Etiqueta>
                                 )}
                               </div>
                               {tpl && (
-                                <div style={{ fontSize: 10, color: '#9aa1ab', marginTop: 2 }}>
+                                <div style={{ fontSize: 10, color: colors.muted2, marginTop: 2 }}>
                                   {tpl.description.length > 80 ? tpl.description.slice(0, 80) + '…' : tpl.description}
                                 </div>
                               )}
@@ -445,7 +447,7 @@ export default function EmpresaFormPage() {
 
             {/* ── Columna derecha ── */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Card title={<Space>Contacto{guided && <Tag style={{ fontSize: 11, fontWeight: 500, color: '#6b7280', background: '#f3f4f6', borderColor: '#e5e7eb' }}>Opcional — puedes llenarlo después</Tag>}</Space>}>
+              <Card title={<Space>Contacto{guided && <Etiqueta style={{ fontSize: 11, fontWeight: 500, color: colors.muted, background: colors.neutralSoft, borderColor: colors.borderStrong }}>Opcional — puedes llenarlo después</Etiqueta>}</Space>}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
                   <Form.Item label="Representante Legal" name="legalRepresentative">
                     <Input />
@@ -465,8 +467,8 @@ export default function EmpresaFormPage() {
                   title={<Space><AppstoreOutlined />Módulos habilitados</Space>}
                   extra={
                     enabledMods.length === 0
-                      ? <Tag color="#2ea172">Todos activos</Tag>
-                      : <Tag color="#ff7f00">{enabledMods.length} de {ALL_MODULES.length} activos</Tag>
+                      ? <Etiqueta color={colors.success}>Todos activos</Etiqueta>
+                      : <Etiqueta color={colors.accent}>{enabledMods.length} de {ALL_MODULES.length} activos</Etiqueta>
                   }
                 >
                   <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>
@@ -480,7 +482,7 @@ export default function EmpresaFormPage() {
                         <div key={mod.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity: bloqueado ? 0.55 : 1 }}>
                           <Typography.Text style={{ fontSize: 13 }}>
                             {mod.label}
-                            {bloqueado && <Tag style={{ marginLeft: 6, fontSize: 10 }} color="default">No incluido en tu plan</Tag>}
+                            {bloqueado && <Etiqueta style={{ marginLeft: 6, fontSize: 10 }} color="default">No incluido en tu plan</Etiqueta>}
                           </Typography.Text>
                           <Switch
                             size="small"
@@ -502,8 +504,8 @@ export default function EmpresaFormPage() {
                   title={<Space><ApiOutlined />Proveedor SAT / RTU — Lookup de NIT y CUI</Space>}
                   extra={
                     satConfig.entityId && satConfig.apiKey
-                      ? <Tag color="#2ea172">Configurado</Tag>
-                      : <Tag color="#ff7f00">Sin configurar</Tag>
+                      ? <Etiqueta color={colors.success}>Configurado</Etiqueta>
+                      : <Etiqueta color={colors.accent}>Sin configurar</Etiqueta>
                   }
                 >
                   <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>
@@ -559,8 +561,7 @@ export default function EmpresaFormPage() {
                     <Button size="small" loading={testingSat} onClick={handleTestSat}>
                       Probar conexión
                     </Button>
-                    <Button size="small" type="primary" loading={savingSat} onClick={handleSaveSatConfig}
-                      style={{ background: '#1faec2' }} icon={<SaveOutlined />}>
+                    <Button size="small" type="primary" loading={savingSat} onClick={handleSaveSatConfig} icon={<SaveOutlined />}>
                       Guardar configuración SAT
                     </Button>
                   </Space>
@@ -572,7 +573,7 @@ export default function EmpresaFormPage() {
                   <Button
                     type="link"
                     icon={<ApiOutlined />}
-                    style={{ color: '#9aa1ab', padding: 0, fontSize: 12 }}
+                    style={{ color: colors.muted2, padding: 0, fontSize: 12 }}
                     onClick={() => setShowSatForm(true)}
                   >
                     Configurar lookup automático de NIT/CUI (opcional)
@@ -600,8 +601,7 @@ export default function EmpresaFormPage() {
           <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
             <Button onClick={() => navigate(backTo)}>{guided ? 'Volver a la guía' : 'Cancelar'}</Button>
             <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={saving}
-              disabled={!isEdit && allCompanies.length >= maxCompanies}
-              style={{ background: '#1faec2' }}>
+              disabled={!isEdit && allCompanies.length >= maxCompanies}>
               {guided ? 'Guardar y continuar →' : isEdit ? 'Guardar Cambios' : 'Crear Empresa'}
             </Button>
           </div>

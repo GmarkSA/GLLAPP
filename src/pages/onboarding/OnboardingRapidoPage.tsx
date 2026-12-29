@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Button, Card, Form, Input, Select, message, Spin, Steps, Typography, Tag, Space,
+  Button, Card, Form, Input, Select, message, Spin, Steps, Typography, Space,
 } from 'antd'
 import {
   RocketOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined,
 } from '@ant-design/icons'
 import { companiesApi } from '../../api/companies'
 import { platformTemplatesApi, type PlatformTemplate } from '../../api/platformTemplates'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -59,8 +61,8 @@ export default function OnboardingRapidoPage() {
     try {
       await companiesApi.cloneFromTemplate(selected.id, { targetCompany: values })
       setDone(true)
-    } catch {
-      message.error('Error al crear la empresa. Inténtalo de nuevo.')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo crear la empresa. Inténtalo de nuevo.'))
     } finally {
       setSaving(false)
     }
@@ -78,7 +80,6 @@ export default function OnboardingRapidoPage() {
         </Text>
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
           <Button type="primary" icon={<ArrowRightOutlined />} size="large" block
-            style={{ background: '#1faec2' }}
             onClick={() => navigate('/onboarding/setup')}>
             Ver pasos pendientes
           </Button>
@@ -104,7 +105,7 @@ export default function OnboardingRapidoPage() {
         </div>
         <div style={{ marginLeft: 'auto' }}>
           <Button type="link" size="small" onClick={() => navigate('/onboarding')}
-            style={{ color: '#9aa1ab', fontSize: 12 }}>
+            style={{ color: colors.muted2, fontSize: 12 }}>
             Prefiero configurar desde cero →
           </Button>
         </div>
@@ -121,8 +122,7 @@ export default function OnboardingRapidoPage() {
             <Card style={{ textAlign: 'center', padding: '40px 0' }}>
               <Text type="secondary">No hay plantillas disponibles aún.</Text>
               <div style={{ marginTop: 16 }}>
-                <Button type="primary" onClick={() => navigate('/onboarding')}
-                  style={{ background: '#1faec2' }}>
+                <Button type="primary" onClick={() => navigate('/onboarding')}>
                   Configurar desde cero
                 </Button>
               </div>
@@ -159,8 +159,7 @@ export default function OnboardingRapidoPage() {
                       </Text>
                     )}
                     <div style={{ marginTop: 14 }}>
-                      <Button type="primary" size="small" icon={<ArrowRightOutlined />}
-                        style={{ background: '#1faec2' }}>
+                      <Button type="primary" size="small" icon={<ArrowRightOutlined />}>
                         Usar esta plantilla
                       </Button>
                     </div>
@@ -192,7 +191,7 @@ export default function OnboardingRapidoPage() {
           {/* Plantilla seleccionada */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 14,
-            background: '#f0fafe', border: '1px solid #b2e6f0',
+            background: colors.neutralSoft, border: '1px solid #b2e6f0',
             borderRadius: 10, padding: '12px 16px', marginBottom: 24,
           }}>
             <span style={{ fontSize: 36 }}>{selected.icon || '🏢'}</span>
@@ -202,7 +201,7 @@ export default function OnboardingRapidoPage() {
                 <Text type="secondary" style={{ fontSize: 12 }}>{selected.description}</Text>
               )}
             </div>
-            <Tag color="cyan" icon={<CheckCircleOutlined />}>Seleccionada</Tag>
+            <Etiqueta color="cyan" icon={<CheckCircleOutlined />}>Seleccionada</Etiqueta>
             <Button size="small" onClick={() => setStep(0)}>Cambiar</Button>
           </div>
 
@@ -259,7 +258,6 @@ export default function OnboardingRapidoPage() {
                 loading={saving}
                 icon={<RocketOutlined />}
                 size="middle"
-                style={{ background: '#1faec2' }}
               >
                 Crear mi empresa
               </Button>

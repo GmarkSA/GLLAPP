@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Table, Button, Tag, Modal, Form, Input, Select, Switch,
+  Table, Button, Modal, Form, Input, Select, Switch,
   InputNumber, Space, Tooltip, Popconfirm, Typography,
   Card, Row, Col, Divider, Alert, Spin, Badge, message, AutoComplete, Tabs,
 } from 'antd'
@@ -25,6 +25,8 @@ import { GT_TEMPLATES, detectTemplate, type TaxRegimeTemplate, type TaxTemplateI
 import { useCompanyStore } from '../../../store/companyStore'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { guideHighlight, markSetupStepDone, SETUP_ROUTES } from '../../../hooks/setupProgress'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -33,11 +35,11 @@ const { TextArea } = Input
 // ── Helpers de presentación ────────────────────────────────────────────────
 
 const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
-  iva:                       { label: 'IVA 12%',        color: '#1faec2'   },
+  iva:                       { label: 'IVA 12%',        color: colors.action   },
   iva_exento:                { label: 'IVA Exento',     color: 'default'   },
-  iva_retenida:              { label: 'IVA Retenida',   color: '#ff7f00'   },
-  iva_pequeno_contribuyente: { label: 'IVA PC',          color: '#722ed1'   },
-  isr:                       { label: 'ISR',            color: '#6b7280'   },
+  iva_retenida:              { label: 'IVA Retenida',   color: colors.accent   },
+  iva_pequeno_contribuyente: { label: 'IVA PC',          color: colors.inkSoft   },
+  isr:                       { label: 'ISR',            color: colors.muted   },
   other:                     { label: 'Otro',           color: 'cyan'      },
 }
 
@@ -180,10 +182,10 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
   const fmt = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
   return (
-    <div style={{ background: '#e6fafd', borderRadius: 8, padding: 16, marginTop: 12, border: '1px solid rgba(31,174,194,0.2)' }}>
+    <div style={{ background: colors.actionSoft, borderRadius: 8, padding: 16, marginTop: 12, border: '1px solid rgba(31,174,194,0.2)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <CalculatorOutlined style={{ color: '#1faec2' }} />
-        <Text strong style={{ color: '#1faec2' }}>Vista previa del cálculo</Text>
+        <CalculatorOutlined style={{ color: colors.muted }} />
+        <Text strong style={{ color: colors.action }}>Vista previa del cálculo</Text>
       </div>
 
       {/* Controles de entrada */}
@@ -216,11 +218,11 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
 
       {/* Resultado */}
       {result && (
-        <div style={{ background: '#fff', borderRadius: 8, overflow: 'hidden', border: '1px solid #e8edf5' }}>
+        <div style={{ background: colors.surface, borderRadius: 8, overflow: 'hidden', border: '1px solid #e8edf5' }}>
 
           {/* Encabezado: precio → base (para IVA simple inclusivo o ISR en modo factura) */}
           {(tax.isInclusive && tax.subtype === 'simple') || (isProgressive && inputMode === 'invoice') ? (
-            <div style={{ background: '#e6fafd', padding: '10px 14px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
+            <div style={{ background: colors.actionSoft, padding: '10px 14px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                 <Text type="secondary">
                   {tax.isInclusive ? '💰 Precio con IVA incluido' : 'Valor factura (con IVA)'}
@@ -231,14 +233,14 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
                 <Text type="secondary">
                   {tax.isInclusive ? `Base gravable (÷ ${1 + Number(tax.rate) / 100})` : 'Base sin IVA (÷ 1.12)'}
                 </Text>
-                <Text strong style={{ color: '#1faec2' }}>{fmt(result.baseAmount)}</Text>
+                <Text strong style={{ color: colors.action }}>{fmt(result.baseAmount)}</Text>
               </div>
             </div>
           ) : null}
 
           {/* Desglose por tramos */}
           <div style={{ padding: '10px 14px' }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', marginBottom: 8, letterSpacing: 0.5 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: colors.muted, marginBottom: 8, letterSpacing: 0.5 }}>
               DESGLOSE
             </div>
             {/* Tabla de tramos */}
@@ -256,9 +258,9 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
                 <Text type="secondary" style={{ textAlign: 'right', fontSize: 12 }}>
                   {fmt(row.taxable)}
                 </Text>
-                <Tag color="#1faec2" style={{ margin: 0, textAlign: 'center', fontSize: 11 }}>
+                <Etiqueta color={colors.action} style={{ margin: 0, textAlign: 'center', fontSize: 11 }}>
                   {row.rate}%
-                </Tag>
+                </Etiqueta>
                 <Text style={{ textAlign: 'right', fontWeight: 500 }}>
                   {fmt(row.amount)}
                 </Text>
@@ -271,10 +273,10 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
           {/* Totales */}
           <div style={{ padding: '10px 14px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text strong style={{ color: '#0a0a0a', fontSize: 14 }}>
+              <Text strong style={{ color: colors.ink, fontSize: 14 }}>
                 {tax.isWithholding ? '🔒 Total retención ISR' : 'Impuesto total'}
               </Text>
-              <Text strong style={{ color: '#0a0a0a', fontSize: 16 }}>
+              <Text strong style={{ color: colors.ink, fontSize: 16 }}>
                 {fmt(result.total)}
               </Text>
             </div>
@@ -287,12 +289,12 @@ function TaxCalculator({ tax, liveTiers }: { tax: Tax; liveTiers?: TaxTier[] }) 
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
                   <Text type="secondary" style={{ fontSize: 12 }}>Menos retención</Text>
-                  <Text style={{ fontSize: 12, color: '#e5484d' }}>- {fmt(result.total)}</Text>
+                  <Text style={{ fontSize: 12, color: colors.danger }}>- {fmt(result.total)}</Text>
                 </div>
                 <Divider style={{ margin: '6px 0' }} />
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Text strong style={{ fontSize: 13 }}>Pago neto al proveedor</Text>
-                  <Text strong style={{ fontSize: 13, color: '#2ea172' }}>{fmt(result.netPayment)}</Text>
+                  <Text strong style={{ fontSize: 13, color: colors.success }}>{fmt(result.netPayment)}</Text>
                 </div>
               </>
             )}
@@ -329,18 +331,18 @@ function TiersEditor({
       {tiers.map((tier, i) => (
         <div key={i} style={{
           display: 'flex', gap: 8, alignItems: 'center',
-          background: '#e6fafd', borderRadius: 8, padding: '10px 12px', marginBottom: 8,
+          background: colors.actionSoft, borderRadius: 8, padding: '10px 12px', marginBottom: 8,
         }}>
           <div style={{
             width: 28, height: 28, borderRadius: '50%',
-            background: '#1faec2', color: '#fff',
+            background: colors.action, color: colors.surface,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 12, fontWeight: 700, flexShrink: 0,
           }}>
             {i + 1}
           </div>
           <div style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>Descripción</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Descripción</Text>
             <Input
               size="small"
               value={tier.label}
@@ -349,7 +351,7 @@ function TiersEditor({
             />
           </div>
           <div style={{ width: 120 }}>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>
+            <Text style={{ fontSize: 12, color: colors.muted }}>
               Límite superior (Q)
             </Text>
             <InputNumber
@@ -362,7 +364,7 @@ function TiersEditor({
             />
           </div>
           <div style={{ width: 80 }}>
-            <Text style={{ fontSize: 12, color: '#6b7280' }}>Tasa %</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>Tasa %</Text>
             <InputNumber
               size="small"
               style={{ width: '100%' }}
@@ -491,7 +493,7 @@ function TaxModal({
       onSaved()
       onClose()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setLoading(false)
     }
@@ -536,7 +538,7 @@ function TaxModal({
       onCancel={onClose}
       onOk={handleSave}
       okText={isEditing ? 'Guardar cambios' : 'Crear impuesto'}
-      okButtonProps={{ loading, style: { background: '#1faec2' } }}
+      okButtonProps={{ loading, style: { background: colors.action } }}
       width={1080}
       destroyOnClose
     >
@@ -666,7 +668,7 @@ function TaxModal({
 
             {category !== 'iva_pequeno_contribuyente' && (
               <>
-                <Divider titlePlacement="left" style={{ fontSize: 12, color: '#6b7280', margin: '10px 0' }}>
+                <Divider titlePlacement="left" style={{ fontSize: 12, color: colors.muted, margin: '10px 0' }}>
                   Cuentas contables (para partidas automáticas)
                 </Divider>
                 <Alert
@@ -713,7 +715,7 @@ function TaxModal({
 
           {/* ── Panel derecho: libros SAT + opciones + calculadora ── */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Divider titlePlacement="left" style={{ fontSize: 12, color: '#6b7280', margin: '0 0 10px' }}>
+            <Divider titlePlacement="left" style={{ fontSize: 12, color: colors.muted, margin: '0 0 10px' }}>
               Vinculación a Libros SAT
             </Divider>
             <Form.Item
@@ -777,9 +779,9 @@ function TemplatePanel({
   highlight?: boolean
 }) {
   const SAT_COLOR: Record<string, string> = {
-    'SAT-2237': '#1faec2', 'SAT-2046': '#f59e0b', 'No obligatorio': '#9aa1ab',
+    'SAT-2237': colors.action, 'SAT-2046': colors.accent, 'No obligatorio': colors.muted2,
   }
-  const satColor = SAT_COLOR[template.satForm] ?? '#1faec2'
+  const satColor = SAT_COLOR[template.satForm] ?? colors.action
 
   const CodeRow = ({ item }: { item: (typeof template.ventas)[number] }) => (
     <div style={{
@@ -789,11 +791,11 @@ function TemplatePanel({
       alignItems: 'center',
     }}>
       <Text code style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{item.code}</Text>
-      <span style={{ color: '#374151', lineHeight: 1.35 }}>{item.name}</span>
-      <Tag style={{ margin: 0, textAlign: 'center', fontSize: 11 }}
-        color={item.rate > 0 ? '#1faec2' : 'default'}>
+      <span style={{ color: colors.inkSoft, lineHeight: 1.35 }}>{item.name}</span>
+      <Etiqueta style={{ margin: 0, textAlign: 'center', fontSize: 11 }}
+        color={item.rate > 0 ? colors.action : 'default'}>
         {item.rate > 0 ? `${item.rate}%` : 'Exento'}
-      </Tag>
+      </Etiqueta>
       <Text type="secondary" style={{ fontSize: 10 }}>
         {item.libroVentasCol ?? item.libroComprasCol ?? '—'}
       </Text>
@@ -803,21 +805,21 @@ function TemplatePanel({
   return (
     <div style={{
       border: '1px solid rgba(10,10,10,0.08)', borderRadius: 10,
-      background: '#fff', overflow: 'hidden', marginBottom: 20,
+      background: colors.surface, overflow: 'hidden', marginBottom: 20,
     }}>
       {/* Header */}
       <div style={{
-        background: '#f8fafc', padding: '16px 20px',
+        background: colors.neutralSoft, padding: '16px 20px',
         borderBottom: '1px solid rgba(10,10,10,0.07)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <FileTextOutlined style={{ color: satColor, fontSize: 16 }} />
-            <Text strong style={{ fontSize: 14, color: '#0a0a0a' }}>
+            <Text strong style={{ fontSize: 14, color: colors.ink }}>
               Plantilla: {template.regimeName}
             </Text>
-            <Tag color={satColor} style={{ margin: 0, fontSize: 11 }}>{template.satForm}</Tag>
+            <Etiqueta color={satColor} style={{ margin: 0, fontSize: 11 }}>{template.satForm}</Etiqueta>
           </div>
           <Text type="secondary" style={{ fontSize: 12 }}>{template.description}</Text>
         </div>
@@ -837,9 +839,9 @@ function TemplatePanel({
         {/* Ventas */}
         <div style={{ borderRight: '1px solid rgba(10,10,10,0.06)' }}>
           <div style={{
-            padding: '8px 10px', background: '#f0fafe',
+            padding: '8px 10px', background: colors.neutralSoft,
             fontSize: 11, fontWeight: 700, letterSpacing: '0.05em',
-            textTransform: 'uppercase', color: '#1faec2',
+            textTransform: 'uppercase', color: colors.action,
             borderBottom: '1px solid rgba(31,174,194,0.15)',
           }}>
             Ventas — {template.ventas.length} códigos
@@ -847,7 +849,7 @@ function TemplatePanel({
           <div style={{
             display: 'grid', gridTemplateColumns: '90px 1fr 56px 100px',
             gap: 6, fontSize: 10, padding: '4px 10px',
-            color: '#9aa1ab', fontWeight: 600,
+            color: colors.muted2, fontWeight: 600,
             borderBottom: '1px solid rgba(10,10,10,0.05)',
           }}>
             <span>Código</span><span>Nombre</span><span>Tasa</span><span>Casilla SAT</span>
@@ -858,9 +860,9 @@ function TemplatePanel({
         {/* Compras */}
         <div>
           <div style={{
-            padding: '8px 10px', background: '#fff7ed',
+            padding: '8px 10px', background: colors.accentSoft,
             fontSize: 11, fontWeight: 700, letterSpacing: '0.05em',
-            textTransform: 'uppercase', color: '#f59e0b',
+            textTransform: 'uppercase', color: colors.accent,
             borderBottom: '1px solid rgba(245,158,11,0.15)',
           }}>
             Compras — {template.compras.length} códigos
@@ -868,7 +870,7 @@ function TemplatePanel({
           <div style={{
             display: 'grid', gridTemplateColumns: '90px 1fr 56px 100px',
             gap: 6, fontSize: 10, padding: '4px 10px',
-            color: '#9aa1ab', fontWeight: 600,
+            color: colors.muted2, fontWeight: 600,
             borderBottom: '1px solid rgba(10,10,10,0.05)',
           }}>
             <span>Código</span><span>Nombre</span><span>Tasa</span><span>Casilla SAT</span>
@@ -879,9 +881,9 @@ function TemplatePanel({
 
       {/* Footer */}
       <div style={{
-        padding: '10px 20px', background: '#fafbfc',
+        padding: '10px 20px', background: colors.neutralSoft,
         borderTop: '1px solid rgba(10,10,10,0.06)',
-        fontSize: 11, color: '#9aa1ab',
+        fontSize: 11, color: colors.muted2,
       }}>
         Al cargar: se crean los códigos, se vinculan las cuentas contables (IVA por Pagar 2210 / Crédito Fiscal 1150) y se configura el Libro SAT según el régimen.
         Los códigos que ya existen se omiten automáticamente.
@@ -1028,7 +1030,7 @@ export default function ImpuestosPage() {
       fetchTaxes()
       if (fromSetup) await confirmarPasoImpuestos(false)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'Error al cargar plantilla')
+      message.error(mensajeDeError(e, 'No se pudo cargar la plantilla'))
     } finally {
       setSeeding(false)
     }
@@ -1109,7 +1111,7 @@ export default function ImpuestosPage() {
       message.success('Impuesto bloqueado — ya no aparece en documentos nuevos')
       fetchTaxes()
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo bloquear')
+      message.error(mensajeDeError(e, 'No se pudo bloquear'))
     }
   }
 
@@ -1121,7 +1123,7 @@ export default function ImpuestosPage() {
     } catch (e: any) {
       // Si el backend rechaza la eliminación (tiene historial), pasar a modo "solo bloquear"
       setHasHistoryIds(prev => new Set(prev).add(id))
-      const msg = e?.response?.data?.message || ''
+      const msg = mensajeDeError(e, '')
       message.error(msg || 'No se puede eliminar — el impuesto tiene transacciones registradas. Usa Bloquear.')
     }
   }
@@ -1152,8 +1154,8 @@ export default function ImpuestosPage() {
       }
       message.success(`${pending.length} código(s) vinculados → ${account.code} ${account.name}`)
       fetchTaxes()
-    } catch {
-      message.error('Error al vincular cuentas')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron vincular las cuentas'))
     } finally {
       setSeeding(false)
     }
@@ -1168,7 +1170,7 @@ export default function ImpuestosPage() {
       render: (v, r) => (
         <Space>
           <Text code style={{ fontSize: 12 }}>{v}</Text>
-          {r.isSystem && <Tooltip title="Impuesto del sistema"><InfoCircleOutlined style={{ color: '#6b7280', fontSize: 11 }} /></Tooltip>}
+          {r.isSystem && <Tooltip title="Impuesto del sistema"><InfoCircleOutlined style={{ color: colors.muted, fontSize: 11 }} /></Tooltip>}
         </Space>
       ),
     },
@@ -1194,7 +1196,7 @@ export default function ImpuestosPage() {
       sorter: (a, b) => (a.category ?? '').localeCompare(b.category ?? ''),
       render: (v: string) => {
         const c = CATEGORY_LABELS[v]
-        return <Tag color={c?.color}>{c?.label ?? v}</Tag>
+        return <Etiqueta color={c?.color}>{c?.label ?? v}</Etiqueta>
       },
     },
     {
@@ -1205,7 +1207,7 @@ export default function ImpuestosPage() {
       render: (v: string, r) => (
         <div>
           <div style={{ fontSize: 12 }}>{SUBTYPE_LABELS[v] ?? v}</div>
-          <Text type="secondary" style={{ fontSize: 12, fontWeight: 600, color: '#0a0a0a' }}>
+          <Text type="secondary" style={{ fontSize: 12, fontWeight: 600, color: colors.ink }}>
             {rateDisplay(r)}
           </Text>
         </div>
@@ -1236,14 +1238,14 @@ export default function ImpuestosPage() {
               <div>
                 <Text type="secondary">Vta: </Text>
                 <Text code style={{ fontSize: 10 }}>{salesAcc.code}</Text>
-                {' '}<span style={{ color: '#374151' }}>{salesAcc.name}</span>
+                {' '}<span style={{ color: colors.inkSoft }}>{salesAcc.name}</span>
               </div>
             )}
             {purchAcc && !same && (
               <div>
                 <Text type="secondary">Cmp: </Text>
                 <Text code style={{ fontSize: 10 }}>{purchAcc.code}</Text>
-                {' '}<span style={{ color: '#374151' }}>{purchAcc.name}</span>
+                {' '}<span style={{ color: colors.inkSoft }}>{purchAcc.name}</span>
               </div>
             )}
           </div>
@@ -1254,7 +1256,7 @@ export default function ImpuestosPage() {
       title: '',
       width: 40,
       render: (_, r) => r.isWithholding
-        ? <Tooltip title="Retención — el comprador retiene este impuesto"><Badge color="#ff7f00" text="" /></Tooltip>
+        ? <Tooltip title="Retención — el comprador retiene este impuesto"><Badge color={colors.accent} text="" /></Tooltip>
         : null,
     },
     {
@@ -1263,8 +1265,8 @@ export default function ImpuestosPage() {
       width: 90,
       sorter: (a, b) => Number(b.isActive) - Number(a.isActive),
       render: (v) => v
-        ? <Tag color="success" icon={<CheckCircleOutlined />}>Activo</Tag>
-        : <Tag color="default">Inactivo</Tag>,
+        ? <Etiqueta color="success" icon={<CheckCircleOutlined />}>Activo</Etiqueta>
+        : <Etiqueta color="default">Inactivo</Etiqueta>,
     },
     {
       title: 'Acciones',
@@ -1276,7 +1278,7 @@ export default function ImpuestosPage() {
         const isActive   = r.isActive !== false   // null/undefined → activo
 
         if (!isActive) {
-          return <Tag style={{ margin: 0, fontSize: 10 }} color="default">Bloqueado</Tag>
+          return <Etiqueta style={{ margin: 0, fontSize: 10 }} color="default">Bloqueado</Etiqueta>
         }
 
         return (
@@ -1296,10 +1298,10 @@ export default function ImpuestosPage() {
               description="Queda inactivo y no aparece en documentos nuevos. El historial contable se conserva."
               onConfirm={() => handleBlock(r.id)}
               okText="Sí, bloquear"
-              okButtonProps={{ style: { background: '#f59e0b', borderColor: '#f59e0b' } }}
+              
             >
               <Tooltip title="Bloquear">
-                <Button type="text" size="small" icon={<StopOutlined style={{ color: '#f59e0b' }} />} />
+                <Button type="text" size="small" icon={<StopOutlined style={{ color: colors.accent }} />} />
               </Tooltip>
             </Popconfirm>
 
@@ -1365,14 +1367,14 @@ export default function ImpuestosPage() {
                   {cuentaVta && <>Vta: {cuentaVta.code} {cuentaVta.name}</>}
                   {cuentaCmp && !misma && <>{cuentaVta ? <br /> : null}Cmp: {cuentaCmp.code} {cuentaCmp.name}</>}
                 </>
-              : <span style={{ color: '#ff7f00' }}>Sin cuenta contable</span>}
+              : <span style={{ color: colors.accent }}>Sin cuenta contable</span>}
           </span>
         }
         /** La tasa es el dato que se viene a ver. */
         amount={rateDisplay(r)}
         status={activo
-          ? <Tag color="success" style={{ margin: 0 }}>Activo</Tag>
-          : <Tag color="default" style={{ margin: 0 }}>Bloqueado</Tag>}
+          ? <Etiqueta color="success" style={{ margin: 0 }}>Activo</Etiqueta>
+          : <Etiqueta color="default" style={{ margin: 0 }}>Bloqueado</Etiqueta>}
         extra={activo ? (
           <Space size={4}>
             <Button size="small" icon={<EditOutlined />}
@@ -1382,9 +1384,9 @@ export default function ImpuestosPage() {
               description="Queda inactivo y no aparece en documentos nuevos. El historial contable se conserva."
               onConfirm={() => handleBlock(r.id)}
               okText="Sí, bloquear"
-              okButtonProps={{ style: { background: '#f59e0b', borderColor: '#f59e0b' } }}
+              
             >
-              <Button size="small" icon={<StopOutlined style={{ color: '#f59e0b' }} />}>Bloquear</Button>
+              <Button size="small" icon={<StopOutlined style={{ color: colors.accent }} />}>Bloquear</Button>
             </Popconfirm>
             {!conHistorial && (
               <Popconfirm
@@ -1422,7 +1424,7 @@ export default function ImpuestosPage() {
             <div>
               <div style={{ fontWeight: 500, fontSize: 12 }}>{v}</div>
               {r.description && (
-                <span style={{ fontSize: 10, color: '#9aa1ab' }}>
+                <span style={{ fontSize: 10, color: colors.muted2 }}>
                   {r.description.length > 38 ? r.description.slice(0, 38) + '…' : r.description}
                 </span>
               )}
@@ -1430,8 +1432,8 @@ export default function ImpuestosPage() {
           )}
         case 'subtype':
           return { ...col, title: 'Tasa', width: 60, render: (_: any, r: any) => {
-            if (r.subtype === 'exempt')      return <span style={{ fontSize: 12, color: '#9aa1ab' }}>Exento</span>
-            if (r.subtype === 'progressive') return <span style={{ fontSize: 12, color: '#9aa1ab' }}>Prog.</span>
+            if (r.subtype === 'exempt')      return <span style={{ fontSize: 12, color: colors.muted2 }}>Exento</span>
+            if (r.subtype === 'progressive') return <span style={{ fontSize: 12, color: colors.muted2 }}>Prog.</span>
             const rate = Number(r.rate)
             return <span style={{ fontSize: 13, fontWeight: 600 }}>{rate % 1 === 0 ? rate : rate.toFixed(2)}%</span>
           }}
@@ -1468,7 +1470,7 @@ export default function ImpuestosPage() {
           bordered={false}
           style={{ flex: 1, minWidth: 0, borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
           bodyStyle={{ padding: 0 }}
-          title={<Space><Tag color="green" style={{ margin: 0 }}>Ventas</Tag><Text style={{ fontSize: 13, color: '#374151' }}>Emisión de facturas</Text></Space>}
+          title={<Space><Etiqueta color="green" style={{ margin: 0 }}>Ventas</Etiqueta><Text style={{ fontSize: 13, color: colors.inkSoft }}>Emisión de facturas</Text></Space>}
           extra={
             <Space size={8}>
               {hasTaxes && <Text type="secondary" style={{ fontSize: 11 }}>{taxesVentas.length} códigos</Text>}
@@ -1490,7 +1492,7 @@ export default function ImpuestosPage() {
           bordered={false}
           style={{ flex: 1, minWidth: 0, borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
           bodyStyle={{ padding: 0 }}
-          title={<Space><Tag color="blue" style={{ margin: 0 }}>Compras</Tag><Text style={{ fontSize: 13, color: '#374151' }}>Facturas de proveedores</Text></Space>}
+          title={<Space><Etiqueta color="blue" style={{ margin: 0 }}>Compras</Etiqueta><Text style={{ fontSize: 13, color: colors.inkSoft }}>Facturas de proveedores</Text></Space>}
           extra={
             <Space size={8}>
               {hasTaxes && <Text type="secondary" style={{ fontSize: 11 }}>{taxesCompras.length} códigos</Text>}
@@ -1511,7 +1513,7 @@ export default function ImpuestosPage() {
 
       {taxesBoth.length > 0 && (
         <Card bordered={false} style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }} bodyStyle={{ padding: 0 }}
-          title={<Space><Tag style={{ margin: 0 }}>General</Tag><Text style={{ fontSize: 13, color: '#374151' }}>Aplica en ventas y compras</Text></Space>}
+          title={<Space><Etiqueta style={{ margin: 0 }}>General</Etiqueta><Text style={{ fontSize: 13, color: colors.inkSoft }}>Aplica en ventas y compras</Text></Space>}
           extra={<Text type="secondary" style={{ fontSize: 11 }}>{taxesBoth.length} códigos</Text>}
         >
           <ResponsiveTable columns={columns} dataSource={taxesBoth} rowKey="id" loading={loading} pagination={false} size="small" scroll={{ x: 'max-content' }} rowClassName={(r) => r.isSystem ? 'system-row' : ''}
@@ -1527,12 +1529,12 @@ export default function ImpuestosPage() {
       bordered={false}
       style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
       bodyStyle={{ padding: 0 }}
-      title={<Space><Tag color="orange" style={{ margin: 0 }}>ISR en la Fuente</Tag><Text style={{ fontSize: 13, color: '#374151' }}>Retenciones sobre pagos a proveedores y terceros</Text></Space>}
+      title={<Space><Etiqueta color="orange" style={{ margin: 0 }}>ISR en la Fuente</Etiqueta><Text style={{ fontSize: 13, color: colors.inkSoft }}>Retenciones sobre pagos a proveedores y terceros</Text></Space>}
       extra={
         <Space size={8}>
           <Text type="secondary" style={{ fontSize: 11 }}>{taxesISR.length} códigos</Text>
           {activeTemplate.isr?.length && (
-            <Button size="small" icon={<ThunderboltOutlined />} loading={seedingIsr} onClick={handleLoadISR} style={{ borderColor: '#f59e0b', color: '#f59e0b' }}>
+            <Button size="small" icon={<ThunderboltOutlined />} loading={seedingIsr} onClick={handleLoadISR} style={{ borderColor: colors.accent, color: colors.accent }}>
               Cargar plantilla ISR ({activeTemplate.isr.length} códigos)
             </Button>
           )}
@@ -1540,11 +1542,11 @@ export default function ImpuestosPage() {
       }
     >
       {taxesISR.length === 0 && !loading && (
-        <div style={{ padding: '24px 20px', background: '#fffbf0', borderBottom: '1px solid rgba(245,158,11,0.15)' }}>
+        <div style={{ padding: '24px 20px', background: colors.accentSoft, borderBottom: '1px solid rgba(245,158,11,0.15)' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <InfoCircleOutlined style={{ color: '#f59e0b', fontSize: 18, marginTop: 2 }} />
+            <InfoCircleOutlined style={{ color: colors.accent, fontSize: 18, marginTop: 2 }} />
             <div>
-              <Text strong style={{ color: '#92400e' }}>Sin códigos ISR — carga la plantilla para empezar</Text>
+              <Text strong style={{ color: colors.ink }}>Sin códigos ISR — carga la plantilla para empezar</Text>
               <br />
               <Text type="secondary" style={{ fontSize: 12 }}>
                 La plantilla incluye ISR-01/02 (honorarios), ISR-EXT-01..05 (no residentes), ISR-FE-01/02 (factura especial) e ISR-CAP-01/02 (dividendos y capital).
@@ -1576,12 +1578,12 @@ export default function ImpuestosPage() {
       bordered={false}
       style={{ borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
       bodyStyle={{ padding: 0 }}
-      title={<Space><Tag color="volcano" style={{ margin: 0 }}>Retenciones IVA</Tag><Text style={{ fontSize: 13, color: '#374151' }}>Agentes retenedores de IVA — Decreto 20-2006 / SAT-2340</Text></Space>}
+      title={<Space><Etiqueta color="volcano" style={{ margin: 0 }}>Retenciones IVA</Etiqueta><Text style={{ fontSize: 13, color: colors.inkSoft }}>Agentes retenedores de IVA — Decreto 20-2006 / SAT-2340</Text></Space>}
       extra={
         <Space size={8}>
           <Text type="secondary" style={{ fontSize: 11 }}>{taxesRIVA.length} códigos</Text>
           {activeTemplate.riva?.length && (
-            <Button size="small" icon={<ThunderboltOutlined />} loading={seedingRiva} onClick={handleLoadRIVA} style={{ borderColor: '#e84817', color: '#e84817' }}>
+            <Button size="small" icon={<ThunderboltOutlined />} loading={seedingRiva} onClick={handleLoadRIVA} style={{ borderColor: colors.danger, color: colors.danger }}>
               Cargar plantilla RIVA ({activeTemplate.riva.length} códigos)
             </Button>
           )}
@@ -1589,11 +1591,11 @@ export default function ImpuestosPage() {
       }
     >
       {taxesRIVA.length === 0 && !loading && (
-        <div style={{ padding: '24px 20px', background: '#fff5f0', borderBottom: '1px solid rgba(232,72,23,0.15)' }}>
+        <div style={{ padding: '24px 20px', background: colors.dangerSoft, borderBottom: '1px solid rgba(232,72,23,0.15)' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <InfoCircleOutlined style={{ color: '#e84817', fontSize: 18, marginTop: 2 }} />
+            <InfoCircleOutlined style={{ color: colors.danger, fontSize: 18, marginTop: 2 }} />
             <div>
-              <Text strong style={{ color: '#7f1d1d' }}>Sin códigos RIVA — carga la plantilla para empezar</Text>
+              <Text strong style={{ color: colors.danger }}>Sin códigos RIVA — carga la plantilla para empezar</Text>
               <br />
               <Text type="secondary" style={{ fontSize: 12 }}>
                 Incluye RIVA-01..05 (agropecuario, exportador, maquila, PC) e IVA-FE-01 (factura especial).
@@ -1623,10 +1625,10 @@ export default function ImpuestosPage() {
   const setupBanner = fromSetup && (
     <div style={{
       marginBottom: 12, padding: '10px 16px', borderRadius: 10,
-      border: `1.5px solid ${setupDone ? '#bbf7d0' : '#b2e6f0'}`, background: setupDone ? '#f0fdf4' : '#f0fafe',
+      border: `1.5px solid ${setupDone ? colors.successSoft : colors.border}`, background: setupDone ? colors.successSoft : colors.neutralSoft,
       display: 'flex', alignItems: 'center', gap: 12,
     }}>
-      <Tag color={setupDone ? '#2ea172' : '#1faec2'} style={{ margin: 0 }}>Paso 6 de 9</Tag>
+      <Etiqueta color={setupDone ? colors.success : colors.action} style={{ margin: 0 }}>Paso 6 de 9</Etiqueta>
       <span style={{ flex: 1, fontSize: 13 }}>
         {setupDone
           ? <b>Impuestos cargados ✓ — ya puedes continuar con la guía.</b>
@@ -1635,9 +1637,9 @@ export default function ImpuestosPage() {
             : <>Tu empresa es <b>{activeTemplate.regimeName}</b>: carga su plantilla de impuestos con el botón resaltado «Cargar plantilla {activeTemplate.regimeName}».</>}
       </span>
       {setupDone
-        ? <Button type="primary" style={{ background: '#2ea172', borderColor: '#2ea172' }} onClick={() => navigate(SETUP_ROUTES.guide)}>Continuar →</Button>
+        ? <Button type="primary" onClick={() => navigate(SETUP_ROUTES.guide)}>Continuar →</Button>
         : hasTaxes
-          ? <Button type="primary" style={{ background: '#1faec2' }} onClick={() => confirmarPasoImpuestos(true)}>Confirmar y continuar →</Button>
+          ? <Button type="primary" onClick={() => confirmarPasoImpuestos(true)}>Confirmar y continuar →</Button>
           : <Button onClick={() => navigate(SETUP_ROUTES.guide)}>Volver a la guía</Button>}
     </div>
   )
@@ -1648,13 +1650,13 @@ export default function ImpuestosPage() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Impuestos</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Impuestos</Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
             Plantilla por régimen · IVA · ISR en la fuente · Retenciones de IVA · Vinculación contable
           </Text>
         </div>
         <Space>
-          <Tag style={{ margin: 0, fontSize: 12, padding: '4px 10px' }}>{activeTemplate.regimeName}</Tag>
+          <Etiqueta style={{ margin: 0, fontSize: 12, padding: '4px 10px' }}>{activeTemplate.regimeName}</Etiqueta>
           {hasTaxes && (
             <Button
               icon={<ThunderboltOutlined />}
@@ -1670,7 +1672,6 @@ export default function ImpuestosPage() {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => setModal({ open: true, tax: null })}
-            style={{ background: '#1faec2' }}
           >
             Nuevo impuesto
           </Button>
@@ -1690,9 +1691,9 @@ export default function ImpuestosPage() {
               <span>
                 IVA
                 {taxes.filter(t => t.category !== 'isr' && !t.isWithholding).length > 0 && (
-                  <Tag style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
+                  <Etiqueta style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
                     {taxes.filter(t => t.category !== 'isr' && !t.isWithholding).length}
-                  </Tag>
+                  </Etiqueta>
                 )}
               </span>
             ),
@@ -1704,9 +1705,9 @@ export default function ImpuestosPage() {
               <span>
                 ISR en la Fuente
                 {taxesISR.length > 0 && (
-                  <Tag color="orange" style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
+                  <Etiqueta color="orange" style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
                     {taxesISR.length}
-                  </Tag>
+                  </Etiqueta>
                 )}
               </span>
             ),
@@ -1718,9 +1719,9 @@ export default function ImpuestosPage() {
               <span>
                 Retenciones de IVA
                 {taxesRIVA.length > 0 && (
-                  <Tag color="volcano" style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
+                  <Etiqueta color="volcano" style={{ marginLeft: 6, fontSize: 10, padding: '0 5px' }}>
                     {taxesRIVA.length}
-                  </Tag>
+                  </Etiqueta>
                 )}
               </span>
             ),

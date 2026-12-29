@@ -3,8 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import {
   Layout, Menu, Form, Input, Button, Select, Upload, Avatar,
-  Typography, Card, Row, Col, Divider, message, Spin, Space, Tag,
-  Modal, Table, Popconfirm, InputNumber, Switch, Collapse, Alert, DatePicker,
+  Typography, Card, Row, Col, Divider, message, Spin, Space, Modal, Table, Popconfirm, InputNumber, Switch, Collapse, Alert, DatePicker,
 } from 'antd'
 import {
   BankOutlined, GlobalOutlined, DollarOutlined,
@@ -43,6 +42,8 @@ import { getAccounts, type Account } from '../../api/catalogo'
 import { useCompanyStore, normalizarModulosLegacy } from '../../store/companyStore'
 import { useAuthStore } from '../../store/authStore'
 import { companiesApi } from '../../api/companies'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Sider, Content } = Layout
 const { Title, Text } = Typography
@@ -206,7 +207,7 @@ function OrganizationSection({
       // Antes esto dejaba la imagen solo en memoria y decía «endpoint en
       // desarrollo»: el usuario la veía aquí y ningún documento la mostraba.
       // Un error que no se ve es peor que no subir el logo.
-      message.error(e?.response?.data?.message ?? 'No se pudo subir el logo. Intenta de nuevo.')
+      message.error(mensajeDeError(e, 'No se pudo subir el logo. Intenta de nuevo.'))
     } finally {
       setUploading(false)
     }
@@ -264,7 +265,7 @@ function OrganizationSection({
                 size={96}
                 src={logoUrl}
                 style={{
-                  background: logoUrl ? 'transparent' : '#1faec2',
+                  background: logoUrl ? 'transparent' : colors.action,
                   fontSize: 32, fontWeight: 700,
                   border: '3px solid #e8edf5',
                 }}
@@ -280,19 +281,19 @@ function OrganizationSection({
                 <div style={{
                   position: 'absolute', bottom: 0, right: 0,
                   width: 28, height: 28, borderRadius: '50%',
-                  background: '#1faec2', cursor: 'pointer',
+                  background: colors.action, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   border: '2px solid #fff',
                 }}>
                   {uploading
                     ? <Spin size="small" />
-                    : <CameraOutlined style={{ color: '#fff', fontSize: 13 }} />
+                    : <CameraOutlined style={{ color: colors.surface, fontSize: 13 }} />
                   }
                 </div>
               </Upload>
             </div>
             <div>
-              <div style={{ fontWeight: 600, fontSize: 16, color: '#0a0a0a' }}>
+              <div style={{ fontWeight: 600, fontSize: 16, color: colors.ink }}>
                 {(fullCompany as any)?.legalName || (activeCompany as any)?.legalName || profile?.name || 'Tu empresa'}
               </div>
               <Text type="secondary" style={{ fontSize: 13 }}>
@@ -328,24 +329,24 @@ function OrganizationSection({
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="taxId" label="NIT / RFC / RUC" style={{ marginBottom: 6 }}>
-                  <Input placeholder="1234567-8" size="large" prefix={<FileTextOutlined style={{ color: '#bbb' }} />} />
+                  <Input placeholder="1234567-8" size="large" prefix={<FileTextOutlined style={{ color: colors.muted2 }} />} />
                 </Form.Item>
                 {activeCompany?.id && (() => {
                   const shortCode = String(parseInt(activeCompany.id.replace(/-/g, '').slice(0, 8), 16))
                   return (
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 8,
-                      background: '#f0f9ff', border: '1px solid #bae0ed',
+                      background: colors.actionSoft, border: '1px solid #bae0ed',
                       borderRadius: 6, padding: '6px 12px', marginBottom: 8,
                     }}>
-                      <span style={{ color: '#6b7280', fontSize: 12, whiteSpace: 'nowrap' }}>ID organización:</span>
-                      <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 14, color: '#1faec2', flex: 1 }}>
+                      <span style={{ color: colors.muted, fontSize: 12, whiteSpace: 'nowrap' }}>ID organización:</span>
+                      <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 14, color: colors.action, flex: 1 }}>
                         {shortCode}
                       </span>
                       <Button
                         size="small" type="text" icon={<CopyOutlined />}
                         onClick={() => { navigator.clipboard.writeText(shortCode); message.success('ID copiado') }}
-                        style={{ color: '#1faec2', padding: '0 4px' }}
+                        style={{ color: colors.action, padding: '0 4px' }}
                       />
                     </div>
                   )
@@ -376,12 +377,12 @@ function OrganizationSection({
             <Row gutter={[16, 0]}>
               <Col xs={24} md={14}>
                 <Form.Item name="email" label="Correo electrónico" style={{ marginBottom: 16 }} rules={[{ type: 'email', message: 'Email inválido' }]}>
-                  <Input placeholder="info@miempresa.com" size="large" prefix={<MailOutlined style={{ color: '#bbb' }} />} />
+                  <Input placeholder="info@miempresa.com" size="large" prefix={<MailOutlined style={{ color: colors.muted2 }} />} />
                 </Form.Item>
               </Col>
               <Col xs={24} md={10}>
                 <Form.Item name="phone" label="Teléfono" style={{ marginBottom: 16 }}>
-                  <Input placeholder="+502 2345-6789" size="large" prefix={<PhoneOutlined style={{ color: '#bbb' }} />} />
+                  <Input placeholder="+502 2345-6789" size="large" prefix={<PhoneOutlined style={{ color: colors.muted2 }} />} />
                 </Form.Item>
               </Col>
               <Col xs={24} md={16}>
@@ -396,7 +397,7 @@ function OrganizationSection({
               </Col>
               <Col xs={24} md={8}>
                 <Form.Item name="website" label="Sitio web" style={{ marginBottom: 16 }}>
-                  <Input placeholder="https://miempresa.com" size="large" prefix={<GlobalOutlined style={{ color: '#bbb' }} />} />
+                  <Input placeholder="https://miempresa.com" size="large" prefix={<GlobalOutlined style={{ color: colors.muted2 }} />} />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
@@ -432,7 +433,7 @@ function OrganizationSection({
               icon={<SaveOutlined />}
               loading={saving}
               onClick={handleSave}
-              style={{ background: '#1faec2', minWidth: 160 }}
+              style={{ background: colors.action, minWidth: 160 }}
             >
               Guardar cambios
             </Button>
@@ -597,8 +598,8 @@ function FiscalSection({
                 )}
                 {selectedRegime && (
                   <div style={{
-                    background: '#f0fafe', borderRadius: 8, padding: '8px 12px',
-                    border: '1px solid #bae0ed', fontSize: 12, color: '#374151',
+                    background: colors.neutralSoft, borderRadius: 8, padding: '8px 12px',
+                    border: '1px solid #bae0ed', fontSize: 12, color: colors.inkSoft,
                     display: 'flex', gap: 16, flexWrap: 'wrap',
                   }}>
                     {selectedRegime.description && (
@@ -608,7 +609,7 @@ function FiscalSection({
                       <strong>IVA:</strong> {selectedRegime.taxConfig.mainTaxName} {selectedRegime.taxConfig.mainTaxRate}%
                     </span>
                     {selectedRegime.taxConfig.hasFEL && (
-                      <Tag color="#1faec2" style={{ fontSize: 11 }}>FEL</Tag>
+                      <Etiqueta color={colors.action} style={{ fontSize: 11 }}>FEL</Etiqueta>
                     )}
                   </div>
                 )}
@@ -708,7 +709,7 @@ function FiscalSection({
             <Button
               type="primary" size="large" icon={<SaveOutlined />}
               loading={saving} onClick={handleSave}
-              style={{ background: '#1faec2', minWidth: 160 }}
+              style={{ background: colors.action, minWidth: 160 }}
             >
               Guardar cambios
             </Button>
@@ -816,8 +817,8 @@ function CurrencySection() {
     try {
       await updateRate(id, rate)
       setCurrencies(prev => prev.map(c => c.id === id ? { ...c, exchangeRate: rate } : c))
-    } catch {
-      message.error('No se pudo actualizar la tasa')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar la tasa'))
     }
   }
 
@@ -849,7 +850,7 @@ function CurrencySection() {
     <div style={{ maxWidth: 860 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Monedas</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Monedas</Title>
           <Text type="secondary">
             Moneda local: {localCurrencyCode}{localCurrencyMeta ? ` (${localCurrencyMeta.name})` : ''}. Consolidacion: USD.
           </Text>
@@ -870,7 +871,6 @@ function CurrencySection() {
               setModalOpen(true)
               if (usdAvailable) form.setFieldsValue({ code: 'USD' })
             }}
-            style={{ background: '#1faec2' }}
             disabled={availableToAdd.length === 0}
           >
             Agregar moneda
@@ -910,8 +910,8 @@ function CurrencySection() {
               }
               status={
                 <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
-                  {r.isBase && <Tag color="gold" icon={<StarFilled />} style={{ margin: 0 }}>Base</Tag>}
-                  {!r.isActive && <Tag style={{ margin: 0 }}>Inactiva</Tag>}
+                  {r.isBase && <Etiqueta color="gold" icon={<StarFilled />} style={{ margin: 0 }}>Base</Etiqueta>}
+                  {!r.isActive && <Etiqueta style={{ margin: 0 }}>Inactiva</Etiqueta>}
                 </span>
               }
               extra={
@@ -957,15 +957,15 @@ function CurrencySection() {
               title: 'Moneda',
               render: (_, r) => (
                 <Space>
-                  <Tag style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, padding: '2px 8px' }}>
+                  <Etiqueta style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13, padding: '2px 8px' }}>
                     {r.code}
-                  </Tag>
+                  </Etiqueta>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{r.name}</div>
                     <Text type="secondary" style={{ fontSize: 12 }}>Símbolo: {r.symbol}</Text>
                   </div>
-                  {r.isBase && <Tag color="gold" icon={<StarFilled />}>Base</Tag>}
-                  {!r.isActive && <Tag>Inactiva</Tag>}
+                  {r.isBase && <Etiqueta color="gold" icon={<StarFilled />}>Base</Etiqueta>}
+                  {!r.isActive && <Etiqueta>Inactiva</Etiqueta>}
                 </Space>
               ),
             },
@@ -1034,7 +1034,7 @@ function CurrencySection() {
         onCancel={() => { setModalOpen(false); form.resetFields() }}
         onOk={handleAdd}
         okText="Agregar"
-        okButtonProps={{ style: { background: '#1faec2' } }}
+        
         destroyOnClose
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -1050,7 +1050,7 @@ function CurrencySection() {
               {availableToAdd.map(c => (
                 <Option key={c.code} value={c.code} label={`${c.code} ${c.name}`}>
                   <Space>
-                    <Tag style={{ fontVariantNumeric: 'tabular-nums' }}>{c.code}</Tag>
+                    <Etiqueta style={{ fontVariantNumeric: 'tabular-nums' }}>{c.code}</Etiqueta>
                     <span>{c.name}</span>
                     <Text type="secondary" style={{ fontSize: 12 }}>({c.country})</Text>
                   </Space>
@@ -1166,7 +1166,7 @@ function AccountDefaultsSection({ guided, saveRef }: { guided?: boolean; saveRef
       message.success('Cuentas por defecto guardadas correctamente')
       return true
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar la configuración')
+      message.error(mensajeDeError(e, 'No se pudo guardar la configuración'))
       return false
     } finally {
       setSaving(false)
@@ -1221,7 +1221,7 @@ function AccountDefaultsSection({ guided, saveRef }: { guided?: boolean; saveRef
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
           <Button
             icon={<ThunderboltOutlined />}
-            style={{ color: '#1faec2', borderColor: '#1faec2', ...(guided ? guideHighlight : {}) }}
+            style={{ color: colors.action, borderColor: colors.action, ...(guided ? guideHighlight : {}) }}
             onClick={sugerirCuentas}
           >
             Usar catálogo sugerido
@@ -1504,7 +1504,7 @@ function AccountDefaultsSection({ guided, saveRef }: { guided?: boolean; saveRef
             icon={<SaveOutlined />}
             loading={saving}
             onClick={handleSave}
-            style={{ background: '#1faec2', minWidth: 160 }}
+            style={{ background: colors.action, minWidth: 160 }}
           >
             Guardar cambios
           </Button>
@@ -1538,7 +1538,7 @@ function PreferencesSection() {
       })
       message.success('Preferencias guardadas correctamente')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -1568,7 +1568,7 @@ function PreferencesSection() {
             icon={<SaveOutlined />}
             loading={saving}
             onClick={handleSave}
-            style={{ background: '#1faec2', minWidth: 160 }}
+            style={{ background: colors.action, minWidth: 160 }}
           >
             Guardar cambios
           </Button>
@@ -1714,7 +1714,7 @@ function ImpuestosEspecialesSection() {
       } as any)
       message.success('Impuestos especiales guardados')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false) }
   }
@@ -1759,8 +1759,8 @@ function ImpuestosEspecialesSection() {
                 const ex = cfg.idp.exencion ?? EXENCION_22_2026
                 return (
                   <div style={{
-                    background: ex.activa ? '#fffbeb' : '#fafafa',
-                    border: `1px solid ${ex.activa ? '#fbbf24' : '#e8e8e8'}`,
+                    background: ex.activa ? colors.accentSoft : colors.neutralSoft,
+                    border: `1px solid ${ex.activa ? colors.accent : colors.border}`,
                     borderRadius: 6, padding: '10px 12px', marginBottom: 14,
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1769,26 +1769,26 @@ function ImpuestosEspecialesSection() {
                         <Text strong style={{ fontSize: 13 }}>
                           Exención temporal de combustibles
                         </Text>
-                        <div style={{ fontSize: 11, color: '#6b7280' }}>
+                        <div style={{ fontSize: 11, color: colors.muted }}>
                           {ex.decreto ?? 'Disposición temporal'} — las facturas de combustible se registran sin IDP y sin IVA
                         </div>
                       </div>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                       <div>
-                        <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 3 }}>Vigente desde</div>
+                        <div style={{ fontSize: 11, color: colors.muted, marginBottom: 3 }}>Vigente desde</div>
                         <DatePicker size="small" style={{ width: '100%' }} format="DD/MM/YYYY"
                           value={ex.desde ? dayjs(ex.desde) : null}
                           onChange={(d: any) => setExencion({ desde: d ? d.format('YYYY-MM-DD') : undefined })} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 3 }}>Hasta (inclusive)</div>
+                        <div style={{ fontSize: 11, color: colors.muted, marginBottom: 3 }}>Hasta (inclusive)</div>
                         <DatePicker size="small" style={{ width: '100%' }} format="DD/MM/YYYY"
                           value={ex.hasta ? dayjs(ex.hasta) : null}
                           onChange={(d: any) => setExencion({ hasta: d ? d.format('YYYY-MM-DD') : undefined })} />
                       </div>
                     </div>
-                    <div style={{ fontSize: 11, color: '#92400e', marginTop: 8, lineHeight: 1.4 }}>
+                    <div style={{ fontSize: 11, color: colors.ink, marginTop: 8, lineHeight: 1.4 }}>
                       Se aplica por la <strong>fecha de la factura</strong>: una anterior sigue llevando su IDP, y al
                       pasar la fecha final las nuevas vuelven a llevarlo sin tocar nada. Si se prorroga, corré la fecha.
                     </div>
@@ -1798,7 +1798,7 @@ function ImpuestosEspecialesSection() {
 
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, opacity: cfg.idp.exencion?.activa ? 0.55 : 1 }}>
                 <thead>
-                  <tr style={{ background: '#f5f5f5' }}>
+                  <tr style={{ background: colors.neutralSoft }}>
                     <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8' }}>Producto</th>
                     <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 140 }}>Tarifa Q/galón</th>
                     <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 130 }}>Nota</th>
@@ -1806,7 +1806,7 @@ function ImpuestosEspecialesSection() {
                 </thead>
                 <tbody>
                   {IDP_FUEL_TYPES.map((ft, i) => (
-                    <tr key={ft.key} style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
+                    <tr key={ft.key} style={{ background: i % 2 === 0 ? colors.surface : colors.neutralSoft }}>
                       <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0' }}>{ft.label}</td>
                       <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
                         <InputNumber
@@ -1855,8 +1855,8 @@ function ImpuestosEspecialesSection() {
                 bodyStyle={{ padding: '14px 16px' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <span style={{ color: '#1faec2', fontSize: 14 }}><PercentageOutlined /></span>
-                  <span style={{ fontWeight: 600, color: '#0a0a0a', fontSize: 13 }}>{tax.label}</span>
+                  <span style={{ color: colors.action, fontSize: 14 }}><PercentageOutlined /></span>
+                  <span style={{ fontWeight: 600, color: colors.ink, fontSize: 13 }}>{tax.label}</span>
                 </div>
                 <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 10 }}>
                   {tax.desc}
@@ -1888,7 +1888,7 @@ function ImpuestosEspecialesSection() {
                     />
                   </div>
                 </div>
-                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 8, color: '#9ca3af' }}>
+                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 8, color: colors.muted2 }}>
                   {tax.decreto}
                 </Text>
               </Card>
@@ -1905,14 +1905,14 @@ function ImpuestosEspecialesSection() {
                   </Text>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
-                      <tr style={{ background: '#f5f5f5' }}>
+                      <tr style={{ background: colors.neutralSoft }}>
                         <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8' }}>Tipo de bebida</th>
                         <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 140 }}>Tasa %</th>
                       </tr>
                     </thead>
                     <tbody>
                       {BEBIDAS_TIPOS.map((bt, i) => (
-                        <tr key={bt.key} style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
+                        <tr key={bt.key} style={{ background: i % 2 === 0 ? colors.surface : colors.neutralSoft }}>
                           <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0' }}>{bt.label}</td>
                           <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
                             <InputNumber
@@ -1946,8 +1946,8 @@ function ImpuestosEspecialesSection() {
                 {/* Tasa Municipal y Bomberos — apilados bajo Bebidas en la misma columna derecha */}
                 <Card bordered={false} style={{ ...cardStyle, marginTop: 12 }} bodyStyle={{ padding: '14px 16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <span style={{ color: '#1faec2', fontSize: 14 }}><PercentageOutlined /></span>
-                    <span style={{ fontWeight: 600, color: '#0a0a0a', fontSize: 13 }}>Tasa Municipal (EEGSA / Energuate)</span>
+                    <span style={{ color: colors.action, fontSize: 14 }}><PercentageOutlined /></span>
+                    <span style={{ fontWeight: 600, color: colors.ink, fontSize: 13 }}>Tasa Municipal (EEGSA / Energuate)</span>
                   </div>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 12 }}>
                     Impuesto municipal en facturas de electricidad. El monto es fijo según el DTE — se registra
@@ -1967,8 +1967,8 @@ function ImpuestosEspecialesSection() {
 
                 <Card bordered={false} style={{ ...cardStyle, marginTop: 12 }} bodyStyle={{ padding: '14px 16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <span style={{ color: '#1faec2', fontSize: 14 }}><PercentageOutlined /></span>
-                    <span style={{ fontWeight: 600, color: '#0a0a0a', fontSize: 13 }}>Bomberos (Dto. 112-97)</span>
+                    <span style={{ color: colors.action, fontSize: 14 }}><PercentageOutlined /></span>
+                    <span style={{ fontWeight: 600, color: colors.ink, fontSize: 13 }}>Bomberos (Dto. 112-97)</span>
                   </div>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 12 }}>
                     Impuesto al Cuerpo de Bomberos en pólizas de seguros. El monto es fijo según el DTE — se registra
@@ -1993,7 +1993,7 @@ function ImpuestosEspecialesSection() {
           <Button
             type="primary" size="large" icon={<SaveOutlined />}
             loading={saving} onClick={handleSave}
-            style={{ background: '#1faec2', minWidth: 160 }}
+            style={{ background: colors.action, minWidth: 160 }}
           >
             Guardar cambios
           </Button>
@@ -2035,7 +2035,7 @@ function ContabilidadSection() {
       })
       message.success('Configuración contable guardada')
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -2083,7 +2083,7 @@ function ContabilidadSection() {
           <Button
             type="primary" size="large" icon={<SaveOutlined />}
             loading={saving} onClick={handleSave}
-            style={{ background: '#1faec2', minWidth: 160 }}
+            style={{ background: colors.action, minWidth: 160 }}
           >
             Guardar cambios
           </Button>
@@ -2097,13 +2097,13 @@ function ComingSoonSection({ title, description }: { title: string; description:
   return (
     <div style={{ maxWidth: 860 }}>
       <div style={{ marginBottom: 28 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>{title}</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>{title}</Title>
         <Text type="secondary">{description}</Text>
       </div>
       <Card bordered={false} style={cardStyle}>
-        <div style={{ textAlign: 'center', padding: '48px 24px', color: '#6b7280' }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', color: colors.muted }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>🚧</div>
-          <div style={{ fontSize: 16, fontWeight: 600, color: '#0a0a0a', marginBottom: 8 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, color: colors.ink, marginBottom: 8 }}>
             En desarrollo
           </div>
           <div style={{ fontSize: 14 }}>Esta sección estará disponible próximamente</div>
@@ -2164,8 +2164,8 @@ function ModulesSection() {
       // sin necesidad de recargar ni volver a iniciar sesión.
       setEnabledModules(updated)
       message.success('Módulo actualizado')
-    } catch {
-      message.error('No se pudo actualizar')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo actualizar'))
     } finally { setSaving(false) }
   }
 
@@ -2175,7 +2175,7 @@ function ModulesSection() {
     <Spin spinning={loading}>
       <div style={{ maxWidth: 860 }}>
         <div style={{ marginBottom: 20 }}>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Módulos del sistema</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Módulos del sistema</Title>
           <Text type="secondary">Activa o desactiva módulos según los servicios que usa esta empresa</Text>
         </div>
 
@@ -2184,9 +2184,9 @@ function ModulesSection() {
             <Text type="secondary" style={{ fontSize: 13 }}>
               Los módulos desactivados se ocultan del menú lateral para todos los usuarios de esta empresa.
             </Text>
-            <Tag color={activeCount === ALL_MODULES_CFG.length ? '#2ea172' : '#ff7f00'}>
+            <Etiqueta color={activeCount === ALL_MODULES_CFG.length ? colors.success : colors.accent}>
               {activeCount} de {ALL_MODULES_CFG.length} activos
-            </Tag>
+            </Etiqueta>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 32px' }}>
             {ALL_MODULES_CFG.map(mod => {
@@ -2237,7 +2237,7 @@ function AlertaCierreConfigCard() {
       } as any)
       message.success(`Alerta de cierre fiscal configurada: a partir del día ${dia}`)
     } catch (e: any) {
-      message.error(e?.response?.data?.message || 'No se pudo guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -2252,7 +2252,7 @@ function AlertaCierreConfigCard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Text strong style={{ fontSize: 13 }}>Mostrar la alerta a partir del día</Text>
           <InputNumber min={1} max={31} value={dia} onChange={v => setDia(Number(v ?? 28))} style={{ width: 90 }} />
-          <Button type="primary" loading={saving} onClick={guardar} style={{ background: '#1faec2' }}>
+          <Button type="primary" loading={saving} onClick={guardar}>
             Guardar
           </Button>
         </div>
@@ -2269,8 +2269,8 @@ function SectionCard({ title, icon, children, highlight }: { title: string; icon
       bodyStyle={{ padding: '14px 20px' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <span style={{ color: '#1faec2', fontSize: 16 }}>{icon}</span>
-        <span style={{ fontWeight: 600, color: '#0a0a0a', fontSize: 14 }}>{title}</span>
+        <span style={{ color: colors.action, fontSize: 16 }}>{icon}</span>
+        <span style={{ fontWeight: 600, color: colors.ink, fontSize: 14 }}>{title}</span>
       </div>
       <Divider style={{ margin: '0 0 14px' }} />
       {children}
@@ -2281,7 +2281,7 @@ function SectionCard({ title, icon, children, highlight }: { title: string; icon
 const cardStyle: React.CSSProperties = {
   borderRadius: 10,
   boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
-  background: '#fff',
+  background: colors.surface,
 }
 
 // ── Hub data ───────────────────────────────────────────────────────────────
@@ -2292,7 +2292,7 @@ const HUB_GROUPS = [
     cards: [
       {
         key: 'org',
-        color: '#1faec2', bg: '#e8fafa',
+        color: colors.action, bg: colors.actionSoft,
         title: 'Organización',
         desc: 'Datos de tu empresa, régimen fiscal y estructura de sucursales.',
         icon: 'bank',
@@ -2306,7 +2306,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'users',
-        color: '#7c5cfc', bg: '#f3f0ff',
+        color: colors.inkSoft, bg: colors.neutralSoft,
         title: 'Usuarios y roles',
         desc: 'Gestioná el acceso de tu equipo, roles y permisos.',
         icon: 'team',
@@ -2316,7 +2316,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'install',
-        color: '#ff7f00', bg: '#fff7e6',
+        color: colors.accent, bg: colors.accentSoft,
         title: 'Instalación y config.',
         desc: 'Series, facturación electrónica, bancos y catálogos base.',
         icon: 'setting',
@@ -2330,7 +2330,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'personalizacion',
-        color: '#c026d3', bg: '#fdf4ff',
+        color: colors.inkSoft, bg: colors.neutralSoft,
         title: 'Personalización',
         desc: 'Diseño de tus facturas y correos.',
         icon: 'appstore',
@@ -2341,7 +2341,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'sub',
-        color: '#e5484d', bg: '#fff0f0',
+        color: colors.danger, bg: colors.dangerSoft,
         title: 'Suscripción',
         desc: 'Tu plan, facturación y consumo.',
         icon: 'credit',
@@ -2356,7 +2356,7 @@ const HUB_GROUPS = [
     cards: [
       {
         key: 'taxes',
-        color: '#f59e0b', bg: '#fffbeb',
+        color: colors.accent, bg: colors.accentSoft,
         title: 'Impuestos',
         desc: 'IVA, retenciones y columnas de los libros SAT.',
         icon: 'percent',
@@ -2367,7 +2367,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'accounting',
-        color: '#1B3A6B', bg: '#eff3fa',
+        color: colors.ink, bg: colors.neutralSoft,
         title: 'Contabilidad',
         desc: 'Cuentas por defecto, dimensiones e impuestos especiales.',
         icon: 'audit',
@@ -2380,7 +2380,7 @@ const HUB_GROUPS = [
       },
       {
         key: 'tech',
-        color: '#059669', bg: '#ecfdf5',
+        color: colors.success, bg: colors.successSoft,
         title: 'Integraciones',
         desc: 'Conectá servicios externos y accedé a la API.',
         icon: 'api',
@@ -2484,9 +2484,9 @@ export default function ConfiguracionPage() {
         return (
           <div>
             <div style={{ marginBottom: 20 }}>
-              <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+              <Title level={4} style={{ margin: 0, color: colors.ink }}>
                 Perfil de organización
-                {fromSetup && <Tag color="#1faec2" style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 2 de 9 — Completa logo, industria, contacto y acceso SAT</Tag>}
+                {fromSetup && <Etiqueta color={colors.action} style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 2 de 9 — Completa logo, industria, contacto y acceso SAT</Etiqueta>}
               </Title>
               <Text type="secondary">Información general y configuración fiscal de tu empresa</Text>
             </div>
@@ -2497,7 +2497,7 @@ export default function ConfiguracionPage() {
             {fromSetup && (
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(10,10,10,0.06)' }}>
                 <Button onClick={() => navigate(SETUP_ROUTES.guide)}>Volver a la guía</Button>
-                <Button type="primary" size="large" loading={guidedSaving} onClick={handleGuidedContinue} style={{ background: '#1faec2', minWidth: 200 }}>
+                <Button type="primary" size="large" loading={guidedSaving} onClick={handleGuidedContinue} style={{ background: colors.action, minWidth: 200 }}>
                   Guardar y continuar →
                 </Button>
               </div>
@@ -2516,9 +2516,9 @@ export default function ConfiguracionPage() {
         return (
           <div>
             <div style={{ marginBottom: 20 }}>
-              <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+              <Title level={4} style={{ margin: 0, color: colors.ink }}>
                 Contabilidad
-                {fromSetup && <Tag color="#1faec2" style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 4 de 9 — Vincula las cuentas por defecto del sistema</Tag>}
+                {fromSetup && <Etiqueta color={colors.action} style={{ marginLeft: 10, verticalAlign: 'middle' }}>Paso 4 de 9 — Vincula las cuentas por defecto del sistema</Etiqueta>}
               </Title>
               <Text type="secondary">Dimensiones analíticas, cuentas por defecto, impuestos especiales y preferencias del sistema</Text>
             </div>
@@ -2534,14 +2534,14 @@ export default function ConfiguracionPage() {
             {fromSetup && (
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(10,10,10,0.06)' }}>
                 <Button onClick={() => navigate(SETUP_ROUTES.guide)}>Volver a la guía</Button>
-                <Button type="primary" size="large" loading={guidedSaving} onClick={handleGuidedContinueDefaults} style={{ background: '#1faec2', minWidth: 200 }}>
+                <Button type="primary" size="large" loading={guidedSaving} onClick={handleGuidedContinueDefaults} style={{ background: colors.action, minWidth: 200 }}>
                   Guardar y continuar →
                 </Button>
               </div>
             )}
             <div style={{ marginTop: 20 }}>
               <div style={{ marginBottom: 16 }}>
-                <Text strong style={{ fontSize: 15, color: '#0a0a0a' }}>Impuestos especiales</Text>
+                <Text strong style={{ fontSize: 15, color: colors.ink }}>Impuestos especiales</Text>
                 <Text type="secondary" style={{ display: 'block', fontSize: 13 }}>
                   Tarifas y cuentas contables para IDP, Turismo (INGUAT), Timbre de Prensa y Timbres Fiscales
                 </Text>
@@ -2590,14 +2590,14 @@ export default function ConfiguracionPage() {
     return (
       <div style={{ minHeight: 'calc(100vh - 112px)' }}>
         <div style={{ marginBottom: 8 }}>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Configuración</Title>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>Configuración</Title>
           <Text type="secondary">Administra tu empresa, usuarios y preferencias del sistema</Text>
         </div>
 
         {HUB_GROUPS.map(group => (
           <div key={group.groupTitle} style={{ marginTop: 26 }}>
             {/* Encabezado de sección */}
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#9aa1ab', margin: '0 0 12px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: colors.muted2, margin: '0 0 12px' }}>
               {group.groupTitle}
             </div>
 
@@ -2607,7 +2607,7 @@ export default function ConfiguracionPage() {
                 <div
                   key={card.key}
                   style={{
-                    background: '#fff', border: '1px solid rgba(10,10,10,0.08)', borderRadius: 14,
+                    background: colors.surface, border: '1px solid rgba(10,10,10,0.08)', borderRadius: 14,
                     padding: '18px 18px 12px', boxShadow: '0 1px 2px rgba(10,10,10,0.03)',
                     transition: 'box-shadow .15s, border-color .15s',
                   }}
@@ -2623,12 +2623,12 @@ export default function ConfiguracionPage() {
                     }}>
                       {ICON_MAP[card.icon]}
                     </div>
-                    <Text strong style={{ fontSize: 14, color: '#111827' }}>{card.title}</Text>
+                    <Text strong style={{ fontSize: 14, color: colors.ink }}>{card.title}</Text>
                   </div>
 
                   {/* Descripción */}
                   {card.desc && (
-                    <div style={{ fontSize: 12, color: '#9aa1ab', margin: '0 0 12px', lineHeight: 1.45 }}>{card.desc}</div>
+                    <div style={{ fontSize: 12, color: colors.muted2, margin: '0 0 12px', lineHeight: 1.45 }}>{card.desc}</div>
                   )}
 
                   {/* Links */}
@@ -2639,14 +2639,14 @@ export default function ConfiguracionPage() {
                         onClick={() => handleHubClick(link.sectionKey)}
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                          fontSize: 13, color: '#4b5563', padding: '7px 8px', margin: '0 -8px',
+                          fontSize: 13, color: colors.inkSoft, padding: '7px 8px', margin: '0 -8px',
                           borderRadius: 8, cursor: 'pointer', transition: 'background .12s, color .12s',
                         }}
-                        onMouseEnter={e => { const el = e.currentTarget as HTMLDivElement; el.style.background = '#f6f8fb'; el.style.color = '#0a0a0a' }}
-                        onMouseLeave={e => { const el = e.currentTarget as HTMLDivElement; el.style.background = 'transparent'; el.style.color = '#4b5563' }}
+                        onMouseEnter={e => { const el = e.currentTarget as HTMLDivElement; el.style.background = colors.neutralSoft; el.style.color = colors.ink }}
+                        onMouseLeave={e => { const el = e.currentTarget as HTMLDivElement; el.style.background = 'transparent'; el.style.color = colors.inkSoft }}
                       >
                         <span>{link.label}</span>
-                        <span style={{ fontSize: 12, color: '#c4c9d2' }}>›</span>
+                        <span style={{ fontSize: 12, color: colors.muted2 }}>›</span>
                       </div>
                     ))}
                   </div>
@@ -2667,7 +2667,7 @@ export default function ConfiguracionPage() {
           type="text"
           icon={<ArrowLeftOutlined />}
           onClick={() => setActiveKey(null)}
-          style={{ padding: '4px 8px', color: '#6b7280', fontSize: 13 }}
+          style={{ padding: '4px 8px', color: colors.muted, fontSize: 13 }}
         >
           Configuración
         </Button>

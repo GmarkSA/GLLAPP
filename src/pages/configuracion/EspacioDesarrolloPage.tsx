@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Card, Button, Table, Tag, Badge, Space, Typography, Input,
+  Card, Button, Table, Badge, Space, Typography, Input,
   Alert, Divider, Spin, Tabs, Tooltip, message, Collapse,
 } from 'antd'
 import {
@@ -18,6 +18,8 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -33,7 +35,7 @@ function RegimeDocTable() {
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
-          <tr style={{ background: '#f0f4ff' }}>
+          <tr style={{ background: colors.neutralSoft }}>
             <th style={th}>Tipo de documento</th>
             {rows.map(r => <th key={r.regime} style={{ ...th, width: 130 }}>{r.label}</th>)}
           </tr>
@@ -42,14 +44,14 @@ function RegimeDocTable() {
           {FEL_ALL_DOC_TYPES.map(doc => (
             <tr key={doc.code} style={{ borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
               <td style={td}>
-                <Tag color="#1faec2" style={{ marginRight: 6 }}>{doc.code}</Tag>
-                <span style={{ color: '#555' }}>{doc.description}</span>
+                <Etiqueta color={colors.action} style={{ marginRight: 6 }}>{doc.code}</Etiqueta>
+                <span style={{ color: colors.inkSoft }}>{doc.description}</span>
               </td>
               {rows.map(r => (
                 <td key={r.regime} style={{ ...td, textAlign: 'center' }}>
                   {r.docs.some(d => d.code === doc.code)
-                    ? <CheckCircleOutlined style={{ color: '#2ea172' }} />
-                    : <span style={{ color: '#9aa1ab' }}>—</span>}
+                    ? <CheckCircleOutlined style={{ color: colors.success }} />
+                    : <span style={{ color: colors.muted2 }}>—</span>}
                 </td>
               ))}
             </tr>
@@ -127,7 +129,7 @@ function FiscalMatrixTable() {
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
-          <tr style={{ background: '#f0f4ff' }}>
+          <tr style={{ background: colors.neutralSoft }}>
             <th style={{ ...th, width: 170 }}>Aspecto</th>
             {regimes.map(r => (
               <th key={r} style={{ ...th, minWidth: 150 }}>{REGIME_LABELS[r] ?? r}</th>
@@ -137,7 +139,7 @@ function FiscalMatrixTable() {
         <tbody>
           {FISCAL_MATRIX.map(row => (
             <tr key={row.aspecto} style={{ borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-              <td style={{ ...td, fontWeight: 600, color: '#444', whiteSpace: 'nowrap' }}>
+              <td style={{ ...td, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                 {row.aspecto}
               </td>
               {regimes.map(r => {
@@ -146,8 +148,8 @@ function FiscalMatrixTable() {
                   return (
                     <td key={r} style={{ ...td, textAlign: 'center' }}>
                       {val
-                        ? <CheckCircleOutlined style={{ color: '#2ea172' }} />
-                        : <strong style={{ color: '#e5484d', fontSize: 12 }}>NO</strong>}
+                        ? <CheckCircleOutlined style={{ color: colors.success }} />
+                        : <strong style={{ color: colors.danger, fontSize: 12 }}>NO</strong>}
                     </td>
                   )
                 }
@@ -155,7 +157,7 @@ function FiscalMatrixTable() {
                 if (strVal.startsWith('iva')) {
                   return (
                     <td key={r} style={td}>
-                      <Tag style={{ fontSize: 10, margin: 0 }}>{strVal}</Tag>
+                      <Etiqueta style={{ fontSize: 10, margin: 0 }}>{strVal}</Etiqueta>
                     </td>
                   )
                 }
@@ -175,7 +177,7 @@ const PURCHASE_RULES = [
   {
     proveedor:      'Régimen General / Opcional Simplificado',
     ivaFactura:     '12%',
-    tagColor:       '#1faec2',
+    tagColor:       colors.action,
     generaCF:       true,
     retencionGCE:   '65% en bienes — 15% en servicios y honorarios profesionales',
     codigoSistema:  'IVA12',
@@ -184,7 +186,7 @@ const PURCHASE_RULES = [
   {
     proveedor:      'Pequeño Contribuyente',
     ivaFactura:     '5%',
-    tagColor:       '#722ed1',
+    tagColor:       colors.inkSoft,
     generaCF:       false,
     retencionGCE:   '100% del IVA (5% del total facturado) → emite Constancia de Retención y entera al SAT',
     codigoSistema:  'COMPRAS_PC / IVARET_PC',
@@ -193,7 +195,7 @@ const PURCHASE_RULES = [
   {
     proveedor:      'Régimen Primario / Pecuario (acto propio)',
     ivaFactura:     '0%',
-    tagColor:       '#6b7280',
+    tagColor:       colors.muted,
     generaCF:       false,
     retencionGCE:   '—',
     codigoSistema:  'IVAEX',
@@ -202,7 +204,7 @@ const PURCHASE_RULES = [
   {
     proveedor:      'No contribuyente — Factura Especial (FESP)',
     ivaFactura:     '12%',
-    tagColor:       '#1faec2',
+    tagColor:       colors.action,
     generaCF:       true,
     retencionGCE:   '100% del IVA — el comprador emite FESP, declara y paga',
     codigoSistema:  'IVA12 (FESP)',
@@ -219,7 +221,7 @@ function PurchaseRulesTable() {
       />
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
-          <tr style={{ background: '#f0f4ff' }}>
+          <tr style={{ background: colors.neutralSoft }}>
             <th style={th}>Tipo de proveedor</th>
             <th style={{ ...th, textAlign: 'center', width: 90  }}>IVA facturado</th>
             <th style={{ ...th, textAlign: 'center', width: 80  }}>Genera CF</th>
@@ -233,16 +235,16 @@ function PurchaseRulesTable() {
             <tr key={i} style={{ borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
               <td style={{ ...td, fontWeight: 500 }}>{r.proveedor}</td>
               <td style={{ ...td, textAlign: 'center' }}>
-                <Tag color={r.tagColor} style={{ margin: 0 }}>{r.ivaFactura}</Tag>
+                <Etiqueta color={r.tagColor} style={{ margin: 0 }}>{r.ivaFactura}</Etiqueta>
               </td>
               <td style={{ ...td, textAlign: 'center' }}>
                 {r.generaCF
-                  ? <CheckCircleOutlined style={{ color: '#2ea172' }} />
-                  : <strong style={{ color: '#e5484d', fontSize: 12 }}>NO</strong>}
+                  ? <CheckCircleOutlined style={{ color: colors.success }} />
+                  : <strong style={{ color: colors.danger, fontSize: 12 }}>NO</strong>}
               </td>
               <td style={td}>{r.retencionGCE}</td>
               <td style={td}><Text code style={{ fontSize: 11 }}>{r.codigoSistema}</Text></td>
-              <td style={{ ...td, color: '#6b7280', fontSize: 11 }}>{r.nota}</td>
+              <td style={{ ...td, color: colors.muted, fontSize: 11 }}>{r.nota}</td>
             </tr>
           ))}
         </tbody>
@@ -268,8 +270,8 @@ function CertificationTestPanel() {
     try {
       const inv = await getInvoice(invoiceInput.trim())
       setInvoiceData(inv)
-    } catch {
-      message.error('Factura no encontrada. Ingresa un ID válido.')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'Factura no encontrada. Ingresa un ID válido.'))
     } finally { setLoadingInvoice(false) }
   }
 
@@ -283,7 +285,7 @@ function CertificationTestPanel() {
       if (updated.felUuid) message.success('¡Certificación exitosa!')
       else message.warning(`Certificador respondió: ${updated.felMensaje}`)
     } catch (e: any) {
-      const msg = e?.response?.data?.message ?? 'Error de conexión con el certificador'
+      const msg = mensajeDeError(e, 'No se pudo conectar con el certificador')
       setResult({ success: false, error: msg })
       message.error(msg)
     } finally { setCertifying(false) }
@@ -327,17 +329,17 @@ function CertificationTestPanel() {
 
       {invoiceData && (
         <>
-          <Card size="small" style={{ background: '#fafbfc' }}>
+          <Card size="small" style={{ background: colors.neutralSoft }}>
             <div style={{ fontSize: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px' }}>
               <span><Text type="secondary">Número:</Text> <strong>{invoiceData.invoiceNumber}</strong></span>
               <span><Text type="secondary">Cliente:</Text> {invoiceData.customerName}</span>
               <span><Text type="secondary">NIT:</Text> {invoiceData.customerTaxId || 'CF'}</span>
               <span><Text type="secondary">Total:</Text> <strong>Q {Number(invoiceData.total).toFixed(2)}</strong></span>
-              <span><Text type="secondary">Tipo FEL:</Text> <Tag color="#1faec2">{invoiceData.felTipoDocumento || 'del perfil'}</Tag></span>
+              <span><Text type="secondary">Tipo FEL:</Text> <Etiqueta color={colors.action}>{invoiceData.felTipoDocumento || 'del perfil'}</Etiqueta></span>
               <span><Text type="secondary">Estado FEL:</Text>
                 {invoiceData.felUuid
-                  ? <Tag color="#2ea172">Certificada — {invoiceData.felUuid?.slice(0, 8)}…</Tag>
-                  : <Tag color="#ff7f00">Sin certificar</Tag>}
+                  ? <Etiqueta color={colors.success}>Certificada — {invoiceData.felUuid?.slice(0, 8)}…</Etiqueta>
+                  : <Etiqueta color={colors.accent}>Sin certificar</Etiqueta>}
               </span>
             </div>
 
@@ -347,7 +349,7 @@ function CertificationTestPanel() {
               key: '1',
               label: <Text style={{ fontSize: 11 }}><CodeOutlined /> Preview del payload a enviar</Text>,
               children: (
-                <pre style={{ fontSize: 10, background: '#fafbfc', padding: 8, borderRadius: 4, overflow: 'auto', maxHeight: 200 }}>
+                <pre style={{ fontSize: 10, background: colors.neutralSoft, padding: 8, borderRadius: 4, overflow: 'auto', maxHeight: 200 }}>
                   {JSON.stringify(buildPayloadPreview(invoiceData), null, 2)}
                 </pre>
               ),
@@ -357,7 +359,7 @@ function CertificationTestPanel() {
           {!invoiceData.felUuid && (
             <Button type="primary" icon={<SafetyCertificateOutlined />}
               loading={certifying} onClick={handleCertify}
-              style={{ background: '#096dd9', alignSelf: 'flex-start' }}
+              style={{ background: colors.actionText, alignSelf: 'flex-start' }}
             >
               Certificar ante SAT
             </Button>
@@ -400,7 +402,7 @@ function FelProfilesSection() {
     if (!activeCompany) return
     setLoading(true)
     try { setProfiles(await companyIntegrationsApi.getEInvoicing(activeCompany.id)) }
-    catch { message.error('Error al cargar perfiles FEL') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los perfiles FEL')) }
     finally { setLoading(false) }
   }
 
@@ -413,7 +415,7 @@ function FelProfilesSection() {
       setTestResults(prev => ({ ...prev, [id]: result }))
       load()
     } catch (e: any) {
-      setTestResults(prev => ({ ...prev, [id]: { success: false, message: e?.response?.data?.message ?? 'Error' } }))
+      setTestResults(prev => ({ ...prev, [id]: { success: false, message: mensajeDeError(e, 'No se pudo completar la acción') } }))
     } finally { setTesting(null) }
   }
 
@@ -427,7 +429,7 @@ function FelProfilesSection() {
         return <Badge status={r.status === 'active' ? 'success' : r.status === 'error' ? 'error' : 'default'} text={r.status} />
       },
     },
-    { title: 'Proveedor', dataIndex: 'provider', render: (v: string) => <Tag color="#1faec2">{v}</Tag> },
+    { title: 'Proveedor', dataIndex: 'provider', render: (v: string) => <Etiqueta color={colors.action}>{v}</Etiqueta> },
     {
       title: 'Régimen / Tipo default',
       render: (_: any, r: ElectronicInvoicingProfile) => {
@@ -436,7 +438,7 @@ function FelProfilesSection() {
         return (
           <Space size={4}>
             {regime && <Text style={{ fontSize: 12 }}>{REGIME_LABELS[regime] ?? regime}</Text>}
-            {dt     && <Tag color="#1faec2">{dt}</Tag>}
+            {dt     && <Etiqueta color={colors.action}>{dt}</Etiqueta>}
           </Space>
         )
       },
@@ -446,8 +448,8 @@ function FelProfilesSection() {
       dataIndex: 'environment',
       width: 100,
       render: (v: string) => v === 'production'
-        ? <Tag color="#e5484d"    icon={<CheckCircleOutlined />}>Producción</Tag>
-        : <Tag color="#ff7f00" icon={<ExclamationCircleOutlined />}>Sandbox</Tag>,
+        ? <Etiqueta color={colors.danger}    icon={<CheckCircleOutlined />}>Producción</Etiqueta>
+        : <Etiqueta color={colors.accent} icon={<ExclamationCircleOutlined />}>Sandbox</Etiqueta>,
     },
     {
       title: 'Último test',
@@ -508,8 +510,8 @@ function FelProfilesSection() {
             status={
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
                 {r.environment === 'production'
-                  ? <Tag color="#e5484d" icon={<CheckCircleOutlined />} style={{ margin: 0 }}>Producción</Tag>
-                  : <Tag color="#ff7f00" icon={<ExclamationCircleOutlined />} style={{ margin: 0 }}>Sandbox</Tag>}
+                  ? <Etiqueta color={colors.danger} icon={<CheckCircleOutlined />} style={{ margin: 0 }}>Producción</Etiqueta>
+                  : <Etiqueta color={colors.accent} icon={<ExclamationCircleOutlined />} style={{ margin: 0 }}>Sandbox</Etiqueta>}
                 {tr
                   ? <Badge status={tr.success ? 'success' : 'error'} text={tr.success ? 'OK' : 'Error'} />
                   : <Badge status={r.status === 'active' ? 'success' : r.status === 'error' ? 'error' : 'default'} text={r.status} />}
@@ -534,7 +536,7 @@ export default function EspacioDesarrolloPage() {
   return (
     <div style={{ padding: '0 0 32px' }}>
       <div style={{ marginBottom: 20 }}>
-        <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Espacio de Desarrollo</Title>
+        <Title level={4} style={{ margin: 0, color: colors.ink }}>Espacio de Desarrollo</Title>
         <Text type="secondary">
           Herramientas de prueba y referencia para Facturación Electrónica (FEL Guatemala)
           {activeCompany && <> — <strong>{activeCompany.legalName}</strong></>}
@@ -544,7 +546,7 @@ export default function EspacioDesarrolloPage() {
       {/* Perfiles FEL */}
       <Card
         size="small"
-        title={<Space><SafetyCertificateOutlined style={{ color: '#1faec2' }} /><strong>Perfiles FEL activos</strong></Space>}
+        title={<Space><SafetyCertificateOutlined style={{ color: colors.muted }} /><strong>Perfiles FEL activos</strong></Space>}
         style={{ marginBottom: 16 }}
         extra={<Text type="secondary" style={{ fontSize: 11 }}>Administra perfiles en Configuración → Empresas → Facturación Electrónica</Text>}
       >
@@ -554,7 +556,7 @@ export default function EspacioDesarrolloPage() {
       {/* Panel de prueba */}
       <Card
         size="small"
-        title={<Space><ThunderboltOutlined style={{ color: '#096dd9' }} /><strong>Prueba de certificación</strong></Space>}
+        title={<Space><ThunderboltOutlined style={{ color: colors.actionText }} /><strong>Prueba de certificación</strong></Space>}
         style={{ marginBottom: 16 }}
       >
         <CertificationTestPanel />
@@ -563,9 +565,9 @@ export default function EspacioDesarrolloPage() {
       {/* Referencia fiscal completa */}
       <Card
         size="small"
-        title={<Space><CodeOutlined style={{ color: '#1faec2' }} /><strong>Referencia fiscal — Guatemala</strong></Space>}
+        title={<Space><CodeOutlined style={{ color: colors.muted }} /><strong>Referencia fiscal — Guatemala</strong></Space>}
       >
-        <Paragraph style={{ fontSize: 12, color: '#555', marginBottom: 12 }}>
+        <Paragraph style={{ fontSize: 12, color: colors.inkSoft, marginBottom: 12 }}>
           Referencia rápida de IVA, retenciones, ISR y documentos FEL por régimen fiscal.
           El tipo de documento FEL está determinado por el <strong>régimen del contribuyente</strong> — configúralo en el perfil FEL.
         </Paragraph>
@@ -600,7 +602,7 @@ const th: React.CSSProperties = {
   padding: '7px 10px',
   textAlign: 'left',
   fontWeight: 600,
-  color: '#1faec2',
+  color: colors.action,
   borderBottom: '2px solid rgba(10,10,10,0.08)',
   whiteSpace: 'nowrap',
 }
