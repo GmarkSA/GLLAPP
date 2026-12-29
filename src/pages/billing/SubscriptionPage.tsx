@@ -278,7 +278,7 @@ function CardForm({
     <div>
       <div style={{
         background: colors.neutralSoft, borderRadius: 8, padding: '12px 16px',
-        marginBottom: 20, border: '1px solid #d6e4ff',
+        marginBottom: 20, border: `1px solid ${colors.borderStrong}`,
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>

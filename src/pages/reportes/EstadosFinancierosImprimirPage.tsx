@@ -5,29 +5,30 @@ import dayjs from 'dayjs'
 import { getBalanceGeneral, getEstadoResultados } from '../../api/reportes'
 import { getEmisor } from '../../api/emisor'
 import type { OrganizationProfile } from '../../api/configuracion'
+import { colors } from '../../styles/theme'
 
 const Q = (n: number) => `Q ${Number(n ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 
 const styles = `
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-  body { background: #fff; color: #0a0a0a; font-size: 11px; }
+  body { background: ${colors.surface}; color: ${colors.ink}; font-size: 11px; }
   .sheet { padding: 28px 40px 40px; page-break-after: always; break-after: page; max-width: 820px; margin: 0 auto; }
   .sheet:last-child { page-break-after: avoid; break-after: avoid; }
-  .doc-header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #1B3A6B; padding-bottom: 10px; margin-bottom: 6px; gap: 16px; }
-  .co-name { font-size: 15px; font-weight: 700; color: #1B3A6B; }
-  .co-sub { font-size: 10px; color: #555; }
+  .doc-header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid ${colors.ink}; padding-bottom: 10px; margin-bottom: 6px; gap: 16px; }
+  .co-name { font-size: 15px; font-weight: 700; color: ${colors.ink}; }
+  .co-sub { font-size: 10px; color: ${colors.inkSoft}; }
   .logo { max-height: 46px; max-width: 150px; object-fit: contain; }
-  .rep-title { text-align: center; font-size: 14px; font-weight: 700; color: #1B3A6B; margin: 10px 0 2px; }
-  .rep-sub { text-align: center; font-size: 10px; color: #666; margin-bottom: 12px; }
+  .rep-title { text-align: center; font-size: 14px; font-weight: 700; color: ${colors.ink}; margin: 10px 0 2px; }
+  .rep-sub { text-align: center; font-size: 10px; color: ${colors.inkSoft}; margin-bottom: 12px; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 4px 6px; }
-  .grp { font-size: 11px; font-weight: 700; color: #1B3A6B; text-transform: uppercase; letter-spacing: .03em; padding-top: 10px; border-bottom: 1px solid #dfe5ec; }
-  .row td { border-bottom: 1px solid #f0f2f5; }
-  .code { color: #8a97a5; width: 70px; font-variant-numeric: tabular-nums; }
+  .grp { font-size: 11px; font-weight: 700; color: ${colors.ink}; text-transform: uppercase; letter-spacing: .03em; padding-top: 10px; border-bottom: 1px solid ${colors.border}; }
+  .row td { border-bottom: 1px solid ${colors.neutralSoft}; }
+  .code { color: ${colors.muted}; width: 70px; font-variant-numeric: tabular-nums; }
   .amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 130px; }
-  .subtot td { font-weight: 600; border-top: 1px solid #cdd5df; }
-  .grand td { font-weight: 800; color: #1B3A6B; border-top: 2px solid #1B3A6B; border-bottom: 2px solid #1B3A6B; font-size: 12px; }
+  .subtot td { font-weight: 600; border-top: 1px solid ${colors.borderStrong}; }
+  .grand td { font-weight: 800; color: ${colors.ink}; border-top: 2px solid ${colors.ink}; border-bottom: 2px solid ${colors.ink}; font-size: 12px; }
   @media print { @page { margin: 12mm; size: letter portrait; } .sheet { padding: 0; } }
 `
 

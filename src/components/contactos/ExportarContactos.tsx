@@ -62,6 +62,7 @@ export default function ExportarContactos({ tipo, traer }: {
       XLSX.writeFile(wb, `${nombre} ${dayjs().format('DD-MM-YYYY')}.xlsx`)
       message.success(`${contactos.length} ${titulo} exportados`)
     } catch {
+      // eslint-disable-next-line no-restricted-syntax -- error del archivo en el navegador, no viene del servidor
       message.error('No se pudo generar el Excel')
     } finally { setBajando(false) }
   }

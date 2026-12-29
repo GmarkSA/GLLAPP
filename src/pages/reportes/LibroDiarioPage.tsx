@@ -367,8 +367,8 @@ export default function LibroDiarioPage() {
         )}
       </Card>
       <style>{`
-        .row-ld-header td { background: #f8fafc !important; border-bottom: 2px solid #e2e8f0 !important; }
-        .row-ld-total  td { background: #fafbfc !important; border-top: 1px solid #e2e8f0 !important; border-bottom: 2px solid #e2e8f0 !important; }
+        .row-ld-header td { background: ${colors.neutralSoft} !important; border-bottom: 2px solid ${colors.borderStrong} !important; }
+        .row-ld-total  td { background: ${colors.neutralSoft} !important; border-top: 1px solid ${colors.borderStrong} !important; border-bottom: 2px solid ${colors.borderStrong} !important; }
         .row-void td { opacity: 0.45; text-decoration: line-through; }
       `}</style>
     </div>

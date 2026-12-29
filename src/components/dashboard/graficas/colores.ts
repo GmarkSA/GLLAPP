@@ -16,7 +16,7 @@ export const C = {
   serie2:  colors.action,
   gris1:   '#b9c1c9',
   gris2:   '#9aa5b1',
-  compara: '#9aa1ab',
+  compara: colors.muted2,
   ok:      colors.success,
   aviso:   colors.accent,
   alerta:  colors.danger,

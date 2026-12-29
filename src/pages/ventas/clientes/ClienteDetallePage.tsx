@@ -698,7 +698,7 @@ export default function ClienteDetallePage() {
                     {invoices.slice(0, 5).map(inv => {
                       const sCfg = INVOICE_STATUS_CONFIG[inv.status as keyof typeof INVOICE_STATUS_CONFIG]
                       return (
-                        <div key={inv.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #fafbfc' }}>
+                        <div key={inv.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               <Link to={`/ventas/facturas/${inv.id}`} state={{ fromCustomerId: customer?.id }} style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: colors.action }}>{inv.invoiceNumber}</Link>

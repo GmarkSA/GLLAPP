@@ -91,7 +91,7 @@ export default function ModuleTour() {
     <>
       <Modal open={welcome} footer={null} closable={false} centered width={460} onCancel={() => finish(false)}>
         <div style={{ textAlign: 'center', padding: '6px 4px' }}>
-          <div style={{ width: 54, height: 54, borderRadius: 14, margin: '0 auto 12px', background: 'linear-gradient(135deg,#1faec2,#0e8fa0)', color: colors.surface, fontSize: 24, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 54, height: 54, borderRadius: 14, margin: '0 auto 12px', background: `linear-gradient(135deg,${colors.action},${colors.actionText})`, color: colors.surface, fontSize: 24, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {tour.name.charAt(0)}
           </div>
           <Title level={4} style={{ margin: '0 0 6px' }}>Tour de {tour.name}</Title>

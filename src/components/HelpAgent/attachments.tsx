@@ -93,7 +93,7 @@ export function DropPasteZone({
       onPaste={onPaste}
       style={{
         position: 'relative', borderRadius: 10,
-        outline: over ? '2px dashed #1faec2' : '2px dashed transparent',
+        outline: over ? `2px dashed ${colors.action}` : '2px dashed transparent',
         outlineOffset: 4, transition: 'outline-color 0.15s',
       }}
     >

@@ -24,7 +24,7 @@ import { Etiqueta, mensajeDeError } from '../../components/ui'
 const { Title, Text } = Typography
 const { Option } = Select
 
-const BD    = '1px solid #d0d5dd'
+const BD    = `1px solid ${colors.borderStrong}`
 const CELL: CSSProperties = { padding: '3px 8px', borderBottom: BD, fontSize: 12, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 112, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
 const SEC:  CSSProperties = { padding: '4px 8px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD }

@@ -18,6 +18,7 @@ import { Spin } from 'antd'
 import { getDetalleMensualPlanilla, type DetalleMensualPlanilla, type EmpleadoDetalleMensual } from '../../../api/planillas-corrida'
 import { getEmisor } from '../../../api/emisor'
 import type { OrganizationProfile } from '../../../api/configuracion'
+import { colors } from '../../../styles/theme'
 
 type Format = 'carta' | 'media-carta' | 'ticket-80' | 'ticket-58'
 
@@ -132,43 +133,43 @@ export default function BoletasPagoImprimirPage() {
 
         @media print {
           @page { size: ${cfg.pageSize}; margin: 0; }
-          body { margin: 0; background: #fff !important; }
+          body { margin: 0; background: ${colors.surface} !important; }
           .no-print { display: none !important; }
           .boleta { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 8mm 12mm !important; }
         }
 
-        body { font-family: 'Arial', 'Helvetica', sans-serif; font-size: ${cfg.fontSize}px; background: #e8e8e8; margin: 0; padding: 0; color: #000; }
+        body { font-family: 'Arial', 'Helvetica', sans-serif; font-size: ${cfg.fontSize}px; background: ${colors.border}; margin: 0; padding: 0; color: ${colors.ink}; }
 
-        .boleta { background: #fff; max-width: 480px; margin: 20px auto; padding: 16px 20px; box-shadow: 0 2px 16px rgba(0,0,0,.15); }
+        .boleta { background: ${colors.surface}; max-width: 480px; margin: 20px auto; padding: 16px 20px; box-shadow: 0 2px 16px rgba(0,0,0,.15); }
 
         .hdr { text-align: center; margin-bottom: 4px; }
         .co-logo { max-height: 34px; max-width: 150px; object-fit: contain; margin: 0 auto 2px; display: block; }
-        .co-name { font-size: ${cfg.fontSize + 4}px; font-weight: 700; color: #1B3A6B; }
-        .co-sub { font-size: ${cfg.fontSize - 1}px; color: #555; }
-        .doc-title { text-align: center; font-weight: 700; font-size: ${cfg.fontSize + 1}px; margin: 8px 0; border-top: 2px solid #1B3A6B; border-bottom: 2px solid #1B3A6B; padding: 4px 0; }
+        .co-name { font-size: ${cfg.fontSize + 4}px; font-weight: 700; color: ${colors.ink}; }
+        .co-sub { font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; }
+        .doc-title { text-align: center; font-weight: 700; font-size: ${cfg.fontSize + 1}px; margin: 8px 0; border-top: 2px solid ${colors.ink}; border-bottom: 2px solid ${colors.ink}; padding: 4px 0; }
         .empleado-line { font-size: ${cfg.fontSize}px; margin-top: 8px; }
-        .periodo-line { font-size: ${cfg.fontSize - 1}px; color: #555; margin-bottom: 10px; }
+        .periodo-line { font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; margin-bottom: 10px; }
 
         table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-        thead th { text-align: left; font-size: ${cfg.fontSize - 1}px; color: #555; border-bottom: 1px solid #ccc; padding: 3px 0; }
+        thead th { text-align: left; font-size: ${cfg.fontSize - 1}px; color: ${colors.inkSoft}; border-bottom: 1px solid ${colors.muted2}; padding: 3px 0; }
         thead th.r { text-align: right; }
         tbody td { font-size: ${cfg.fontSize}px; padding: 2px 0; }
         tbody td.r { text-align: right; }
-        tr.tot td { font-weight: 700; border-top: 1px solid #ccc; padding-top: 4px; }
+        tr.tot td { font-weight: 700; border-top: 1px solid ${colors.muted2}; padding-top: 4px; }
 
-        .neto { text-align: right; font-weight: 700; font-size: ${cfg.fontSize + 3}px; color: #1B3A6B; margin: 10px 0; }
+        .neto { text-align: right; font-weight: 700; font-size: ${cfg.fontSize + 3}px; color: ${colors.ink}; margin: 10px 0; }
 
         .firma { margin-top: 24px; text-align: center; }
-        .firma-linea { border-top: 1px solid #000; width: 80%; margin: 0 auto 4px; }
-        .firma-lbl { font-size: ${cfg.fontSize - 2}px; color: #555; }
+        .firma-linea { border-top: 1px solid ${colors.ink}; width: 80%; margin: 0 auto 4px; }
+        .firma-lbl { font-size: ${cfg.fontSize - 2}px; color: ${colors.inkSoft}; }
 
         .print-btn {
           position: fixed; bottom: 24px; right: 24px; z-index: 999;
-          padding: 10px 22px; background: #1B3A6B; color: #fff;
+          padding: 10px 22px; background: ${colors.ink}; color: ${colors.surface};
           border: none; border-radius: 6px; font-size: 14px; cursor: pointer;
           box-shadow: 0 2px 8px rgba(0,0,0,.3);
         }
-        .print-btn:hover { background: #2550a0; }
+        .print-btn:hover { background: ${colors.ink}; }
       `}</style>
 
       <button className="print-btn no-print" onClick={() => window.print()}>

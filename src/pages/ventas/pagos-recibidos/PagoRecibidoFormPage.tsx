@@ -651,7 +651,7 @@ export default function PagoRecibidoFormPage() {
             * cliente ya pagó, y aplicar el total descuadra el banco.
             */}
           {!isAdvance && esTarjeta && (
-            <div style={{ background: colors.accentSoft, border: '1px solid #fed7aa', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+            <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ fontSize: 12, color: colors.ink, marginBottom: 10 }}>
                 Escribe arriba <strong>lo que de verdad entró al banco</strong>: la factura se
                 aplica completa y la diferencia se calcula sola como comisión. Corrígela solo si
@@ -754,7 +754,7 @@ export default function PagoRecibidoFormPage() {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 10, marginTop: 16,
                   padding: '6px 12px', background: colors.actionSoft,
-                  borderRadius: 6, border: '1px solid #bae6fd',
+                  borderRadius: 6, border: `1px solid ${colors.borderStrong}`,
                 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {monedaDelCobro} =
@@ -816,7 +816,7 @@ export default function PagoRecibidoFormPage() {
 
               {/* Opción anticipo automático cuando hay excedente */}
               {difference > 0.009 && (
-                <div style={{ marginTop: 10, padding: '10px 14px', background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 8 }}>
+                <div style={{ marginTop: 10, padding: '10px 14px', background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 8 }}>
                   <Checkbox
                     checked={autoAnticipo}
                     onChange={e => setAutoAnticipo(e.target.checked)}

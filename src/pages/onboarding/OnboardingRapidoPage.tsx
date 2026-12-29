@@ -142,7 +142,7 @@ export default function OnboardingRapidoPage() {
                     style={{
                       textAlign: 'center',
                       cursor: 'pointer',
-                      border: selected?.id === tpl.id ? '2px solid #1faec2' : undefined,
+                      border: selected?.id === tpl.id ? `2px solid ${colors.action}` : undefined,
                       transition: 'border-color 0.15s',
                     }}
                     onClick={() => handlePickTemplate(tpl)}
@@ -191,7 +191,7 @@ export default function OnboardingRapidoPage() {
           {/* Plantilla seleccionada */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 14,
-            background: colors.neutralSoft, border: '1px solid #b2e6f0',
+            background: colors.neutralSoft, border: `1px solid ${colors.border}`,
             borderRadius: 10, padding: '12px 16px', marginBottom: 24,
           }}>
             <span style={{ fontSize: 36 }}>{selected.icon || '🏢'}</span>

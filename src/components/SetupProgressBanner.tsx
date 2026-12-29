@@ -26,8 +26,8 @@ export default function SetupProgressBanner() {
 
   return (
     <div style={{
-      background: 'linear-gradient(135deg, #f0fafe 0%, #e8f7fa 100%)',
-      border: '1.5px solid #b2e6f0',
+      background: `linear-gradient(135deg, ${colors.neutralSoft} 0%, ${colors.actionSoft} 100%)`,
+      border: `1.5px solid ${colors.border}`,
       borderRadius: 10,
       padding: '14px 18px',
       marginBottom: 20,
@@ -38,7 +38,7 @@ export default function SetupProgressBanner() {
       {/* Ícono */}
       <div style={{
         width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-        background: 'linear-gradient(135deg, #1faec2, #0e8fa0)',
+        background: `linear-gradient(135deg, ${colors.action}, ${colors.actionText})`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
         <RocketOutlined style={{ color: colors.surface, fontSize: 18 }} />

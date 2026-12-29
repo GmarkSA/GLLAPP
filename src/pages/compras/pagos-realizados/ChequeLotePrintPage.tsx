@@ -149,7 +149,7 @@ export default function ChequeLotePrintPage() {
         }
         .field {
           position: absolute;
-          color: #000;
+          color: ${colors.ink};
           white-space: nowrap;
           letter-spacing: 0.05em;
         }
@@ -159,7 +159,7 @@ export default function ChequeLotePrintPage() {
         }
         .screen-controls {
           padding: 16px;
-          background: #1faec2;
+          background: ${colors.action};
           color: white;
           display: flex;
           gap: 12px;
@@ -173,7 +173,7 @@ export default function ChequeLotePrintPage() {
           border: none;
           border-radius: 4px;
           background: white;
-          color: #1faec2;
+          color: ${colors.action};
           font-weight: 600;
         }
         @media print {
@@ -227,7 +227,7 @@ export default function ChequeLotePrintPage() {
           <div
             key={payment.id}
             className="check-page"
-            style={{ margin: '16px', border: '2px dashed #ccc' }}
+            style={{ margin: '16px', border: `2px dashed ${colors.ink}` }}
           >
             <div
               className="check-wrap"
@@ -261,13 +261,13 @@ export default function ChequeLotePrintPage() {
 
               {fields.firma && fields.firma.show !== false && (
                 <div className="field" style={{ top: fields.firma.top, left: fields.firma.left, width: fields.firma.width ?? '8cm', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: fieldSize }}>
-                  <div style={{ borderBottom: '1px solid #000', width: '100%', marginTop: 10 }} />
+                  <div style={{ borderBottom: `1px solid ${colors.ink}`, width: '100%', marginTop: 10 }} />
                   <span style={{ fontSize: '7pt', fontWeight: 400, marginTop: 2 }}>FIRMA AUTORIZADA</span>
                 </div>
               )}
 
               {fields.noNegociable && fields.noNegociable.show !== false && (
-                <div className="field" style={{ top: fields.noNegociable.top, left: fields.noNegociable.left, fontSize: '7pt', fontWeight: isMatrix ? 400 : 800, letterSpacing: '0.1em', border: `${isMatrix ? 1 : 1.5}px solid #000`, padding: '2px 6px', borderRadius: isMatrix ? 0 : 3, whiteSpace: 'nowrap' }}>
+                <div className="field" style={{ top: fields.noNegociable.top, left: fields.noNegociable.left, fontSize: '7pt', fontWeight: isMatrix ? 400 : 800, letterSpacing: '0.1em', border: `${isMatrix ? 1 : 1.5}px solid ${colors.ink}`, padding: '2px 6px', borderRadius: isMatrix ? 0 : 3, whiteSpace: 'nowrap' }}>
                   NO NEGOCIABLE
                 </div>
               )}

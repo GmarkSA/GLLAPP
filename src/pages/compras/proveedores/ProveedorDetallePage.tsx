@@ -578,7 +578,7 @@ export default function ProveedorDetallePage() {
                   {bills.slice(0, 5).map(b => {
                     const sCfg = BILL_STATUS_CONFIG[b.status as keyof typeof BILL_STATUS_CONFIG]
                     return (
-                      <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #fafbfc' }}>
+                      <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                         <div>
                           <Link to={`/compras/facturas/${b.id}`} state={{ fromVendorId: vendor?.id }} style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: colors.action }}>{b.invoiceNumber}</Link>
                           <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{dayjs(b.invoiceDate).format('DD/MM/YYYY')}</Text>

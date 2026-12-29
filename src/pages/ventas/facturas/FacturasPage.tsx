@@ -517,7 +517,7 @@ export default function FacturasPage() {
               >
                 <Tooltip title="Configurar columnas">
                   <Button size="small" icon={<SettingOutlined />}
-                    style={{ border: colPopover ? '1px solid #1faec2' : undefined, color: colPopover ? colors.action : undefined }}>
+                    style={{ border: colPopover ? `1px solid ${colors.action}` : undefined, color: colPopover ? colors.action : undefined }}>
                     Columnas
                   </Button>
                 </Tooltip>
@@ -535,7 +535,7 @@ export default function FacturasPage() {
 
       {/* Bulk action bar */}
       {selectedRowKeys.length > 0 && (
-        <div style={{ background: colors.actionSoft, border: '1px solid #91caff', borderRadius: 8, padding: '8px 16px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ background: colors.actionSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '8px 16px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
           <Text strong style={{ color: colors.action }}>{selectedRowKeys.length} factura(s) seleccionada(s)</Text>
           {can('ventas:facturas:send') && (
             <Button type="primary" size="small" icon={<CheckSquareOutlined />} loading={bulkLoading} onClick={handleBulkMarcarEnviadas}>

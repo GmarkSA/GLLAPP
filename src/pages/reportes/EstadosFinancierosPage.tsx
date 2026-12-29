@@ -68,7 +68,7 @@ function Group({ title, accounts, total, selectedId, onSelect, color = colors.mu
     <div style={{ marginBottom: 12 }}>
       <div style={{
         fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-        color, borderBottom: '1px solid #e2e8f0', padding: '4px 10px 4px', marginBottom: 2,
+        color, borderBottom: `1px solid ${colors.borderStrong}`, padding: '4px 10px 4px', marginBottom: 2,
       }}>
         {title}
       </div>

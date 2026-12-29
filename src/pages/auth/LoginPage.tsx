@@ -80,10 +80,13 @@ export default function LoginPage() {
         const raw = err?.response?.data?.error?.message ?? err?.response?.data?.message
         const texto = Array.isArray(raw) ? raw.join(' · ') : raw
         if (texto && !/credenciales/i.test(texto)) message.error(texto, 7)
+        // eslint-disable-next-line no-restricted-syntax -- mensaje propio por estado de la respuesta (decidido para inicio de sesión)
         else message.error('Credenciales incorrectas. Verifica tu email y contraseña.')
       } else if (!status) {
+        // eslint-disable-next-line no-restricted-syntax -- mensaje propio por estado de la respuesta (decidido para inicio de sesión)
         message.error('No se pudo conectar al servidor. Verifica tu conexión.')
       } else {
+        // eslint-disable-next-line no-restricted-syntax -- mensaje propio por estado de la respuesta (decidido para inicio de sesión)
         message.error('Error al iniciar sesión. Intenta de nuevo.')
       }
     }

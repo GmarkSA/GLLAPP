@@ -173,7 +173,7 @@ export function SaldosCapturadosEnLaFicha({ type }: { type: 'clientes' | 'provee
 
   return (
     <div style={{
-      border: '1px solid #dbe4f0', borderRadius: 10, padding: '14px 16px',
+      border: `1px solid ${colors.border}`, borderRadius: 10, padding: '14px 16px',
       background: colors.neutralSoft, marginBottom: 20,
     }}>
       <div style={{
@@ -969,7 +969,7 @@ function SaldosCuentasSection({ fechaMigracion }: { fechaMigracion: Dayjs | null
               // Ya no hay estado de «error»: la diferencia es normal y tiene
               // a dónde ir. El panel informa, no advierte.
               background: colors.successSoft,
-              border: '1px solid #bbf7d0',
+              border: `1px solid ${colors.successSoft}`,
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <Space>
@@ -1577,7 +1577,7 @@ export default function CargasInicialesPage() {
       {/* Fecha de migración — aplica a todas las secciones */}
       <div style={{
         padding: '14px 18px', borderRadius: 10, marginBottom: 24,
-        background: colors.neutralSoft, border: '1px solid #dbe4f0',
+        background: colors.neutralSoft, border: `1px solid ${colors.border}`,
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>
         <div>

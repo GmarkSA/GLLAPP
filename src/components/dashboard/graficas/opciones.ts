@@ -10,6 +10,7 @@ import type { DashboardGraficasData } from '../../../api/reportes'
 import { C } from './colores'
 import { diasDelRango, fechaCorta, nombreMes, tramos, unidadBarras, unidadLinea, lunesDe, moverDias, type Rango } from './fechas'
 import { METAS, cajaMinima, type Serie } from './metricas'
+import { colors } from '../../../styles/theme'
 
 export type ClaveLeyenda = 'serie1' | 'serie2' | 'gris1' | 'gris2' | 'compara' | 'alerta' | 'linea' | 'guion' | `calor${number}`
 export interface Leyenda { clave: ClaveLeyenda; texto: string }
@@ -29,7 +30,7 @@ const FUENTE = 'Inter, -apple-system, sans-serif'
 const eje = () => ({ color: C.muted, fontSize: 13, fontFamily: FUENTE })
 const tooltip = (fmt: (v: number) => string) => ({
   trigger: 'axis' as const,
-  backgroundColor: '#fff', borderColor: 'rgba(10,10,10,.1)',
+  backgroundColor: colors.surface, borderColor: 'rgba(10,10,10,.1)',
   textStyle: { color: C.ink, fontSize: 13, fontFamily: FUENTE },
   extraCssText: 'border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.1)',
   valueFormatter: (v: unknown) => (v == null ? '' : fmt(Number(v))),
@@ -40,7 +41,7 @@ const ejeY = (corto: (n: number) => string, extra: object = {}) => ({ type: 'val
 const hay = (a: Array<number | null>) => a.some(v => v != null)
 const alertas = (name: string, data: Array<number | null>, extra: object = {}) => ({
   name, type: 'scatter', data, symbol: 'circle', symbolSize: 11, z: 5,
-  itemStyle: { color: C.alerta, borderColor: '#fff', borderWidth: 2 }, ...extra,
+  itemStyle: { color: C.alerta, borderColor: colors.surface, borderWidth: 2 }, ...extra,
 })
 const ejeCategorias = (data: string[], inverso = false) => ({
   type: 'category', data, inverse: inverso, axisLabel: { ...eje(), color: C.ink }, axisLine: { show: false }, axisTick: { show: false },
@@ -151,8 +152,8 @@ export function embudo(x: Ctx): Grafica {
   const e = x.datos.embudo
   const fac = e.facturado || 1
   const pasos = [
-    { n: 'Facturado', v: e.facturado, c: C.serie1, t: '#fff' },
-    { n: 'Cobrado', v: e.cobrado, c: C.serie2, t: '#fff' },
+    { n: 'Facturado', v: e.facturado, c: C.serie1, t: colors.surface },
+    { n: 'Cobrado', v: e.cobrado, c: C.serie2, t: colors.surface },
     { n: 'Depositado en banco', v: e.depositado, c: C.gris2, t: C.ink },
   ]
   return {
@@ -256,7 +257,7 @@ export function calor(x: Ctx): Grafica {
       xAxis: { type: 'category', data: semanas, axisLabel: { ...eje(), hideOverlap: true }, axisLine: { show: false }, axisTick: { show: false } },
       yAxis: { type: 'category', data: DIAS_SEMANA, inverse: true, axisLabel: eje(), axisLine: { show: false }, axisTick: { show: false } },
       visualMap: { show: false, type: 'piecewise', dimension: 2, pieces: C.calor.map((color, i) => ({ min: i * paso, max: i === 5 ? Number.MAX_VALUE : (i + 1) * paso, color })) },
-      series: [{ type: 'heatmap', data, itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 6 }, emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } } }],
+      series: [{ type: 'heatmap', data, itemStyle: { borderColor: colors.surface, borderWidth: 3, borderRadius: 6 }, emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } } }],
     },
   }
 }

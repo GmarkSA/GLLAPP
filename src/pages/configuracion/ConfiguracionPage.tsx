@@ -267,7 +267,7 @@ function OrganizationSection({
                 style={{
                   background: logoUrl ? 'transparent' : colors.action,
                   fontSize: 32, fontWeight: 700,
-                  border: '3px solid #e8edf5',
+                  border: `3px solid ${colors.border}`,
                 }}
               >
                 {!logoUrl && ((fullCompany as any)?.legalName?.[0] || (activeCompany as any)?.legalName?.[0] || profile?.name?.[0] || 'E')}
@@ -283,7 +283,7 @@ function OrganizationSection({
                   width: 28, height: 28, borderRadius: '50%',
                   background: colors.action, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  border: '2px solid #fff',
+                  border: `2px solid ${colors.surface}`,
                 }}>
                   {uploading
                     ? <Spin size="small" />
@@ -336,7 +336,7 @@ function OrganizationSection({
                   return (
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 8,
-                      background: colors.actionSoft, border: '1px solid #bae0ed',
+                      background: colors.actionSoft, border: `1px solid ${colors.border}`,
                       borderRadius: 6, padding: '6px 12px', marginBottom: 8,
                     }}>
                       <span style={{ color: colors.muted, fontSize: 12, whiteSpace: 'nowrap' }}>ID organización:</span>
@@ -599,7 +599,7 @@ function FiscalSection({
                 {selectedRegime && (
                   <div style={{
                     background: colors.neutralSoft, borderRadius: 8, padding: '8px 12px',
-                    border: '1px solid #bae0ed', fontSize: 12, color: colors.inkSoft,
+                    border: `1px solid ${colors.border}`, fontSize: 12, color: colors.inkSoft,
                     display: 'flex', gap: 16, flexWrap: 'wrap',
                   }}>
                     {selectedRegime.description && (
@@ -1799,16 +1799,16 @@ function ImpuestosEspecialesSection() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, opacity: cfg.idp.exencion?.activa ? 0.55 : 1 }}>
                 <thead>
                   <tr style={{ background: colors.neutralSoft }}>
-                    <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8' }}>Producto</th>
-                    <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 140 }}>Tarifa Q/galón</th>
-                    <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 130 }}>Nota</th>
+                    <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: `1px solid ${colors.border}` }}>Producto</th>
+                    <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: `1px solid ${colors.border}`, width: 140 }}>Tarifa Q/galón</th>
+                    <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: `1px solid ${colors.border}`, width: 130 }}>Nota</th>
                   </tr>
                 </thead>
                 <tbody>
                   {IDP_FUEL_TYPES.map((ft, i) => (
                     <tr key={ft.key} style={{ background: i % 2 === 0 ? colors.surface : colors.neutralSoft }}>
-                      <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0' }}>{ft.label}</td>
-                      <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
+                      <td style={{ padding: '6px 10px', borderBottom: `1px solid ${colors.neutralSoft}` }}>{ft.label}</td>
+                      <td style={{ padding: '6px 10px', borderBottom: `1px solid ${colors.neutralSoft}`, textAlign: 'right' }}>
                         <InputNumber
                           value={cfg.idp.rates[ft.key] ?? ft.default}
                           min={0} step={0.01} precision={2}
@@ -1818,7 +1818,7 @@ function ImpuestosEspecialesSection() {
                           onChange={v => setIdpRate(ft.key, v ?? 0)}
                         />
                       </td>
-                      <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0' }}>
+                      <td style={{ padding: '6px 10px', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                         {ft.note
                           ? <Text type="secondary" style={{ fontSize: 12 }}>{ft.note}</Text>
                           : <Text type="secondary" style={{ fontSize: 12 }}>Dto. 38-92, Art. 2</Text>
@@ -1906,15 +1906,15 @@ function ImpuestosEspecialesSection() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
                       <tr style={{ background: colors.neutralSoft }}>
-                        <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: '1px solid #e8e8e8' }}>Tipo de bebida</th>
-                        <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: '1px solid #e8e8e8', width: 140 }}>Tasa %</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, borderBottom: `1px solid ${colors.border}` }}>Tipo de bebida</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 600, borderBottom: `1px solid ${colors.border}`, width: 140 }}>Tasa %</th>
                       </tr>
                     </thead>
                     <tbody>
                       {BEBIDAS_TIPOS.map((bt, i) => (
                         <tr key={bt.key} style={{ background: i % 2 === 0 ? colors.surface : colors.neutralSoft }}>
-                          <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0' }}>{bt.label}</td>
-                          <td style={{ padding: '6px 10px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
+                          <td style={{ padding: '6px 10px', borderBottom: `1px solid ${colors.neutralSoft}` }}>{bt.label}</td>
+                          <td style={{ padding: '6px 10px', borderBottom: `1px solid ${colors.neutralSoft}`, textAlign: 'right' }}>
                             <InputNumber
                               value={cfg.bebidas.rates[bt.key] ?? bt.rate}
                               min={0} step={0.5} precision={2}
@@ -2193,7 +2193,7 @@ function ModulesSection() {
               const bloqueado = !!allowedTenant?.length && !allowedTenant.includes(mod.key)
               const active = !bloqueado && (enabledMods.length === 0 || enabledMods.includes(mod.key))
               return (
-                <div key={mod.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f3f4f6' }}>
+                <div key={mod.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                   <Text style={{ fontSize: 14 }}>{mod.label}</Text>
                   <Switch
                     size="small"

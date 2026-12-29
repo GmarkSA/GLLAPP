@@ -1118,7 +1118,7 @@ export default function DteSatVentasPage() {
                 return (
                 <>
                 {isNC0 && (
-                  <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
+                  <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '8px 12px', marginBottom: 10, fontSize: 12, color: colors.ink }}>
                     <strong>Nota de Crédito SAT</strong> — Este DTE ({stepperDte.tipoDocumento}) se registrará como Nota de Crédito (NC-XXXX).
                   </div>
                 )}
@@ -1377,7 +1377,7 @@ export default function DteSatVentasPage() {
                     />
                   )}
                   {isNC2 && (
-                    <div style={{ background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 6, padding: '8px 12px', marginBottom: 12, fontSize: 12, color: colors.ink }}>
+                    <div style={{ background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 6, padding: '8px 12px', marginBottom: 12, fontSize: 12, color: colors.ink }}>
                       <strong>Nota de Crédito</strong> — Se creará como NC-XXXX con saldo acreditado al cliente.
                     </div>
                   )}
@@ -1445,7 +1445,7 @@ export default function DteSatVentasPage() {
                     </Form.Item>
                   )}
                   {!isNC2 && !stepperIsAnulado && stepperIsrTax && stepperIsrAmount > 0 && (
-                    <div style={{ background: colors.neutralSoft, border: '1px solid #c4b5fd', borderRadius: 6, padding: '8px 12px', marginBottom: 12 }}>
+                    <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 6, padding: '8px 12px', marginBottom: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: 12, color: colors.ink, fontWeight: 600 }}>ISR Retención ({stepperIsrTax.name})</span>
                         {editingStepperIsr ? (
@@ -1453,7 +1453,7 @@ export default function DteSatVentasPage() {
                             <input
                               type="number"
                               defaultValue={stepperIsrAmount}
-                              style={{ width: 90, padding: '2px 6px', border: '1px solid #c4b5fd', borderRadius: 4, fontSize: 12 }}
+                              style={{ width: 90, padding: '2px 6px', border: `1px solid ${colors.borderStrong}`, borderRadius: 4, fontSize: 12 }}
                               onBlur={e => { setStepperIsrAmount(Math.max(0, Number(e.target.value))); setEditingStepperIsr(false) }}
                               autoFocus
                             />
@@ -1466,7 +1466,7 @@ export default function DteSatVentasPage() {
                           </Space>
                         )}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, paddingTop: 4, borderTop: '1px dashed #c4b5fd' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, paddingTop: 4, borderTop: `1px dashed ${colors.borderStrong}` }}>
                         <span style={{ fontSize: 11, color: colors.ink }}>Neto a Cobrar</span>
                         <span style={{ fontSize: 12, fontWeight: 700, color: colors.ink }}>Q {(Number(stepperDte?.total ?? 0) - stepperIsrAmount).toLocaleString('es-GT', { minimumFractionDigits: 2 })}</span>
                       </div>
@@ -1610,7 +1610,7 @@ export default function DteSatVentasPage() {
         }
       >
         {/* Configuración común */}
-        <div style={{ background: colors.neutralSoft, border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+        <div style={{ background: colors.neutralSoft, border: `1px solid ${colors.borderStrong}`, borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
           <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 10 }}>Configuración común (se aplica a todos)</Text>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 180px', gap: '8px 12px', marginBottom: 10 }}>
             <div>
@@ -1756,7 +1756,7 @@ export default function DteSatVentasPage() {
               <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, tableLayout: 'fixed' }}>
                 <thead>
-                  <tr style={{ background: colors.neutralSoft, borderBottom: '2px solid #e2e8f0' }}>
+                  <tr style={{ background: colors.neutralSoft, borderBottom: `2px solid ${colors.borderStrong}` }}>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 230 }}>Cliente / DTE</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 240 }}>Cuenta de ingreso</th>
                     <th style={{ padding: '7px 10px', textAlign: 'left', fontWeight: 600, fontSize: 11, width: 90 }}>Unidad</th>
@@ -1874,7 +1874,7 @@ export default function DteSatVentasPage() {
       {/* ─── Import Card ──────────────────────────────────────────────────── */}
       <Card
         bordered={false}
-        style={{ borderTop: '3px solid #1faec2' }}
+        style={{ borderTop: `3px solid ${colors.action}` }}
         styles={{ body: { paddingTop: 10, paddingBottom: 10 } }}
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -1888,15 +1888,15 @@ export default function DteSatVentasPage() {
               </Text>
             </div>
             {!satCredentials.satNit ? (
-              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ Configura las credenciales SAT de esta empresa en <strong>Configuración → Configuración fiscal</strong>
               </div>
             ) : satCredentials.nivel === 'organizacion' ? (
-              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: '1px solid #fde68a', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.ink, background: colors.accentSoft, border: `1px solid ${colors.accentSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ⚠ NIT {satCredentials.satNit} — configurado a nivel organización, no de esta empresa
               </div>
             ) : (
-              <div style={{ fontSize: 11, color: colors.success, background: colors.successSoft, border: '1px solid #c3e5d8', borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 11, color: colors.success, background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 4, padding: '2px 10px', whiteSpace: 'nowrap' }}>
                 ✓ NIT {satCredentials.satNit} configurado para {activeCompany?.legalName ?? 'esta empresa'}
               </div>
             )}
@@ -2007,7 +2007,7 @@ export default function DteSatVentasPage() {
                     </Badge>
                     {(stats.pending?.count ?? 0) > 0 && !statusFilter && (
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.accentSoft, border: '1px solid #fbbf24', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.ink, cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.accentSoft, border: `1px solid ${colors.accent}`, borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.ink, cursor: 'pointer' }}
                         onClick={openBulkCustomerModal}
                         title="Crear de una vez los clientes que faltan, agrupados por NIT"
                       >
@@ -2017,7 +2017,7 @@ export default function DteSatVentasPage() {
                     )}
                     {(stats.ready?.count ?? 0) > 0 && !statusFilter && (
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.successSoft, border: '1px solid #6ee7b7', borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.success, cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, background: colors.successSoft, border: `1px solid ${colors.successSoft}`, borderRadius: 6, padding: '3px 10px', fontSize: 12, color: colors.success, cursor: 'pointer' }}
                         onClick={async () => {
                           // Como en recibidos: abre la pantalla de registro masivo con
                           // TODAS las listas, no solo filtra el listado.

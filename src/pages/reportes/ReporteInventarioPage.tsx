@@ -125,17 +125,17 @@ function ValorizacionTab() {
     <Spin spinning={loading}>
       {/* KPI cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
-        <Card size="small" style={{ borderTop: '3px solid #1B3A6B' }}>
+        <Card size="small" style={{ borderTop: `3px solid ${colors.ink}` }}>
           <Statistic title="Valor Total Inventario" value={totalValor} precision={2} prefix="Q" valueStyle={{ color: colors.ink, fontSize: 20 }} />
         </Card>
-        <Card size="small" style={{ borderTop: '3px solid #1faec2' }}>
+        <Card size="small" style={{ borderTop: `3px solid ${colors.action}` }}>
           <Statistic title="Artículos Activos" value={totalItems} valueStyle={{ color: colors.action, fontSize: 20 }} />
         </Card>
-        <Card size="small" style={{ borderTop: '3px solid #f59e0b' }}>
+        <Card size="small" style={{ borderTop: `3px solid ${colors.accent}` }}>
           <Statistic title="Bajo Punto de Reorden" value={lowCount}
             valueStyle={{ color: lowCount > 0 ? colors.accent : colors.success, fontSize: 20 }} />
         </Card>
-        <Card size="small" style={{ borderTop: '3px solid #e5484d' }}>
+        <Card size="small" style={{ borderTop: `3px solid ${colors.danger}` }}>
           <Statistic title="Sin Stock" value={zeroCount}
             valueStyle={{ color: zeroCount > 0 ? colors.danger : colors.success, fontSize: 20 }} />
         </Card>
@@ -307,7 +307,7 @@ function KardexTab() {
       {product && movimientos.length > 0 && (
         <div style={{
           padding: '10px 16px', marginBottom: 14, borderRadius: 8,
-          background: colors.neutralSoft, border: '1px solid #dbe4f0',
+          background: colors.neutralSoft, border: `1px solid ${colors.border}`,
           display: 'flex', gap: 24, flexWrap: 'wrap',
         }}>
           <div><Text type="secondary" style={{ fontSize: 12 }}>Artículo</Text>

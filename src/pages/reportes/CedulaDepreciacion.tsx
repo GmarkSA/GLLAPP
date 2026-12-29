@@ -160,7 +160,7 @@ export default function CedulaDepreciacion({
   const cellStyle = (c: Cell): React.CSSProperties => {
     const base: React.CSSProperties = {
       padding: '4px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-      fontSize: 11, whiteSpace: 'nowrap', borderBottom: '1px solid #f0f0f0',
+      fontSize: 11, whiteSpace: 'nowrap', borderBottom: `1px solid ${colors.neutralSoft}`,
     }
     if (c.type === 'none') return { ...base, color: colors.borderStrong }
     if (c.type === 'proj') return { ...base, color: COLORS.purple, fontStyle: 'italic', background: 'rgba(10,10,10,0.03)' }
@@ -178,13 +178,13 @@ export default function CedulaDepreciacion({
     return {
       padding: '6px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700,
       color: col, background: bg, cursor: 'pointer', userSelect: 'none',
-      borderBottom: '1px solid #e5e7eb', whiteSpace: 'nowrap',
+      borderBottom: `1px solid ${colors.borderStrong}`, whiteSpace: 'nowrap',
     }
   }
 
   const stickyLeft: React.CSSProperties = {
     position: 'sticky', left: 0, zIndex: 2, background: colors.surface,
-    borderRight: '2px solid #e5e7eb', minWidth: 240, maxWidth: 240,
+    borderRight: `2px solid ${colors.borderStrong}`, minWidth: 240, maxWidth: 240,
   }
 
   return (
@@ -233,12 +233,12 @@ export default function CedulaDepreciacion({
               {anios.map(y =>
                 expandedYear === y
                   ? MESES.map(m => (
-                      <th key={y + m} style={{ padding: '3px 6px', textAlign: 'right', fontSize: 10, color: colors.muted, background: colors.neutralSoft, borderBottom: '1px solid #e5e7eb', minWidth: 58 }}>
+                      <th key={y + m} style={{ padding: '3px 6px', textAlign: 'right', fontSize: 10, color: colors.muted, background: colors.neutralSoft, borderBottom: `1px solid ${colors.borderStrong}`, minWidth: 58 }}>
                         {m}
                       </th>
                     ))
                   : (
-                      <th key={y + '-t'} style={{ padding: '3px 8px', textAlign: 'right', fontSize: 10, color: colors.muted2, background: colors.neutralSoft, borderBottom: '1px solid #e5e7eb', minWidth: 88 }}>
+                      <th key={y + '-t'} style={{ padding: '3px 8px', textAlign: 'right', fontSize: 10, color: colors.muted2, background: colors.neutralSoft, borderBottom: `1px solid ${colors.borderStrong}`, minWidth: 88 }}>
                         Total
                       </th>
                     ),
@@ -280,7 +280,7 @@ export default function CedulaDepreciacion({
                   return (
                     <td key={f.id + y} style={{
                       padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                      fontSize: 11, whiteSpace: 'nowrap', borderBottom: '1px solid #f0f0f0',
+                      fontSize: 11, whiteSpace: 'nowrap', borderBottom: `1px solid ${colors.neutralSoft}`,
                       color: total === 0 ? colors.borderStrong : z === 'proj' ? COLORS.purple : z === 'actual' ? COLORS.teal : COLORS.navy,
                       fontStyle: z === 'proj' ? 'italic' : 'normal',
                       background: z === 'actual' ? 'rgba(31,174,194,0.05)' : undefined,
@@ -289,10 +289,10 @@ export default function CedulaDepreciacion({
                     </td>
                   )
                 })}
-                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.accent, borderBottom: '1px solid #f0f0f0' }}>
+                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.accent, borderBottom: `1px solid ${colors.neutralSoft}` }}>
                   {Q(f.depAcum)}
                 </td>
-                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: COLORS.green, fontWeight: 600, borderBottom: '1px solid #f0f0f0' }}>
+                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: COLORS.green, fontWeight: 600, borderBottom: `1px solid ${colors.neutralSoft}` }}>
                   {Q(f.valorLibros)}
                 </td>
               </tr>

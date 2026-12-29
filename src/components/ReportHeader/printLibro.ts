@@ -1,4 +1,5 @@
 import type { EmpresaInfo } from '../../api/reportes'
+import { colors } from '../../styles/theme'
 
 const fmt = (n: number) =>
   (n ?? 0) === 0 ? '—' : (n ?? 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })
@@ -12,54 +13,54 @@ const ROWS_PER_PAGE = 20
 const PRINT_CSS = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
   @page { size: letter landscape; margin: 0.8cm 1cm; }
-  body { font-family: Arial, sans-serif; font-size: 7.5pt; color: #000; background: #fff; }
+  body { font-family: Arial, sans-serif; font-size: 7.5pt; color: ${colors.ink}; background: ${colors.surface}; }
 
   .page { page-break-after: always; width: 100%; }
   .page:last-child { page-break-after: avoid; }
 
   /* ── Encabezado ── */
-  .header { border-bottom: 2px solid #1B3A6B; padding-bottom: 6px; margin-bottom: 7px;
+  .header { border-bottom: 2px solid ${colors.ink}; padding-bottom: 6px; margin-bottom: 7px;
             display: flex; justify-content: space-between; align-items: flex-start; }
-  .header-left .company  { font-size: 10pt; font-weight: 700; color: #1B3A6B; }
-  .header-left .legal    { font-size: 8.5pt; color: #374151; margin-top: 1px; }
-  .header-left .nit      { font-size: 8.5pt; color: #4b5563; margin-top: 1px; }
-  .header-left .rptname  { font-size: 8.5pt; font-weight: 600; color: #374151; margin-top: 3px; }
-  .header-left .period   { font-size: 7.5pt; color: #6b7280; margin-top: 1px; }
+  .header-left .company  { font-size: 10pt; font-weight: 700; color: ${colors.ink}; }
+  .header-left .legal    { font-size: 8.5pt; color: ${colors.inkSoft}; margin-top: 1px; }
+  .header-left .nit      { font-size: 8.5pt; color: ${colors.inkSoft}; margin-top: 1px; }
+  .header-left .rptname  { font-size: 8.5pt; font-weight: 600; color: ${colors.inkSoft}; margin-top: 3px; }
+  .header-left .period   { font-size: 7.5pt; color: ${colors.muted}; margin-top: 1px; }
   .header-right          { text-align: right; }
-  .header-right .moneda  { font-size: 8pt; color: #6b7280; margin-bottom: 4px; }
-  .folio-box { border: 1.5px solid #1B3A6B; border-radius: 4px; padding: 3px 10px; display: inline-block; min-width: 70px; }
-  .folio-box .flabel { font-size: 6.5pt; color: #9aa1ab; text-transform: uppercase; letter-spacing: 1px; }
-  .folio-box .fvalue { font-size: 13pt; font-weight: 800; color: #1B3A6B; font-family: monospace; text-align: center; }
+  .header-right .moneda  { font-size: 8pt; color: ${colors.muted}; margin-bottom: 4px; }
+  .folio-box { border: 1.5px solid ${colors.ink}; border-radius: 4px; padding: 3px 10px; display: inline-block; min-width: 70px; }
+  .folio-box .flabel { font-size: 6.5pt; color: ${colors.muted2}; text-transform: uppercase; letter-spacing: 1px; }
+  .folio-box .fvalue { font-size: 13pt; font-weight: 800; color: ${colors.ink}; font-family: monospace; text-align: center; }
 
   /* ── Tabla ── */
-  .base-header { background: #1B3A6B; color: #fff; font-size: 6.5pt; font-weight: 700;
+  .base-header { background: ${colors.ink}; color: ${colors.surface}; font-size: 6.5pt; font-weight: 700;
                  padding: 2px 5px; border-radius: 3px 3px 0 0; margin-top: 6px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  thead tr th { background: #1B3A6B; color: #fff; font-size: 6.5pt; font-weight: 600;
-                padding: 3px 3px; text-align: left; border: 1px solid #254a8a;
+  thead tr th { background: ${colors.ink}; color: ${colors.surface}; font-size: 6.5pt; font-weight: 600;
+                padding: 3px 3px; text-align: left; border: 1px solid ${colors.ink};
                 word-break: break-word; white-space: normal; }
   thead tr th.r { text-align: right; }
-  tbody tr td { font-size: 7pt; padding: 2px 3px; border-bottom: 1px solid #e5e7eb;
+  tbody tr td { font-size: 7pt; padding: 2px 3px; border-bottom: 1px solid ${colors.borderStrong};
                 word-break: break-word; white-space: normal; vertical-align: top; }
   tbody tr td.r { text-align: right; font-variant-numeric: tabular-nums; }
-  tbody tr:nth-child(even) td { background: #f5f7fa; }
+  tbody tr:nth-child(even) td { background: ${colors.neutralSoft}; }
 
   /* ── Fila de totales ── */
   .totals-row td { font-size: 7pt; font-weight: 700; padding: 3px 3px;
-                   background: #e0e7f5; border-top: 2px solid #1B3A6B; }
-  .totals-row td.r { text-align: right; color: #1B3A6B; font-variant-numeric: tabular-nums; }
+                   background: ${colors.border}; border-top: 2px solid ${colors.ink}; }
+  .totals-row td.r { text-align: right; color: ${colors.ink}; font-variant-numeric: tabular-nums; }
 
   /* ── Resumen ── */
   .resumen { margin-top: 12px; }
-  .resumen h3 { font-size: 8.5pt; font-weight: 700; color: #1B3A6B; margin-bottom: 5px; }
+  .resumen h3 { font-size: 8.5pt; font-weight: 700; color: ${colors.ink}; margin-bottom: 5px; }
   .resumen table { table-layout: auto; width: auto; min-width: 400px; }
   .resumen thead tr th { font-size: 7.5pt; padding: 4px 8px; }
   .resumen tbody tr td { font-size: 7.5pt; padding: 3px 8px; }
-  .resumen tfoot tr td { font-size: 7.5pt; padding: 4px 8px; background: #1B3A6B; color: #fff; font-weight: 700; }
+  .resumen tfoot tr td { font-size: 7.5pt; padding: 4px 8px; background: ${colors.ink}; color: ${colors.surface}; font-weight: 700; }
 
   /* ── Pie de página ── */
-  .page-footer { margin-top: 5px; font-size: 6.5pt; color: #9aa1ab;
-                 text-align: right; border-top: 1px solid #e5e7eb; padding-top: 3px; }
+  .page-footer { margin-top: 5px; font-size: 6.5pt; color: ${colors.muted2};
+                 text-align: right; border-top: 1px solid ${colors.borderStrong}; padding-top: 3px; }
 `
 
 // ── Tipos públicos ─────────────────────────────────────────────────────────────

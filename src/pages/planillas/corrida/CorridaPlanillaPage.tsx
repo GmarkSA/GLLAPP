@@ -307,7 +307,7 @@ export default function CorridaPlanillaPage() {
       render: (v, d) => Number(d.bonificacionAdicional) > 0
         ? (
           <Tooltip title={`Incluye ${fmtQ(d.bonificacionAdicional)} de bonificación adicional pactada con el empleado`}>
-            <span style={{ fontFamily: 'monospace', fontSize: 12, borderBottom: '1px dotted #1faec2' }}>{fmtQ(v)}</span>
+            <span style={{ fontFamily: 'monospace', fontSize: 12, borderBottom: `1px dotted ${colors.action}` }}>{fmtQ(v)}</span>
           </Tooltip>
         )
         : <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{fmtQ(v)}</span>,

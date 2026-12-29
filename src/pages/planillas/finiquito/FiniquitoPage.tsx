@@ -40,7 +40,7 @@ function FilaConcepto({ nombre, dias, monto, provisionAcumulada, ajuste }: {
   nombre: string; dias: number; monto: number; provisionAcumulada: number; ajuste: number
 }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, padding: '8px 0', borderBottom: `1px solid ${colors.neutralSoft}`, alignItems: 'center' }}>
       <Text strong style={{ fontSize: 12 }}>{nombre}</Text>
       <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace' }}>{dias.toFixed(2)} días</Text>
       <Text style={{ fontSize: 12, textAlign: 'right', fontFamily: 'monospace', fontWeight: 600 }}>{fmtQ(monto)}</Text>
@@ -233,7 +233,7 @@ export default function FiniquitoPage() {
         </div>
 
         <Card style={{ borderRadius: 8, marginBottom: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: `2px solid ${colors.ink}` }}>
             <Text strong style={{ fontSize: 11, color: colors.muted }}>CONCEPTO</Text>
             <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DÍAS</Text>
             <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>MONTO LEGAL</Text>
@@ -270,14 +270,14 @@ export default function FiniquitoPage() {
               </Text>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, paddingBottom: 8, borderBottom: `2px solid ${colors.ink}` }}>
                   <Text strong style={{ fontSize: 11, color: colors.muted }}>CUENTA</Text>
                   <Text strong style={{ fontSize: 11, color: colors.muted }}>DESCRIPCIÓN</Text>
                   <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DEBE</Text>
                   <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>HABER</Text>
                 </div>
                 {previewAsiento.lines.map((l, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0' }}>
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.1fr 2fr 0.8fr 0.8fr', gap: 8, padding: '6px 0', borderBottom: `1px solid ${colors.neutralSoft}` }}>
                     <Text style={{ fontSize: 12 }}>{l.accountCode} · {l.accountName}</Text>
                     <Text type="secondary" style={{ fontSize: 11 }}>{l.description}</Text>
                     <Text style={{ fontSize: 12, fontFamily: 'monospace', textAlign: 'right' }}>{l.debit > 0 ? fmtQ(l.debit) : '—'}</Text>
@@ -398,7 +398,7 @@ export default function FiniquitoPage() {
         <Card style={{ borderRadius: 8, marginBottom: 16 }}
           title={<Text strong style={{ fontSize: 13 }}>Resultado del cálculo</Text>}
           extra={<Text type="secondary" style={{ fontSize: 11 }}>Ajuste = monto legal − provisión ya acumulada mes a mes</Text>}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: '2px solid #1B3A6B' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr 1fr 1fr', gap: 8, paddingBottom: 8, borderBottom: `2px solid ${colors.ink}` }}>
             <Text strong style={{ fontSize: 11, color: colors.muted }}>CONCEPTO</Text>
             <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>DÍAS</Text>
             <Text strong style={{ fontSize: 11, color: colors.muted, textAlign: 'right' }}>MONTO LEGAL</Text>

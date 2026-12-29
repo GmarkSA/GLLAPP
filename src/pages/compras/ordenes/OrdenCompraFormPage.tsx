@@ -456,7 +456,7 @@ export default function OrdenCompraFormPage() {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '6px 12px', marginBottom: 12,
-                  background: colors.actionSoft, borderRadius: 6, border: '1px solid #bae6fd',
+                  background: colors.actionSoft, borderRadius: 6, border: `1px solid ${colors.borderStrong}`,
                 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: colors.inkSoft, whiteSpace: 'nowrap' }}>
                     1 {watchCurr} =

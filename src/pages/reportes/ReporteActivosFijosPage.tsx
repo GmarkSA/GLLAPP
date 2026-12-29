@@ -381,7 +381,7 @@ export default function ReporteActivosFijosPage() {
       {/* ── KPI Cards ──────────────────────────────────────────────────────── */}
       <Row gutter={[14, 14]} style={{ marginBottom: 16 }}>
         <Col xs={12} sm={8} lg={4}>
-          <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.action}` }}>
             <Statistic
               title={<Text style={{ fontSize: 11, color: colors.muted }}>Total activos</Text>}
               value={kpi.totalActivos}
@@ -391,7 +391,7 @@ export default function ReporteActivosFijosPage() {
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
-          <Card size="small" style={{ borderLeft: '4px solid #1faec2' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.action}` }}>
             <Statistic
               title={<Text style={{ fontSize: 11, color: colors.muted }}>Costo original</Text>}
               value={kpi.totalCosto} precision={2} prefix="Q"
@@ -401,7 +401,7 @@ export default function ReporteActivosFijosPage() {
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
-          <Card size="small" style={{ borderLeft: '4px solid #ff7f00' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.accent}` }}>
             <Statistic
               title={<Text style={{ fontSize: 11, color: colors.muted }}>Dep. acumulada</Text>}
               value={kpi.totalDepAcum} precision={2} prefix="Q"
@@ -411,7 +411,7 @@ export default function ReporteActivosFijosPage() {
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
-          <Card size="small" style={{ borderLeft: '4px solid #2ea172' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.success}` }}>
             <Statistic
               title={<Text style={{ fontSize: 11, color: colors.muted }}>Valor en libros</Text>}
               value={kpi.totalValLib} precision={2} prefix="Q"
@@ -421,7 +421,7 @@ export default function ReporteActivosFijosPage() {
           </Card>
         </Col>
         <Col xs={12} sm={8} lg={5}>
-          <Card size="small" style={{ borderLeft: '4px solid #2f54eb' }}>
+          <Card size="small" style={{ borderLeft: `4px solid ${colors.ink}` }}>
             <Statistic
               title={<Text style={{ fontSize: 11, color: colors.muted }}>Dep. mensual en curso</Text>}
               value={kpi.depMensual} precision={2} prefix="Q"
@@ -438,7 +438,7 @@ export default function ReporteActivosFijosPage() {
       {/* Baja card (sólo si hay bajas) */}
       {kpi.totalBajas > 0 && (
         <div style={{
-          background: colors.dangerSoft, border: '1px solid #f8c9cb', borderRadius: 8,
+          background: colors.dangerSoft, border: `1px solid ${colors.dangerSoft}`, borderRadius: 8,
           padding: '10px 16px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16,
         }}>
           <Text style={{ fontSize: 12, color: colors.danger, fontWeight: 600 }}>

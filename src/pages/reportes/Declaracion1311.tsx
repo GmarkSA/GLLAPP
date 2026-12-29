@@ -23,7 +23,7 @@ import { Etiqueta, mensajeDeError } from '../../components/ui'
 const { Title, Text } = Typography
 const { Option } = Select
 
-const BD    = '1px solid #d0d5dd'
+const BD    = `1px solid ${colors.borderStrong}`
 const CELL: CSSProperties = { padding: '4px 10px', borderBottom: BD, fontSize: 12, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 130, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
 const SEC:  CSSProperties = { padding: '5px 10px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 11, letterSpacing: 0.3, borderBottom: BD, textAlign: 'center' }
@@ -316,7 +316,7 @@ export default function Declaracion1311Page() {
                     style={{
                       padding: '6px 8px', borderRadius: 6, cursor: 'pointer', marginBottom: 4,
                       background: selected?.id === r.id ? colors.actionSoft : 'transparent',
-                      border: selected?.id === r.id ? '1px solid #91caff' : '1px solid transparent',
+                      border: selected?.id === r.id ? `1px solid ${colors.borderStrong}` : '1px solid transparent',
                     }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <Text strong style={{ fontSize: 12 }}>{mesLabel(r.mes)} {r.anio}</Text>
@@ -618,7 +618,7 @@ export default function Declaracion1311Page() {
               {selected.polizaId && (
                 <div style={{
                   marginTop: 10, padding: '8px 12px', background: colors.neutralSoft,
-                  borderRadius: 6, border: '1px solid #adc6ff', fontSize: 12,
+                  borderRadius: 6, border: `1px solid ${colors.borderStrong}`, fontSize: 12,
                 }}>
                   <div style={{ fontWeight: 700, color: colors.actionText, marginBottom: 4 }}>
                     Póliza contable — {STATUS_TAG[selected.status]?.label}
@@ -643,7 +643,7 @@ export default function Declaracion1311Page() {
               {saldoBase > 0 && (
                 <div style={{
                   marginTop: 8, padding: '6px 10px', background: colors.accentSoft,
-                  borderRadius: 4, border: '1px solid #ffe58f', fontSize: 11, color: colors.ink,
+                  borderRadius: 4, border: `1px solid ${colors.accentSoft}`, fontSize: 11, color: colors.ink,
                 }}>
                   <strong>Impuesto a pagar:</strong> Q {fmt(saldoBase)} — registrar pago bancario a SAT el día 10 del siguiente mes.
                 </div>
