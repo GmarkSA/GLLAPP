@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Button, Descriptions, List, Modal, Select, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FileDoneOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons'
@@ -33,15 +33,20 @@ export default function TableroClientesPage() {
   const [busqueda, setBusqueda] = useState('')
   const [detalle, setDetalle] = useState<FilaTablero | null>(null)
 
+  // Mes en pantalla: una respuesta que llega tarde de otro mes no lo pisa.
+  const mesVisible = useRef(mes)
+  useEffect(() => { mesVisible.current = mes }, [mes])
+
   const cargar = useCallback(async () => {
     setCargando(true)
     setError(null)
     try {
-      setDatos(await tableroClientesApi.ver(mes))
+      const d = await tableroClientesApi.ver(mes)
+      if (mesVisible.current === mes) setDatos(d)
     } catch (e) {
-      setError(mensajeDeError(e, 'No se pudo cargar el tablero de clientes'))
+      if (mesVisible.current === mes) setError(mensajeDeError(e, 'No se pudo cargar el tablero de clientes'))
     } finally {
-      setCargando(false)
+      if (mesVisible.current === mes) setCargando(false)
     }
   }, [mes])
 
