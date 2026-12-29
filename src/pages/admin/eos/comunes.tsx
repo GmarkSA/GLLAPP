@@ -3,7 +3,9 @@ import { AutoComplete, Avatar, Select, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { opsEosApi, type ClientesEos, type PersonaEos } from '../../../api/opsEos'
 import { nombrePersona } from './planImport'
-import { PageHeader, EstadoPunto } from '../../../components/ui'
+import { PageHeader, EstadoPunto, EtiquetaNeutra } from '../../../components/ui'
+import { useAuthStore } from '../../../store/authStore'
+import { nivelAdmin } from '../../../auth/accesoAdmin'
 import { colors, type Tono } from '../../../styles/theme'
 
 const { Text } = Typography
@@ -44,14 +46,19 @@ export function Responsables({ ids, personas }: { ids: string[]; personas: Perso
 }
 
 /** Selector de responsables: una o varias personas del equipo GLL. */
-export function SelectorResponsables({ personas, value, onChange, placeholder }: {
+export function SelectorResponsables({ personas, value, onChange, placeholder, soloSuperAdmin, autoFocus, abierto, onBlur }: {
   personas: PersonaEos[]
   value?: string[]
   onChange?: (v: string[]) => void
   placeholder?: string
+  /** Lo de empresa solo lo tienen a cargo los super admins. */
+  soloSuperAdmin?: boolean
+  autoFocus?: boolean
+  abierto?: boolean
+  onBlur?: () => void
 }) {
   const opciones = personas
-    .filter(p => p.enEquipo || value?.includes(p.id))
+    .filter(p => (soloSuperAdmin ? p.esSuperAdmin : p.enEquipo) || value?.includes(p.id))
     .map(p => ({ value: p.id, label: nombrePersona(p) }))
   return (
     <Select
@@ -63,7 +70,24 @@ export function SelectorResponsables({ personas, value, onChange, placeholder }:
       placeholder={placeholder ?? 'Elige una o varias personas'}
       optionFilterProp="label"
       style={{ width: '100%' }}
+      autoFocus={autoFocus}
+      defaultOpen={abierto}
+      onBlur={onBlur}
     />
+  )
+}
+
+/** ¿Quien entra ve lo de empresa? Solo los super admins (César y Luis). */
+export function useVeEmpresa() {
+  return useAuthStore(s => nivelAdmin(s.user) === 'full')
+}
+
+/** Marca de lo que es de empresa, junto al título. */
+export function EtiquetaEmpresa() {
+  return (
+    <Tooltip title="De empresa: solo lo ven los super admins">
+      <span><EtiquetaNeutra>Empresa</EtiquetaNeutra></span>
+    </Tooltip>
   )
 }
 

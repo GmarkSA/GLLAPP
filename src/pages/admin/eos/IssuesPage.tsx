@@ -13,8 +13,9 @@ import { BarraFiltros, EstadoPunto, TablaLista, mensajeDeError, type FiltroActiv
 import { colors } from '../../../styles/theme'
 import {
   EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, PRIORIDADES, Responsables, SIN_CLIENTE, TarjetaEos, coincide,
-  deCliente, fechaCorta, nombreDe, useClientes, usePersonas,
+  deCliente, fechaCorta, nombreDe, useClientes, usePersonas, EtiquetaEmpresa, useVeEmpresa,
 } from './comunes'
+import { CeldaFecha, CeldaPrioridad, CeldaResponsables, FiltroEmpresa, filtraEmpresa, type VistaEmpresa } from './celdas'
 import { FormularioIssue, PanelResolverIssue } from './formularios'
 import { useCrearEos } from './estadoCrear'
 import { useFiltroGuardado } from './useFiltroGuardado'
@@ -45,6 +46,8 @@ export default function IssuesPage() {
   const [estado, setEstado] = useFiltroGuardado<EstadoIssue>('issues.estado', 'abierto')
   const [persona, setPersona] = useFiltroGuardado<string | undefined>('issues.persona', undefined)
   const [cliente, setCliente] = useFiltroGuardado<string | undefined>('issues.cliente', undefined)
+  const veEmpresa = useVeEmpresa()
+  const [vistaEmpresa, setVistaEmpresa] = useFiltroGuardado<VistaEmpresa>('issues.empresa', 'todo')
   const [busqueda, setBusqueda] = useState('')
   const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
   const [editando, setEditando] = useState<Issue | null>(null)
@@ -77,8 +80,9 @@ export default function IssuesPage() {
       ? abiertos[plazo]
       : issues.filter(i => i.plazo === plazo && i.estado === estado)
         .sort((a, b) => String(b.resueltoAt ?? b.updatedAt).localeCompare(String(a.resueltoAt ?? a.updatedAt)))
-    return lista.filter(i => (!persona || i.responsables.includes(persona)) && deCliente(i, cliente) && coincide(busqueda, i))
-  }, [issues, abiertos, plazo, estado, persona, cliente, busqueda])
+    return lista.filter(i => (!persona || i.responsables.includes(persona)) && deCliente(i, cliente)
+      && (!veEmpresa || filtraEmpresa(vistaEmpresa, i.empresa)) && coincide(busqueda, i))
+  }, [issues, abiertos, plazo, estado, persona, cliente, busqueda, veEmpresa, vistaEmpresa])
 
   const clientesEnUso = useMemo(() => issues.map(i => i.clienteNombre).filter((n): n is string => !!n), [issues])
 
@@ -193,7 +197,10 @@ export default function IssuesPage() {
       title: 'Issue', key: 'titulo',
       render: (_, i) => (
         <div>
-          <div style={{ fontWeight: 600 }}>{i.titulo}</div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 600 }}>{i.titulo}</span>
+            {i.empresa && <EtiquetaEmpresa />}
+          </div>
           {i.descripcion && <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'pre-line' }}>{i.descripcion}</Text>}
           {i.estado === 'resuelto' && i.solucion && (
             <div style={{ fontSize: 12, marginTop: 4 }}><Text type="success">Solución: </Text>{i.solucion}</div>
@@ -201,12 +208,23 @@ export default function IssuesPage() {
         </div>
       ),
     },
-    { title: 'Prioridad', key: 'prioridad', width: 90, render: (_, i) => <EtiquetaPrioridad valor={i.prioridad} /> },
+    { title: 'Prioridad', key: 'prioridad', width: 100, render: (_, i) => <CeldaPrioridad valor={i.prioridad} onGuardar={p => void cambiar(i, { prioridad: p })} /> },
     { title: 'Cliente', key: 'cliente', width: 150, render: (_, i) => nombreCliente(i) },
-    { title: 'Responsables', key: 'resp', width: 130, render: (_, i) => <Responsables ids={i.responsables} personas={personas} /> },
+    {
+      title: 'Responsables', key: 'resp', width: 130,
+      render: (_, i) => (
+        <CeldaResponsables ids={i.responsables} personas={personas} soloSuperAdmin={i.empresa} onGuardar={ids => void cambiar(i, { responsables: ids })} />
+      ),
+    },
     estado === 'resuelto'
       ? { title: 'Resuelto', key: 'fecha', width: 110, render: (_, i) => fechaCorta(i.resueltoAt) }
-      : { title: 'Vence', key: 'fecha', width: 110, render: (_, i) => vence(i) },
+      : {
+          title: 'Vence', key: 'fecha', width: 140,
+          render: (_, i) => (
+            <CeldaFecha valor={i.fechaLimite} obligatoria vencida={i.estado === 'abierto' && i.fechaLimite < hoy}
+              onGuardar={f => f && void cambiar(i, { fechaLimite: f })} />
+          ),
+        },
     {
       title: '', key: 'acciones', width: 150,
       render: (_, i) => (
@@ -223,7 +241,7 @@ export default function IssuesPage() {
   const tarjeta = (i: Issue) => (
     <TarjetaEos
       izquierda={i.estado === 'abierto' ? numero(i) : undefined}
-      titulo={i.titulo}
+      titulo={i.empresa ? <span>{i.titulo} <EtiquetaEmpresa /></span> : i.titulo}
       detalle={i.estado === 'resuelto' && i.solucion ? `Solución: ${i.solucion}` : i.descripcion}
       pie={(
         <>
@@ -242,9 +260,12 @@ export default function IssuesPage() {
     ...(cliente
       ? [{ clave: 'cliente', etiqueta: `Cliente: ${cliente === SIN_CLIENTE ? 'GLL' : cliente}`, onQuitar: () => setCliente(undefined) }]
       : []),
+    ...(veEmpresa && vistaEmpresa !== 'todo'
+      ? [{ clave: 'empresa', etiqueta: vistaEmpresa === 'empresa' ? 'Solo de empresa' : 'Solo del equipo', onQuitar: () => setVistaEmpresa('todo') }]
+      : []),
   ]
   const hayFiltros = activos.length > 0 || !!busqueda.trim()
-  const quitarFiltros = () => { setPersona(undefined); setCliente(undefined); setBusqueda('') }
+  const quitarFiltros = () => { setPersona(undefined); setCliente(undefined); setVistaEmpresa('todo'); setBusqueda('') }
   const nuevo = () => abrir('issue', {
     plazo,
     ...(yo ? { responsables: [yo] } : {}),
@@ -287,6 +308,7 @@ export default function IssuesPage() {
         />
         <FiltroPersona personas={personas} value={persona} onChange={setPersona} />
         <FiltroCliente clientes={clientes} enUso={clientesEnUso} value={cliente} onChange={setCliente} />
+        {veEmpresa && <FiltroEmpresa value={vistaEmpresa} onChange={setVistaEmpresa} />}
       </BarraFiltros>
 
       {estado === 'abierto' && abiertos[plazo].length > 1 && !hayFiltros && (

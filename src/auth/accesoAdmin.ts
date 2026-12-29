@@ -100,6 +100,7 @@ export const SECCIONES_EOS: Array<{ clave: string; titulo: string; grupo: 'seman
   { clave: 'issues',       titulo: 'Issues',       grupo: 'semana',     listo: true },
   { clave: 'calendario',   titulo: 'Calendario',   grupo: 'semana',     listo: true },
   { clave: 'reuniones',    titulo: 'Reunión semanal', grupo: 'semana',   listo: true },
+  { clave: 'tendencias',   titulo: 'Tendencias',   grupo: 'semana',     listo: true },
   { clave: 'headlines',    titulo: 'Headlines',    grupo: 'semana',     listo: false },
   { clave: 'vision',       titulo: 'Visión (V/TO)', grupo: 'planeacion', listo: true },
   { clave: 'organigrama',  titulo: 'Organigrama',  grupo: 'planeacion', listo: true },

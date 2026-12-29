@@ -12,6 +12,7 @@ import {
   EncabezadoEos, EtiquetaPrioridad, FiltroCliente, FiltroPersona, Responsables, SIN_CLIENTE, TarjetaEos, coincide, deCliente,
   fechaCorta, nombreDe, useClientes, usePersonas,
 } from './comunes'
+import { CeldaFecha, CeldaPrioridad, CeldaResponsables } from './celdas'
 import { FormularioTodo } from './formularios'
 import { useCrearEos } from './estadoCrear'
 import { useFiltroGuardado } from './useFiltroGuardado'
@@ -164,10 +165,18 @@ export default function TodosPage() {
         </div>
       ),
     },
-    { title: 'Prioridad', key: 'prioridad', width: 90, render: (_, t) => <EtiquetaPrioridad valor={t.prioridad} /> },
+    { title: 'Prioridad', key: 'prioridad', width: 100, render: (_, t) => <CeldaPrioridad valor={t.prioridad} onGuardar={p => void cambiar(t, { prioridad: p })} /> },
     { title: 'Cliente', key: 'cliente', width: 160, render: (_, t) => nombreCliente(t) },
-    { title: 'Responsables', key: 'resp', width: 130, render: (_, t) => <Responsables ids={t.responsables} personas={personas} /> },
-    { title: 'Vence', key: 'fecha', width: 110, render: (_, t) => vence(t) },
+    {
+      title: 'Responsables', key: 'resp', width: 130,
+      render: (_, t) => <CeldaResponsables ids={t.responsables} personas={personas} onGuardar={ids => void cambiar(t, { responsables: ids })} />,
+    },
+    {
+      title: 'Vence', key: 'fecha', width: 140,
+      render: (_, t) => (
+        <CeldaFecha valor={t.fechaLimite} obligatoria vencida={estaVencido(t, hoy)} onGuardar={f => f && void cambiar(t, { fechaLimite: f })} />
+      ),
+    },
     { title: '', key: 'acciones', width: 48, render: (_, t) => botonMenu(t) },
   ]
 
