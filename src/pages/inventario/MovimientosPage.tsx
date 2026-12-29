@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import {
-  Typography, Button, Table, Space, Input, Card, message, Tag,
-  Modal, Form, Select, DatePicker, InputNumber, Popconfirm,
+  Typography, Button, Table, Space, Input, Card, message, Modal, Form, Select, DatePicker, InputNumber, Popconfirm,
   Divider, Row, Col, Alert, Badge, Tooltip,
 } from 'antd'
 import {
@@ -22,6 +21,8 @@ import { branchesApi, type Branch } from '../../api/branches'
 import { useCompanyStore } from '../../store/companyStore'
 import AccountSelect from '../../components/AccountSelect'
 import { getAccounts } from '../../api/catalogo'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -34,13 +35,13 @@ function TipoCard({ tipo, selected, onClick }: { tipo: TipoMovimiento; selected:
       style={{
         padding: '10px 8px', borderRadius: 8, cursor: 'pointer', textAlign: 'center',
         border: `2px solid ${selected ? cfg.color : 'rgba(10,10,10,0.08)'}`,
-        background: selected ? `${cfg.color}18` : '#fafbfc',
+        background: selected ? `${cfg.color}18` : colors.neutralSoft,
         transition: 'all 0.15s',
         userSelect: 'none',
       }}
     >
       <div style={{ fontSize: 20 }}>{cfg.icon}</div>
-      <div style={{ fontSize: 11, fontWeight: 600, color: selected ? cfg.color : '#666', marginTop: 3, lineHeight: 1.3 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: selected ? cfg.color : colors.inkSoft, marginTop: 3, lineHeight: 1.3 }}>
         {cfg.label}
       </div>
     </div>
@@ -211,7 +212,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
       onSaved()
       onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al guardar movimiento')
+      message.error(mensajeDeError(err, 'No se pudo guardar el movimiento'))
     } finally { setSaving(false) }
   }
 
@@ -222,7 +223,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
       title: 'Artículo', render: (_, r) => (
         <div>
           <div style={{ fontWeight: 500 }}>{r.productName}</div>
-          {r.productSku && <div style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>{r.productSku}</div>}
+          {r.productSku && <div style={{ fontSize: 11, color: colors.muted, fontVariantNumeric: 'tabular-nums' }}>{r.productSku}</div>}
         </div>
       ),
     },
@@ -230,7 +231,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
       title: 'Cantidad', dataIndex: 'quantity', width: 90, align: 'right',
       render: v => {
         const n = Number(v)
-        const color = n > 0 ? '#2ea172' : n < 0 ? '#e5484d' : '#6b7280'
+        const color = n > 0 ? colors.success : n < 0 ? colors.danger : colors.muted
         return <span style={{ color, fontWeight: 600 }}>{n > 0 && isAjuste ? '+' : ''}{n}</span>
       },
     },
@@ -267,8 +268,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
             </Button>
             <Button type="primary" icon={<CheckCircleOutlined />}
               onClick={() => handleSave(true)} loading={saving}
-              disabled={pendingLines.length === 0}
-              style={{ background: '#1faec2' }}>
+              disabled={pendingLines.length === 0}>
               Guardar y confirmar
             </Button>
           </Space>
@@ -277,7 +277,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
     >
       {/* ── Paso 1: Tipo ── */}
       <div style={{ marginBottom: 16 }}>
-        <Text strong style={{ color: '#1faec2', display: 'block', marginBottom: 10 }}>
+        <Text strong style={{ color: colors.action, display: 'block', marginBottom: 10 }}>
           1. Selecciona el tipo de movimiento
         </Text>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 6 }}>
@@ -306,7 +306,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
           <Divider style={{ margin: '10px 0' }} />
 
           {/* ── Paso 2: Header ── */}
-          <Text strong style={{ color: '#1faec2', display: 'block', marginBottom: 10 }}>
+          <Text strong style={{ color: colors.action, display: 'block', marginBottom: 10 }}>
             2. Datos del movimiento
           </Text>
           <Form form={form} layout="vertical" initialValues={{ date: dayjs() }}>
@@ -359,7 +359,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
           <Divider style={{ margin: '10px 0' }} />
 
           {/* ── Paso 3: Artículos ── */}
-          <Text strong style={{ color: '#1faec2', display: 'block', marginBottom: 10 }}>
+          <Text strong style={{ color: colors.action, display: 'block', marginBottom: 10 }}>
             3. Artículos
           </Text>
 
@@ -390,9 +390,9 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
                   value: p.id,
                   label: (
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                      <span>{p.sku ? <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280', marginRight: 4 }}>[{p.sku}]</span> : null}{p.name}</span>
+                      <span>{p.sku ? <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted, marginRight: 4 }}>[{p.sku}]</span> : null}{p.name}</span>
                       {p.isInventoriable && (
-                        <span style={{ fontSize: 11, color: Number(p.stockOnHand) > 0 ? '#2ea172' : '#e5484d', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: 11, color: Number(p.stockOnHand) > 0 ? colors.success : colors.danger, whiteSpace: 'nowrap' }}>
                           Stock: {Number(p.stockOnHand ?? 0).toFixed(0)}
                         </span>
                       )}
@@ -429,8 +429,8 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
             * el movimiento sin saber si generaba póliza ni contra qué cuentas.
             */}
           {polizaPrevista && (
-            <div style={{ background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#237804', marginBottom: 6 }}>
+            <div style={{ background: colors.successSoft, border: '1px solid #b7eb8f', borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: colors.success, marginBottom: 6 }}>
                 Póliza que se registrará al confirmar
               </div>
               {polizaPrevista.lineas.map((l, i) => (
@@ -444,7 +444,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
                   </span>
                 </div>
               ))}
-              <div style={{ fontSize: 11, color: '#6b7280', marginTop: 6 }}>
+              <div style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
                 Se publica como «Ajuste» y aparece en Contabilidad › Diarios Manuales.
               </div>
             </div>
@@ -479,7 +479,7 @@ function MovimientoFormModal({ open, ubicaciones, onClose, onSaved }: {
               )}
             />
           ) : (
-            <div style={{ textAlign: 'center', padding: '16px 0', color: '#bbb', background: '#fafbfc', borderRadius: 6 }}>
+            <div style={{ textAlign: 'center', padding: '16px 0', color: colors.muted2, background: colors.neutralSoft, borderRadius: 6 }}>
               Sin artículos — completa el formulario arriba y haz clic en "Agregar"
             </div>
           )}
@@ -551,7 +551,7 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
       const updated = await getMovimiento(mov.id)
       setMov(updated)
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al agregar')
+      message.error(mensajeDeError(err, 'No se pudo agregar'))
     }
   }
 
@@ -564,7 +564,7 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
       onConfirmado()
       onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al confirmar')
+      message.error(mensajeDeError(err, 'No se pudo confirmar'))
     } finally { setConfirming(false) }
   }
 
@@ -575,7 +575,7 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
       title: 'Artículo', render: (_, r) => (
         <div>
           <div style={{ fontWeight: 500 }}>{r.productName}</div>
-          {r.productSku && <div style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', color: '#6b7280' }}>{r.productSku}</div>}
+          {r.productSku && <div style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', color: colors.muted }}>{r.productSku}</div>}
         </div>
       ),
     },
@@ -583,7 +583,7 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
       title: 'Cantidad', dataIndex: 'quantity', width: 90, align: 'right',
       render: v => {
         const n = Number(v)
-        return <span style={{ fontWeight: 600, color: n > 0 ? '#2ea172' : n < 0 ? '#e5484d' : '#6b7280' }}>
+        return <span style={{ fontWeight: 600, color: n > 0 ? colors.success : n < 0 ? colors.danger : colors.muted }}>
           {n > 0 ? '+' : ''}{n}
         </span>
       },
@@ -600,8 +600,8 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
       destroyOnClose
       title={mov ? (
         <Space>
-          <span style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{mov.code}</span>
-          <Tag color={cfg?.color}>{cfg?.icon} {cfg?.label}</Tag>
+          <span style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{mov.code}</span>
+          <Etiqueta color={cfg?.color}>{cfg?.icon} {cfg?.label}</Etiqueta>
           {isDraft
             ? <Badge status="processing" text="Borrador" />
             : <Badge status="success" text="Confirmado" />}
@@ -612,8 +612,7 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
           <Button onClick={onClose}>Cerrar</Button>
           <Button type="primary" icon={<CheckCircleOutlined />}
             loading={confirming} onClick={handleConfirmar}
-            disabled={lineas.length === 0}
-            style={{ background: '#2ea172', borderColor: '#2ea172' }}>
+            disabled={lineas.length === 0}>
             Confirmar movimiento
           </Button>
         </Space>
@@ -630,8 +629,8 @@ function MovimientoDetailModal({ movimientoId, open, ubicaciones, onClose, onCon
               { label: 'Origen', value: mov.ubicacionOrigenId ? ubicMap[mov.ubicacionOrigenId] || '—' : '—' },
               { label: 'Destino', value: mov.ubicacionDestinoId ? ubicMap[mov.ubicacionDestinoId] || '—' : '—' },
             ].map(k => (
-              <div key={k.label} style={{ background: '#fafbfc', borderRadius: 6, padding: '8px 12px' }}>
-                <div style={{ fontSize: 11, color: '#6b7280' }}>{k.label}</div>
+              <div key={k.label} style={{ background: colors.neutralSoft, borderRadius: 6, padding: '8px 12px' }}>
+                <div style={{ fontSize: 11, color: colors.muted }}>{k.label}</div>
                 <div style={{ fontWeight: 600 }}>{k.value}</div>
               </div>
             ))}
@@ -719,7 +718,7 @@ export default function MovimientosPage() {
       const data = r.data ?? r
       setItems(Array.isArray(data) ? data : [])
       setTotal(r.total ?? data.length)
-    } catch { message.error('Error al cargar movimientos') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los movimientos')) }
     finally { setLoading(false) }
   }, [page, search, tipoFilt, statusFilt, productoFilt, almacenFilt, sucursalFilt])
 
@@ -747,7 +746,7 @@ export default function MovimientosPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteMovimiento(id); load() }
-    catch { message.error('Solo se pueden eliminar movimientos en borrador') }
+    catch (e) { message.error(mensajeDeError(e, 'Solo se pueden eliminar movimientos en borrador')) }
   }
 
   const handleReversar = async (id: string) => {
@@ -755,21 +754,21 @@ export default function MovimientosPage() {
       const r = await reversarMovimiento(id)
       message.success(`Movimiento reversado · contra-movimiento ${r.code}`)
       load()
-    } catch (e: any) { message.error(e?.response?.data?.message || 'No se pudo reversar el movimiento') }
+    } catch (e: any) { message.error(mensajeDeError(e, 'No se pudo reversar el movimiento')) }
   }
 
   const columns: ColumnsType<Movimiento> = [
     {
       title: 'Código', dataIndex: 'code', width: 140,
       sorter: (a, b) => (a.code ?? '').localeCompare(b.code ?? ''),
-      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 600 }}>{v}</Text>,
+      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 600 }}>{v}</Text>,
     },
     {
       title: 'Tipo', dataIndex: 'tipoMovimiento', width: 200,
       sorter: (a, b) => (a.tipoMovimiento ?? '').localeCompare(b.tipoMovimiento ?? ''),
       render: (v: TipoMovimiento) => {
         const c = TIPO_MOVIMIENTO_CONFIG[v]
-        return c ? <Tag color={c.color}>{c.icon} {c.label}</Tag> : <Tag>{v}</Tag>
+        return c ? <Etiqueta color={c.color}>{c.icon} {c.label}</Etiqueta> : <Etiqueta>{v}</Etiqueta>
       },
     },
     {
@@ -785,14 +784,14 @@ export default function MovimientosPage() {
         if (!c) return '—'
         if (c.flow === 'traslado') return (
           <Space size={4}>
-            <Tag color="#ff7f00">{ubicMap[r.ubicacionOrigenId!] || '—'}</Tag>
+            <Etiqueta color={colors.accent}>{ubicMap[r.ubicacionOrigenId!] || '—'}</Etiqueta>
             →
-            <Tag color="#2ea172">{ubicMap[r.ubicacionDestinoId!] || '—'}</Tag>
+            <Etiqueta color={colors.success}>{ubicMap[r.ubicacionDestinoId!] || '—'}</Etiqueta>
           </Space>
         )
-        if (c.needsOrigen && r.ubicacionOrigenId) return <Tag>{ubicMap[r.ubicacionOrigenId]}</Tag>
-        if (c.needsDestino && r.ubicacionDestinoId) return <Tag color="#2ea172">{ubicMap[r.ubicacionDestinoId]}</Tag>
-        return <Tag color="gold">—</Tag>
+        if (c.needsOrigen && r.ubicacionOrigenId) return <Etiqueta>{ubicMap[r.ubicacionOrigenId]}</Etiqueta>
+        if (c.needsDestino && r.ubicacionDestinoId) return <Etiqueta color={colors.success}>{ubicMap[r.ubicacionDestinoId]}</Etiqueta>
+        return <Etiqueta color="gold">—</Etiqueta>
       },
     },
     { title: 'Referencia', dataIndex: 'reason', ellipsis: true,
@@ -829,7 +828,7 @@ export default function MovimientosPage() {
                 description="Se crea un contra-movimiento que restaura el stock. El costo promedio no se restaura."
                 onConfirm={() => handleReversar(row.id)} okText="Reversar" cancelText="Cancelar"
               >
-                <Button size="small" type="text" icon={<RollbackOutlined />} style={{ color: '#ff7f00' }} />
+                <Button size="small" type="text" icon={<RollbackOutlined />} style={{ color: colors.accent }} />
               </Popconfirm>
             </Tooltip>
           )}
@@ -850,13 +849,13 @@ export default function MovimientosPage() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <SwapOutlined style={{ marginRight: 8 }} /> Movimientos de Inventario
           </Title>
           <Text type="secondary">Entradas, salidas, traslados y ajustes (estilo SAP MIGO)</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />}
-          onClick={() => setCreateOpen(true)} style={{ background: '#1faec2' }}>
+          onClick={() => setCreateOpen(true)}>
           Nuevo movimiento
         </Button>
       </div>
@@ -864,15 +863,15 @@ export default function MovimientosPage() {
       {/* KPI strip */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 16 }}>
         {[
-          { label: 'Entradas',  count: counts.entrada,  color: '#2ea172', icon: '📥' },
-          { label: 'Salidas',   count: counts.salida,   color: '#e5484d', icon: '📤' },
-          { label: 'Traslados', count: counts.traslado, color: '#6b7280', icon: '🔄' },
-          { label: 'Ajustes',   count: counts.ajuste,   color: '#ff7f00', icon: '⚖️' },
+          { label: 'Entradas',  count: counts.entrada,  color: colors.success, icon: '📥' },
+          { label: 'Salidas',   count: counts.salida,   color: colors.danger, icon: '📤' },
+          { label: 'Traslados', count: counts.traslado, color: colors.muted, icon: '🔄' },
+          { label: 'Ajustes',   count: counts.ajuste,   color: colors.accent, icon: '⚖️' },
         ].map(k => (
           <Card key={k.label} size="small" style={{ borderRadius: 8, textAlign: 'center' }}>
             <div style={{ fontSize: 18 }}>{k.icon}</div>
             <div style={{ fontSize: 22, fontWeight: 700, color: k.color, lineHeight: 1 }}>{k.count}</div>
-            <div style={{ fontSize: 11, color: '#6b7280' }}>{k.label}</div>
+            <div style={{ fontSize: 11, color: colors.muted }}>{k.label}</div>
           </Card>
         ))}
       </div>
@@ -880,7 +879,7 @@ export default function MovimientosPage() {
       {/* Filters */}
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
         <Space wrap>
-          <Input prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+          <Input prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
             placeholder="Buscar código o referencia..." style={{ width: 260 }}
             value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} allowClear />
           <Select allowClear placeholder="Tipo de movimiento" style={{ width: 220 }}

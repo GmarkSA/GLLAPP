@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Alert, Button, Card, Form, InputNumber, Input, Select, Space, Spin, Switch,
-  Table, Tag, Typography, message,
+  Table, Typography, message,
 } from 'antd'
 import { AuditOutlined, DownloadOutlined, SaveOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -11,10 +11,11 @@ import {
   getParametroFiscal, guardarParametroFiscal, type ParametroFiscalAnual,
   getSalariosMinimos, seedSalariosMinimos2026, type SalarioMinimoVigente,
 } from '../../../api/planillas'
+import { colors } from '../../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../../components/ui'
 
 const { Text, Title } = Typography
 
-const NAVY = '#1faec2'
 const fmtQ = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
 const ACTIVIDAD_LABEL: Record<string, string> = {
@@ -75,7 +76,7 @@ export default function ParametrosFiscalesPage() {
       setExiste(true)
     } catch (e: any) {
       if (e?.errorFields) return
-      message.error(e?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(e, 'No se pudo guardar'))
     } finally {
       setSaving(false)
     }
@@ -87,8 +88,8 @@ export default function ParametrosFiscalesPage() {
       const r = await seedSalariosMinimos2026()
       message.success(`Salarios mínimos 2026: ${r.creados} registros creados`)
       setSalarios(await getSalariosMinimos(anio))
-    } catch {
-      message.error('Error sembrando salarios mínimos')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los salarios mínimos'))
     } finally {
       setSeeding(false)
     }
@@ -108,9 +109,9 @@ export default function ParametrosFiscalesPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <AuditOutlined style={{ fontSize: 22, color: '#1faec2' }} />
+          <AuditOutlined style={{ fontSize: 22, color: colors.action }} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Parámetros fiscales y laborales</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Parámetros fiscales y laborales</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>
               ISR (Dto. 10-2012 / 13-2026) · IGSS · Bonificación incentivo (Dto. 78-89) · Jornadas (CT Arts. 116-124)
             </Text>
@@ -123,10 +124,9 @@ export default function ParametrosFiscalesPage() {
               .map(y => ({ value: y, label: `Año fiscal ${y}` }))}
           />
           {existe
-            ? <Tag color="#2ea172">año configurado</Tag>
-            : <Tag color="#ff7f00">valores de ley precargados — validar y guardar</Tag>}
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar}
-            style={{ background: NAVY }}>
+            ? <Etiqueta color={colors.success}>año configurado</Etiqueta>
+            : <Etiqueta color={colors.accent}>valores de ley precargados — validar y guardar</Etiqueta>}
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={guardar}>
             {existe ? `Guardar ${anio}` : `Validar y guardar ${anio}`}
           </Button>
         </Space>

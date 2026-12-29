@@ -8,6 +8,7 @@ import {
   FORMATOS_ETIQUETA, etiquetasDeArticulos, generarCodigosBarras,
   type ArticuloParaEtiqueta, type Etiqueta, type FormatoEtiqueta,
 } from './etiquetas'
+import { colors } from '../../styles/theme'
 
 /**
  * Hoja de etiquetas para pegar en el producto.
@@ -102,7 +103,7 @@ export default function EtiquetasPrintPage() {
     return (
       <div style={{ padding: 40, fontFamily: 'system-ui, sans-serif' }}>
         <h3 style={{ marginTop: 0 }}>No se pudieron traer los artículos</h3>
-        <p style={{ color: '#9b3a3a', maxWidth: 560 }}>{fallo}</p>
+        <p style={{ color: colors.neutralSoft, maxWidth: 560 }}>{fallo}</p>
       </div>
     )
   }
@@ -111,7 +112,7 @@ export default function EtiquetasPrintPage() {
     return (
       <div style={{ padding: 40, fontFamily: 'system-ui, sans-serif' }}>
         <h3 style={{ marginTop: 0 }}>No hay etiquetas que imprimir</h3>
-        <p style={{ color: '#666', maxWidth: 520 }}>
+        <p style={{ color: colors.inkSoft, maxWidth: 520 }}>
           Ningún artículo seleccionado necesita etiqueta: o no tiene código de barras
           ni SKU, o la existencia está en cero, o todos traen ya el código del
           fabricante y pediste imprimir solo los que llevan el código interno.

@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Typography, Button, Table, Tag, Space, Input, Select,
+  Typography, Button, Table, Space, Input, Select,
   Card, message, Popconfirm, Tooltip, Steps, Badge,
 } from 'antd'
 import {
@@ -16,6 +16,8 @@ import {
   getExpedientes, deleteExpediente,
   EXPEDIENTE_STATUS, type Expediente,
 } from '../../api/expedientes'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option }      = Select
@@ -41,8 +43,8 @@ export default function ExpedientesPage() {
       const res = await getExpedientes({ page, limit: 20, search: search || undefined, status })
       setItems(Array.isArray(res?.data) ? res.data : [])
       setTotal(res?.total ?? 0)
-    } catch {
-      message.error('Error al cargar expedientes')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron cargar los expedientes'))
     } finally {
       setLoading(false)
     }
@@ -56,7 +58,7 @@ export default function ExpedientesPage() {
       message.success('Expediente eliminado')
       load()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al eliminar')
+      message.error(mensajeDeError(err, 'No se pudo eliminar'))
     }
   }
 
@@ -66,7 +68,7 @@ export default function ExpedientesPage() {
       dataIndex: 'expedienteNo',
       width: 130,
       render: v => (
-        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>{v}</Text>
+        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>{v}</Text>
       ),
     },
     {
@@ -87,7 +89,7 @@ export default function ExpedientesPage() {
       width: 130,
       render: s => {
         const cfg = EXPEDIENTE_STATUS[s as keyof typeof EXPEDIENTE_STATUS]
-        return cfg ? <Badge color={cfg.color} text={cfg.label} /> : <Tag>{s}</Tag>
+        return cfg ? <Badge color={cfg.color} text={cfg.label} /> : <Etiqueta>{s}</Etiqueta>
       },
     },
     {
@@ -103,7 +105,7 @@ export default function ExpedientesPage() {
       width: 140,
       align: 'right',
       render: v => (
-        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: '#1faec2', fontSize: 12 }}>
+        <Text style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: colors.action, fontSize: 12 }}>
           {fmtQ(v)}
         </Text>
       ),
@@ -139,7 +141,7 @@ export default function ExpedientesPage() {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <GlobalOutlined style={{ marginRight: 8 }} />
             Expedientes de Importación
           </Title>
@@ -151,7 +153,6 @@ export default function ExpedientesPage() {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => navigate('/inventario/expedientes/nuevo')}
-          style={{ background: '#1faec2' }}
         >
           Nuevo expediente
         </Button>
@@ -175,7 +176,7 @@ export default function ExpedientesPage() {
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
         <Space wrap>
           <Input
-            prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+            prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
             placeholder="Buscar por No. expediente, descripción..."
             style={{ width: 300 }}
             value={search}

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
   Typography, Button, Table, Space, Input, Card, message,
-  Modal, Form, Switch, Tag, Popconfirm, Tooltip, Select,
+  Modal, Form, Switch, Popconfirm, Tooltip, Select,
 } from 'antd'
 import { PlusOutlined, EditOutlined, HomeOutlined, SearchOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -12,6 +12,8 @@ import { branchesApi, type Branch } from '../../api/branches'
 import { useCompanyStore } from '../../store/companyStore'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import MobileCard from '../../components/responsive/MobileCard'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -36,7 +38,7 @@ function AlmacenModal({ open, record, branches, onClose, onSaved }: {
       message.success(record ? 'Almacén actualizado' : 'Almacén creado')
       onSaved(); onClose()
     } catch (err: any) {
-      message.error(err?.response?.data?.message || 'Error al guardar')
+      message.error(mensajeDeError(err, 'No se pudo guardar'))
     } finally { setSaving(false) }
   }
 
@@ -44,7 +46,7 @@ function AlmacenModal({ open, record, branches, onClose, onSaved }: {
     <Modal
       title={record ? 'Editar almacén' : 'Nuevo almacén'}
       open={open} onOk={handleOk} onCancel={onClose}
-      okText="Guardar" okButtonProps={{ loading: saving, style: { background: '#1faec2' } }}
+      okText="Guardar" okButtonProps={{ loading: saving, style: { background: colors.action } }}
       destroyOnClose
     >
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}
@@ -103,7 +105,7 @@ export default function AlmacenesPage() {
     try {
       const res = await getAlmacenes({ search: search || undefined })
       setItems(Array.isArray(res) ? res : [])
-    } catch { message.error('Error al cargar almacenes') }
+    } catch (e) { message.error(mensajeDeError(e, 'No se pudieron cargar los almacenes')) }
     finally { setLoading(false) }
   }, [search])
 
@@ -111,24 +113,24 @@ export default function AlmacenesPage() {
 
   const handleDelete = async (id: string) => {
     try { await deleteAlmacen(id); message.success('Almacén desactivado'); load() }
-    catch { message.error('Error al eliminar') }
+    catch (e) { message.error(mensajeDeError(e, 'No se pudo eliminar')) }
   }
 
   const columns: ColumnsType<Almacen> = [
     { title: 'Código', dataIndex: 'code', width: 100,
-      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2', fontWeight: 600 }}>{v}</Text> },
+      render: v => <Text style={{ fontVariantNumeric: 'tabular-nums', color: colors.action, fontWeight: 600 }}>{v}</Text> },
     { title: 'Nombre', dataIndex: 'name',
       render: (v, r) => (
         <Space>
           {v}
-          {r.isPrimary && <Tag color="#1faec2" style={{ fontSize: 10 }}>Principal</Tag>}
+          {r.isPrimary && <Etiqueta color={colors.action} style={{ fontSize: 10 }}>Principal</Etiqueta>}
         </Space>
       ) },
     { title: 'Sucursal', dataIndex: 'branchId', width: 150, render: v => v ? (branchMap[v] || '—') : <Text type="secondary">General</Text> },
     { title: 'Responsable', dataIndex: 'manager', render: v => v || '—' },
     { title: 'Dirección', dataIndex: 'address', ellipsis: true, render: v => v || '—' },
     { title: 'Estado', dataIndex: 'isActive', width: 90,
-      render: v => <Tag color={v ? '#2ea172' : 'default'}>{v ? 'Activo' : 'Inactivo'}</Tag> },
+      render: v => <Etiqueta color={v ? colors.success : 'default'}>{v ? 'Activo' : 'Inactivo'}</Etiqueta> },
     { title: 'Acciones', width: 90, render: (_, row) => (
       <Space size={4}>
         <Tooltip title="Editar">
@@ -146,18 +148,18 @@ export default function AlmacenesPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>
             <HomeOutlined style={{ marginRight: 8 }} /> Almacenes
           </Title>
           <Text type="secondary">Gestión de bodegas y ubicaciones de inventario</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />}
-          onClick={() => { setEditing(null); setModal(true) }} style={{ background: '#1faec2' }}>
+          onClick={() => { setEditing(null); setModal(true) }}>
           Nuevo almacén
         </Button>
       </div>
       <Card size="small" style={{ borderRadius: 8, marginBottom: 16 }}>
-        <Input prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+        <Input prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
           placeholder="Buscar almacén..." style={{ width: 280 }}
           value={search} onChange={e => setSearch(e.target.value)} allowClear />
       </Card>
