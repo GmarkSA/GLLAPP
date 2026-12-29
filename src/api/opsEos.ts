@@ -209,7 +209,8 @@ export interface Hito {
 }
 
 export interface SeccionAgenda { clave: string; titulo: string; minutos: number; activa: boolean }
-export interface NotaReunion { personaId: string | null; texto: string }
+export interface NotaReunion { id?: string; personaId: string | null; texto: string }
+export type ListaNotas = 'buenasNoticias' | 'avisos'
 
 export interface ResumenReunion {
   minutos:         number
@@ -312,7 +313,11 @@ export const opsEosApi = {
     listar:   () => api.get('/admin/ops/reuniones').then(unwrap) as Promise<Reunion[]>,
     ver:      (id: string) => api.get(`/admin/ops/reuniones/${id}`).then(unwrap) as Promise<Reunion>,
     empezar:  () => api.post('/admin/ops/reuniones').then(unwrap) as Promise<Reunion>,
-    editar:   (id: string, datos: Partial<Pick<Reunion, 'seccionActual' | 'buenasNoticias' | 'avisos' | 'calificaciones' | 'notas'>>) =>
+    /** Calificaciones, notas agregadas y quitadas se combinan en el servidor: cada quien manda solo lo suyo. */
+    editar:   (id: string, datos: Partial<Pick<Reunion, 'seccionActual' | 'calificaciones' | 'notas'>> & {
+      agregarNota?: { lista: ListaNotas; nota: NotaReunion }
+      quitarNota?: { lista: ListaNotas; id: string }
+    }) =>
       api.patch(`/admin/ops/reuniones/${id}`, datos).then(unwrap) as Promise<Reunion>,
     terminar: (id: string) => api.post(`/admin/ops/reuniones/${id}/terminar`).then(unwrap) as Promise<Reunion>,
     cancelar: (id: string) => api.delete(`/admin/ops/reuniones/${id}`).then(unwrap) as Promise<{ id: string }>,

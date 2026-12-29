@@ -44,29 +44,30 @@ function useDesde(inicio: string | undefined, activo: boolean) {
 }
 
 /** Una lista de notas cortas con quién la trae: buenas noticias o avisos. */
-function ListaNotas({ notas, personas, yo, placeholder, onCambio }: {
+function ListaNotas({ notas, personas, yo, placeholder, onAgregar, onQuitar }: {
   notas: NotaReunion[]
   personas: ReturnType<typeof usePersonas>['personas']
   yo?: string
   placeholder: string
-  onCambio: (notas: NotaReunion[]) => void
+  onAgregar: (nota: NotaReunion) => void
+  onQuitar: (nota: NotaReunion) => void
 }) {
   const [texto, setTexto] = useState('')
   const [persona, setPersona] = useState<string | undefined>(yo)
   const agregar = () => {
     const t = texto.trim()
     if (!t) return
-    onCambio([...notas, { personaId: persona ?? null, texto: t }])
+    onAgregar({ personaId: persona ?? null, texto: t })
     setTexto('')
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {notas.length === 0 && <Text type="secondary">Todavía nada. Cada quien comparte una.</Text>}
       {notas.map((n, i) => (
-        <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+        <div key={n.id ?? i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           <Text strong style={{ minWidth: 110 }}>{n.personaId ? nombreDe(personas, n.personaId) : 'Equipo'}</Text>
           <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{n.texto}</span>
-          <Button type="text" size="small" onClick={() => onCambio(notas.filter((_, j) => j !== i))} aria-label="Quitar">Quitar</Button>
+          {n.id && <Button type="text" size="small" onClick={() => onQuitar(n)} aria-label="Quitar">Quitar</Button>}
         </div>
       ))}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -150,7 +151,13 @@ export default function ReunionPage() {
 
   const guardar = async (datos: Parameters<typeof opsEosApi.reuniones.editar>[1]) => {
     if (!reunion) return
-    setReunion({ ...reunion, ...datos })
+    // Se ve al instante; la respuesta del servidor trae también lo que guardaron los demás.
+    const { agregarNota, quitarNota, calificaciones, ...simples } = datos
+    const local: Reunion = { ...reunion, ...simples }
+    if (calificaciones) local.calificaciones = { ...reunion.calificaciones, ...calificaciones }
+    if (agregarNota) local[agregarNota.lista] = [...reunion[agregarNota.lista], agregarNota.nota]
+    if (quitarNota) local[quitarNota.lista] = reunion[quitarNota.lista].filter(n => n.id !== quitarNota.id)
+    setReunion(local)
     try {
       setReunion(await opsEosApi.reuniones.editar(reunion.id, datos))
     } catch (e) {
@@ -304,7 +311,11 @@ export default function ReunionPage() {
     noticias: () => (
       <>
         <Paragraph type="secondary">Cada quien comparte una buena noticia personal y una de trabajo. Así empezamos con el pie derecho.</Paragraph>
-        <ListaNotas notas={reunion.buenasNoticias} personas={personas} yo={yo} placeholder="Una buena noticia" onCambio={v => void guardar({ buenasNoticias: v })} />
+        <ListaNotas
+          notas={reunion.buenasNoticias} personas={personas} yo={yo} placeholder="Una buena noticia"
+          onAgregar={nota => void guardar({ agregarNota: { lista: 'buenasNoticias', nota } })}
+          onQuitar={n => n.id && void guardar({ quitarNota: { lista: 'buenasNoticias', id: n.id } })}
+        />
       </>
     ),
     scorecard: () => {
@@ -369,7 +380,11 @@ export default function ReunionPage() {
     avisos: () => (
       <>
         <Paragraph type="secondary">Noticias cortas de clientes y del equipo: lo que todos deben saber. Si algo pide discusión, va a issues.</Paragraph>
-        <ListaNotas notas={reunion.avisos} personas={personas} yo={yo} placeholder="Un aviso de un cliente o del equipo" onCambio={v => void guardar({ avisos: v })} />
+        <ListaNotas
+          notas={reunion.avisos} personas={personas} yo={yo} placeholder="Un aviso de un cliente o del equipo"
+          onAgregar={nota => void guardar({ agregarNota: { lista: 'avisos', nota } })}
+          onQuitar={n => n.id && void guardar({ quitarNota: { lista: 'avisos', id: n.id } })}
+        />
       </>
     ),
     todos: () => (
@@ -439,7 +454,7 @@ export default function ReunionPage() {
                 <Segmented
                   size="small"
                   value={reunion.calificaciones[p.id] ?? 0}
-                  onChange={v => void guardar({ calificaciones: { ...reunion.calificaciones, [p.id]: Number(v) } })}
+                  onChange={v => void guardar({ calificaciones: { [p.id]: Number(v) } })}
                   options={Array.from({ length: 10 }, (_, k) => ({ value: k + 1, label: String(k + 1) }))}
                 />
               </div>
