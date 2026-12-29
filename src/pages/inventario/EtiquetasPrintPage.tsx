@@ -103,7 +103,7 @@ export default function EtiquetasPrintPage() {
     return (
       <div style={{ padding: 40, fontFamily: 'system-ui, sans-serif' }}>
         <h3 style={{ marginTop: 0 }}>No se pudieron traer los artículos</h3>
-        <p style={{ color: colors.neutralSoft, maxWidth: 560 }}>{fallo}</p>
+        <p style={{ color: colors.danger, maxWidth: 560 }}>{fallo}</p>
       </div>
     )
   }
