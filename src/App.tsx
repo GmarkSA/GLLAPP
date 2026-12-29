@@ -42,6 +42,7 @@ const VisionPage                 = lazy(() => import('./pages/admin/eos/VisionPa
 const FormulariosPage            = lazy(() => import('./pages/admin/cumplimiento/FormulariosPage'))
 const CalendarioTributarioPage   = lazy(() => import('./pages/admin/cumplimiento/CalendarioTributarioPage'))
 const ObligacionesPage           = lazy(() => import('./pages/admin/cumplimiento/ObligacionesPage'))
+const TableroClientesPage        = lazy(() => import('./pages/admin/cumplimiento/TableroClientesPage'))
 const SoporteClientesPage        = lazy(() => import('./pages/admin/SoporteClientesPage'))
 const CompanyUsersPage       = lazy(() => import('./pages/configuracion/empresas/CompanyUsersPage'))
 const OnboardingWizardPage   = lazy(() => import('./pages/onboarding/OnboardingWizardPage'))
@@ -271,6 +272,7 @@ export default function App() {
           <Route path="ops/formularios"           element={<FormulariosPage />} />
           <Route path="ops/calendario-tributario" element={<CalendarioTributarioPage />} />
           <Route path="ops/obligaciones"          element={<ObligacionesPage />} />
+          <Route path="ops/tablero-clientes"      element={<TableroClientesPage />} />
           <Route path="ops/:seccion"   element={<OpsSeccionPage />} />
           <Route path="soporte"        element={<SoporteClientesPage />} />
         </Route>
