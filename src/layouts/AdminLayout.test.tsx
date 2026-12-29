@@ -36,6 +36,7 @@ describe('Espacio Admin', () => {
       expect(k).toContain('/admin/ops/scorecard')
       expect(k).toContain('/admin/ops/reuniones')
       expect(k).toContain('/admin/ops/tendencias')
+      expect(k).toEqual(expect.arrayContaining(['/admin/ops/formularios', '/admin/ops/calendario-tributario', '/admin/ops/obligaciones']))
       // Lo que todavía no existe no sale en el menú: no lleva a una página vacía.
       expect(k).not.toContain('/admin/ops/headlines')
       expect(k).not.toContain('/admin/platform')

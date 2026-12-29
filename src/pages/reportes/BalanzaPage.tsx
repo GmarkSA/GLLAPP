@@ -1,11 +1,13 @@
 ﻿import { useEffect, useState } from 'react'
-import { Card, Table, Typography, Tag, Statistic, Row, Col, Space, Input } from 'antd'
+import { Card, Table, Typography, Statistic, Row, Col, Space, Input } from 'antd'
 import { SearchOutlined, CheckCircleOutlined, WarningOutlined, AccountBookOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import ReportLayout from '../../components/ReportLayout'
 import AccountDrilldownDrawer, { type DrilldownTarget } from '../../components/AccountDrilldownDrawer'
 import { getBalanza, type BalanzaData, type AccountRow } from '../../api/reportes'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -40,7 +42,7 @@ export default function BalanzaPage() {
       const res = await getBalanza({ fromDate: f, toDate: t })
       setData(res)
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Error cargando Balanza de Comprobación')
+      setError(mensajeDeError(e, 'No se pudo cargar la Balanza de Comprobación'))
     } finally {
       setLoading(false)
     }
@@ -70,24 +72,24 @@ export default function BalanzaPage() {
           {/* Balance check */}
           <div style={{ marginBottom: 16 }}>
             {data.balanced ? (
-              <Tag icon={<CheckCircleOutlined />} color="success">
+              <Etiqueta icon={<CheckCircleOutlined />} color="success">
                 Partida doble cuadrada · Débitos = Créditos
-              </Tag>
+              </Etiqueta>
             ) : (
-              <Tag icon={<WarningOutlined />} color="error">
+              <Etiqueta icon={<WarningOutlined />} color="error">
                 Desequilibrio: Q {fmtQ(Math.abs(data.totalDebit - data.totalCredit))}
-              </Tag>
+              </Etiqueta>
             )}
-            <Tag style={{ marginLeft: 8 }}>Del {data.period.from} al {data.period.to}</Tag>
+            <Etiqueta style={{ marginLeft: 8 }}>Del {data.period.from} al {data.period.to}</Etiqueta>
           </div>
 
           {/* KPI */}
           <Row gutter={12} style={{ marginBottom: 16 }}>
             {[
-              { label: 'Total Débitos',  value: data.totalDebit,  color: '#1faec2' },
-              { label: 'Total Créditos', value: data.totalCredit, color: '#6b7280' },
-              { label: 'Cuentas activas', value: data.accounts.length, color: '#ff7f00', prefix: '#', precision: 0 },
-              { label: 'Con movimientos', value: data.accounts.filter(a => a.total_debit > 0 || a.total_credit > 0).length, color: '#2ea172', prefix: '#', precision: 0 },
+              { label: 'Total Débitos',  value: data.totalDebit,  color: colors.action },
+              { label: 'Total Créditos', value: data.totalCredit, color: colors.muted },
+              { label: 'Cuentas activas', value: data.accounts.length, color: colors.accent, prefix: '#', precision: 0 },
+              { label: 'Con movimientos', value: data.accounts.filter(a => a.total_debit > 0 || a.total_credit > 0).length, color: colors.success, prefix: '#', precision: 0 },
             ].map(k => (
               <Col xs={12} sm={6} key={k.label}>
                 <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} bodyStyle={{ padding: '12px 8px' }}>
@@ -111,7 +113,7 @@ export default function BalanzaPage() {
           <div style={{ marginBottom: 12 }}>
             <Input
               placeholder="Buscar por código, nombre o tipo..."
-              prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+              prefix={<SearchOutlined style={{ color: colors.muted2 }} />}
               style={{ width: 320 }}
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -133,22 +135,22 @@ export default function BalanzaPage() {
               pagination={{ pageSize: 50, showTotal: t => `${t} cuentas`, showSizeChanger: false }}
               summary={() => (
                 <Table.Summary fixed>
-                  <Table.Summary.Row style={{ background: '#fafbfc', fontWeight: 700 }}>
+                  <Table.Summary.Row style={{ background: colors.neutralSoft, fontWeight: 700 }}>
                     <Table.Summary.Cell index={0} />
                     <Table.Summary.Cell index={1}><Text strong>TOTALES</Text></Table.Summary.Cell>
                     <Table.Summary.Cell index={2} />
                     <Table.Summary.Cell index={3} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#1faec2' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.action }}>
                         {fmtQ(data.totalDebit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={4} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: '#6b7280' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: colors.muted }}>
                         {fmtQ(data.totalCredit)}
                       </Text>
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={5} align="right">
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: data.balanced ? '#2ea172' : '#e5484d' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: data.balanced ? colors.success : colors.danger }}>
                         {fmtQ(Math.abs(data.totalDebit - data.totalCredit))}
                       </Text>
                     </Table.Summary.Cell>
@@ -174,7 +176,7 @@ export default function BalanzaPage() {
                   width: 130,
                   filters: Object.keys(BALANCE_COLOR).map(k => ({ text: k, value: k })),
                   onFilter: (v, r) => r.balance_type === v,
-                  render: (v: string) => <Tag color={BALANCE_COLOR[v] || 'default'} style={{ fontSize: 10 }}>{v}</Tag>,
+                  render: (v: string) => <Etiqueta color={BALANCE_COLOR[v] || 'default'} style={{ fontSize: 10 }}>{v}</Etiqueta>,
                 },
                 {
                   title: 'Débito',
@@ -183,7 +185,7 @@ export default function BalanzaPage() {
                   align: 'right' as const,
                   sorter: (a, b) => a.total_debit - b.total_debit,
                   render: (v: number) => (
-                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: v > 0 ? '#1faec2' : 'rgba(10,10,10,0.08)' }}>
+                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: v > 0 ? colors.action : 'rgba(10,10,10,0.08)' }}>
                       {fmtQ(v)}
                     </Text>
                   ),
@@ -195,7 +197,7 @@ export default function BalanzaPage() {
                   align: 'right' as const,
                   sorter: (a, b) => a.total_credit - b.total_credit,
                   render: (v: number) => (
-                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: v > 0 ? '#6b7280' : 'rgba(10,10,10,0.08)' }}>
+                    <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: v > 0 ? colors.muted : 'rgba(10,10,10,0.08)' }}>
                       {fmtQ(v)}
                     </Text>
                   ),
@@ -213,7 +215,7 @@ export default function BalanzaPage() {
                     >
                       <Text strong style={{
                         fontVariantNumeric: 'tabular-nums', fontSize: 11,
-                        color: Math.abs(v) > 0.001 ? (v > 0 ? '#2ea172' : '#e5484d') : 'rgba(10,10,10,0.08)',
+                        color: Math.abs(v) > 0.001 ? (v > 0 ? colors.success : colors.danger) : 'rgba(10,10,10,0.08)',
                       }}>
                         {v < 0 ? `(${fmtQ(Math.abs(v))})` : fmtQ(v)}
                       </Text>

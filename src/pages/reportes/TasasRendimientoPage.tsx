@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Card, Col, Row, Typography, Statistic, Tag, Space, Tooltip, Progress, Table } from 'antd'
+import { Card, Col, Row, Typography, Statistic, Space, Tooltip, Progress, Table } from 'antd'
 import { InfoCircleOutlined, CheckOutlined, CloseOutlined, MinusOutlined, RiseOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import ReportLayout from '../../components/ReportLayout'
 import { getTasasRendimiento, type TasasRendimientoData, type RatioItem } from '../../api/reportes'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text, Title } = Typography
 
@@ -33,17 +35,17 @@ function evalRatio(item: RatioItem): RatioStatus {
 }
 
 const STATUS_COLOR: Record<RatioStatus, string> = {
-  good:    '#2ea172',
-  warn:    '#ff7f00',
-  bad:     '#e5484d',
-  neutral: '#6b7280',
+  good:    colors.success,
+  warn:    colors.accent,
+  bad:     colors.danger,
+  neutral: colors.muted,
 }
 
 const STATUS_ICON: Record<RatioStatus, React.ReactNode> = {
-  good:    <CheckOutlined style={{ color: '#2ea172' }} />,
-  warn:    <MinusOutlined style={{ color: '#ff7f00' }} />,
-  bad:     <CloseOutlined style={{ color: '#e5484d' }} />,
-  neutral: <MinusOutlined style={{ color: '#9aa1ab' }} />,
+  good:    <CheckOutlined style={{ color: colors.success }} />,
+  warn:    <MinusOutlined style={{ color: colors.accent }} />,
+  bad:     <CloseOutlined style={{ color: colors.danger }} />,
+  neutral: <MinusOutlined style={{ color: colors.muted2 }} />,
 }
 
 function RatioCard({ item }: { item: RatioItem }) {
@@ -59,10 +61,10 @@ function RatioCard({ item }: { item: RatioItem }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
         <div style={{ flex: 1 }}>
-          <Text style={{ fontSize: 12, fontWeight: 600, color: '#0a0a0a' }}>{item.nombre}</Text>
+          <Text style={{ fontSize: 12, fontWeight: 600, color: colors.ink }}>{item.nombre}</Text>
           {item.descripcion && (
             <Tooltip title={item.descripcion}>
-              <InfoCircleOutlined style={{ color: '#bbb', marginLeft: 4, fontSize: 11 }} />
+              <InfoCircleOutlined style={{ color: colors.muted2, marginLeft: 4, fontSize: 11 }} />
             </Tooltip>
           )}
         </div>
@@ -74,10 +76,10 @@ function RatioCard({ item }: { item: RatioItem }) {
         </Text>
       </div>
       {item.ideal && (
-        <Tag color={status === 'good' ? 'success' : status === 'warn' ? 'warning' : status === 'bad' ? 'error' : 'default'}
+        <Etiqueta color={status === 'good' ? 'success' : status === 'warn' ? 'warning' : status === 'bad' ? 'error' : 'default'}
           style={{ fontSize: 10 }}>
           Ideal: {item.ideal}
-        </Tag>
+        </Etiqueta>
       )}
     </Card>
   )
@@ -86,7 +88,7 @@ function RatioCard({ item }: { item: RatioItem }) {
 function RatioSection({ title, items }: { title: string; items: RatioItem[] }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <Title level={5} style={{ color: '#0a0a0a', marginBottom: 10, fontSize: 13 }}>{title}</Title>
+      <Title level={5} style={{ color: colors.ink, marginBottom: 10, fontSize: 13 }}>{title}</Title>
       <Row gutter={[12, 12]}>
         {items.map(item => (
           <Col xs={24} sm={12} md={8} lg={6} key={item.nombre}>
@@ -111,7 +113,7 @@ export default function TasasRendimientoPage() {
       const res = await getTasasRendimiento({ fromDate: f, toDate: t })
       setData(res)
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Error cargando Tasas de Rendimiento')
+      setError(mensajeDeError(e, 'No se pudieron cargar las Tasas de Rendimiento'))
     } finally {
       setLoading(false)
     }
@@ -134,11 +136,11 @@ export default function TasasRendimientoPage() {
     >
       {data && (
         <>
-          <Tag style={{ marginBottom: 16 }}>Del {data.period.from} al {data.period.to}</Tag>
+          <Etiqueta style={{ marginBottom: 16 }}>Del {data.period.from} al {data.period.to}</Etiqueta>
 
           {/* Base numbers */}
           <Card size="small" style={{ borderRadius: 8, marginBottom: 20 }} bodyStyle={{ padding: '12px 16px' }}>
-            <Text strong style={{ fontSize: 12, color: '#6b7280', display: 'block', marginBottom: 8 }}>
+            <Text strong style={{ fontSize: 12, color: colors.muted, display: 'block', marginBottom: 8 }}>
               BASE DEL ANÁLISIS
             </Text>
             <Row gutter={16}>
@@ -154,7 +156,7 @@ export default function TasasRendimientoPage() {
                   <div>
                     <Text type="secondary" style={{ fontSize: 10 }}>{k}</Text>
                     <div>
-                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: Number(v) < 0 ? '#e5484d' : '#0a0a0a' }}>
+                      <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: Number(v) < 0 ? colors.danger : colors.ink }}>
                         {fmtQ(Number(v))}
                       </Text>
                     </div>
@@ -172,9 +174,9 @@ export default function TasasRendimientoPage() {
           {/* Legend */}
           <Card size="small" style={{ borderRadius: 8, marginTop: 8 }} bodyStyle={{ padding: '10px 16px' }}>
             <Space size={16} wrap>
-              <Space size={4}><CheckOutlined style={{ color: '#2ea172' }} /><Text style={{ fontSize: 11 }}>Óptimo</Text></Space>
-              <Space size={4}><MinusOutlined style={{ color: '#ff7f00' }} /><Text style={{ fontSize: 11 }}>Aceptable</Text></Space>
-              <Space size={4}><CloseOutlined style={{ color: '#e5484d' }} /><Text style={{ fontSize: 11 }}>Requiere atención</Text></Space>
+              <Space size={4}><CheckOutlined style={{ color: colors.success }} /><Text style={{ fontSize: 11 }}>Óptimo</Text></Space>
+              <Space size={4}><MinusOutlined style={{ color: colors.accent }} /><Text style={{ fontSize: 11 }}>Aceptable</Text></Space>
+              <Space size={4}><CloseOutlined style={{ color: colors.danger }} /><Text style={{ fontSize: 11 }}>Requiere atención</Text></Space>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 Nota: La liquidez circulante usa 60% del pasivo como proxy del pasivo corriente. Configure sub-tipos de cuentas para cálculo exacto.
               </Text>

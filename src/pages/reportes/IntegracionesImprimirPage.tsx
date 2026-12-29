@@ -12,6 +12,7 @@ import type {
   BancoEspecifico, CxcEspecifico, CxpEspecifico, ContactoEspecifico,
   InventarioEspecifico, ActivoFijoEspecifico,
 } from '../../api/integraciones'
+import { colors } from '../../styles/theme'
 
 const Q = (n: number) => `Q ${Number(n).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`
 
@@ -162,7 +163,7 @@ function DocHeader({ org }: { org: OrganizationProfile | null }) {
 // ─── Componentes de impresión ─────────────────────────────────────────────────
 
 function LineasTable({ lineas, integrationType }: { lineas: LineaPoliza[]; integrationType?: IntegrationType }) {
-  if (!lineas.length) return <p style={{ fontSize: 10, color: '#9aa1ab' }}>Sin movimientos en el mes.</p>
+  if (!lineas.length) return <p style={{ fontSize: 10, color: colors.muted2 }}>Sin movimientos en el mes.</p>
   const totDebe  = lineas.reduce((s, l) => s + l.debe,  0)
   const totHaber = lineas.reduce((s, l) => s + l.haber, 0)
   const isRes = integrationType === 'resultado'
@@ -236,7 +237,7 @@ function LineasTable({ lineas, integrationType }: { lineas: LineaPoliza[]; integ
 }
 
 function PartidaTable({ partidas, titulo }: { partidas: CxcEspecifico['partidas']; titulo: string }) {
-  if (!partidas.length) return <p style={{ fontSize: 10, color: '#9aa1ab' }}>Sin partidas abiertas.</p>
+  if (!partidas.length) return <p style={{ fontSize: 10, color: colors.muted2 }}>Sin partidas abiertas.</p>
   const totSaldo = partidas.reduce((s, p) => s + p.saldo, 0)
   return (
     <table>
@@ -404,18 +405,18 @@ function Sheet({
                   {[
                     { lbl: 'Banco',         val: b.bankAccount.bankName },
                     { lbl: 'No. Cuenta',    val: b.bankAccount.accountNumber },
-                    { lbl: 'Saldo Sistema', val: Q(b.bankAccount.currentBalance), color: '#1B3A6B' },
+                    { lbl: 'Saldo Sistema', val: Q(b.bankAccount.currentBalance), color: colors.ink },
                     ...(rc ? [
                       { lbl: 'Saldo Banco', val: Q(rc.saldoBanco) },
                       // Diferencia = saldo sistema (GL) vs saldo banco, no el snapshot rc.diferencia
                       { lbl: 'Diferencia',  val: Q(Number(b.bankAccount.currentBalance) - Number(rc.saldoBanco)),
-                        color: Math.abs(Number(b.bankAccount.currentBalance) - Number(rc.saldoBanco)) < 0.01 ? '#2ea172' : '#e5484d' },
+                        color: Math.abs(Number(b.bankAccount.currentBalance) - Number(rc.saldoBanco)) < 0.01 ? colors.success : colors.danger },
                       ...(rc.notes ? [{ lbl: 'Notas', val: rc.notes }] : []),
                     ] : []),
                   ].map(({ lbl, val, color }) => (
                     <div key={lbl}>
-                      <div style={{ fontSize: 8, color: '#9aa1ab', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{lbl}</div>
-                      <div style={{ fontSize: 11, fontWeight: color ? 700 : 400, color: color || '#0a0a0a', marginTop: 1 }}>{val}</div>
+                      <div style={{ fontSize: 8, color: colors.muted2, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{lbl}</div>
+                      <div style={{ fontSize: 11, fontWeight: color ? 700 : 400, color: color || colors.ink, marginTop: 1 }}>{val}</div>
                     </div>
                   ))}
                 </div>
@@ -438,7 +439,7 @@ function Sheet({
                         <td>{t.description}</td>
                         <td>{t.reference}</td>
                         <td>{t.type}</td>
-                        <td className="right" style={{ color: t.amount >= 0 ? '#2ea172' : '#e5484d' }}>{Q(t.amount)}</td>
+                        <td className="right" style={{ color: t.amount >= 0 ? colors.success : colors.danger }}>{Q(t.amount)}</td>
                         <td className="right">{Q(t.runningBalance)}</td>
                       </tr>
                     ))}
@@ -567,8 +568,8 @@ function Sheet({
                         <td>{a.name}</td>
                         <td>{a.fechaAdquisicion ? dayjs(a.fechaAdquisicion).format('DD/MM/YYYY') : '—'}</td>
                         <td className="right">{Q(a.costoOriginal)}</td>
-                        <td className="right" style={{ color: '#e5484d' }}>{Q(a.depAcumulada)}</td>
-                        <td className="right" style={{ fontWeight: 700, color: '#1B3A6B' }}>{Q(a.valorLibros)}</td>
+                        <td className="right" style={{ color: colors.danger }}>{Q(a.depAcumulada)}</td>
+                        <td className="right" style={{ fontWeight: 700, color: colors.ink }}>{Q(a.valorLibros)}</td>
                       </tr>
                     ))}
                     <tr className="total-row">

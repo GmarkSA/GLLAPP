@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, Empty, Progress, Row, Select, Space, Spin,
-  Statistic, Table, Tag, Tooltip, Typography,
+  Statistic, Table, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -17,20 +17,22 @@ import {
   calcularEjecucion, insightsCentrosCosto,
   type EjecucionCentro, type Insight, type InsightNivel,
 } from '../../utils/insightsAnaliticos'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
-const ACTION = '#1faec2'
+const ACTION = colors.action
 const fmtQ = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const fmtCol = (n: number) => n.toLocaleString('es-GT', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
 const MESES_CORTO = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 const INSIGHT_META: Record<InsightNivel, { color: string; icon: React.ReactNode }> = {
-  danger:  { color: '#e5484d', icon: <CloseCircleOutlined /> },
-  warning: { color: '#ff7f00', icon: <WarningOutlined /> },
-  info:    { color: '#1faec2', icon: <InfoCircleOutlined /> },
-  success: { color: '#2ea172', icon: <CheckCircleOutlined /> },
+  danger:  { color: colors.danger, icon: <CloseCircleOutlined /> },
+  warning: { color: colors.accent, icon: <WarningOutlined /> },
+  info:    { color: colors.action, icon: <InfoCircleOutlined /> },
+  success: { color: colors.success, icon: <CheckCircleOutlined /> },
 }
 
 function InsightsPanel({ insights }: { insights: Insight[] }) {
@@ -38,7 +40,7 @@ function InsightsPanel({ insights }: { insights: Insight[] }) {
   return (
     <Card
       size="small" style={{ borderRadius: 8, marginBottom: 16 }}
-      title={<Space size={6}><BulbOutlined style={{ color: '#ff7f00' }} /><Text strong style={{ fontSize: 13 }}>Análisis automático</Text></Space>}
+      title={<Space size={6}><BulbOutlined style={{ color: colors.accent }} /><Text strong style={{ fontSize: 13 }}>Análisis automático</Text></Space>}
       styles={{ body: { padding: '8px 16px' } }}
     >
       {insights.map((ins, i) => {
@@ -48,7 +50,7 @@ function InsightsPanel({ insights }: { insights: Insight[] }) {
             <span style={{ color: meta.color, fontSize: 15, marginTop: 1 }}>{meta.icon}</span>
             <div>
               <Text strong style={{ fontSize: 12, color: meta.color }}>{ins.titulo}</Text>
-              <div style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.5 }}>{ins.detalle}</div>
+              <div style={{ fontSize: 12, color: colors.muted, lineHeight: 1.5 }}>{ins.detalle}</div>
             </div>
           </div>
         )
@@ -58,10 +60,10 @@ function InsightsPanel({ insights }: { insights: Insight[] }) {
 }
 
 const ESTADO_META: Record<EjecucionCentro['estado'], { color: string; label: string }> = {
-  ok:                { color: '#2ea172', label: 'En línea' },
-  warning:           { color: '#ff7f00', label: 'Vigilar' },
-  danger:            { color: '#e5484d', label: 'Excedido' },
-  'sin-presupuesto': { color: '#6b7280', label: 'Sin presupuesto' },
+  ok:                { color: colors.success, label: 'En línea' },
+  warning:           { color: colors.accent, label: 'Vigilar' },
+  danger:            { color: colors.danger, label: 'Excedido' },
+  'sin-presupuesto': { color: colors.muted, label: 'Sin presupuesto' },
 }
 
 /** Composición del gasto de un centro por cuenta (fila expandida) */
@@ -89,7 +91,7 @@ function ComposicionCentro({ centro, data, onDrill }: {
     <Table
       size="small" rowKey="accountId" pagination={false} dataSource={porCuenta}
       columns={[
-        { title: 'Código', dataIndex: 'code', width: 100, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+        { title: 'Código', dataIndex: 'code', width: 100, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted }}>{v}</Text> },
         { title: 'Cuenta', dataIndex: 'name', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
         {
           title: 'Gasto acumulado', dataIndex: 'total', width: 140, align: 'right',
@@ -130,7 +132,7 @@ export default function EjecucionCentrosCostoPage() {
     setLoading(true); setError(null)
     getEjecucionCentrosCosto({ year })
       .then(setData)
-      .catch(e => setError(e?.response?.data?.message || 'Error cargando el reporte'))
+      .catch(e => setError(mensajeDeError(e, 'No se pudo cargar el reporte')))
       .finally(() => setLoading(false))
   }, [year])
 
@@ -184,7 +186,7 @@ export default function EjecucionCentrosCostoPage() {
       yAxis: { type: 'value', axisLabel: { formatter: (v: number) => fmtCol(v) } },
       series: [
         { name: 'Gasto acumulado', type: 'line', smooth: true, symbolSize: 5, data: serieReal, lineStyle: { width: 3, color: ACTION }, itemStyle: { color: ACTION } },
-        ...(conPres.length > 0 ? [{ name: 'Presupuesto acumulado', type: 'line' as const, symbol: 'none', data: seriePres, lineStyle: { type: 'dashed' as const, color: '#6b7280' }, itemStyle: { color: '#6b7280' } }] : []),
+        ...(conPres.length > 0 ? [{ name: 'Presupuesto acumulado', type: 'line' as const, symbol: 'none', data: seriePres, lineStyle: { type: 'dashed' as const, color: colors.muted }, itemStyle: { color: colors.muted } }] : []),
       ],
     }
   }, [data, centrosConDatos])
@@ -194,8 +196,8 @@ export default function EjecucionCentrosCostoPage() {
       title: 'Centro de costo', key: 'nombre', fixed: 'left', width: 200,
       render: (_, c) => (
         <div>
-          <Text strong style={{ fontSize: 12, color: c.centroId ? ACTION : '#6b7280' }}>{c.nombre}</Text>
-          <div style={{ fontSize: 11, color: '#6b7280' }}>
+          <Text strong style={{ fontSize: 12, color: c.centroId ? ACTION : colors.muted }}>{c.nombre}</Text>
+          <div style={{ fontSize: 11, color: colors.muted }}>
             {c.codigo}{c.responsable ? ` · ${c.responsable}` : ''}
           </div>
         </div>
@@ -214,7 +216,7 @@ export default function EjecucionCentrosCostoPage() {
     {
       title: 'Disponible', key: 'disp', width: 120, align: 'right',
       render: (_, c) => c.disponible != null
-        ? <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: c.disponible < 0 ? '#e5484d' : '#2ea172' }}>{fmtCol(c.disponible)}</span>
+        ? <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: c.disponible < 0 ? colors.danger : colors.success }}>{fmtCol(c.disponible)}</span>
         : <Text type="secondary" style={{ fontSize: 11 }}>—</Text>,
     },
     {
@@ -247,7 +249,7 @@ export default function EjecucionCentrosCostoPage() {
           <Tooltip title={c.desviacionProyectada != null
             ? `${excede ? 'Excedería' : 'Quedaría bajo'} el presupuesto por ${fmtQ(Math.abs(c.desviacionProyectada))}`
             : 'Run-rate a 12 meses'}>
-            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: excede ? '#e5484d' : undefined }}>
+            <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: excede ? colors.danger : undefined }}>
               {fmtCol(c.proyeccionCierre)}
             </span>
           </Tooltip>
@@ -260,11 +262,11 @@ export default function EjecucionCentrosCostoPage() {
         const meta = ESTADO_META[c.estado]
         return (
           <div>
-            <Tag color={c.estado === 'ok' ? '#2ea172' : c.estado === 'warning' ? '#ff7f00' : c.estado === 'danger' ? '#e5484d' : undefined} style={{ fontSize: 10 }}>
+            <Etiqueta color={c.estado === 'ok' ? colors.success : c.estado === 'warning' ? colors.accent : c.estado === 'danger' ? colors.danger : undefined} style={{ fontSize: 10 }}>
               {meta.label}
-            </Tag>
+            </Etiqueta>
             {c.mesAgotamiento != null && c.mesAgotamiento <= 12 && (
-              <div style={{ fontSize: 10, color: '#e5484d', marginTop: 2 }}>
+              <div style={{ fontSize: 10, color: colors.danger, marginTop: 2 }}>
                 se agota en {MESES[c.mesAgotamiento - 1]}
               </div>
             )}
@@ -277,13 +279,13 @@ export default function EjecucionCentrosCostoPage() {
   const sinDatos = !loading && data && centrosConDatos.length === 0
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+    <div style={{ background: colors.surface, borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <Space align="start">
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} style={{ marginTop: 2 }} />
-          <DashboardOutlined style={{ fontSize: 22, color: '#1faec2', marginTop: 4 }} />
+          <DashboardOutlined style={{ fontSize: 22, color: colors.action, marginTop: 4 }} />
           <div>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#0a0a0a' }}>Ejecución por Centro de Costo</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: colors.ink }}>Ejecución por Centro de Costo</div>
             <Text type="secondary" style={{ fontSize: 12 }}>Control presupuestario, proyección al cierre y alertas de desviación</Text>
           </div>
         </Space>
@@ -322,7 +324,7 @@ export default function EjecucionCentrosCostoPage() {
                     value={kpis.ejecucionPct ?? 0} precision={0} suffix="%"
                     valueStyle={{
                       fontSize: 14, fontVariantNumeric: 'tabular-nums',
-                      color: kpis.ejecucionPct != null && kpis.esperadoPct != null && kpis.ejecucionPct > kpis.esperadoPct ? '#ff7f00' : '#2ea172',
+                      color: kpis.ejecucionPct != null && kpis.esperadoPct != null && kpis.ejecucionPct > kpis.esperadoPct ? colors.accent : colors.success,
                     }} />
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     {kpis.esperadoPct != null ? `esperado ${kpis.esperadoPct.toFixed(0)}% a la fecha` : 'sin presupuesto activo'}
@@ -335,7 +337,7 @@ export default function EjecucionCentrosCostoPage() {
                     value={kpis.proyeccion} precision={2} prefix="Q"
                     valueStyle={{
                       fontSize: 14, fontVariantNumeric: 'tabular-nums',
-                      color: kpis.presTotal > 0 && kpis.proyeccion > kpis.presTotal ? '#e5484d' : ACTION,
+                      color: kpis.presTotal > 0 && kpis.proyeccion > kpis.presTotal ? colors.danger : ACTION,
                     }}
                     formatter={v => Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2 })} />
                   {kpis.presTotal > 0 && (
@@ -351,7 +353,7 @@ export default function EjecucionCentrosCostoPage() {
                 <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
                   <Statistic title={<span style={{ fontSize: 11 }}>Centros excedidos</span>}
                     value={kpis.excedidos} suffix={kpis.totalConPres > 0 ? `de ${kpis.totalConPres}` : undefined}
-                    valueStyle={{ fontSize: 14, fontVariantNumeric: 'tabular-nums', color: kpis.excedidos > 0 ? '#e5484d' : '#2ea172' }} />
+                    valueStyle={{ fontSize: 14, fontVariantNumeric: 'tabular-nums', color: kpis.excedidos > 0 ? colors.danger : colors.success }} />
                 </Card>
               </Col>
             </Row>

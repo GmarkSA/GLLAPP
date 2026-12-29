@@ -14,6 +14,8 @@ import {
   type BloqueDeHoja, type CuentaConIntegracion,
 } from './excelConIntegracion'
 import { DetallePanel } from './IntegracionesContablesPage'
+import { colors } from '../../styles/theme'
+import { mensajeDeError } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -24,7 +26,7 @@ const MESES = [
   'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre',
 ]
 
-const NAVY = '#1B3A6B'
+const NAVY = colors.ink
 
 type Selected = { id: string; code: string; name: string; esResultado?: boolean } | null
 
@@ -38,14 +40,14 @@ function AccountRowItem({ acc, active, onClick }: {
       style={{
         display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer',
         padding: '5px 10px', borderRadius: 6,
-        background: active ? '#eff6ff' : 'transparent',
+        background: active ? colors.actionSoft : 'transparent',
         borderLeft: active ? `3px solid ${NAVY}` : '3px solid transparent',
         transition: 'background 0.1s',
       }}
-      onMouseEnter={e => { if (!active) e.currentTarget.style.background = '#f8fafc' }}
+      onMouseEnter={e => { if (!active) e.currentTarget.style.background = colors.neutralSoft }}
       onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent' }}
     >
-      <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#9aa1ab', width: 66, flexShrink: 0 }}>
+      <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted2, width: 66, flexShrink: 0 }}>
         {acc.code}
       </Text>
       <Text style={{ fontSize: 13, flex: 1 }} ellipsis>{acc.name}</Text>
@@ -57,7 +59,7 @@ function AccountRowItem({ acc, active, onClick }: {
 }
 
 // ─── Grupo de cuentas con subtotal ───────────────────────────────────────────
-function Group({ title, accounts, total, selectedId, onSelect, color = '#6b7280' }: {
+function Group({ title, accounts, total, selectedId, onSelect, color = colors.muted }: {
   title: string; accounts: AccountRow[]; total: number
   selectedId?: string; onSelect: (a: AccountRow) => void; color?: string
 }) {
@@ -74,7 +76,7 @@ function Group({ title, accounts, total, selectedId, onSelect, color = '#6b7280'
         <AccountRowItem key={a.id} acc={a} active={selectedId === a.id} onClick={() => onSelect(a)} />
       ))}
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 10px', marginTop: 2 }}>
-        <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280' }}>Total {title}</Text>
+        <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted }}>Total {title}</Text>
         <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
           {Q(total)}
         </Text>
@@ -100,7 +102,7 @@ function GrandTotal({ label, value }: { label: string; value: number }) {
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      padding: '8px 10px', background: '#eff6ff', borderRadius: 6, marginBottom: 12,
+      padding: '8px 10px', background: colors.actionSoft, borderRadius: 6, marginBottom: 12,
     }}>
       <Text style={{ fontSize: 13, fontWeight: 700, color: NAVY }}>{label}</Text>
       <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 14, fontWeight: 700, color: NAVY, whiteSpace: 'nowrap' }}>
@@ -162,7 +164,7 @@ export default function EstadosFinancierosPage() {
   const filtroSwitch = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
       <Switch size="small" checked={soloConMovimiento} onChange={setSoloConMovimiento} />
-      <Text style={{ fontSize: 11, color: '#6b7280' }}>Solo con movimiento</Text>
+      <Text style={{ fontSize: 11, color: colors.muted }}>Solo con movimiento</Text>
     </div>
   )
 
@@ -336,8 +338,8 @@ export default function EstadosFinancierosPage() {
 
       XLSX.writeFile(wb, `estados_financieros_integrado_${anio}_${String(mes).padStart(2, '0')}.xlsx`)
       message.success('Listo: abre el signo + de cada cuenta para ver sus movimientos')
-    } catch {
-      message.error('No se pudo armar el archivo con la integración')
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudo armar el archivo con la integración'))
     } finally {
       setAvanceExcel(null)
     }
@@ -354,7 +356,6 @@ export default function EstadosFinancierosPage() {
       </Button>
       <Button
         size="small" type="primary" icon={<DownloadOutlined />}
-        style={{ background: NAVY }}
         loading={!!avanceExcel}
         onClick={exportarConIntegracion}
       >
@@ -380,8 +381,8 @@ export default function EstadosFinancierosPage() {
           <Group title="Activo Circulante" accounts={fil(bg.activo.accounts)} total={bg.activo.total} selectedId={selId} onSelect={onSelectBalance} color={NAVY} />
           <Group title="Activo Fijo" accounts={fil(bg.activoFijo.accounts)} total={bg.activoFijo.total} selectedId={selId} onSelect={onSelectBalance} color={NAVY} />
           <GrandTotal label="TOTAL ACTIVOS" value={bg.totalActivo} />
-          <Group title="Pasivo" accounts={fil(bg.pasivo.accounts)} total={bg.pasivo.total} selectedId={selId} onSelect={onSelectBalance} color="#b45309" />
-          <Group title="Capital" accounts={fil(bg.capital.accounts)} total={bg.capital.total} selectedId={selId} onSelect={onSelectBalance} color="#7c3aed" />
+          <Group title="Pasivo" accounts={fil(bg.pasivo.accounts)} total={bg.pasivo.total} selectedId={selId} onSelect={onSelectBalance} color={colors.ink} />
+          <Group title="Capital" accounts={fil(bg.capital.accounts)} total={bg.capital.total} selectedId={selId} onSelect={onSelectBalance} color={colors.ink} />
           {/*
             Los dos resultados. No son cuentas del catálogo —viven en ingresos
             y gastos—, pero el capital no suma su total sin ellos: el de los
@@ -391,7 +392,7 @@ export default function EstadosFinancierosPage() {
           <LineaDeResultado label="Resultado de Ejercicios Anteriores" value={bg.resultadoEjerciciosAnteriores ?? 0} />
           <LineaDeResultado label="Resultado del Período" value={bg.resultadoDelPeriodo ?? bg.netIncome} />
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 10px', marginBottom: 8 }}>
-            <Text style={{ fontSize: 12, fontWeight: 600, color: '#6b7280' }}>Total Capital</Text>
+            <Text style={{ fontSize: 12, fontWeight: 600, color: colors.muted }}>Total Capital</Text>
             <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
               {Q(bg.totalCapital)}
             </Text>
@@ -409,12 +410,12 @@ export default function EstadosFinancierosPage() {
             Del {dayjs(jan1).format('DD/MM/YYYY')} al {dayjs(endOfMonth).format('DD/MM/YYYY')} (acumulado)
           </Text>
           {filtroSwitch}
-          <Group title="Ingresos" accounts={fil(er.ingresos.accounts)} total={er.ingresos.total} selectedId={selId} onSelect={onSelectResultado} color="#2ea172" />
-          <Group title="Otros Ingresos" accounts={fil(er.otrosIngresos.accounts)} total={er.otrosIngresos.total} selectedId={selId} onSelect={onSelectResultado} color="#2ea172" />
-          <Group title="Costos" accounts={fil(er.costos.accounts)} total={er.costos.total} selectedId={selId} onSelect={onSelectResultado} color="#e5484d" />
+          <Group title="Ingresos" accounts={fil(er.ingresos.accounts)} total={er.ingresos.total} selectedId={selId} onSelect={onSelectResultado} color={colors.success} />
+          <Group title="Otros Ingresos" accounts={fil(er.otrosIngresos.accounts)} total={er.otrosIngresos.total} selectedId={selId} onSelect={onSelectResultado} color={colors.success} />
+          <Group title="Costos" accounts={fil(er.costos.accounts)} total={er.costos.total} selectedId={selId} onSelect={onSelectResultado} color={colors.danger} />
           <GrandTotal label="UTILIDAD BRUTA" value={er.utilidadBruta} />
-          <Group title="Gastos" accounts={fil(er.gastos.accounts)} total={er.gastos.total} selectedId={selId} onSelect={onSelectResultado} color="#e5484d" />
-          <Group title="Otros Gastos" accounts={fil(er.otrosGastos.accounts)} total={er.otrosGastos.total} selectedId={selId} onSelect={onSelectResultado} color="#e5484d" />
+          <Group title="Gastos" accounts={fil(er.gastos.accounts)} total={er.gastos.total} selectedId={selId} onSelect={onSelectResultado} color={colors.danger} />
+          <Group title="Otros Gastos" accounts={fil(er.otrosGastos.accounts)} total={er.otrosGastos.total} selectedId={selId} onSelect={onSelectResultado} color={colors.danger} />
           <GrandTotal label="UTILIDAD NETA" value={er.utilidadNeta} />
         </div>
       ),
@@ -428,7 +429,7 @@ export default function EstadosFinancierosPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} />
           <div>
-            <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>Estados Financieros</Title>
+            <Title level={4} style={{ margin: 0, color: colors.ink }}>Estados Financieros</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>Balance General y Estado de Resultados con integraciones por cuenta</Text>
           </div>
         </div>

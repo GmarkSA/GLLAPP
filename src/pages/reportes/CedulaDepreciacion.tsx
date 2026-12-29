@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Empty, Spin, Typography, Tooltip } from 'antd'
 import dayjs from 'dayjs'
 import type { ActivoFijo, HistorialDepreciacion } from '../../api/activos-fijos'
+import { colors } from '../../styles/theme'
 
 const { Text } = Typography
 
@@ -24,10 +25,10 @@ interface AssetCedula {
 }
 
 const COLORS = {
-  navy:   '#1B3A6B',
-  green:  '#2ea172',
-  purple: '#8b5cf6',
-  teal:   '#1faec2',
+  navy:   colors.ink,
+  green:  colors.success,
+  purple: colors.inkSoft,
+  teal:   colors.action,
 }
 
 /**
@@ -161,8 +162,8 @@ export default function CedulaDepreciacion({
       padding: '4px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
       fontSize: 11, whiteSpace: 'nowrap', borderBottom: '1px solid #f0f0f0',
     }
-    if (c.type === 'none') return { ...base, color: '#d0d5dd' }
-    if (c.type === 'proj') return { ...base, color: COLORS.purple, fontStyle: 'italic', background: 'rgba(139,92,246,0.05)' }
+    if (c.type === 'none') return { ...base, color: colors.borderStrong }
+    if (c.type === 'proj') return { ...base, color: COLORS.purple, fontStyle: 'italic', background: 'rgba(10,10,10,0.03)' }
     // real
     const s: React.CSSProperties = { ...base, color: COLORS.navy }
     if (c.start) { s.background = 'rgba(46,161,114,0.14)'; s.color = COLORS.green; s.fontWeight = 700 }
@@ -172,7 +173,7 @@ export default function CedulaDepreciacion({
 
   const yearHeaderStyle = (y: number): React.CSSProperties => {
     const z = zonaAnio(y)
-    const bg = z === 'actual' ? 'rgba(31,174,194,0.12)' : z === 'proj' ? 'rgba(139,92,246,0.08)' : '#f5f7fa'
+    const bg = z === 'actual' ? 'rgba(31,174,194,0.12)' : z === 'proj' ? 'rgba(10,10,10,0.05)' : colors.neutralSoft
     const col = z === 'actual' ? COLORS.teal : z === 'proj' ? COLORS.purple : COLORS.navy
     return {
       padding: '6px 10px', textAlign: 'center', fontSize: 12, fontWeight: 700,
@@ -182,7 +183,7 @@ export default function CedulaDepreciacion({
   }
 
   const stickyLeft: React.CSSProperties = {
-    position: 'sticky', left: 0, zIndex: 2, background: '#fff',
+    position: 'sticky', left: 0, zIndex: 2, background: colors.surface,
     borderRight: '2px solid #e5e7eb', minWidth: 240, maxWidth: 240,
   }
 
@@ -199,7 +200,7 @@ export default function CedulaDepreciacion({
           <Text type="secondary">Período actual ({anioActual})</Text>
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 12, height: 12, borderRadius: 3, background: 'rgba(139,92,246,0.2)', border: `1px solid ${COLORS.purple}` }} />
+          <span style={{ width: 12, height: 12, borderRadius: 3, background: 'rgba(10,10,10,0.12)', border: `1px solid ${COLORS.purple}` }} />
           <Text type="secondary">Proyección</Text>
         </span>
         <Text type="secondary" style={{ marginLeft: 'auto', fontSize: 11 }}>
@@ -212,7 +213,7 @@ export default function CedulaDepreciacion({
           <thead>
             {/* Fila años */}
             <tr>
-              <th rowSpan={2} style={{ ...stickyLeft, textAlign: 'left', padding: '6px 10px', background: '#f5f7fa', fontSize: 12, color: COLORS.navy }}>
+              <th rowSpan={2} style={{ ...stickyLeft, textAlign: 'left', padding: '6px 10px', background: colors.neutralSoft, fontSize: 12, color: COLORS.navy }}>
                 Activo
               </th>
               {anios.map(y => (
@@ -220,10 +221,10 @@ export default function CedulaDepreciacion({
                   {expandedYear === y ? '－' : '＋'} {y}
                 </th>
               ))}
-              <th rowSpan={2} style={{ padding: '6px 10px', textAlign: 'right', background: '#f5f7fa', color: '#ff7f00', fontSize: 12, minWidth: 110 }}>
+              <th rowSpan={2} style={{ padding: '6px 10px', textAlign: 'right', background: colors.neutralSoft, color: colors.accent, fontSize: 12, minWidth: 110 }}>
                 Dep. acum.
               </th>
-              <th rowSpan={2} style={{ padding: '6px 10px', textAlign: 'right', background: '#f5f7fa', color: COLORS.green, fontSize: 12, minWidth: 110 }}>
+              <th rowSpan={2} style={{ padding: '6px 10px', textAlign: 'right', background: colors.neutralSoft, color: COLORS.green, fontSize: 12, minWidth: 110 }}>
                 Valor libros
               </th>
             </tr>
@@ -232,12 +233,12 @@ export default function CedulaDepreciacion({
               {anios.map(y =>
                 expandedYear === y
                   ? MESES.map(m => (
-                      <th key={y + m} style={{ padding: '3px 6px', textAlign: 'right', fontSize: 10, color: '#6b7280', background: '#fafbfc', borderBottom: '1px solid #e5e7eb', minWidth: 58 }}>
+                      <th key={y + m} style={{ padding: '3px 6px', textAlign: 'right', fontSize: 10, color: colors.muted, background: colors.neutralSoft, borderBottom: '1px solid #e5e7eb', minWidth: 58 }}>
                         {m}
                       </th>
                     ))
                   : (
-                      <th key={y + '-t'} style={{ padding: '3px 8px', textAlign: 'right', fontSize: 10, color: '#9aa1ab', background: '#fafbfc', borderBottom: '1px solid #e5e7eb', minWidth: 88 }}>
+                      <th key={y + '-t'} style={{ padding: '3px 8px', textAlign: 'right', fontSize: 10, color: colors.muted2, background: colors.neutralSoft, borderBottom: '1px solid #e5e7eb', minWidth: 88 }}>
                         Total
                       </th>
                     ),
@@ -248,10 +249,10 @@ export default function CedulaDepreciacion({
             {filas.map(f => (
               <tr key={f.id}>
                 <td style={{ ...stickyLeft, padding: '5px 10px' }}>
-                  <div style={{ fontSize: 12, color: '#0a0a0a', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 12, color: colors.ink, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {f.name}
                   </div>
-                  <div style={{ fontSize: 10, color: '#9aa1ab', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: 10, color: colors.muted2, fontVariantNumeric: 'tabular-nums' }}>
                     {f.assetNumber}
                     {f.inicioLabel && (
                       <span style={{ marginLeft: 6, color: COLORS.green }}>· inició {f.inicioLabel}</span>
@@ -280,7 +281,7 @@ export default function CedulaDepreciacion({
                     <td key={f.id + y} style={{
                       padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
                       fontSize: 11, whiteSpace: 'nowrap', borderBottom: '1px solid #f0f0f0',
-                      color: total === 0 ? '#d0d5dd' : z === 'proj' ? COLORS.purple : z === 'actual' ? COLORS.teal : COLORS.navy,
+                      color: total === 0 ? colors.borderStrong : z === 'proj' ? COLORS.purple : z === 'actual' ? COLORS.teal : COLORS.navy,
                       fontStyle: z === 'proj' ? 'italic' : 'normal',
                       background: z === 'actual' ? 'rgba(31,174,194,0.05)' : undefined,
                     }}>
@@ -288,7 +289,7 @@ export default function CedulaDepreciacion({
                     </td>
                   )
                 })}
-                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#ff7f00', borderBottom: '1px solid #f0f0f0' }}>
+                <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.accent, borderBottom: '1px solid #f0f0f0' }}>
                   {Q(f.depAcum)}
                 </td>
                 <td style={{ padding: '5px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: COLORS.green, fontWeight: 600, borderBottom: '1px solid #f0f0f0' }}>
@@ -298,8 +299,8 @@ export default function CedulaDepreciacion({
             ))}
           </tbody>
           <tfoot>
-            <tr style={{ background: '#fafbfc' }}>
-              <td style={{ ...stickyLeft, background: '#fafbfc', padding: '7px 10px', fontWeight: 700, fontSize: 12, color: COLORS.navy }}>
+            <tr style={{ background: colors.neutralSoft }}>
+              <td style={{ ...stickyLeft, background: colors.neutralSoft, padding: '7px 10px', fontWeight: 700, fontSize: 12, color: COLORS.navy }}>
                 TOTAL — {filas.length} activos
               </td>
               {anios.map(y => {
@@ -309,7 +310,7 @@ export default function CedulaDepreciacion({
                   return MESES.map((_, mi) => {
                     const sum = filas.reduce((s, f) => s + (f.cells.get(y)?.[mi]?.v ?? 0), 0)
                     return (
-                      <td key={'tot' + y + mi} style={{ padding: '7px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 10, fontWeight: 700, color: sum === 0 ? '#d0d5dd' : col }}>
+                      <td key={'tot' + y + mi} style={{ padding: '7px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 10, fontWeight: 700, color: sum === 0 ? colors.borderStrong : col }}>
                         {sum === 0 ? '' : Q0(sum)}
                       </td>
                     )
@@ -317,12 +318,12 @@ export default function CedulaDepreciacion({
                 }
                 const t = totalesAnio.get(y) ?? 0
                 return (
-                  <td key={'tot' + y} style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, fontWeight: 700, color: t === 0 ? '#d0d5dd' : col }}>
+                  <td key={'tot' + y} style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, fontWeight: 700, color: t === 0 ? colors.borderStrong : col }}>
                     {t === 0 ? '—' : Q(t)}
                   </td>
                 )
               })}
-              <td style={{ padding: '7px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 700, color: '#ff7f00' }}>
+              <td style={{ padding: '7px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 700, color: colors.accent }}>
                 {Q(totalDepAcum)}
               </td>
               <td style={{ padding: '7px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 12, fontWeight: 700, color: COLORS.green }}>
@@ -334,8 +335,8 @@ export default function CedulaDepreciacion({
       </div>
 
       <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 8 }}>
-        Los valores en <span style={{ color: COLORS.navy }}>azul</span> son depreciación registrada;
-        los valores en <span style={{ color: COLORS.purple, fontStyle: 'italic' }}>morado</span> son proyección
+        Los valores en <span style={{ color: COLORS.navy }}>negro</span> son depreciación registrada;
+        los valores en <span style={{ color: COLORS.purple, fontStyle: 'italic' }}>gris y cursiva</span> son proyección
         (cuota mensual hasta agotar el valor depreciable). La proyección no genera asientos contables.
       </Text>
     </div>

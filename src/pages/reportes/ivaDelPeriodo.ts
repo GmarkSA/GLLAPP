@@ -1,3 +1,4 @@
+import { colors } from '../../styles/theme'
 /**
  * Cómo se lee el IVA del período en el cuadro consolidado.
  *
@@ -40,15 +41,15 @@ export function ivaDelPeriodo(valor?: number | null): IvaDelPeriodo {
 
   if (v > CERO) {
     // Paréntesis: lo que hay que pagar.
-    return { texto: `(${Q(v)})`, lado: 'por_pagar', color: '#d46b08' }
+    return { texto: `(${Q(v)})`, lado: 'por_pagar', color: colors.accent }
   }
 
   if (v < -CERO) {
     // Signo más: crédito a favor, como en la columna de crédito fiscal.
-    return { texto: `+${Q(v)}`, lado: 'a_favor', color: '#2ea172' }
+    return { texto: `+${Q(v)}`, lado: 'a_favor', color: colors.success }
   }
 
-  return { texto: Q(0), lado: 'sin_saldo', color: '#6b7280' }
+  return { texto: Q(0), lado: 'sin_saldo', color: colors.muted }
 }
 
 /** El encabezado de la columna. */

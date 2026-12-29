@@ -5,7 +5,7 @@ import {
   type VistaDeMoneda,
 } from './monedaDelDocumento'
 import {
-  Card, Button, Table, Typography, Breadcrumb, Spin, Tag, Statistic,
+  Card, Button, Table, Typography, Breadcrumb, Spin, Statistic,
   Select, Space, Progress, Tooltip,
 } from 'antd'
 import type { ColumnsType, TableProps } from 'antd/es/table'
@@ -19,6 +19,8 @@ import * as XLSX from 'xlsx'
 
 import { getApAging, type ApAgingRow } from '../../api/compras'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 
@@ -46,11 +48,11 @@ const BUCKET_LABELS: Record<BucketKey, string> = {
   over_90: '+90 días',
 }
 const BUCKET_COLORS: Record<BucketKey, string> = {
-  current: '#2ea172',
-  days_30: '#1faec2',
-  days_60: '#ff7f00',
-  days_90: '#e5484d',
-  over_90: '#991b1b',
+  current: colors.success,
+  days_30: colors.action,
+  days_60: colors.accent,
+  days_90: colors.danger,
+  over_90: colors.danger,
 }
 
 interface VendorAgingRow {
@@ -264,7 +266,7 @@ export default function ApAgingPage() {
           // Un anticipo no es una factura de compra: su ficha no vive en
           // /compras/facturas y enlazarlo ahí daría «no encontrada».
           inv.esAnticipo
-            ? <Text strong style={{ fontSize: 12, color: '#2ea172' }}>{inv.invoiceNumber}</Text>
+            ? <Text strong style={{ fontSize: 12, color: colors.success }}>{inv.invoiceNumber}</Text>
             : (
               <Link to={`/compras/facturas/${inv.id}`} style={{ fontWeight: 600, fontSize: 12 }}>
                 {inv.invoiceNumber}
@@ -288,7 +290,7 @@ export default function ApAgingPage() {
           if (!inv.dueDate) return <Text type="secondary" style={{ fontSize: 12 }}>—</Text>
           const d = dayjs(inv.dueDate).diff(dayjs(), 'day')
           return (
-            <Text style={{ fontSize: 12, color: d < 0 ? '#e5484d' : d <= 7 ? '#ff7f00' : '#374151' }}>
+            <Text style={{ fontSize: 12, color: d < 0 ? colors.danger : d <= 7 ? colors.accent : colors.inkSoft }}>
               {dayjs(inv.dueDate).format('DD/MM/YYYY')}
               {d < 0 && <span style={{ fontSize: 10, marginLeft: 4 }}>({Math.abs(d)}d vencida)</span>}
             </Text>
@@ -299,11 +301,11 @@ export default function ApAgingPage() {
         title: 'Antigüedad', width: 105, align: 'center' as const,
         render: (_: any, inv: any) => (
           inv.esAnticipo
-            ? <Tag color="#2ea172" style={{ fontSize: 11 }}>Anticipo</Tag>
+            ? <Etiqueta color={colors.success} style={{ fontSize: 11 }}>Anticipo</Etiqueta>
             : (
-              <Tag color={BUCKET_COLORS[inv.bucket as BucketKey]} style={{ fontSize: 11 }}>
+              <Etiqueta color={BUCKET_COLORS[inv.bucket as BucketKey]} style={{ fontSize: 11 }}>
                 {BUCKET_LABELS[inv.bucket as BucketKey]}
-              </Tag>
+              </Etiqueta>
             )
         ),
       },
@@ -324,7 +326,7 @@ export default function ApAgingPage() {
           // y en verde, para que la columna se pueda leer sumando.
           <Text strong style={{
             fontSize: 12, fontVariantNumeric: 'tabular-nums',
-            color: inv.esAnticipo ? '#2ea172' : '#1faec2',
+            color: inv.esAnticipo ? colors.success : colors.action,
           }}>
             {inv.esAnticipo ? '− ' : ''}
             {formatearImporte(
@@ -343,7 +345,7 @@ export default function ApAgingPage() {
         rowKey="id"
         size="small"
         pagination={false}
-        style={{ background: '#fafbfc', margin: '0 32px' }}
+        style={{ background: colors.neutralSoft, margin: '0 32px' }}
       />
     )
   }, [vistaDeMoneda, showAdvances])
@@ -359,13 +361,13 @@ export default function ApAgingPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{
             width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
-            background: row.priority === 'urgent' ? '#e5484d'
-              : row.priority === 'warning' ? '#ff7f00' : '#2ea172',
+            background: row.priority === 'urgent' ? colors.danger
+              : row.priority === 'warning' ? colors.accent : colors.success,
           }} />
           <Text strong style={{ fontSize: 13 }}>{row.vendorName}</Text>
           {showAdvances && row.anticipo > 0 && (
             <Tooltip title={`Anticipo disponible: ${fmt(row.anticipo)}`}>
-              <Tag color="#2ea172" style={{ fontSize: 10, margin: 0, padding: '0 4px' }}>ANT</Tag>
+              <Etiqueta color={colors.success} style={{ fontSize: 10, margin: 0, padding: '0 4px' }}>ANT</Etiqueta>
             </Tooltip>
           )}
         </div>
@@ -413,16 +415,16 @@ export default function ApAgingPage() {
       sortOrder: sortedInfo.columnKey === 'total' ? sortedInfo.order : null,
       render: (v: number, row) => (
         <div>
-          <Text strong style={{ fontSize: 13, color: '#1B3A6B', fontVariantNumeric: 'tabular-nums', display: 'block' }}>
+          <Text strong style={{ fontSize: 13, color: colors.ink, fontVariantNumeric: 'tabular-nums', display: 'block' }}>
             {formatearTotal(row.invoices ?? [], vistaDeMoneda)}
           </Text>
           {showAdvances && row.anticipo > 0 && (
-            <Text style={{ fontSize: 10, color: '#ff7f00', fontVariantNumeric: 'tabular-nums', display: 'block' }}>
+            <Text style={{ fontSize: 10, color: colors.accent, fontVariantNumeric: 'tabular-nums', display: 'block' }}>
               Anticipo: {fmt(row.anticipo)}
             </Text>
           )}
           {showAdvances && row.anticipo > 0 && (
-            <Text style={{ fontSize: 10, color: '#2ea172', fontVariantNumeric: 'tabular-nums' }}>
+            <Text style={{ fontSize: 10, color: colors.success, fontVariantNumeric: 'tabular-nums' }}>
               Neto: {fmt(row.neto)}
             </Text>
           )}
@@ -442,7 +444,7 @@ export default function ApAgingPage() {
           <Progress
             percent={Math.round(v)}
             size="small"
-            strokeColor={v >= 60 ? '#e5484d' : v >= 30 ? '#ff7f00' : '#1faec2'}
+            strokeColor={v >= 60 ? colors.danger : v >= 30 ? colors.accent : colors.action}
             format={p => <span style={{ fontSize: 10 }}>{p}%</span>}
           />
         </div>
@@ -461,12 +463,12 @@ export default function ApAgingPage() {
           return <Text type="secondary" style={{ fontSize: 12 }}>—</Text>
         if (days < 0) return (
           <Tooltip title={dayjs(row.nextDueDate).format('DD/MM/YYYY')}>
-            <Tag color="#e5484d" style={{ fontSize: 11 }}>{Math.abs(days)}d vencida</Tag>
+            <Etiqueta color={colors.danger} style={{ fontSize: 11 }}>{Math.abs(days)}d vencida</Etiqueta>
           </Tooltip>
         )
         if (days <= 7) return (
           <Tooltip title={dayjs(row.nextDueDate).format('DD/MM/YYYY')}>
-            <Tag color="#ff7f00" style={{ fontSize: 11 }}>En {days}d</Tag>
+            <Etiqueta color={colors.accent} style={{ fontSize: 11 }}>En {days}d</Etiqueta>
           </Tooltip>
         )
         return (
@@ -526,10 +528,10 @@ export default function ApAgingPage() {
     if (!data) return null
     return (
       <Table.Summary fixed="bottom">
-        <Table.Summary.Row style={{ background: '#e6fafd', fontWeight: 700 }}>
+        <Table.Summary.Row style={{ background: colors.actionSoft, fontWeight: 700 }}>
           {/* colSpan=2: cubre la columna del ícono expandir + columna Proveedor */}
           <Table.Summary.Cell index={0} colSpan={2}>
-            <Text strong style={{ fontSize: 12, color: '#1B3A6B', whiteSpace: 'nowrap' }}>
+            <Text strong style={{ fontSize: 12, color: colors.ink, whiteSpace: 'nowrap' }}>
               TOTAL GENERAL — {vendorRows.length} proveedores
             </Text>
           </Table.Summary.Cell>
@@ -545,7 +547,7 @@ export default function ApAgingPage() {
             </Table.Summary.Cell>
           ))}
           <Table.Summary.Cell index={7} align="right">
-            <Text strong style={{ fontSize: 12, color: '#1B3A6B', fontVariantNumeric: 'tabular-nums' }}>
+            <Text strong style={{ fontSize: 12, color: colors.ink, fontVariantNumeric: 'tabular-nums' }}>
               {formatearTotal(
                 Object.values(data.buckets ?? {}).flatMap((b: any) => b?.items ?? []),
                 vistaDeMoneda)}
@@ -565,7 +567,7 @@ export default function ApAgingPage() {
   const kpiGridCols = showAdvances ? 'repeat(8, 1fr)' : 'repeat(6, 1fr)'
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
+    <div style={{ background: colors.surface, borderRadius: 12, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
       <Breadcrumb
         style={{ marginBottom: 16 }}
         items={[
@@ -578,8 +580,8 @@ export default function ApAgingPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/reportes')} />
-          <AuditOutlined style={{ fontSize: 22, color: '#1faec2' }} />
-          <Title level={4} style={{ margin: 0, color: '#0a0a0a' }}>AP Aging — Cuentas por Pagar</Title>
+          <AuditOutlined style={{ fontSize: 22, color: colors.action }} />
+          <Title level={4} style={{ margin: 0, color: colors.ink }}>AP Aging — Cuentas por Pagar</Title>
         </div>
         <Space>
           <Select value={selectedMonth} onChange={setSelectedMonth} options={MESES} style={{ width: 130 }} />
@@ -590,7 +592,7 @@ export default function ApAgingPage() {
           <Button
             icon={<SwapOutlined />}
             type={showAdvances ? 'primary' : 'default'}
-            style={showAdvances ? { background: '#2ea172', borderColor: '#2ea172' } : {}}
+            style={showAdvances ? { background: colors.success, borderColor: colors.success } : {}}
             onClick={() => setShowAdvances(v => !v)}
           >
             {showAdvances ? 'Ocultar anticipos' : 'Incluir anticipos'}
@@ -603,7 +605,7 @@ export default function ApAgingPage() {
             <Button
               type={vistaDeMoneda === 'documento' ? 'primary' : 'default'}
               style={vistaDeMoneda === 'documento'
-                ? { background: '#1B3A6B', borderColor: '#1B3A6B' } : {}}
+                ? { background: colors.ink, borderColor: colors.ink } : {}}
               onClick={() => setVistaDeMoneda(v => v === 'documento' ? 'funcional' : 'documento')}
             >
               {vistaDeMoneda === 'documento' ? 'Ver en quetzales' : 'Ver en su moneda'}
@@ -616,7 +618,7 @@ export default function ApAgingPage() {
           )}
           {data && (
             <Button icon={<FileExcelOutlined />} onClick={handleExcel}
-              style={{ background: '#217346', borderColor: '#217346', color: '#fff' }}>
+              style={{ background: colors.muted, borderColor: colors.muted, color: colors.surface }}>
               Excel
             </Button>
           )}
@@ -632,14 +634,14 @@ export default function ApAgingPage() {
       {data && (
         <>
           <div style={{
-            marginBottom: 10, padding: '6px 12px', background: '#e6fafd',
+            marginBottom: 10, padding: '6px 12px', background: colors.actionSoft,
             borderRadius: 6, border: '1px solid rgba(31,174,194,0.3)',
             display: 'inline-flex', alignItems: 'center', gap: 8,
           }}>
-            <Text style={{ fontSize: 12, color: '#1faec2', fontWeight: 600 }}>
+            <Text style={{ fontSize: 12, color: colors.action, fontWeight: 600 }}>
               Saldo CxP al cierre de {periodLabel}
             </Text>
-            <Text style={{ fontSize: 11, color: '#6b7280' }}>(corte {data.asOf})</Text>
+            <Text style={{ fontSize: 11, color: colors.muted }}>(corte {data.asOf})</Text>
           </div>
 
           {/* KPI Cards — clickeables para ordenar y resaltar columna */}
@@ -651,7 +653,7 @@ export default function ApAgingPage() {
                 style={{
                   textAlign: 'center', cursor: 'pointer',
                   borderColor: highlightBucket === key ? BUCKET_COLORS[key] : `${BUCKET_COLORS[key]}33`,
-                  background: highlightBucket === key ? `${BUCKET_COLORS[key]}11` : '#fff',
+                  background: highlightBucket === key ? `${BUCKET_COLORS[key]}11` : colors.surface,
                   boxShadow: highlightBucket === key ? `0 0 0 2px ${BUCKET_COLORS[key]}44` : 'none',
                   transition: 'all 0.2s',
                 }}
@@ -664,47 +666,47 @@ export default function ApAgingPage() {
                   precision={2}
                   valueStyle={{ fontSize: showAdvances ? 14 : 16, color: BUCKET_COLORS[key] }}
                 />
-                <Text style={{ fontSize: 10, color: '#9aa1ab' }}>{data.buckets[key].count} fact.</Text>
+                <Text style={{ fontSize: 10, color: colors.muted2 }}>{data.buckets[key].count} fact.</Text>
               </Card>
             ))}
 
-            <Card size="small" style={{ textAlign: 'center', background: '#1faec2', borderColor: '#1faec2' }}>
+            <Card size="small" style={{ textAlign: 'center', background: colors.action, borderColor: colors.action }}>
               <Statistic
                 title={<span style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)' }}>TOTAL CxP</span>}
                 value={totalGeneral.valor}
                 prefix={totalGeneral.simbolo}
                 precision={2}
-                valueStyle={{ fontSize: showAdvances ? 14 : 16, color: '#fff', fontWeight: 700 }}
+                valueStyle={{ fontSize: showAdvances ? 14 : 16, color: colors.surface, fontWeight: 700 }}
               />
             </Card>
 
             {showAdvances && (
               <>
-                <Card size="small" style={{ textAlign: 'center', background: '#e8f5ef', borderColor: '#2ea17244' }}>
+                <Card size="small" style={{ textAlign: 'center', background: colors.successSoft, borderColor: colors.successSoft }}>
                   <Statistic
-                    title={<span style={{ fontSize: 11, color: '#2ea172' }}>Anticipos</span>}
+                    title={<span style={{ fontSize: 11, color: colors.success }}>Anticipos</span>}
                     value={totalDeAnticipos.valor}
                     prefix={totalDeAnticipos.simbolo}
                     precision={2}
-                    valueStyle={{ fontSize: 14, color: '#2ea172', fontWeight: 700 }}
+                    valueStyle={{ fontSize: 14, color: colors.success, fontWeight: 700 }}
                   />
                 </Card>
                 <Card
                   size="small"
                   style={{
                     textAlign: 'center',
-                    background: (data.netTotal ?? data.grandTotal) <= 0 ? '#e8f5ef' : '#fef2f2',
-                    borderColor: (data.netTotal ?? data.grandTotal) <= 0 ? '#2ea17244' : '#e5484d44',
+                    background: (data.netTotal ?? data.grandTotal) <= 0 ? colors.successSoft : colors.dangerSoft,
+                    borderColor: (data.netTotal ?? data.grandTotal) <= 0 ? colors.successSoft : colors.dangerSoft,
                   }}
                 >
                   <Statistic
-                    title={<span style={{ fontSize: 11, color: '#6b7280' }}>Neto CxP</span>}
+                    title={<span style={{ fontSize: 11, color: colors.muted }}>Neto CxP</span>}
                     value={Math.abs(data.netTotal ?? data.grandTotal)}
                     prefix={(data.netTotal ?? data.grandTotal) < 0 ? '(A fav) Q' : 'Q'}
                     precision={2}
                     valueStyle={{
                       fontSize: 14, fontWeight: 700,
-                      color: (data.netTotal ?? data.grandTotal) <= 0 ? '#2ea172' : '#e5484d',
+                      color: (data.netTotal ?? data.grandTotal) <= 0 ? colors.success : colors.danger,
                     }}
                   />
                 </Card>
@@ -716,34 +718,34 @@ export default function ApAgingPage() {
           {top5.length > 0 && (
             <div style={{
               marginBottom: 14, padding: '10px 14px',
-              background: '#fef2f2', borderRadius: 8, border: '1px solid #fca5a5',
+              background: colors.dangerSoft, borderRadius: 8, border: '1px solid #fca5a5',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <FireOutlined style={{ color: '#e5484d' }} />
-                <Text strong style={{ fontSize: 13, color: '#e5484d' }}>
+                <FireOutlined style={{ color: colors.danger }} />
+                <Text strong style={{ fontSize: 13, color: colors.danger }}>
                   Atención — {top5.length} proveedor{top5.length > 1 ? 'es' : ''} con saldos vencidos +60 días
                 </Text>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: `repeat(${top5.length}, 1fr)`, gap: 8 }}>
                 {top5.map(v => (
                   <div key={v.vendorId} style={{
-                    background: '#fff', borderRadius: 6, padding: '8px 10px',
+                    background: colors.surface, borderRadius: 6, padding: '8px 10px',
                     border: '1px solid #fca5a5',
                   }}>
-                    <Text strong style={{ fontSize: 11, display: 'block', color: '#374151', marginBottom: 2 }}>
+                    <Text strong style={{ fontSize: 11, display: 'block', color: colors.inkSoft, marginBottom: 2 }}>
                       {v.vendorName.length > 24 ? v.vendorName.slice(0, 24) + '…' : v.vendorName}
                     </Text>
                     {v.over_90 > 0 && (
-                      <Text style={{ fontSize: 12, color: '#991b1b', display: 'block', fontVariantNumeric: 'tabular-nums' }}>
+                      <Text style={{ fontSize: 12, color: colors.danger, display: 'block', fontVariantNumeric: 'tabular-nums' }}>
                         +90d: <strong>{fmt(v.over_90)}</strong>
                       </Text>
                     )}
                     {v.days_90 > 0 && (
-                      <Text style={{ fontSize: 12, color: '#e5484d', display: 'block', fontVariantNumeric: 'tabular-nums' }}>
+                      <Text style={{ fontSize: 12, color: colors.danger, display: 'block', fontVariantNumeric: 'tabular-nums' }}>
                         61-90d: {fmt(v.days_90)}
                       </Text>
                     )}
-                    <Text style={{ fontSize: 10, color: '#6b7280' }}>Total: {fmt(v.total)}</Text>
+                    <Text style={{ fontSize: 10, color: colors.muted }}>Total: {fmt(v.total)}</Text>
                   </div>
                 ))}
               </div>
@@ -752,12 +754,12 @@ export default function ApAgingPage() {
 
           {totalOverdue > 0 && top5.length === 0 && (
             <div style={{
-              padding: '10px 16px', background: '#fef2f2', borderRadius: 8,
+              padding: '10px 16px', background: colors.dangerSoft, borderRadius: 8,
               border: '1px solid #fca5a5', marginBottom: 14,
               display: 'flex', alignItems: 'center', gap: 10,
             }}>
-              <WarningOutlined style={{ color: '#e5484d' }} />
-              <Text style={{ color: '#e5484d', fontWeight: 500, fontSize: 13 }}>
+              <WarningOutlined style={{ color: colors.danger }} />
+              <Text style={{ color: colors.danger, fontWeight: 500, fontSize: 13 }}>
                 Saldos vencidos +60 días: {fmt(totalOverdue)}
               </Text>
             </div>
@@ -765,9 +767,9 @@ export default function ApAgingPage() {
 
           {totalBalance === 0 && (
             <div style={{ padding: 24, textAlign: 'center' }}>
-              <CheckCircleOutlined style={{ fontSize: 40, color: '#2ea172', marginBottom: 12 }} />
+              <CheckCircleOutlined style={{ fontSize: 40, color: colors.success, marginBottom: 12 }} />
               <div>
-                <Text style={{ color: '#2ea172', fontSize: 15 }}>
+                <Text style={{ color: colors.success, fontSize: 15 }}>
                   No hay saldos pendientes de pago al cierre de {periodLabel}.
                 </Text>
               </div>
@@ -790,7 +792,7 @@ export default function ApAgingPage() {
           )}
 
           <div style={{ marginTop: 10 }}>
-            <Text style={{ fontSize: 11, color: '#9aa1ab' }}>
+            <Text style={{ fontSize: 11, color: colors.muted2 }}>
               Generado: {new Date(data.generatedAt).toLocaleString('es-GT')}
               {' · '}Corte: {data.asOf}
             </Text>
@@ -800,7 +802,7 @@ export default function ApAgingPage() {
 
       {!data && !loading && (
         <Card>
-          <div style={{ textAlign: 'center', padding: 40, color: '#9aa1ab' }}>
+          <div style={{ textAlign: 'center', padding: 40, color: colors.muted2 }}>
             Seleccione el mes de cierre y presione <strong>Generar</strong> para ver las Cuentas por Pagar.
           </div>
         </Card>

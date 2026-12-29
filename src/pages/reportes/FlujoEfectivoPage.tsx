@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Col, Row, Typography, Statistic, Tag, Space, Alert, Table, Spin } from 'antd'
+import { Card, Col, Row, Typography, Statistic, Space, Alert, Table, Spin } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, BankOutlined, FundOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
@@ -10,6 +10,8 @@ import { useMonedaDelReporte, SwitchDeMoneda } from './useMonedaDelReporte'
 import type { MonedaDelReporte } from './monedaDelReporte'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
 import { PRESENTACION, ANCHOS, estiloEncabezado } from './presentacionDelReporte'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -23,8 +25,8 @@ function FlowSection({ title, total, items, color, icon }: {
   return (
     <Card size="small" style={{ borderRadius: 8, marginBottom: 12, borderLeft: `3px solid ${color}` }}
       styles={{ body: { padding: 0 } }}
-      title={<Space>{icon}<Text strong style={{ fontSize: 13, color: '#374151' }}>{title}</Text></Space>}
-      extra={<Text strong style={{ fontVariantNumeric: 'tabular-nums', color: total >= 0 ? '#2ea172' : '#e5484d' }}>{fmtQ(total)}</Text>}
+      title={<Space>{icon}<Text strong style={{ fontSize: 13, color: colors.inkSoft }}>{title}</Text></Space>}
+      extra={<Text strong style={{ fontVariantNumeric: 'tabular-nums', color: total >= 0 ? colors.success : colors.danger }}>{fmtQ(total)}</Text>}
     >
       <Table size="small" dataSource={items} rowKey="label" pagination={false} showHeader={false}
         columns={[
@@ -33,8 +35,8 @@ function FlowSection({ title, total, items, color, icon }: {
             dataIndex: 'amount', width: 160, align: 'right' as const,
             render: (v: number) => (
               <Space size={4}>
-                {v >= 0 ? <ArrowUpOutlined style={{ color: '#2ea172', fontSize: 10 }} /> : <ArrowDownOutlined style={{ color: '#e5484d', fontSize: 10 }} />}
-                <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v >= 0 ? '#2ea172' : '#e5484d' }}>{fmtQ(Math.abs(v))}</Text>
+                {v >= 0 ? <ArrowUpOutlined style={{ color: colors.success, fontSize: 10 }} /> : <ArrowDownOutlined style={{ color: colors.danger, fontSize: 10 }} />}
+                <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v >= 0 ? colors.success : colors.danger }}>{fmtQ(Math.abs(v))}</Text>
               </Space>
             ),
           },
@@ -78,18 +80,18 @@ function buildFlujoRows(md: Array<{ month: MonthRange; data: FlujoEfectivoData |
   const rows: FRow[] = []
 
   // OPERACIÓN
-  rows.push(hdr('hdr-op', 'ACTIVIDADES DE OPERACIÓN', '#0a0a0a'))
+  rows.push(hdr('hdr-op', 'ACTIVIDADES DE OPERACIÓN', colors.ink))
   rows.push(acct('op-ni', 'Utilidad Neta del Período', sVals(d => d.operating.netIncome)))
   adjLabels.forEach(lbl => rows.push(acct(`op-adj-${lbl}`, lbl, labelVals('adj', lbl))))
   rows.push(sub('sub-op', 'Total Operación', sVals(d => d.operating.total)))
 
   // INVERSIÓN
-  rows.push(hdr('hdr-inv', 'ACTIVIDADES DE INVERSIÓN', '#0a0a0a'))
+  rows.push(hdr('hdr-inv', 'ACTIVIDADES DE INVERSIÓN', colors.ink))
   invLabels.forEach(lbl => rows.push(acct(`inv-${lbl}`, lbl, labelVals('inv', lbl))))
   rows.push(sub('sub-inv', 'Total Inversión', sVals(d => d.investing.total)))
 
   // FINANCIACIÓN
-  rows.push(hdr('hdr-fin', 'ACTIVIDADES DE FINANCIACIÓN', '#0a0a0a'))
+  rows.push(hdr('hdr-fin', 'ACTIVIDADES DE FINANCIACIÓN', colors.ink))
   finLabels.forEach(lbl => rows.push(acct(`fin-${lbl}`, lbl, labelVals('fin', lbl))))
   rows.push(sub('sub-fin', 'Total Financiación', sVals(d => d.financing.total)))
 
@@ -114,7 +116,7 @@ function MonthlyFlujoTable({ monthData, loading, enMoneda, moneda }: {
   const rows = enMoneda(buildFlujoRows(monthData))
 
   const rowBg: Record<FKind, string | undefined> = {
-    hdr:   '#fafbfc',
+    hdr:   colors.neutralSoft,
     acct:  undefined,
     sub:   undefined,
     grand: undefined,
@@ -123,7 +125,7 @@ function MonthlyFlujoTable({ monthData, loading, enMoneda, moneda }: {
   const cell = (v: number | null, kind: FKind) => {
     if (v == null || kind === 'hdr') return null
     const bold = kind !== 'acct'
-    const c    = bold ? (v < 0 ? '#e5484d' : '#2ea172') : (v < 0 ? '#e5484d' : undefined)
+    const c    = bold ? (v < 0 ? colors.danger : colors.success) : (v < 0 ? colors.danger : undefined)
     return <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: PRESENTACION.cifra, fontWeight: bold ? 700 : 400, color: c }}>{fmtCol(v, cfg.useDecimals)}</span>
   }
 
@@ -148,9 +150,9 @@ function MonthlyFlujoTable({ monthData, loading, enMoneda, moneda }: {
       title: <div style={estiloEncabezado()}>Acumulado</div>,
       render: (v: number | null, row) => {
         if (row._kind === 'hdr') return null
-        if (v == null) return <span style={{ color: '#9aa1ab' }}>—</span>
+        if (v == null) return <span style={{ color: colors.muted2 }}>—</span>
         const bold = row._kind !== 'acct'
-        const c    = bold ? (v < 0 ? '#e5484d' : '#2ea172') : (v < 0 ? '#e5484d' : undefined)
+        const c    = bold ? (v < 0 ? colors.danger : colors.success) : (v < 0 ? colors.danger : undefined)
         return <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: PRESENTACION.cifra, fontWeight: bold ? 700 : 400, color: c }}>{fmtTotal(v)}</span>
       },
     },
@@ -175,7 +177,7 @@ function MonthlyFlujoTable({ monthData, loading, enMoneda, moneda }: {
         onRow={row => ({
           style: {
             background: row._kind === 'grand' && row._total < 0
-              ? '#fdecec'
+              ? colors.dangerSoft
               : rowBg[row._kind],
             borderTop: row._kind === 'grand' ? '2px solid rgba(10,10,10,0.14)' : undefined,
           },
@@ -206,7 +208,7 @@ export default function FlujoEfectivoPage() {
     if (isMonthly) return
     setSLoading(true); setSError(null)
     getFlujoEfectivo({ fromDate: from, toDate: to })
-      .then(setSingle).catch(e => setSError(e?.response?.data?.message || 'Error cargando Flujo de Efectivo'))
+      .then(setSingle).catch(e => setSError(mensajeDeError(e, 'No se pudo cargar el Flujo de Efectivo')))
       .finally(() => setSLoading(false))
   }, [from, to, isMonthly])
 
@@ -246,16 +248,16 @@ export default function FlujoEfectivoPage() {
       ) : (
         single && (
           <>
-            <Tag style={{ marginBottom: 16 }}>Del {single.period.from} al {single.period.to}</Tag>
+            <Etiqueta style={{ marginBottom: 16 }}>Del {single.period.from} al {single.period.to}</Etiqueta>
 
             {single.note && <Alert type="info" showIcon message={single.note} style={{ marginBottom: 16 }} />}
 
             <Row gutter={12} style={{ marginBottom: 16 }}>
               {[
-                { label: 'Flujo Operativo',    value: single.operating.total,  color: '#1faec2' },
-                { label: 'Flujo Inversión',    value: single.investing.total,  color: '#6b7280' },
-                { label: 'Flujo Financiación', value: single.financing.total,  color: '#ff7f00' },
-                { label: 'Cambio Neto Caja',   value: single.netCashChange,    color: single.netCashChange >= 0 ? '#2ea172' : '#e5484d' },
+                { label: 'Flujo Operativo',    value: single.operating.total,  color: colors.action },
+                { label: 'Flujo Inversión',    value: single.investing.total,  color: colors.muted },
+                { label: 'Flujo Financiación', value: single.financing.total,  color: colors.accent },
+                { label: 'Cambio Neto Caja',   value: single.netCashChange,    color: single.netCashChange >= 0 ? colors.success : colors.danger },
               ].map(k => (
                 <Col xs={12} sm={6} key={k.label}>
                   <Card size="small" style={{ borderRadius: 8, textAlign: 'center' }} styles={{ body: { padding: '12px 8px' } }}>
@@ -270,19 +272,19 @@ export default function FlujoEfectivoPage() {
               ))}
             </Row>
 
-            <FlowSection title="Actividades de Operación" total={single.operating.total} color="#1faec2"
-              icon={<BankOutlined style={{ color: '#1faec2' }} />}
+            <FlowSection title="Actividades de Operación" total={single.operating.total} color={colors.action}
+              icon={<BankOutlined style={{ color: colors.action }} />}
               items={[{ label: 'Utilidad Neta del Período', amount: single.operating.netIncome }, ...single.operating.adjustments]}
             />
-            <FlowSection title="Actividades de Inversión" total={single.investing.total} color="#6b7280"
-              icon={<ArrowUpOutlined style={{ color: '#6b7280' }} />} items={single.investing.items}
+            <FlowSection title="Actividades de Inversión" total={single.investing.total} color={colors.muted}
+              icon={<ArrowUpOutlined style={{ color: colors.muted }} />} items={single.investing.items}
             />
-            <FlowSection title="Actividades de Financiación" total={single.financing.total} color="#ff7f00"
-              icon={<ArrowDownOutlined style={{ color: '#ff7f00' }} />} items={single.financing.items}
+            <FlowSection title="Actividades de Financiación" total={single.financing.total} color={colors.accent}
+              icon={<ArrowDownOutlined style={{ color: colors.accent }} />} items={single.financing.items}
             />
 
             <Card size="small"
-              style={{ borderRadius: 8, background: single.netCashChange >= 0 ? '#fafbfc' : '#fdecec', border: `1px solid ${single.netCashChange >= 0 ? 'rgba(10,10,10,0.08)' : '#f8c9cb'}` }}
+              style={{ borderRadius: 8, background: single.netCashChange >= 0 ? colors.neutralSoft : colors.dangerSoft, border: `1px solid ${single.netCashChange >= 0 ? 'rgba(10,10,10,0.08)' : colors.dangerSoft}` }}
               styles={{ body: { padding: '12px 16px' } }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -290,7 +292,7 @@ export default function FlujoEfectivoPage() {
                   <Text strong style={{ fontSize: 13 }}>Cambio Neto en Efectivo</Text>
                   <div><Text type="secondary" style={{ fontSize: 11 }}>Operación + Inversión + Financiación</Text></div>
                 </div>
-                <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 16, color: single.netCashChange >= 0 ? '#2ea172' : '#e5484d' }}>
+                <Text strong style={{ fontVariantNumeric: 'tabular-nums', fontSize: 16, color: single.netCashChange >= 0 ? colors.success : colors.danger }}>
                   {fmtQ(single.netCashChange)}
                 </Text>
               </div>
@@ -302,9 +304,9 @@ export default function FlujoEfectivoPage() {
               >
                 <Table size="small" dataSource={single.cashAccounts} rowKey="code" pagination={false}
                   columns={[
-                    { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+                    { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted }}>{v}</Text> },
                     { dataIndex: 'name', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
-                    { dataIndex: 'change', width: 140, align: 'right' as const, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v >= 0 ? '#2ea172' : '#e5484d' }}>{fmtQ(v)}</Text> },
+                    { dataIndex: 'change', width: 140, align: 'right' as const, render: (v: number) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, color: v >= 0 ? colors.success : colors.danger }}>{fmtQ(v)}</Text> },
                   ]}
                 />
               </Card>

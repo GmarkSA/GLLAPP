@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   Table, DatePicker, Select, Button, Space, Card, Statistic,
-  Row, Col, Empty, message, Typography, Tag,
-} from 'antd'
+  Row, Col, Empty, message, Typography, } from 'antd'
 import { SearchOutlined, FileExcelOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import * as XLSX from 'xlsx'
@@ -10,6 +9,8 @@ import {
   getKardexCompleto, getProducts,
   type ReporteDeKardex, type RenglonDeKardex, type Product,
 } from '../../api/inventario'
+import { colors } from '../../styles/theme'
+import { Etiqueta, mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
@@ -38,18 +39,18 @@ const qStyle = { fontVariantNumeric: 'tabular-nums' as const }
  * vez de esconderse tras una etiqueta genérica.
  */
 export const ETIQUETA_DE_TIPO: Record<string, { label: string; color: string }> = {
-  entrada_compra:         { label: 'Compra',            color: '#2ea172' },
-  entrada_reversa:        { label: 'Reversa (entrada)', color: '#1faec2' },
-  entrada_produccion:     { label: 'Producción',        color: '#2ea172' },
-  salida_venta:           { label: 'Venta',             color: '#e5484d' },
-  salida_baja:            { label: 'Baja / merma',      color: '#f59e0b' },
-  salida_devolucion_prov: { label: 'Devolución a prov.', color: '#f59e0b' },
-  salida_reversa:         { label: 'Reversa (salida)',  color: '#1faec2' },
-  ajuste:                 { label: 'Ajuste',            color: '#7c3aed' },
+  entrada_compra:         { label: 'Compra',            color: colors.success },
+  entrada_reversa:        { label: 'Reversa (entrada)', color: colors.action },
+  entrada_produccion:     { label: 'Producción',        color: colors.success },
+  salida_venta:           { label: 'Venta',             color: colors.danger },
+  salida_baja:            { label: 'Baja / merma',      color: colors.accent },
+  salida_devolucion_prov: { label: 'Devolución a prov.', color: colors.accent },
+  salida_reversa:         { label: 'Reversa (salida)',  color: colors.action },
+  ajuste:                 { label: 'Ajuste',            color: colors.ink },
 }
 
 export const etiquetaDeTipo = (tipo: string) =>
-  ETIQUETA_DE_TIPO[tipo] ?? { label: tipo, color: '#6b7280' }
+  ETIQUETA_DE_TIPO[tipo] ?? { label: tipo, color: colors.muted }
 
 export default function KardexCompletoTab() {
   const [productos, setProductos] = useState<Product[]>([])
@@ -75,7 +76,7 @@ export default function KardexCompletoTab() {
         productId,
       }))
     } catch (e: any) {
-      message.error(e?.response?.data?.message ?? 'No se pudo generar el kardex')
+      message.error(mensajeDeError(e, 'No se pudo generar el kardex'))
       setData(null)
     } finally { setLoading(false) }
   }, [rango, productId])
@@ -114,38 +115,38 @@ export default function KardexCompletoTab() {
     { title: 'Tipo', width: 140,
       render: (_: any, m: RenglonDeKardex) => {
         const t = etiquetaDeTipo(m.tipo)
-        return <Tag color={t.color} style={{ fontSize: 10 }}>{t.label}</Tag>
+        return <Etiqueta color={t.color} style={{ fontSize: 10 }}>{t.label}</Etiqueta>
       } },
     { title: 'Artículo',
       render: (_: any, m: RenglonDeKardex) => (
         <div>
           <Text style={{ fontSize: 12 }}>{m.articulo ?? '—'}</Text>
-          {m.sku && <div style={{ fontSize: 11, color: '#6b7280' }}>{m.sku}</div>}
+          {m.sku && <div style={{ fontSize: 11, color: colors.muted }}>{m.sku}</div>}
           {m.descripcion && (
-            <div style={{ fontSize: 11, color: '#9aa1ab' }}>{m.descripcion}</div>
+            <div style={{ fontSize: 11, color: colors.muted2 }}>{m.descripcion}</div>
           )}
         </div>
       ) },
     { title: 'Entrada', align: 'right' as const, width: 100,
       render: (_: any, m: RenglonDeKardex) => m.entrada > 0
-        ? <span style={{ ...qStyle, fontSize: 12, color: '#2ea172', fontWeight: 600 }}>{num(m.entrada)}</span>
-        : <span style={{ fontSize: 12, color: '#d1d5db' }}>—</span> },
+        ? <span style={{ ...qStyle, fontSize: 12, color: colors.success, fontWeight: 600 }}>{num(m.entrada)}</span>
+        : <span style={{ fontSize: 12, color: colors.borderStrong }}>—</span> },
     { title: 'Salida', align: 'right' as const, width: 100,
       render: (_: any, m: RenglonDeKardex) => m.salida > 0
-        ? <span style={{ ...qStyle, fontSize: 12, color: '#e5484d', fontWeight: 600 }}>{num(m.salida)}</span>
-        : <span style={{ fontSize: 12, color: '#d1d5db' }}>—</span> },
+        ? <span style={{ ...qStyle, fontSize: 12, color: colors.danger, fontWeight: 600 }}>{num(m.salida)}</span>
+        : <span style={{ fontSize: 12, color: colors.borderStrong }}>—</span> },
     { title: 'Saldo', align: 'right' as const, width: 110,
       render: (_: any, m: RenglonDeKardex) => (
         // Un saldo negativo se muestra en rojo, no se esconde: el kardex
         // refleja lo que hay, y si quedó negativo hay algo que revisar.
         <span style={{
           ...qStyle, fontSize: 12, fontWeight: 700,
-          color: m.saldo < 0 ? '#e5484d' : '#1B3A6B',
+          color: m.saldo < 0 ? colors.danger : colors.ink,
         }}>{num(m.saldo)}</span>
       ) },
     { title: 'Costo unit.', align: 'right' as const, width: 110,
       render: (_: any, m: RenglonDeKardex) => (
-        <span style={{ ...qStyle, fontSize: 12, color: '#6b7280' }}>{Q(m.costoUnitario ?? 0)}</span>
+        <span style={{ ...qStyle, fontSize: 12, color: colors.muted }}>{Q(m.costoUnitario ?? 0)}</span>
       ) },
   ]
 
@@ -172,12 +173,12 @@ export default function KardexCompletoTab() {
           allowClear={false}
         />
         <Button type="primary" icon={<SearchOutlined />} loading={loading}
-          onClick={buscar} style={{ background: '#1B3A6B' }}>
+          onClick={buscar}>
           Generar
         </Button>
         {data && data.movimientos.length > 0 && (
           <Button icon={<FileExcelOutlined />} onClick={exportar}
-            style={{ background: '#217346', borderColor: '#217346', color: '#fff' }}>
+            style={{ background: colors.muted, borderColor: colors.muted, color: colors.surface }}>
             Excel
           </Button>
         )}
@@ -187,10 +188,10 @@ export default function KardexCompletoTab() {
         <>
           <Row gutter={12} style={{ marginBottom: 16 }}>
             {[
-              { title: 'Saldo inicial', value: data.resumen.saldoInicial, color: '#6b7280' },
-              { title: 'Entradas',      value: data.resumen.entradas,     color: '#2ea172' },
-              { title: 'Salidas',       value: data.resumen.salidas,      color: '#e5484d' },
-              { title: 'Saldo final',   value: data.resumen.saldoFinal,   color: '#1B3A6B' },
+              { title: 'Saldo inicial', value: data.resumen.saldoInicial, color: colors.muted },
+              { title: 'Entradas',      value: data.resumen.entradas,     color: colors.success },
+              { title: 'Salidas',       value: data.resumen.salidas,      color: colors.danger },
+              { title: 'Saldo final',   value: data.resumen.saldoFinal,   color: colors.ink },
             ].map(s => (
               <Col span={6} key={s.title}>
                 <Card size="small">
@@ -217,10 +218,10 @@ export default function KardexCompletoTab() {
             />
           )}
 
-          <Tag color="default" style={{ marginTop: 12, fontSize: 11, whiteSpace: 'normal' }}>
+          <Etiqueta color="default" style={{ marginTop: 12, fontSize: 11, whiteSpace: 'normal' }}>
             Incluye compras y demás movimientos, ajustes, y las salidas por venta.
             El saldo parte de las existencias anteriores al período.
-          </Tag>
+          </Etiqueta>
         </>
       )}
     </div>

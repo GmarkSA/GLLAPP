@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import {
-  Card, Select, Button, Space, Tag, Typography, Table,
+  Card, Select, Button, Space, Typography, Table,
   InputNumber, message, Spin, Badge, Divider,
 } from 'antd'
 import {
@@ -25,6 +25,8 @@ import {
   sincronizarEstadoIva,
 } from '../../api/reportes'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { Etiqueta } from '../../components/ui'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -32,13 +34,13 @@ const { Option } = Select
 const BD    = '1px solid #d0d5dd'
 const CELL: CSSProperties = { padding: '5px 10px', borderBottom: BD, fontSize: 13, verticalAlign: 'middle' }
 const NUM:  CSSProperties = { ...CELL, textAlign: 'right', width: 140, borderLeft: BD, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
-const SEC:  CSSProperties = { padding: '6px 10px', background: '#1B3A6B', color: '#fff', fontWeight: 700, fontSize: 12, letterSpacing: 0.3, borderBottom: BD }
+const SEC:  CSSProperties = { padding: '6px 10px', background: colors.ink, color: colors.surface, fontWeight: 700, fontSize: 12, letterSpacing: 0.3, borderBottom: BD }
 const BOLD: CSSProperties = { ...CELL, fontWeight: 700 }
 const BNUM: CSSProperties = { ...NUM,  fontWeight: 700 }
-const ECELL:CSSProperties = { ...CELL, background: '#fffbe6' }
-const ENUM: CSSProperties = { ...NUM,  background: '#fffbe6' }
-const PCELL:CSSProperties = { ...CELL, background: '#fff1f0', fontWeight: 700, color: '#b91c1c', fontSize: 14 }
-const PNUM: CSSProperties = { ...NUM,  background: '#fff1f0', fontWeight: 700, color: '#b91c1c', fontSize: 14 }
+const ECELL:CSSProperties = { ...CELL, background: colors.accentSoft }
+const ENUM: CSSProperties = { ...NUM,  background: colors.accentSoft }
+const PCELL:CSSProperties = { ...CELL, background: colors.dangerSoft, fontWeight: 700, color: colors.danger, fontSize: 14 }
+const PNUM: CSSProperties = { ...NUM,  background: colors.dangerSoft, fontWeight: 700, color: colors.danger, fontSize: 14 }
 
 const STATUS_TAG: Record<string, { color: string; label: string }> = {
   borrador:        { color: 'default', label: 'Borrador' },
@@ -208,7 +210,7 @@ export default function Declaracion2046() {
   ).format('DD/MM/YYYY')
 
   const editMark = editing
-    ? <span style={{ fontSize: 10, color: '#d97706', marginLeft: 6 }}>▼</span>
+    ? <span style={{ fontSize: 10, color: colors.accent, marginLeft: 6 }}>▼</span>
     : null
 
   return (
@@ -232,13 +234,13 @@ export default function Declaracion2046() {
             {anioOptions.map(y => <Option key={y} value={y}>{y}</Option>)}
           </Select>
           <Button type="primary" icon={<CalculatorOutlined />} loading={calcLoading}
-            onClick={handleCalcular} style={{ background: '#1B3A6B' }}>
+            onClick={handleCalcular}>
             Calcular del sistema
           </Button>
           {decl && (
-            <Tag color={STATUS_TAG[decl.status]?.color} style={{ fontSize: 13, padding: '2px 10px' }}>
+            <Etiqueta color={STATUS_TAG[decl.status]?.color} style={{ fontSize: 13, padding: '2px 10px' }}>
               {STATUS_TAG[decl.status]?.label}
-            </Tag>
+            </Etiqueta>
           )}
         </Space>
       </Card>
@@ -247,25 +249,25 @@ export default function Declaracion2046() {
         <Spin spinning={loading || saveLoading}>
 
           {/* ═══ FORMULARIO SAT-2046 ════════════════════════════════════════════ */}
-          <div style={{ border: BD, background: '#fff', marginBottom: 16, maxWidth: 620 }}>
+          <div style={{ border: BD, background: colors.surface, marginBottom: 16, maxWidth: 620 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <colgroup><col /><col style={{ width: 140 }} /></colgroup>
               <tbody>
 
                 {/* Encabezado */}
                 <tr>
-                  <td colSpan={2} style={{ padding: '12px 16px', background: '#f5f7ff', borderBottom: BD }}>
+                  <td colSpan={2} style={{ padding: '12px 16px', background: colors.neutralSoft, borderBottom: BD }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <div style={{ fontSize: 16, fontWeight: 800, color: '#1B3A6B' }}>IVA PEQUEÑO CONTRIBUYENTE</div>
-                        <div style={{ fontSize: 11, color: '#555' }}>
+                        <div style={{ fontSize: 16, fontWeight: 800, color: colors.ink }}>IVA PEQUEÑO CONTRIBUYENTE</div>
+                        <div style={{ fontSize: 11, color: colors.inkSoft }}>
                           Impuesto al Valor Agregado · Régimen de Pequeño Contribuyente<br />
                           Declaración jurada simplificada y pago mensual
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: '#1B3A6B' }}>SAT-2046</div>
-                        <Tag color={STATUS_TAG[decl.status]?.color}>{STATUS_TAG[decl.status]?.label}</Tag>
+                        <div style={{ fontSize: 20, fontWeight: 900, color: colors.ink }}>SAT-2046</div>
+                        <Etiqueta color={STATUS_TAG[decl.status]?.color}>{STATUS_TAG[decl.status]?.label}</Etiqueta>
                       </div>
                     </div>
                   </td>
@@ -305,7 +307,7 @@ export default function Declaracion2046() {
                 <tr>
                   <td style={BOLD}>
                     Impuesto determinado
-                    <span style={{ fontWeight: 400, color: '#6b7280', fontSize: 11, marginLeft: 6 }}>(5% de ingresos)</span>
+                    <span style={{ fontWeight: 400, color: colors.muted, fontSize: 11, marginLeft: 6 }}>(5% de ingresos)</span>
                   </td>
                   <td style={BNUM}>
                     {fmt(editing ? liveImpuesto : ev.impuesto)}
@@ -342,7 +344,7 @@ export default function Declaracion2046() {
                 <tr>
                   <td style={CELL}>
                     <span style={{ fontWeight: 600 }}>Fecha máxima de pago sin accesorios</span>
-                    <br /><span style={{ fontSize: 11, color: '#666' }}>Según calendario tributario SAT</span>
+                    <br /><span style={{ fontSize: 11, color: colors.inkSoft }}>Según calendario tributario SAT</span>
                   </td>
                   <td style={{ ...NUM, fontWeight: 600 }}>{fechaVenc}</td>
                 </tr>
@@ -379,14 +381,13 @@ export default function Declaracion2046() {
                   <Button icon={<EditOutlined />} onClick={handleEditar}>Editar valores</Button>
                 )}
                 {decl.status !== 'presentada' && (
-                  <Button type="primary" icon={<FileDoneOutlined />} onClick={handlePoliza}
-                    style={{ background: '#1B3A6B' }}>
+                  <Button type="primary" icon={<FileDoneOutlined />} onClick={handlePoliza}>
                     {decl.status === 'poliza_generada' ? 'Regenerar Póliza Borrador' : 'Generar Póliza Borrador'}
                   </Button>
                 )}
                 {decl.status === 'poliza_generada' && (
                   <Button icon={<CheckCircleOutlined />} onClick={handlePresentada}
-                    style={{ borderColor: '#059669', color: '#059669' }}>
+                    style={{ borderColor: colors.success, color: colors.success }}>
                     Marcar como Presentada
                   </Button>
                 )}
@@ -401,8 +402,7 @@ export default function Declaracion2046() {
               </>
             ) : (
               <>
-                <Button type="primary" icon={<SaveOutlined />} loading={saveLoading} onClick={handleGuardar}
-                  style={{ background: '#059669', borderColor: '#059669' }}>
+                <Button type="primary" icon={<SaveOutlined />} loading={saveLoading} onClick={handleGuardar}>
                   Guardar ajustes{decl.polizaId ? ' y regenerar póliza' : ''}
                 </Button>
                 <Button icon={<CloseOutlined />} onClick={handleCancelar}>Cancelar</Button>
@@ -416,8 +416,8 @@ export default function Declaracion2046() {
         </Spin>
       ) : (
         <Card style={{ textAlign: 'center', padding: 40 }}>
-          <FileProtectOutlined style={{ fontSize: 48, color: '#d1d5db' }} />
-          <div style={{ marginTop: 12, color: '#6b7280' }}>
+          <FileProtectOutlined style={{ fontSize: 48, color: colors.borderStrong }} />
+          <div style={{ marginTop: 12, color: colors.muted }}>
             Seleccione el período y presione <strong>Calcular del sistema</strong> para generar el borrador.
           </div>
         </Card>
@@ -433,7 +433,7 @@ export default function Declaracion2046() {
               { title: 'Período', key: 'periodo', width: 130,
                 render: (_, r) => `${MESES.find(m => m.value === r.mes)?.label} ${r.anio}` },
               { title: 'Estado', dataIndex: 'status', width: 140,
-                render: v => <Tag color={STATUS_TAG[v]?.color}>{STATUS_TAG[v]?.label}</Tag> },
+                render: v => <Etiqueta color={STATUS_TAG[v]?.color}>{STATUS_TAG[v]?.label}</Etiqueta> },
               { title: 'Ingresos', dataIndex: 'baseVentas', align: 'right',
                 render: v => `Q ${fmt(Number(v))}` },
               { title: 'Impuesto (5%)', dataIndex: 'ivaDebitoFiscal', align: 'right',
@@ -443,7 +443,7 @@ export default function Declaracion2046() {
               { title: 'A Pagar', key: 'pagar', align: 'right',
                 render: (_, r) => {
                   const p = Math.max(0, Number(r.ivaDebitoFiscal) - Number(r.retencionIva ?? 0))
-                  return <Text strong style={{ color: '#dc2626' }}>Q {fmt(p)}</Text>
+                  return <Text strong style={{ color: colors.danger }}>Q {fmt(p)}</Text>
                 } },
               { title: 'Póliza', dataIndex: 'polizaId', width: 70, align: 'center',
                 render: v => v ? <Badge status="success" text="Sí" /> : <Badge status="default" text="No" /> },

@@ -11,11 +11,13 @@ import { PRESENTACION, ANCHOS, estiloEncabezado } from './presentacionDelReporte
 import { useMonedaDelReporte, SwitchDeMoneda } from './useMonedaDelReporte'
 import type { MonedaDelReporte } from './monedaDelReporte'
 import ResponsiveTable from '../../components/responsive/ResponsiveTable'
+import { colors } from '../../styles/theme'
+import { mensajeDeError } from '../../components/ui'
 
 const { Text } = Typography
 
 const fmtQ   = (n: number) => `Q ${n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-const accent = (n: number) => (n >= 0 ? '#2ea172' : '#e5484d')
+const accent = (n: number) => (n >= 0 ? colors.success : colors.danger)
 
 // ─── Single-period helpers (existing view) ────────────────────────────────────
 
@@ -25,10 +27,10 @@ function SubtotalRow({ label, value, highlight, border }: { label: string; value
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       padding: '8px 16px',
       borderTop: border ? '2px solid rgba(10,10,10,0.08)' : undefined,
-      background: highlight ? (value >= 0 ? 'rgba(10,10,10,0.04)' : '#fdecec') : '#fafbfc',
+      background: highlight ? (value >= 0 ? 'rgba(10,10,10,0.04)' : colors.dangerSoft) : colors.neutralSoft,
       borderRadius: highlight ? 6 : 0, margin: highlight ? '4px 0' : 0,
     }}>
-      <Text strong={highlight} style={{ fontSize: highlight ? 13 : 12, color: highlight ? accent(value) : '#0a0a0a' }}>{label}</Text>
+      <Text strong={highlight} style={{ fontSize: highlight ? 13 : 12, color: highlight ? accent(value) : colors.ink }}>{label}</Text>
       <Text strong={highlight} style={{ fontVariantNumeric: 'tabular-nums', fontSize: highlight ? 14 : 12, color: accent(value) }}>{fmtQ(value)}</Text>
     </div>
   )
@@ -39,7 +41,7 @@ function AccountTable({ accounts, total, label, negate, onDrilldown }: { account
   return (
     <Table size="small" dataSource={accounts} rowKey="id" pagination={false} showHeader={false} style={{ marginBottom: 0 }}
       summary={() => (
-        <Table.Summary.Row style={{ background: '#fafbfc' }}>
+        <Table.Summary.Row style={{ background: colors.neutralSoft }}>
           <Table.Summary.Cell index={0}><Text strong style={{ fontSize: 12 }}>Total {label}</Text></Table.Summary.Cell>
           <Table.Summary.Cell index={1} align="right">
             <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>{negate ? `(${fmtQ(total)})` : fmtQ(total)}</Text>
@@ -47,7 +49,7 @@ function AccountTable({ accounts, total, label, negate, onDrilldown }: { account
         </Table.Summary.Row>
       )}
       columns={[
-        { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: '#6b7280' }}>{v}</Text> },
+        { dataIndex: 'code', width: 110, render: (v: string) => <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 11, color: colors.muted }}>{v}</Text> },
         { dataIndex: 'name', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
         { dataIndex: 'balance', width: 140, align: 'right' as const, render: (v: number, row: AccountRow) => {
           const txt = <Text style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12 }}>{negate ? `(${fmtQ(v)})` : fmtQ(v)}</Text>
@@ -94,28 +96,28 @@ function buildERRows(md: Array<{ month: MonthRange; data: EstadoResultadosData |
 
   const rows: AnyRow[] = []
 
-  rows.push(hdr('hdr-ing', 'INGRESOS ORDINARIOS', '#0a0a0a'))
+  rows.push(hdr('hdr-ing', 'INGRESOS ORDINARIOS', colors.ink))
   collect(d => d.ingresos.accounts).forEach(a => rows.push(acct(`ai-${a.id}`, a.id, a.code, a.name, aVals(d => d.ingresos.accounts, a.id))))
 
   if (md.some(m => m.data && m.data.otrosIngresos.accounts.length > 0)) {
-    rows.push(hdr('hdr-oing', 'OTROS INGRESOS', '#0a0a0a'))
+    rows.push(hdr('hdr-oing', 'OTROS INGRESOS', colors.ink))
     collect(d => d.otrosIngresos.accounts).forEach(a => rows.push(acct(`aoi-${a.id}`, a.id, a.code, a.name, aVals(d => d.otrosIngresos.accounts, a.id))))
   }
 
   const ingTot = Object.fromEntries(md.map(({ month: m, data }) => [m.yearMonth, (data?.ingresos.total ?? 0) + (data?.otrosIngresos.total ?? 0)]))
   rows.push(sub('sub-ing', 'Total Ingresos', ingTot))
 
-  rows.push(hdr('hdr-cos', 'COSTOS DE VENTA', '#0a0a0a'))
+  rows.push(hdr('hdr-cos', 'COSTOS DE VENTA', colors.ink))
   collect(d => d.costos.accounts).forEach(a => rows.push(acct(`ac-${a.id}`, a.id, a.code, a.name, aVals(d => d.costos.accounts, a.id))))
   rows.push(sub('sub-cos', 'Total Costos', sVals(d => d.costos.total)))
 
   rows.push(sub('grand-ub', 'UTILIDAD BRUTA', sVals(d => d.utilidadBruta), 'grand'))
 
-  rows.push(hdr('hdr-gas', 'GASTOS DE OPERACIÓN', '#0a0a0a'))
+  rows.push(hdr('hdr-gas', 'GASTOS DE OPERACIÓN', colors.ink))
   collect(d => d.gastos.accounts).forEach(a => rows.push(acct(`ag-${a.id}`, a.id, a.code, a.name, aVals(d => d.gastos.accounts, a.id))))
 
   if (md.some(m => m.data && m.data.otrosGastos.accounts.length > 0)) {
-    rows.push(hdr('hdr-ogas', 'OTROS GASTOS', '#0a0a0a'))
+    rows.push(hdr('hdr-ogas', 'OTROS GASTOS', colors.ink))
     collect(d => d.otrosGastos.accounts).forEach(a => rows.push(acct(`aog-${a.id}`, a.id, a.code, a.name, aVals(d => d.otrosGastos.accounts, a.id))))
   }
 
@@ -147,7 +149,7 @@ function MonthlyERTable({ monthData, loading, enMoneda, moneda }: {
   const cell = (v: number | null, kind: RowKind) => {
     if (v == null || kind === 'hdr') return null
     const bold = kind !== 'acct'
-    const c    = bold ? (v < 0 ? '#e5484d' : v > 0 ? '#2ea172' : '#6b7280') : (v < 0 ? '#e5484d' : undefined)
+    const c    = bold ? (v < 0 ? colors.danger : v > 0 ? colors.success : colors.muted) : (v < 0 ? colors.danger : undefined)
     return <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: PRESENTACION.cifra, fontWeight: bold ? 700 : 400, color: c }}>{fmtCol(v, cfg.useDecimals)}</span>
   }
 
@@ -200,9 +202,9 @@ function MonthlyERTable({ monthData, loading, enMoneda, moneda }: {
       title: <div style={estiloEncabezado()}>Acumulado</div>,
       render: (v: number | null, row) => {
         if (row._kind === 'hdr') return null
-        if (v == null) return <span style={{ color: '#9aa1ab' }}>—</span>
+        if (v == null) return <span style={{ color: colors.muted2 }}>—</span>
         const bold = row._kind !== 'acct'
-        const c    = bold ? (v < 0 ? '#e5484d' : '#2ea172') : (v < 0 ? '#e5484d' : undefined)
+        const c    = bold ? (v < 0 ? colors.danger : colors.success) : (v < 0 ? colors.danger : undefined)
         const content = <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: PRESENTACION.cifra, fontWeight: bold ? 700 : 400, color: c }}>{fmtTotal(v)}</span>
         return clickable(content, row, yearFrom, yearTo)
       },
@@ -210,7 +212,7 @@ function MonthlyERTable({ monthData, loading, enMoneda, moneda }: {
   ]
 
   const rowBg: Record<RowKind, string | undefined> = {
-    hdr:    '#fafbfc',
+    hdr:    colors.neutralSoft,
     acct:   undefined,
     sub:    undefined,
     grand:  undefined,
@@ -236,7 +238,7 @@ function MonthlyERTable({ monthData, loading, enMoneda, moneda }: {
           onRow={row => ({
             style: {
               background: row._kind === 'grand2' && row._total < 0
-                ? '#fdecec'
+                ? colors.dangerSoft
                 : rowBg[row._kind],
               borderTop: (row._kind === 'grand' || row._kind === 'grand2') ? '2px solid rgba(10,10,10,0.08)' : undefined,
             },
@@ -273,7 +275,7 @@ export default function EstadoResultadosPage() {
     const compFrom = compare ? dayjs(from).subtract(1, 'year').format('YYYY-MM-DD') : undefined
     const compTo   = compare ? dayjs(to).subtract(1, 'year').format('YYYY-MM-DD')   : undefined
     getEstadoResultados({ fromDate: from, toDate: to, compFrom, compTo })
-      .then(setSingle).catch(e => setSError(e?.response?.data?.message || 'Error cargando Estado de Resultados'))
+      .then(setSingle).catch(e => setSError(mensajeDeError(e, 'No se pudo cargar el Estado de Resultados')))
       .finally(() => setSLoading(false))
   }, [from, to, isMonthly, compare])
 
@@ -293,7 +295,7 @@ export default function EstadoResultadosPage() {
     useMonedaDelReporte(monthly.map(m => m.month), 'suma')
 
   const kpis = single && [
-    { label: 'Ingresos',       value: single.ingresos.total,   color: '#374151' },
+    { label: 'Ingresos',       value: single.ingresos.total,   color: colors.inkSoft },
     { label: 'Utilidad Bruta', value: single.utilidadBruta,    color: accent(single.utilidadBruta) },
     { label: 'Utilidad Neta',  value: single.utilidadNeta,     color: accent(single.utilidadNeta) },
     { label: 'Margen Neto',    value: single.margenNeto,       color: accent(single.margenNeto), suffix: '%', precision: 1 },
@@ -364,7 +366,7 @@ export default function EstadoResultadosPage() {
                       <Text strong style={{ float: 'right', fontSize: 12 }}>{m.value.toFixed(1)}%</Text>
                     </div>
                     <Progress percent={Math.min(Math.abs(m.value), 100)} showInfo={false}
-                      strokeColor={m.value >= 0 ? '#2ea172' : '#e5484d'} size="small" />
+                      strokeColor={m.value >= 0 ? colors.success : colors.danger} size="small" />
                   </Col>
                 ))}
               </Row>
@@ -374,31 +376,31 @@ export default function EstadoResultadosPage() {
             <Card style={{ borderRadius: 8 }} styles={{ body: { padding: 0 } }}
               title={<Text strong style={{ fontSize: 13 }}>Estado de Resultados Detallado</Text>}>
               <div style={{ padding: '10px 16px 4px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-                <Text strong style={{ color: '#0a0a0a', fontSize: 12 }}>INGRESOS ORDINARIOS</Text>
+                <Text strong style={{ color: colors.ink, fontSize: 12 }}>INGRESOS ORDINARIOS</Text>
               </div>
               <AccountTable accounts={single.ingresos.accounts} total={single.ingresos.total} label="Ingresos" onDrilldown={openDrilldown} />
               {single.otrosIngresos.accounts.length > 0 && <>
                 <div style={{ padding: '10px 16px 4px', borderTop: '1px solid rgba(10,10,10,0.08)', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-                  <Text strong style={{ color: '#0a0a0a', fontSize: 12 }}>OTROS INGRESOS</Text>
+                  <Text strong style={{ color: colors.ink, fontSize: 12 }}>OTROS INGRESOS</Text>
                 </div>
                 <AccountTable accounts={single.otrosIngresos.accounts} total={single.otrosIngresos.total} label="Otros Ingresos" onDrilldown={openDrilldown} />
               </>}
               <SubtotalRow label="Total Ingresos" value={single.ingresos.total + single.otrosIngresos.total} />
               <Divider style={{ margin: 0 }} />
               <div style={{ padding: '10px 16px 4px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-                <Text strong style={{ color: '#0a0a0a', fontSize: 12 }}>COSTOS DE VENTA</Text>
+                <Text strong style={{ color: colors.ink, fontSize: 12 }}>COSTOS DE VENTA</Text>
               </div>
               <AccountTable accounts={single.costos.accounts} total={single.costos.total} label="Costos" negate onDrilldown={openDrilldown} />
               <SubtotalRow label="Total Costos" value={-single.costos.total} />
               <SubtotalRow label="UTILIDAD BRUTA" value={single.utilidadBruta} highlight border />
               <Divider style={{ margin: 0 }} />
               <div style={{ padding: '10px 16px 4px', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-                <Text strong style={{ color: '#0a0a0a', fontSize: 12 }}>GASTOS DE OPERACIÓN</Text>
+                <Text strong style={{ color: colors.ink, fontSize: 12 }}>GASTOS DE OPERACIÓN</Text>
               </div>
               <AccountTable accounts={single.gastos.accounts} total={single.gastos.total} label="Gastos" negate onDrilldown={openDrilldown} />
               {single.otrosGastos.accounts.length > 0 && <>
                 <div style={{ padding: '6px 16px 4px', borderTop: '1px solid rgba(10,10,10,0.08)', borderBottom: '1px solid rgba(10,10,10,0.08)' }}>
-                  <Text strong style={{ color: '#0a0a0a', fontSize: 12 }}>OTROS GASTOS</Text>
+                  <Text strong style={{ color: colors.ink, fontSize: 12 }}>OTROS GASTOS</Text>
                 </div>
                 <AccountTable accounts={single.otrosGastos.accounts} total={single.otrosGastos.total} label="Otros Gastos" negate onDrilldown={openDrilldown} />
               </>}

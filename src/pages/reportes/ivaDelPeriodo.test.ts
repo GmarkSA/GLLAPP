@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { colors } from '../../styles/theme'
 import { ivaDelPeriodo, TITULO_IVA_PERIODO } from './ivaDelPeriodo'
 
 /**
@@ -55,8 +56,8 @@ describe('el saldo de IVA del período', () => {
 
   /** Naranja lo que se debe, verde lo que está a favor: igual que el resto. */
   it('cada lado tiene su color', () => {
-    expect(ivaDelPeriodo(100).color).toBe('#d46b08')
-    expect(ivaDelPeriodo(-100).color).toBe('#2ea172')
+    expect(ivaDelPeriodo(100).color).toBe(colors.accent)
+    expect(ivaDelPeriodo(-100).color).toBe(colors.success)
   })
 
   it('el encabezado nombra los dos lados', () => {

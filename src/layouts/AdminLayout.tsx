@@ -5,7 +5,8 @@ import {
   ArrowLeftOutlined, HomeOutlined, DashboardOutlined, LineChartOutlined, FlagOutlined,
   CheckSquareOutlined, IssuesCloseOutlined, TeamOutlined, NotificationOutlined, EyeOutlined,
   ApartmentOutlined, GlobalOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined,
-  SafetyCertificateOutlined, CustomerServiceOutlined, CalendarOutlined, RiseOutlined,
+  SafetyCertificateOutlined, CustomerServiceOutlined, CalendarOutlined, FileDoneOutlined, ScheduleOutlined, SettingOutlined,
+  RiseOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
@@ -50,6 +51,14 @@ export function menuAdmin(user: Parameters<typeof nivelAdmin>[0]): MenuProps['it
     items.push(
       { type: 'group', key: 'g-eos', label: 'Ops System (EOS)', children: de('semana') },
       { type: 'group', key: 'g-planeacion', label: 'Planeación', children: de('planeacion') },
+      {
+        type: 'group', key: 'g-cumplimiento', label: 'Cumplimiento de clientes',
+        children: [
+          { key: '/admin/ops/formularios', icon: <FileDoneOutlined />, label: 'Formularios' },
+          { key: '/admin/ops/calendario-tributario', icon: <ScheduleOutlined />, label: 'Calendario tributario' },
+          { key: '/admin/ops/obligaciones', icon: <SettingOutlined />, label: 'Asignar formularios' },
+        ],
+      },
     )
   } else {
     items.push({ key: '/admin/inicio', icon: <HomeOutlined />, label: 'Inicio' })
