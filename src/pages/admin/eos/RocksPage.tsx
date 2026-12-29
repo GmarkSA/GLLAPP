@@ -6,7 +6,8 @@ import {
   ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, FlagOutlined, IssuesCloseOutlined, MoreOutlined,
   PlusOutlined, StopOutlined, UndoOutlined,
 } from '@ant-design/icons'
-import { opsEosApi, type EstadoRock, type Rock } from '../../../api/opsEos'
+import { opsEosApi, type EstadoRock, type Hito, type Rock } from '../../../api/opsEos'
+import dayjs from 'dayjs'
 import { useAuthStore } from '../../../store/authStore'
 import { BarraFiltros, EstadoPunto, TablaLista, mensajeDeError, type FiltroActivo } from '../../../components/ui'
 import type { Tono } from '../../../styles/theme'
@@ -17,6 +18,7 @@ import { useFiltroGuardado } from './useFiltroGuardado'
 import { useArrastre } from './arrastre'
 import { posicionAlMover, posicionUnLugar, porPosicion } from './orden'
 import { avisoConDeshacer, useBorradoConDeshacer } from './deshacer'
+import { AvanceHitos, HitosRock } from './hitos'
 
 export { trimestreDe } from './formularios'
 
@@ -53,6 +55,9 @@ export default function RocksPage() {
   const abrir = useCrearEos(s => s.abrir)
   const version = useCrearEos(s => s.version)
   const [rocks, setRocks] = useState<Rock[]>([])
+  const [hitos, setHitos] = useState<Hito[]>([])
+  const [abiertos, setAbiertos] = useState<string[]>([])
+  const [hoy] = useState(() => dayjs().format('YYYY-MM-DD'))
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [trimestre, setTrimestre] = useFiltroGuardado<string>('rocks.trimestre', 'todos')
@@ -66,7 +71,9 @@ export default function RocksPage() {
     setCargando(true)
     setError(null)
     try {
-      setRocks(await opsEosApi.rocks.listar())
+      const [r, h] = await Promise.all([opsEosApi.rocks.listar(), opsEosApi.hitos.listar().catch(() => [] as Hito[])])
+      setRocks(r)
+      setHitos(h)
     } catch (e) {
       setError(mensajeDeError(e, 'No se pudieron cargar los rocks'))
     } finally {
@@ -116,6 +123,12 @@ export default function RocksPage() {
   }
 
   const { asa, propsFila } = useArrastre(mover)
+
+  const hitosDe = (id: string) => hitos.filter(h => h.rockId === id)
+  const alternar = (id: string) => setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]))
+  const cambiarHitos = (rockId: string) => (cambiar: (lista: Hito[]) => Hito[]) =>
+    setHitos(prev => [...prev.filter(h => h.rockId !== rockId), ...cambiar(prev.filter(h => h.rockId === rockId))])
+  const listaHitos = (r: Rock) => <HitosRock rockId={r.id} hitos={hitosDe(r.id)} hoy={hoy} onCambio={cambiarHitos(r.id)} />
 
   const crearIssue = (r: Rock) => abrir('issue', {
     titulo: `Rock fuera de camino: ${r.titulo}`.slice(0, 300),
@@ -193,6 +206,7 @@ export default function RocksPage() {
         <div>
           <div style={{ fontWeight: 600, textDecoration: r.estado === 'descartada' ? 'line-through' : undefined }}>{r.titulo}</div>
           {r.descripcion && <Text type="secondary" style={{ fontSize: 12 }}>{r.descripcion}</Text>}
+          <div><AvanceHitos hitos={hitosDe(r.id)} onClick={() => alternar(r.id)} /></div>
           {atajoIssue(r) && <div>{atajoIssue(r)}</div>}
         </div>
       ),
@@ -227,6 +241,10 @@ export default function RocksPage() {
           <Text type="secondary">{r.trimestre}{r.fechaLimite ? ` · ${fechaCorta(r.fechaLimite)}` : ''}</Text>
           <Responsables ids={r.responsables} personas={personas} />
           {atajoIssue(r)}
+          <div style={{ width: '100%' }}>
+            <AvanceHitos hitos={hitosDe(r.id)} onClick={() => alternar(r.id)} />
+            {abiertos.includes(r.id) && listaHitos(r)}
+          </div>
         </>
       )}
       acciones={botonMenu(r, true)}
@@ -277,6 +295,12 @@ export default function RocksPage() {
         dataSource={visibles}
         columns={columnas}
         onRow={r => propsFila(r.id)}
+        expandable={{
+          expandedRowKeys: abiertos,
+          onExpand: (_, r) => alternar(r.id),
+          expandedRowRender: listaHitos,
+          showExpandColumn: false,
+        }}
         renderMobileCard={tarjeta}
         pagination={{ pageSize: 50, hideOnSinglePage: true }}
         scroll={{ x: 900 }}
