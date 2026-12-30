@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
+import { CLAVE_VOLVER_A, esVueltaPermitida } from '../../api/mcpOauth'
 import { colors } from '../../styles/theme'
 
 const EASE = 'cubic-bezier(0.22,0.61,0.36,1)'
@@ -69,6 +70,10 @@ export default function LoginPage() {
       await login(values.email, values.password)
       message.success('Bienvenido')
       const u = useAuthStore.getState().user
+      // Si se llegó al login desde la pantalla para conectar el MCP, se vuelve ahí.
+      const volverA = sessionStorage.getItem(CLAVE_VOLVER_A)
+      sessionStorage.removeItem(CLAVE_VOLVER_A)
+      if (esVueltaPermitida(volverA)) { navigate(volverA, { replace: true }); return }
       const isCajero = u?.roles?.includes('cajero') && !u?.isSuperAdmin
       navigate(isCajero ? '/pos' : '/dashboard')
     } catch (err: any) {

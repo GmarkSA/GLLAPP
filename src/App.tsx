@@ -12,6 +12,7 @@ import { AdminRoute, AdminIndex } from './auth/AdminRoute'
 import LoginPage    from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import SetPasswordPage from './pages/auth/SetPasswordPage'
+import AutorizarMcpPage from './pages/oauth/AutorizarMcpPage'
 import OlvideContrasenaPage from './pages/auth/OlvideContrasenaPage'
 
 // Lazy loading — el resto carga solo cuando se navega ahí
@@ -246,6 +247,8 @@ export default function App() {
         <Route path="/olvide-contrasena"      element={<OlvideContrasenaPage />} />
         <Route path="/definir-contrasena"     element={<SetPasswordPage mode="invite" />} />
         <Route path="/restablecer-contrasena" element={<SetPasswordPage mode="reset" />} />
+        {/* Conectar el MCP de Lucía: maneja el inicio de sesión por su cuenta para volver aquí */}
+        <Route path="/oauth/autorizar" element={<AutorizarMcpPage />} />
 
         <Route path="/pos" element={<PrivateRoute><POSPage /></PrivateRoute>} />
         <Route path="/ventas/estimaciones/:id/imprimir" element={<PrivateRoute><EstimacionPrintPage /></PrivateRoute>} />
