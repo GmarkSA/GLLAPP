@@ -25,6 +25,10 @@ const ATRASADA = {
     ventas: docs(), compras: docs({ dtePendientes: 12 }),
     bancos: { cuentasActivas: 1, conciliadasHasta: '2026-11', cuentasSinConciliar: 0 },
     folios: [{ tipo: 'libro-diario', anio: '2026', ultimoFolio: 245, ultimaGeneracion: '2026-12-01 10:00:00' }],
+    librosAutorizados: [{
+      tipo: 'libro-compras', nombre: 'Libro de Compras y Servicios', autorizadoHasta: 500, ultimoFolio: 480,
+      restantes: 20, promedioPorMes: 12, alerta: { nivel: 'amarillo', mesesQueAlcanzan: 1 },
+    }],
     noLeido: [],
   },
   formularios: [
@@ -39,6 +43,8 @@ const AL_DIA = {
 }
 
 const ver = vi.hoisted(() => vi.fn())
+const cierre = vi.hoisted(() => vi.fn())
+const crearTodosDeCierre = vi.hoisted(() => vi.fn())
 
 vi.mock('../../../api/opsEos', () => ({
   opsEosApi: { personas: vi.fn(async () => PERSONAS) },
@@ -46,7 +52,7 @@ vi.mock('../../../api/opsEos', () => ({
 
 vi.mock('../../../api/tableroClientes', async (original) => {
   const real = await original<typeof import('../../../api/tableroClientes')>()
-  return { ...real, tableroClientesApi: { ver } }
+  return { ...real, tableroClientesApi: { ver, cierre, crearTodosDeCierre } }
 })
 
 import TableroClientesPage from './TableroClientesPage'
@@ -65,6 +71,18 @@ describe('tablero de clientes', () => {
   beforeEach(() => {
     localStorage.clear()
     ver.mockReset()
+    cierre.mockReset()
+    crearTodosDeCierre.mockReset()
+    cierre.mockResolvedValue({
+      mes: '2026-11', cerrado: false, listoParaCerrar: false, empresa: 'Empresa Uno, S.A.', cliente: 'Cliente Uno',
+      pasos: [
+        { clave: 'compras', titulo: 'Compras contabilizadas', listo: false, antesDeCerrar: true, falta: ['3 DTE sin contabilizar'] },
+        { clave: 'bancos', titulo: 'Bancos conciliados', listo: true, antesDeCerrar: true, falta: [] },
+        { clave: 'cierre', titulo: 'Mes cerrado en Lucía', listo: false, antesDeCerrar: false, falta: ['Falta cerrar el mes'] },
+        { clave: 'libros', titulo: 'Libros de compras y ventas impresos con folio', listo: false, antesDeCerrar: false, falta: ['Falta imprimir'] },
+      ],
+    })
+    crearTodosDeCierre.mockResolvedValue({ mes: '2026-11', responsableId: 'e', fechaLimite: '2026-12-31', abiertos: 2, hechos: 0 })
     ver.mockResolvedValue({
       mes: '2026-12', hoy: '2026-12-29',
       resumen: { empresas: 2, rojo: 1, amarillo: 0, verde: 1 },
@@ -120,5 +138,24 @@ describe('tablero de clientes', () => {
     expect(t).toContain('12 DTE de compras sin contabilizar')
     expect(t).toContain('Libro diario 2026: folio 245')
     expect(t).toContain('Venció hace 8 días hábiles')
+  })
+
+  it('el detalle muestra los folios autorizados y el cierre, y crea los to-dos de lo que falta', async () => {
+    await dibujar()
+    const botones = [...div.querySelectorAll('button')].filter(b => b.textContent === 'Detalle')
+    await clic(botones[0])
+    const t = document.body.textContent ?? ''
+    expect(t).toContain('Libro de Compras y Servicios: quedan 20 de los autorizados hasta el 500')
+    expect(t).toContain('Compras contabilizadas')
+    expect(t).toContain('3 DTE sin contabilizar')
+    expect(t).toContain('Mes cerrado en Lucía')
+    // Los libros se imprimen después de cerrar: con el mes abierto no aparecen
+    expect(t).not.toContain('Libros de compras y ventas impresos con folio')
+    expect(cierre).toHaveBeenCalledWith('t1', 'emp1', expect.stringMatching(/^\d{4}-\d{2}$/))
+
+    const crear = [...document.body.querySelectorAll('button')].find(b => b.textContent?.includes('Crear to-dos de lo que falta'))
+    await clic(crear)
+    expect(crearTodosDeCierre).toHaveBeenCalledWith('t1', 'emp1', expect.stringMatching(/^\d{4}-\d{2}$/))
+    expect(cierre).toHaveBeenCalledTimes(2)
   })
 })

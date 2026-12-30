@@ -129,6 +129,7 @@ const CatalogoPage               = lazy(() => import('./pages/contabilidad/Catal
 const CentrosCostoPage           = lazy(() => import('./pages/contabilidad/centros-costo/CentrosCostoPage'))
 const CentrosBeneficioPage       = lazy(() => import('./pages/contabilidad/centros-beneficio/CentrosBeneficioPage'))
 const BloqueoTransaccionesPage   = lazy(() => import('./pages/contabilidad/bloqueo-transacciones/BloqueoTransaccionesPage'))
+const CierreMesPage              = lazy(() => import('./pages/contabilidad/cierre-mes/CierreMesPage'))
 const ActivosFijosPage           = lazy(() => import('./pages/contabilidad/activos-fijos/ActivosFijosPage'))
 const ActivoFijoDetallePage      = lazy(() => import('./pages/contabilidad/activos-fijos/ActivoFijoDetallePage'))
 const ClasesActivoFijoPage       = lazy(() => import('./pages/contabilidad/activos-fijos/ClasesActivoFijoPage'))
@@ -371,6 +372,7 @@ export default function App() {
           <Route path="contabilidad/ajuste-moneda"          element={<AjusteMonedaListPage />} />
           <Route path="contabilidad/ajuste-moneda/:id"      element={<AjusteMonedaDetallePage />} />
           <Route path="contabilidad/bloqueo-transacciones" element={<BloqueoTransaccionesPage />} />
+          <Route path="contabilidad/cierre-mes"            element={<CierreMesPage />} />
           <Route path="contabilidad/centros-costo"        element={<CentrosCostoPage />} />
           <Route path="contabilidad/centros-beneficio"    element={<CentrosBeneficioPage />} />
 

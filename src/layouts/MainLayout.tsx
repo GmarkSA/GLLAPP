@@ -101,6 +101,7 @@ const MENU_ITEM_PERMISSION: Record<string, string> = {
   '/contabilidad/diarios-recurrentes': 'contabilidad:asientos:read',
   '/contabilidad/ajuste-moneda':     'contabilidad:ajuste-moneda:read',
   '/contabilidad/bloqueo-transacciones': 'contabilidad:bloqueo-transacciones:read',
+  '/contabilidad/cierre-mes':        'contabilidad:read',
   '/contabilidad/activos-fijos':     'contabilidad:read',
   '/contabilidad/clases-activo-fijo':'contabilidad:clases-activo-fijo:read',
   '/contabilidad/presupuesto':       'contabilidad:presupuesto:read',
@@ -185,6 +186,7 @@ const menuItems = [
     { key: '/contabilidad/diarios-manuales',      label: 'Diarios manuales' },
     { key: '/contabilidad/diarios-recurrentes',   label: 'Diarios recurrentes' },
     { key: '/contabilidad/ajuste-moneda',         label: 'Ajustes de moneda' },
+    { key: '/contabilidad/cierre-mes',            label: 'Cierre de mes' },
     { key: '/contabilidad/bloqueo-transacciones', label: 'Bloqueo de transacciones' },
   ]},
   { key: 'activos-fijos', icon: <HomeOutlined />, label: 'Activos Fijos', children: [
