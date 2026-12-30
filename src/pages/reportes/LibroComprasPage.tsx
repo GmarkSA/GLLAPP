@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Card, Button, Table, Typography, Breadcrumb, Select, Space,
-  InputNumber, message,
+  InputNumber, message, Alert,
 } from 'antd'
 import { HomeOutlined, SearchOutlined, PrinterOutlined, FileExcelOutlined, ShopOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -13,10 +13,11 @@ import {
 } from '../../api/compras'
 import { printLibro, type LibroRow, type LibroTotals } from '../../components/ReportHeader/printLibro'
 import {
-  getEmpresaInfo, getCorrelativo, setCorrelativo,
+  getEmpresaInfo,
   type EmpresaInfo,
 } from '../../api/reportes'
 import ReportHeader from '../../components/ReportHeader/ReportHeader'
+import { useFoliosDelLibro } from './useFoliosDelLibro'
 import {
   getLibroSATConfig, DEFAULT_CONFIG,
   type LibroColumn, type LibroSATConfig,
@@ -306,13 +307,16 @@ function ResumenIVA({
 // ── Página principal ─────────────────────────────────────────────────────────
 export default function LibroComprasPage() {
   const navigate = useNavigate()
-  const [selectedMonth, setSelectedMonth] = useState(dayjs().month() + 1)
-  const [selectedYear,  setSelectedYear]  = useState(dayjs().year())
+  const [params] = useSearchParams()
+  const mesPedido = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('mes') ?? '') ? params.get('mes')! : null
+  const [selectedMonth, setSelectedMonth] = useState(mesPedido ? Number(mesPedido.slice(5, 7)) : dayjs().month() + 1)
+  const [selectedYear,  setSelectedYear]  = useState(mesPedido ? Number(mesPedido.slice(0, 4)) : dayjs().year())
   const [data,        setData]        = useState<LibroComprasReport | null>(null)
   const [loading,     setLoading]     = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [empresa,     setEmpresa]     = useState<EmpresaInfo | null>(null)
-  const [folioInicio, setFolioInicio] = useState<number>(1)
+  const folios = useFoliosDelLibro('libro-compras')
+  const { folioInicio, setFolioInicio } = folios
   const [libroConfig, setLibroConfig] = useState<LibroSATConfig>(DEFAULT_CONFIG)
   const dragCol    = useRef(-1)
   const [overCol,  setOverCol]  = useState(-1)
@@ -321,9 +325,6 @@ export default function LibroComprasPage() {
   useEffect(() => {
     getEmpresaInfo().then(setEmpresa).catch(() => {})
     getLibroSATConfig().then(setLibroConfig).catch(() => {})
-    getCorrelativo('libro-compras', String(dayjs().year()))
-      .then(r => setFolioInicio((r.current_correlativo ?? 0) + 1))
-      .catch(() => {})
   }, [])
 
   const pages    = data ? Math.max(1, Math.ceil(data.count / ROWS_PER_PAGE)) : 0
@@ -339,7 +340,8 @@ export default function LibroComprasPage() {
       .then(result => {
         setData(result)
         const pags = Math.max(1, Math.ceil(result.count / ROWS_PER_PAGE))
-        setCorrelativo('libro-compras', folioInicio + pags - 1, String(selectedYear)).catch(() => {})
+        // Ver el libro no gasta folios: solo consulta cuáles le tocan.
+        void folios.consultar(dayjs(result.from).format('YYYY-MM'), pags)
       })
       .catch(() => message.error('No se pudo cargar el Libro de Compras'))
       .finally(() => setLoading(false))
@@ -358,8 +360,11 @@ export default function LibroComprasPage() {
     finally { setDownloading(false) }
   }
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     if (!data) return
+    // Al imprimir se guardan los folios del mes; reimprimir da los mismos.
+    const f = await folios.confirmarImpresion(dayjs(data.from).format('YYYY-MM'), pages)
+    if (!f) return
 
     const printColumns = activeCols.map(c => ({ key: c.key, label: c.label }))
 
@@ -391,8 +396,8 @@ export default function LibroComprasPage() {
       empresa,
       reportName:  'Libro de Compras y Servicios',
       period,
-      folioInicio,
-      folioFin,
+      folioInicio: f.folioInicio,
+      folioFin:    f.folioFin,
       nitLabel:    'NIT Contribuyente',
       nombreLabel: 'Nombre del Contribuyente',
       hasIdp:      data.totals.idp > 0,
@@ -506,6 +511,9 @@ export default function LibroComprasPage() {
             &nbsp;·&nbsp; Folios asignados: <strong style={{ color: colors.action }}>{folioInicio} al {folioFin}</strong>
             &nbsp;·&nbsp; Próximo reporte iniciará en folio <strong>{folioFin + 1}</strong>
           </div>
+          {folios.aviso && (
+            <Alert type={folios.aviso.tipo} showIcon style={{ marginBottom: 8 }} message={folios.aviso.texto} />
+          )}
 
           <div style={{ background: colors.action, color: colors.surface, fontSize: 10, fontWeight: 600, padding: '4px 8px', borderRadius: '6px 6px 0 0' }}>
             VALOR BASE (sin IVA) — por categoría SAT

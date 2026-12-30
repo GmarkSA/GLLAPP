@@ -92,6 +92,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
     keywords: ['asiento recurrente', 'partida recurrente'] },
   { id: 'cont-ajuste-moneda', modulo: 'Contabilidad', submodulo: 'Ajustes de moneda', ruta: '/contabilidad/ajuste-moneda',
     keywords: ['diferencial cambiario', 'ajuste moneda', 'tipo de cambio'] },
+  { id: 'cont-cierre-mes', modulo: 'Contabilidad', submodulo: 'Cierre de mes', ruta: '/contabilidad/cierre-mes',
+    keywords: ['cierre de mes', 'cerrar mes', 'folios', 'libros autorizados', 'habilitacion de libros'] },
   { id: 'cont-bloqueo', modulo: 'Contabilidad', submodulo: 'Bloqueo de transacciones', ruta: '/contabilidad/bloqueo-transacciones',
     keywords: ['cierre periodo', 'bloquear fecha', 'periodo contable'] },
 

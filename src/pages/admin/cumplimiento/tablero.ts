@@ -15,6 +15,12 @@ export const mesCorto = (mes: string | null) => {
   return m ? `${MESES[Number(m[2]) - 1]} ${m[1]}` : null
 }
 
+/** «2026-01» → «2025-12». */
+export function mesAnteriorA(mes: string): string {
+  const [a, m] = mes.split('-').map(Number)
+  return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`
+}
+
 export const hayPendienteEn = (d: ConteoDocumentos) => d.dtePendientes + d.dteConError + d.facturasSinPartida > 0
 
 /** Lo pendiente de ventas o compras en una línea. */

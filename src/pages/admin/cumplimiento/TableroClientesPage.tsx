@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, Button, Descriptions, List, Modal, Select, Typography } from 'antd'
+import { Alert, Button, Descriptions, List, Modal, Select, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FileDoneOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import dayjs from 'dayjs'
 import {
-  nombreLibro, tableroClientesApi, type ConteoDocumentos, type FilaTablero, type Semaforo, type TableroClientes,
+  nombreLibro, tableroClientesApi, type CierreDeEmpresa, type ConteoDocumentos, type FilaTablero, type Semaforo, type TableroClientes,
 } from '../../../api/tableroClientes'
 import { BarraFiltros, EstadoPunto, FilaResumen, TablaLista, TarjetaResumen, mensajeDeError, type FiltroActivo } from '../../../components/ui'
 import { EncabezadoEos, TarjetaEos, fechaCorta, nombreDe, sinTildes, usePersonas } from '../eos/comunes'
 import { useFiltroGuardado } from '../eos/useFiltroGuardado'
 import { Plazo, SelectorMes, SelectorPersona, mesDeHoy } from './comunes'
-import { ORDEN_SEMAFORO, TEXTO_SEMAFORO, TONO_SEMAFORO, hayPendienteEn, mesCorto, textoDocumentos } from './tablero'
+import { ORDEN_SEMAFORO, TEXTO_SEMAFORO, TONO_SEMAFORO, hayPendienteEn, mesAnteriorA, mesCorto, textoDocumentos } from './tablero'
 
 const { Text } = Typography
 
@@ -193,7 +193,7 @@ export default function TableroClientesPage() {
         scroll={{ x: 1300 }}
       />
 
-      <DetalleEmpresa fila={detalle} personas={personas} onCerrar={() => setDetalle(null)} />
+      <DetalleEmpresa fila={detalle} mes={mes} personas={personas} onCerrar={() => setDetalle(null)} />
     </div>
   )
 }
@@ -201,11 +201,13 @@ export default function TableroClientesPage() {
 const NOMBRE_LECTURA: Record<string, string> = {
   cierres: 'cierres de mes', asientos: 'partidas', 'dte ventas': 'DTE de ventas', 'dte compras': 'DTE de compras',
   'facturas de venta': 'facturas de venta', 'facturas de compra': 'facturas de compra', bancos: 'bancos', folios: 'folios',
+  'libros autorizados': 'libros autorizados',
 }
 
 /** Todo lo de una empresa: pendientes, cifras, folios y formularios. */
-function DetalleEmpresa({ fila, personas, onCerrar }: {
+function DetalleEmpresa({ fila, mes, personas, onCerrar }: {
   fila: FilaTablero | null
+  mes: string
   personas: ReturnType<typeof usePersonas>['personas']
   onCerrar: () => void
 }) {
@@ -263,6 +265,18 @@ function DetalleEmpresa({ fila, personas, onCerrar }: {
                   e.bancos.cuentasSinConciliar ? `${e.bancos.cuentasSinConciliar} sin conciliar` : `conciliadas hasta ${mesCorto(e.bancos.conciliadasHasta)}`}`
                 : 'Sin cuentas activas'}
             </Descriptions.Item>
+            <Descriptions.Item label="Folios autorizados">
+              {e.librosAutorizados?.length
+                ? e.librosAutorizados.map(l => (
+                  <div key={l.tipo}>
+                    {l.alerta.nivel
+                      ? <EstadoPunto tono={l.alerta.nivel === 'rojo' ? 'alerta' : 'atencion'}>{l.nombre}: quedan {l.restantes} de los autorizados hasta el {l.autorizadoHasta}</EstadoPunto>
+                      : <>{l.nombre}: quedan {l.restantes} de los autorizados hasta el {l.autorizadoHasta}</>}
+                    {l.promedioPorMes !== null && <Text type="secondary"> · {l.promedioPorMes} por mes</Text>}
+                  </div>
+                ))
+                : <Text type="secondary">La empresa no ha registrado sus folios autorizados (Contabilidad › Cierre de mes)</Text>}
+            </Descriptions.Item>
             <Descriptions.Item label="Folios">
               {e.folios.length
                 ? e.folios.map(f => (
@@ -274,6 +288,8 @@ function DetalleEmpresa({ fila, personas, onCerrar }: {
                 : <Text type="secondary">Todavía no se ha exportado ningún libro con folio</Text>}
             </Descriptions.Item>
           </Descriptions>
+
+          <CierreDeLaEmpresa fila={fila} mes={mesAnteriorA(mes)} />
 
           <List
             size="small"
@@ -298,3 +314,67 @@ function DetalleEmpresa({ fila, personas, onCerrar }: {
     </Modal>
   )
 }
+
+/**
+ * Lista de cierre del mes anterior de la empresa y el botón que convierte lo
+ * que falta en to-dos del EOS para su responsable.
+ */
+function CierreDeLaEmpresa({ fila, mes }: { fila: FilaTablero; mes: string }) {
+  const [cierre, setCierre] = useState<CierreDeEmpresa | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [creando, setCreando] = useState(false)
+
+  const cargar = useCallback(async () => {
+    setError(null)
+    try {
+      setCierre(await tableroClientesApi.cierre(fila.tenantId, fila.companyId, mes))
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo revisar el cierre'))
+    }
+  }, [fila.tenantId, fila.companyId, mes])
+
+  useEffect(() => { void cargar() }, [cargar])
+
+  const crearTodos = async () => {
+    setCreando(true)
+    try {
+      const r = await tableroClientesApi.crearTodosDeCierre(fila.tenantId, fila.companyId, mes)
+      message.success(r.abiertos
+        ? `${r.abiertos} to-do${r.abiertos === 1 ? '' : 's'} en el EOS para el ${fechaCorta(r.fechaLimite)}`
+        : 'No falta nada: no se creó ningún to-do')
+      await cargar()
+    } catch (e) {
+      message.error(mensajeDeError(e, 'No se pudieron crear los to-dos'))
+    } finally {
+      setCreando(false)
+    }
+  }
+
+  const pendientes = cierre?.pasos.filter(p => !p.listo && !(p.clave === 'libros' && !cierre.cerrado)) ?? []
+  return (
+    <List
+      size="small"
+      bordered
+      header={(
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <b>Cierre de {mesCorto(mes)}</b>
+          {cierre && pendientes.length > 0 && (
+            <Button size="small" loading={creando} onClick={() => void crearTodos()}>Crear to-dos de lo que falta</Button>
+          )}
+        </div>
+      )}
+      loading={!cierre && !error}
+      locale={{ emptyText: error ?? 'Sin datos' }}
+      dataSource={cierre?.pasos.filter(p => !(p.clave === 'libros' && !cierre.cerrado)) ?? []}
+      renderItem={p => (
+        <List.Item>
+          <div>
+            <EstadoPunto tono={p.listo ? 'bien' : p.noLeido ? 'neutro' : 'atencion'}>{p.titulo}</EstadoPunto>
+            {!p.listo && <div><Text type="secondary" style={{ fontSize: 12 }}>{p.falta.join(' · ')}</Text></div>}
+          </div>
+        </List.Item>
+      )}
+    />
+  )
+}
+
